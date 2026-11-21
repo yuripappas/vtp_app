@@ -24,20 +24,25 @@ async function _atdGarantirSessao() {
   return false;
 }
 
-// Wrapper para fetch de edge functions: injeta o bearer atualizado e trata 401.
+// Wrapper para fetch de edge functions: injeta o bearer atualizado e trata erros de auth.
 async function _atdFetch(url, opts = {}) {
   const { data: sessData } = await _atdGetSbClient().auth.getSession();
   const token = sessData?.session?.access_token || VTP_SUPABASE_KEY;
   opts.headers = { ...(opts.headers || {}), Authorization: 'Bearer ' + token };
   const res = await fetch(url, opts);
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
     const json = await res.json().catch(() => ({}));
-    const msg = json.erro || json.error || 'Sessão expirada';
+    const msg = json.erro || json.error || json.message || 'Sessão expirada';
     toast(msg + '. Faça login novamente.', 'err');
     setTimeout(() => { if (typeof showLogin === 'function') showLogin(); }, 1500);
     throw new Error(msg);
   }
   return res;
+}
+
+// Extrai mensagem de erro de qualquer formato de resposta JSON.
+function _atdErroJson(json) {
+  return json.erro || json.error || json.message || json.detalhe || JSON.stringify(json);
 }
 
 const _atdState = {
@@ -1636,7 +1641,7 @@ async function _atdGerarResposta(conversaId) {
       body: JSON.stringify({ conversa_id: conversaId }),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.erro || json.error || json.detalhe || 'falha ao gerar resposta');
+    if (!res.ok) throw new Error(_atdErroJson(json));
     campo.value = json.resposta;
     campo.focus();
   } catch (e) {
@@ -1961,7 +1966,7 @@ async function _atdEnviarMensagem(conversaId) {
       body: JSON.stringify({ conversa_id: conversaId, texto, atendente_id: user?.id ?? null, visibilidade }),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.erro || json.error || json.detalhe || 'falha ao enviar');
+    if (!res.ok) throw new Error(_atdErroJson(json));
     // Se veio de Concluídos, troca aba agora (envio confirmado → status já foi atualizado no backend)
     if (eraConcluido) {
       _atdMudarParaAtivos(conversaId);
@@ -2324,7 +2329,7 @@ async function _atdUploadArquivo(conversaId, input) {
     body: JSON.stringify({ conversa_id: conversaId, tipo, url, nome_arquivo: file.name, atendente_id: user?.id ?? null, visibilidade: 'publica' }),
   });
   const json = await res.json();
-  if (!res.ok) { toast('Erro ao enviar arquivo: ' + (json.erro || json.error || json.detalhe || ''), 'err'); return; }
+  if (!res.ok) { toast('Erro ao enviar arquivo: ' + _atdErroJson(json), 'err'); return; }
 
   toast(`${tipo === 'imagem' ? 'Imagem' : tipo === 'audio' ? 'Áudio' : tipo === 'video' ? 'Vídeo' : 'Arquivo'} enviado!`, 'ok');
   await _atdAbrirConversa(conversaId);
@@ -2795,7 +2800,7 @@ async function _atdEnviarTemplate(conversaId) {
       }),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.erro || json.detalhe || json.error || 'falha ao enviar');
+    if (!res.ok) throw new Error(_atdErroJson(json));
     document.getElementById('popupAtdTemplate')?.remove();
     toast('Template enviado!', 'ok');
     await _atdAbrirConversa(conversaId);
