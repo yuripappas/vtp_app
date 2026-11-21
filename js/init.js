@@ -33,11 +33,16 @@
   // Sync data from Supabase into localStorage before data.js runs
   try {
     setLoadMsg('Conectando ao servidor...');
-    const _sb = supabase.createClient(VTP_SUPABASE_URL, VTP_SUPABASE_KEY);
-    window._vtpSb = _sb;
-    const rowCount = await db.syncFromSupabase(_sb);
+    const _sb = vtpSb();
+    // Restaura a sessão do Supabase Auth ANTES do sync: as leituras saem com o JWT
+    // do usuário. Sem sessão NÃO sincroniza: desde a F7 a anon key não lê o kv_store
+    // (voltaria vazio e cairia no "primeira vez" abaixo). O login recarrega a página.
+    let _sessao = null;
+    try { _sessao = (await _sb.auth.getSession()).data?.session || null; } catch (_) {}
+    window._vtpBootComSessao = !!_sessao;
+    const rowCount = _sessao ? await db.syncFromSupabase(_sb) : false;
 
-    if (rowCount === 0) {
+    if (_sessao && rowCount === 0) {
       // First run: Supabase empty — migrate any existing localStorage data up
       window._vtpFirstRun = true;
       setLoadMsg('Primeira vez — sincronizando dados locais...');
@@ -68,7 +73,7 @@
     'js/atendimento.js', 'js/marketing.js', 'js/crm-clientes.js', 'js/login.js',
   ];
   for (const src of APP_SCRIPTS) {
-    await loadScript(src + '?v=279');
+    await loadScript(src + '?v=282');
   }
 
   // First run: push all initialized data to Supabase

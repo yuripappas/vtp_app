@@ -8,50 +8,52 @@
   <meta http-equiv="Expires" content="0">
   <title>VTP360 — Vai Ter Pizza!</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem('vtp-tema')==='escuro')document.documentElement.dataset.theme='vtp-dark'}catch(e){}</script>
   <link rel="stylesheet" href="css/tokens.css?v=121">
-  <link rel="stylesheet" href="css/style.css?v=130">
-  <link rel="stylesheet" href="css/kds.css?v=3">
-  <link rel="stylesheet" href="css/gestao.css?v=7">
+  <link rel="stylesheet" href="css/legacy.css?v=1">
+  <link rel="stylesheet" href="css/daisy.css?v=1">
+  <link rel="stylesheet" href="css/ds.css?v=20">
+  <link rel="stylesheet" href="css/financeiro.css?v=1">
 </head>
 <body>
 
 <!-- ═══ LOADING OVERLAY ═══ -->
 <div id="vtpLoadOverlay" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px">
-  <div style="width:64px;height:64px;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(107,33,212,.3)">
+  <div style="width:64px;height:64px;border-radius:var(--radius-field);overflow:hidden;box-shadow:var(--shadow-popover)">
     <img src="assets/logo-bg.jpg" alt="VTP" style="width:100%;height:100%;object-fit:cover">
   </div>
-  <div id="vtpLoadMsg" style="font-size:.8rem;color:var(--muted);font-family:Inter,sans-serif">Conectando...</div>
+  <div id="vtpLoadMsg" style="font-size:var(--text-sm);color:var(--muted);font-family:Inter,sans-serif">Conectando...</div>
 </div>
 
 <!-- ═══ TELA DE LOGIN ═══ -->
 <div id="loginScreen" class="login-screen">
-  <div id="loginForm" style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r16);padding:36px 40px;width:380px;max-width:95vw;box-shadow:0 32px 80px rgba(107,33,212,.15)">
+  <div id="loginForm" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:36px 40px;width:380px;max-width:95vw;box-shadow:var(--shadow-popover)">
     <div style="text-align:center;margin-bottom:28px">
-      <div style="width:72px;height:72px;border-radius:var(--r12);overflow:hidden;margin:0 auto 12px;box-shadow:0 4px 16px rgba(107,33,212,.3)">
+      <div style="width:72px;height:72px;border-radius:var(--radius-box);overflow:hidden;margin:0 auto 12px;box-shadow:var(--shadow-md)">
         <img src="assets/logo-bg.jpg" alt="Vai Ter Pizza!" style="width:100%;height:100%;object-fit:cover">
       </div>
-      <div style="font-size:1.1rem;font-weight:800;color:var(--text)">VTP360</div>
-      <div style="font-size:.75rem;color:var(--muted);margin-top:3px">Vai Ter Pizza! · Sistema de Gestão</div>
+      <div style="font-size:var(--text-lg);font-weight:800;color:var(--text)">VTP360</div>
+      <div style="font-size:var(--text-xs);color:var(--muted);margin-top:3px">Vai Ter Pizza! · Sistema de Gestão</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="field">
         <label>E-mail</label>
-        <input class="inp" type="email" id="loginEmail" placeholder="seu@email.com" autocomplete="email">
+        <input class="inp d-input" type="email" id="loginEmail" placeholder="seu@email.com" autocomplete="email">
       </div>
       <div class="field">
         <label>Senha</label>
         <div style="position:relative">
-          <input class="inp" type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" style="padding-right:40px">
-          <button id="loginPassToggle" onclick="toggleLoginPass()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--fg-subtle);padding:4px;border-radius:4px;display:flex;align-items:center" title="Mostrar senha">
+          <input class="inp d-input" type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" style="padding-right:40px">
+          <button id="loginPassToggle" onclick="toggleLoginPass()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--fg-subtle);padding:4px;border-radius:var(--radius-xs);display:flex;align-items:center" title="Mostrar senha">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </div>
-      <div id="loginError" style="font-size:.75rem;color:var(--red);min-height:18px;text-align:center"></div>
-      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;padding:11px;font-size:.85rem">Entrar →</button>
-      <div style="text-align:center;margin-top:6px"><button type="button" onclick="abrirEsqueciSenha()" style="background:none;border:none;cursor:pointer;font-size:.75rem;color:var(--purple);padding:0">Esqueci minha senha</button></div>
+      <div id="loginError" style="font-size:var(--text-xs);color:var(--red);min-height:18px;text-align:center"></div>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;padding:11px;font-size:var(--text-md)">Entrar →</button>
+      <div style="text-align:center;margin-top:6px"><button type="button" onclick="abrirEsqueciSenha()" style="background:none;border:none;cursor:pointer;font-size:var(--text-xs);color:var(--purple);padding:0">Esqueci minha senha</button></div>
     </div>
-    <div style="text-align:center;margin-top:20px;font-size:.7rem;color:var(--muted)">Acesso restrito · Vai Ter Pizza!</div>
+    <div style="text-align:center;margin-top:20px;font-size:var(--text-2xs);color:var(--muted)">Acesso restrito · Vai Ter Pizza!</div>
   </div>
 </div>
 
@@ -66,6 +68,7 @@
     <div class="gtb-title" id="topbarTitle">Dashboard</div>
     <div id="topbarSub" style="display:none"></div>
     <div class="ghdr">
+      <button class="ghdr-icon ds-theme-btn" onclick="vtpAlternarTema()" title="Tema escuro" aria-label="Alternar tema claro/escuro"></button>
       <button class="ghdr-icon" id="nav-alertas" onclick="toggleNotifDropdown(this)" title="Notificações" style="position:relative">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span id="badge-alertas" class="sb-badge-abs" style="display:none"></span>
@@ -88,7 +91,7 @@
     <aside class="sidebar open" id="sidebar">
       <div class="sb-header">
         <div class="sb-logo-icon" style="background:none;padding:0;overflow:hidden">
-          <img id="sbLogoImg" src="assets/logo-bg.jpg" alt="Vai Ter Pizza!" style="width:34px;height:34px;object-fit:cover;border-radius:var(--r8);display:block">
+          <img id="sbLogoImg" src="assets/logo-bg.jpg" alt="Vai Ter Pizza!" style="width:34px;height:34px;object-fit:cover;border-radius:var(--radius-field);display:block">
         </div>
         <div class="sb-brand-info">
           <span class="sb-logo-text" id="sbLogoText">Vai Ter Pizza!</span>
@@ -165,6 +168,11 @@
           <span class="sb-caret"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
         </button>
 
+        <button class="sb-item" id="nav-financeiro" onclick="goModule('financeiro')">
+          <span class="sb-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="sb-label">Financeiro</span>
+        </button>
+
         <button class="sb-item" id="nav-gestao" onclick="goModule('gestao')">
           <span class="sb-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
           <span class="sb-label">Gestão</span>
@@ -199,6 +207,7 @@
     </button>
     <span id="mobileModuleTitle" class="mobile-module-title">Dashboard</span>
 
+    <button class="ghdr-icon ghdr-icon-m ds-theme-btn" onclick="vtpAlternarTema()" title="Tema escuro" aria-label="Alternar tema claro/escuro"></button>
     <button class="ghdr-icon ghdr-icon-m" id="nav-alertas-m" onclick="toggleNotifDropdown(this)" title="Notificações" style="position:relative">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span id="badge-alertas-m" class="sb-badge-abs" style="display:none"></span>
@@ -228,19 +237,19 @@
       <div class="page" id="page-preproducao">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px">
           <div>
-            <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:2px">Pré-produção</h2>
-            <div style="font-size:.72rem;color:var(--muted)">Ordens de produção · processados em <a href="#" onclick="goModule('cadastros')" style="color:var(--purple)">Cadastros</a></div>
+            <h2 style="font-size:var(--text-lg);font-weight:800;margin-bottom:2px">Pré-produção</h2>
+            <div style="font-size:var(--text-xs);color:var(--muted)">Ordens de produção · processados em <a href="#" onclick="goModule('cadastros')" style="color:var(--purple)">Cadastros</a></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-outline btn-sm" onclick="openExportPDF()">Exportar PDF</button>
-            <button class="btn btn-red btn-sm" onclick="zerarCicloPrepara()">Zerar ciclo</button>
-            <button class="btn btn-primary btn-sm" onclick="openOrdemModal()">+ Nova Ordem</button>
+            <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="openExportPDF()">Exportar PDF</button>
+            <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" onclick="zerarCicloPrepara()">Zerar ciclo</button>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openOrdemModal()">+ Nova Ordem</button>
           </div>
         </div>
-        <div class="kpi-row" id="prepKpi" style="margin-bottom:14px"></div>
+        <div class="kpi-row ds-stats" id="prepKpi" style="margin-bottom:14px"></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
           <div class="filter-bar" id="prepFiltroBar"></div>
-          <input class="inp" style="max-width:200px;padding:7px 12px;margin-left:auto" id="prepSearch" placeholder=" Buscar processado..." oninput="renderPreproducao()">
+          <input class="inp d-input" style="max-width:200px;padding:7px 12px;margin-left:auto" id="prepSearch" placeholder=" Buscar processado..." oninput="renderPreproducao()">
         </div>
         <div id="prepGrid"></div>
       </div>
@@ -248,34 +257,34 @@
             <div class="page" id="page-desperdicio">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:12px">
           <div>
-            <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:2px">Controle de Desperdício</h2>
-            <div style="font-size:.72rem;color:var(--muted)">Monitore perdas de insumos e seu impacto financeiro</div>
+            <h2 style="font-size:var(--text-lg);font-weight:800;margin-bottom:2px">Controle de Desperdício</h2>
+            <div style="font-size:var(--text-xs);color:var(--muted)">Monitore perdas de insumos e seu impacto financeiro</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="openDespModal()">+ Registrar desperdício</button>
+          <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openDespModal()">+ Registrar desperdício</button>
         </div>
         <!-- Filtros -->
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 14px;flex-wrap:wrap">
-          <span style="font-size:.72rem;font-weight:600;color:var(--muted)"> Período:</span>
-          <input type="date" class="inp" id="despDe" style="padding:5px 8px;width:140px;font-size:.77rem" onchange="renderDesperdicio()">
-          <span style="font-size:.72rem;color:var(--muted)">até</span>
-          <input type="date" class="inp" id="despAte" style="padding:5px 8px;width:140px;font-size:.77rem" onchange="renderDesperdicio()">
-          <select class="inp" id="despTipoFil" style="padding:5px 8px;width:170px;font-size:.77rem" onchange="renderDesperdicio()">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 14px;flex-wrap:wrap">
+          <span style="font-size:var(--text-xs);font-weight:600;color:var(--muted)"> Período:</span>
+          <input type="date" class="inp d-input" id="despDe" style="padding:5px 8px;width:140px;font-size:var(--text-xs)" onchange="renderDesperdicio()">
+          <span style="font-size:var(--text-xs);color:var(--muted)">até</span>
+          <input type="date" class="inp d-input" id="despAte" style="padding:5px 8px;width:140px;font-size:var(--text-xs)" onchange="renderDesperdicio()">
+          <select class="inp d-select" id="despTipoFil" style="padding:5px 8px;width:170px;font-size:var(--text-xs)" onchange="renderDesperdicio()">
             <option value="">Todos os tipos</option>
           </select>
-          <button class="btn btn-outline btn-sm" onclick="clearDespFiltro()">Limpar</button>
+          <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="clearDespFiltro()">Limpar</button>
         </div>
         <div class="kpi-row" id="despKpi"></div>
         <div class="dash-grid2" style="margin-bottom:16px">
-          <div class="card">
+          <div class="card d-card ds-card">
             <div class="card-header"><div class="card-title"> Custo por tipo</div></div>
             <div class="card-body" id="despChart"></div>
           </div>
-          <div class="card">
+          <div class="card d-card ds-card">
             <div class="card-header"><div class="card-title"> Insumos mais desperdiçados</div></div>
             <div id="despTopItems"></div>
           </div>
         </div>
-        <div class="card">
+        <div class="card d-card ds-card">
           <div class="card-header"><div class="card-title"> Registros</div></div>
           <div class="card-body" id="despLista"></div>
         </div>
@@ -290,8 +299,8 @@
       <!-- PREVISÃO -->
       <div class="page" id="page-previsao">
         <div style="margin-bottom:20px">
-          <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:2px">Previsão de Demanda</h2>
-          <div style="font-size:.72rem;color:var(--muted)">Planejamento do dia · Massas · Fermento · Motoboys</div>
+          <h2 style="font-size:var(--text-lg);font-weight:800;margin-bottom:2px">Previsão de Demanda</h2>
+          <div style="font-size:var(--text-xs);color:var(--muted)">Planejamento do dia · Massas · Fermento · Motoboys</div>
         </div>
         <div id="previsaoContent"></div>
       </div>
@@ -299,22 +308,22 @@
       <!-- CADASTROS -->
       <!-- CADASTROS -->
       <div class="page" id="page-cadastros">
-        <div class="tab-bar" style="margin-bottom:20px">
-          <button id="cad-tab-insumos"       onclick="setCadTab('insumos')"       class="tab-btn active">Insumos</button>
-          <button id="cad-tab-fornecedores"  onclick="setCadTab('fornecedores')"  class="tab-btn">Fornecedores</button>
-          <button id="cad-tab-preparo"       onclick="setCadTab('preparo')"       class="tab-btn">Pré-preparo</button>
-          <button id="cad-tab-servicos"      onclick="setCadTab('servicos')"      class="tab-btn">Serviços</button>
-          <button id="cad-tab-produtos"      onclick="setCadTab('produtos')"      class="tab-btn">Produtos</button>
-          <button id="cad-tab-terceirizados" onclick="setCadTab('terceirizados')" class="tab-btn">Terceirizados</button>
+        <div class="tab-bar d-tabs d-tabs-border ds-tabbar" style="margin-bottom:20px">
+          <button id="cad-tab-insumos"       onclick="setCadTab('insumos')"       class="tab-btn d-tab active">Insumos</button>
+          <button id="cad-tab-fornecedores"  onclick="setCadTab('fornecedores')"  class="tab-btn d-tab">Fornecedores</button>
+          <button id="cad-tab-preparo"       onclick="setCadTab('preparo')"       class="tab-btn d-tab">Pré-preparo</button>
+          <button id="cad-tab-servicos"      onclick="setCadTab('servicos')"      class="tab-btn d-tab">Serviços</button>
+          <button id="cad-tab-produtos"      onclick="setCadTab('produtos')"      class="tab-btn d-tab">Produtos</button>
+          <button id="cad-tab-terceirizados" onclick="setCadTab('terceirizados')" class="tab-btn d-tab">Terceirizados</button>
         </div>
         <div id="cad-insumos">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <input class="inp" style="max-width:200px;padding:7px 12px" id="srchCadInsumos" placeholder=" Buscar..." oninput="renderCadInsumos()">
-              <select class="inp" style="max-width:160px;padding:7px 10px" id="catCadFil" onchange="renderCadInsumos()"><option value="">Todas categorias</option></select>
+              <input class="inp d-input" style="max-width:200px;padding:7px 12px" id="srchCadInsumos" placeholder=" Buscar..." oninput="renderCadInsumos()">
+              <select class="inp d-select" style="max-width:160px;padding:7px 10px" id="catCadFil" onchange="renderCadInsumos()"><option value="">Todas categorias</option></select>
             </div>
             <div style="display:flex;gap:8px">
-              <button class="btn btn-primary btn-sm" onclick="openItemModal()">+ Novo Insumo</button>
+              <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openItemModal()">+ Novo Insumo</button>
             </div>
           </div>
           <div id="cadInsumosGrid"></div>
@@ -322,22 +331,22 @@
         <div id="cad-fornecedores" style="display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <input class="inp" style="max-width:180px;padding:7px 12px" id="srchCadForn" placeholder=" Buscar..." oninput="renderFornecedores()">
-              <select class="inp" id="filFornCat" style="max-width:160px;padding:7px 12px" onchange="renderFornecedores()">
+              <input class="inp d-input" style="max-width:180px;padding:7px 12px" id="srchCadForn" placeholder=" Buscar..." oninput="renderFornecedores()">
+              <select class="inp d-select" id="filFornCat" style="max-width:160px;padding:7px 12px" onchange="renderFornecedores()">
                 <option value="">Todas categorias</option>
                 <option value="alimentos">Alimentos</option>
                 <option value="suprimentos">Suprimentos</option>
                 <option value="bebidas">Bebidas</option>
               </select>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openSupModal()">+ Novo Fornecedor</button>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openSupModal()">+ Novo Fornecedor</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px" id="supGrid"></div>
         </div>
         <div id="cad-preparo" style="display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-            <div style="font-size:.8rem;color:var(--muted)">Cadastre os processados — itens com ficha técnica feitos aqui (cremes, fatiados, massa) que não são produto final de venda</div>
-            <button class="btn btn-primary btn-sm" onclick="openPreparoModal()">+ Novo Processado</button>
+            <div style="font-size:var(--text-sm);color:var(--muted)">Cadastre os processados — itens com ficha técnica feitos aqui (cremes, fatiados, massa) que não são produto final de venda</div>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openPreparoModal()">+ Novo Processado</button>
           </div>
           <div id="preparoGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px"></div>
         </div>
@@ -345,8 +354,8 @@
         <div id="cad-servicos" style="display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <input class="inp" style="max-width:180px;padding:7px 12px" id="srchPrest" placeholder=" Buscar..." oninput="renderPrestadores()">
-              <select class="inp" id="filPrestCat" style="max-width:180px;padding:7px 12px" onchange="renderPrestadores()">
+              <input class="inp d-input" style="max-width:180px;padding:7px 12px" id="srchPrest" placeholder=" Buscar..." oninput="renderPrestadores()">
+              <select class="inp d-select" id="filPrestCat" style="max-width:180px;padding:7px 12px" onchange="renderPrestadores()">
                 <option value="">Todas categorias</option>
                 <option value="refrigeracao">Refrigeração</option>
                 <option value="fornos_gas">Fornos e Gás</option>
@@ -359,14 +368,14 @@
                 <option value="seguranca">Segurança</option>
                 <option value="delivery">Delivery</option>
               </select>
-              <select class="inp" id="filPrestConf" style="max-width:150px;padding:7px 12px" onchange="renderPrestadores()">
+              <select class="inp d-select" id="filPrestConf" style="max-width:150px;padding:7px 12px" onchange="renderPrestadores()">
                 <option value="">Qualquer status</option>
                 <option value="prioritario">Prioritário</option>
                 <option value="backup">Backup</option>
                 <option value="bloqueado">Bloqueado</option>
               </select>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openPrestadorModal()">+ Novo Prestador</button>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openPrestadorModal()">+ Novo Prestador</button>
           </div>
           <div id="prestGrid"></div>
         </div>
@@ -374,8 +383,8 @@
         <div id="cad-terceirizados" style="display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <input class="inp" style="max-width:180px;padding:7px 12px" id="srchTerceir" placeholder=" Buscar..." oninput="renderTerceirizados()">
-              <select class="inp" id="filTerceirFuncao" style="max-width:180px;padding:7px 12px" onchange="renderTerceirizados()">
+              <input class="inp d-input" style="max-width:180px;padding:7px 12px" id="srchTerceir" placeholder=" Buscar..." oninput="renderTerceirizados()">
+              <select class="inp d-select" id="filTerceirFuncao" style="max-width:180px;padding:7px 12px" onchange="renderTerceirizados()">
                 <option value="">Todas as funções</option>
                 <option value="motoboy">Motoboy / Entregador</option>
                 <option value="pizzaiolo">Pizzaiolo</option>
@@ -386,13 +395,13 @@
                 <option value="seguranca">Segurança</option>
                 <option value="outros">Outros</option>
               </select>
-              <select class="inp" id="filTerceirStatus" style="max-width:150px;padding:7px 12px" onchange="renderTerceirizados()">
+              <select class="inp d-select" id="filTerceirStatus" style="max-width:150px;padding:7px 12px" onchange="renderTerceirizados()">
                 <option value="">Todos status</option>
                 <option value="ativo">Ativos</option>
                 <option value="inativo">Inativos</option>
               </select>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openTerceirizadoModal()">+ Novo Terceirizado</button>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openTerceirizadoModal()">+ Novo Terceirizado</button>
           </div>
           <div id="terceirGrid"></div>
         </div>
@@ -401,8 +410,8 @@
         <div id="cad-produtos" style="display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
             <div>
-              <div style="font-size:.8rem;font-weight:700">Produtos e Fichas Técnicas</div>
-              <div style="font-size:.7rem;color:var(--muted)">Bases de pizza, sabores (opções) e bebidas — com ficha técnica de custo puxando os insumos</div>
+              <div style="font-size:var(--text-sm);font-weight:700">Produtos e Fichas Técnicas</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted)">Bases de pizza, sabores (opções) e bebidas — com ficha técnica de custo puxando os insumos</div>
             </div>
           </div>
           <div id="cadFichasGrid">
@@ -411,8 +420,8 @@
                 <div class="ft-section-head">
                   <div><span class="ft-section-title">Produtos</span><span class="ft-section-count" id="cntProdutosPizza"></span></div>
                   <div style="display:flex;gap:10px;align-items:center">
-                    <button class="btn btn-outline btn-sm" onclick="_novaFicha('produto')">+ Base (pizza)</button>
-                    <button class="btn btn-outline btn-sm" onclick="_novaFicha('outro')">+ Bebida / outro</button>
+                    <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_novaFicha('produto')">+ Base (pizza)</button>
+                    <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_novaFicha('outro')">+ Bebida / outro</button>
                   </div>
                 </div>
                 <div id="listaProdutosPizza"></div>
@@ -421,8 +430,8 @@
                 <div class="ft-section-head">
                   <div><span class="ft-section-title">Opções (coberturas)</span><span class="ft-section-count" id="cntOpcoes"></span></div>
                   <div style="display:flex;gap:10px;align-items:center">
-                    <input class="inp" id="srchOpcoes" placeholder="Buscar opção..." oninput="_renderListaOpcoes()" style="width:220px">
-                    <button class="btn btn-outline btn-sm" onclick="_novaFicha('opcao')">+ Nova Opção</button>
+                    <input class="inp d-input" id="srchOpcoes" placeholder="Buscar opção..." oninput="_renderListaOpcoes()" style="width:220px">
+                    <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_novaFicha('opcao')">+ Nova Opção</button>
                   </div>
                 </div>
                 <div id="listaOpcoes"></div>
@@ -523,6 +532,7 @@
 
       <!-- GESTÃO (Plano de Ação · Raio X · Processos) -->
       <div class="page" id="page-gestao" style="padding:0"></div>
+      <div class="page" id="page-financeiro" style="padding:0"></div>
 
     </div>
   </div>
@@ -543,10 +553,10 @@
       <div class="cad-col">
         <section class="cad-card">
           <div class="cad-h">Identificação</div>
-          <div class="field"><label>Nome *</label><input class="inp" id="fName" placeholder="ex: Mussarela em Barra"></div>
+          <div class="field"><label>Nome *</label><input class="inp d-input" id="fName" placeholder="ex: Mussarela em Barra"></div>
           <div class="f2">
-            <div class="field"><label>Categoria</label><input class="inp" id="fCat" placeholder="ex: Laticínios" list="catDL"><datalist id="catDL"></datalist></div>
-            <div class="field"><label>Código interno <span class="cad-opc">(opcional)</span></label><input class="inp" id="fCode" placeholder="ex: 157629"></div>
+            <div class="field"><label>Categoria</label><input class="inp d-input" id="fCat" placeholder="ex: Laticínios" list="catDL"><datalist id="catDL"></datalist></div>
+            <div class="field"><label>Código interno <span class="cad-opc">(opcional)</span></label><input class="inp d-input" id="fCode" placeholder="ex: 157629"></div>
           </div>
           <div class="field" style="margin-bottom:0"><label>Unidade de controle *</label>
             <input type="hidden" id="fUnit" value="kg">
@@ -567,15 +577,15 @@
             <label>Fornecedores vinculados</label>
             <div style="position:relative;margin-bottom:6px">
               <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input class="inp" id="fSupSearch" placeholder="Buscar fornecedor..." style="padding-left:28px" oninput="_filtrarFornSupSearch()">
+              <input class="inp d-input" id="fSupSearch" placeholder="Buscar fornecedor..." style="padding-left:28px" oninput="_filtrarFornSupSearch()">
             </div>
             <div id="fSupIds" class="cad-sups"><span class="cad-dica">Nenhum fornecedor cadastrado</span></div>
           </div>
           <div class="field" style="margin-bottom:0"><label>Marcas preferidas <span class="cad-opc">(opcional)</span></label>
             <div class="f3" style="margin:0">
-              <input class="inp" id="fB0" placeholder="★ Principal — ex: Polenghi">
-              <input class="inp" id="fB1" placeholder="2ª opção — ex: Scala">
-              <input class="inp" id="fB2" placeholder="3ª opção — ex: Tirolez">
+              <input class="inp d-input" id="fB0" placeholder="★ Principal — ex: Polenghi">
+              <input class="inp d-input" id="fB1" placeholder="2ª opção — ex: Scala">
+              <input class="inp d-input" id="fB2" placeholder="3ª opção — ex: Tirolez">
             </div>
           </div>
         </section>
@@ -586,7 +596,7 @@
         <section class="cad-card">
           <div class="cad-h">Custo</div>
           <div class="field"><label>Custo estimado</label>
-            <div class="cad-money"><span>R$</span><input class="inp" type="number" id="fCost" placeholder="0,00" step="0.01" oninput="_cadCustoInfo()"><span id="fCostUn">/ kg</span></div>
+            <div class="cad-money"><span>R$</span><input class="inp d-input" type="number" id="fCost" placeholder="0,00" step="0.01" oninput="_cadCustoInfo()"><span id="fCostUn">/ kg</span></div>
           </div>
           <div id="fCustoInfo"></div>
         </section>
@@ -595,8 +605,8 @@
           <div class="cad-h">Estoque</div>
           <div id="fEstoqueAtual"></div>
           <div class="f2">
-            <div class="field"><label>Estoque mínimo</label><input class="inp" type="number" id="fMin" placeholder="0" min="0" step="0.1" oninput="_cadEstoqueDica()"></div>
-            <div class="field"><label>Estoque ideal</label><input class="inp" type="number" id="fIdeal" placeholder="0" min="0" step="0.1" oninput="_cadEstoqueDica()"></div>
+            <div class="field"><label>Estoque mínimo</label><input class="inp d-input" type="number" id="fMin" placeholder="0" min="0" step="0.1" oninput="_cadEstoqueDica()"></div>
+            <div class="field"><label>Estoque ideal</label><input class="inp d-input" type="number" id="fIdeal" placeholder="0" min="0" step="0.1" oninput="_cadEstoqueDica()"></div>
           </div>
           <div id="fEstoqueDica" class="cad-dica" style="margin:-10px 0 16px"></div>
           <div id="fEstoqueBox"></div>
@@ -604,9 +614,9 @@
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delItemBtn" style="display:none;margin-right:auto" onclick="deleteItem()"> Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovItem')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveItem()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delItemBtn" style="display:none;margin-right:auto" onclick="deleteItem()"> Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovItem')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveItem()">Salvar</button>
     </div>
   </div>
 </div>
@@ -619,23 +629,23 @@
       <input type="hidden" id="ePreparoId">
       <input type="hidden" id="fpCost" value="0">
       <div class="f2">
-        <div class="field"><label>Nome do processado *</label><input class="inp" id="fpName" placeholder="ex: Frango Desfiado"></div>
+        <div class="field"><label>Nome do processado *</label><input class="inp d-input" id="fpName" placeholder="ex: Frango Desfiado"></div>
         <div class="field">
           <label>Categoria *</label>
-          <input class="inp" id="fpCat" placeholder="ex: Carnes e Frios" list="fpCatDL"><datalist id="fpCatDL"></datalist>
-          <span style="font-size:.63rem;color:var(--muted);margin-top:2px">Onde ele pesa no custo — a mesma dos insumos (ex.: Mussarela Triturada em Laticínios)</span>
+          <input class="inp d-input" id="fpCat" placeholder="ex: Carnes e Frios" list="fpCatDL"><datalist id="fpCatDL"></datalist>
+          <span style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Onde ele pesa no custo — a mesma dos insumos (ex.: Mussarela Triturada em Laticínios)</span>
         </div>
       </div>
       <div class="f2">
-        <div class="field"><label>Unidade</label><select class="inp" id="fpUnit"><option>kg</option><option>g</option><option>L</option><option>un</option></select></div>
-        <div class="field"><label>Kg por porção</label><input class="inp" type="number" id="fpPorcao" placeholder="ex: 0.090" step="0.001"></div>
+        <div class="field"><label>Unidade</label><select class="inp d-select" id="fpUnit"><option>kg</option><option>g</option><option>L</option><option>un</option></select></div>
+        <div class="field"><label>Kg por porção</label><input class="inp d-input" type="number" id="fpPorcao" placeholder="ex: 0.090" step="0.001"></div>
       </div>
       <div class="f3">
-        <div class="field"><label>Qtd. mínima</label><input class="inp" type="number" id="fpMin" placeholder="0" min="0" step="0.1"></div>
-        <div class="field"><label>Qtd. ideal</label><input class="inp" type="number" id="fpIdeal" placeholder="0" min="0" step="0.1"></div>
-        <div class="field"><label>Código interno <span style="font-weight:400;text-transform:none;letter-spacing:0">(opcional)</span></label><input class="inp" id="fpCode" placeholder="ex: 157638"></div>
+        <div class="field"><label>Qtd. mínima</label><input class="inp d-input" type="number" id="fpMin" placeholder="0" min="0" step="0.1"></div>
+        <div class="field"><label>Qtd. ideal</label><input class="inp d-input" type="number" id="fpIdeal" placeholder="0" min="0" step="0.1"></div>
+        <div class="field"><label>Código interno <span style="font-weight:400;text-transform:none;letter-spacing:0">(opcional)</span></label><input class="inp d-input" id="fpCode" placeholder="ex: 157638"></div>
       </div>
-      <div class="field"><label>Observações / instruções de preparo</label><textarea class="inp" id="fpObs" rows="2" placeholder="ex: Cozinhar em baixa temperatura por 4h..."></textarea></div>
+      <div class="field"><label>Observações / instruções de preparo</label><textarea class="inp d-textarea" id="fpObs" rows="2" placeholder="ex: Cozinhar em baixa temperatura por 4h..."></textarea></div>
 
       <hr class="sdiv"><div class="slbl">Estoque</div>
       <div id="fpEstoqueBox"></div>
@@ -645,35 +655,35 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap">
         <div>
           <div class="slbl" style="margin:0">Ficha Técnica de Custo</div>
-          <div style="font-size:.65rem;color:var(--muted);margin-top:2px">Ingredientes puxados do estoque · custo/kg calculado automaticamente</div>
+          <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Ingredientes puxados do estoque · custo/kg calculado automaticamente</div>
         </div>
-        <button class="btn btn-outline btn-xs" onclick="_ftAddRow()">
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_ftAddRow()">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Adicionar insumo
         </button>
       </div>
 
-      <div id="ftTable" style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden;margin-bottom:12px"></div>
+      <div id="ftTable" style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;margin-bottom:12px"></div>
 
       <div class="f2">
         <div class="field">
           <label>Rendimento final da receita (kg)</label>
-          <input class="inp" type="number" id="ftRendimento" placeholder="ex: 3.3" step="0.001" min="0" oninput="_ftRecalc()">
-          <span style="font-size:.63rem;color:var(--muted);margin-top:2px">Peso real após preparo — usado para calcular R$/kg</span>
+          <input class="inp d-input" type="number" id="ftRendimento" placeholder="ex: 3.3" step="0.001" min="0" oninput="_ftRecalc()">
+          <span style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Peso real após preparo — usado para calcular R$/kg</span>
         </div>
         <div class="field">
           <label>Custo calculado pela ficha</label>
-          <div id="ftCustoDisplay" style="padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--r8);font-size:1rem;font-weight:800;color:var(--muted);background:var(--surface2);letter-spacing:-.3px">
+          <div id="ftCustoDisplay" style="padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius-field);font-size:var(--text-lg);font-weight:800;color:var(--muted);background:var(--surface2);letter-spacing:-.3px">
             R$ 0,00/kg
           </div>
-          <span id="ftCustoSub" style="font-size:.63rem;color:var(--muted);margin-top:2px">Preencha os ingredientes e o rendimento</span>
+          <span id="ftCustoSub" style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Preencha os ingredientes e o rendimento</span>
         </div>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delPreparoBtn" style="display:none;margin-right:auto" onclick="deletePreparo()">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovPreparo')">Cancelar</button>
-      <button class="btn btn-primary" onclick="savePreparo()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delPreparoBtn" style="display:none;margin-right:auto" onclick="deletePreparo()">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovPreparo')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="savePreparo()">Salvar</button>
     </div>
   </div>
 </div>
@@ -692,26 +702,26 @@
         <label>Origem do desperdício *</label>
         <div style="display:flex;gap:7px;margin-top:2px">
           <button type="button" id="orig-btn-insumo" onclick="setDespOrigem('insumo')"
-            style="flex:1;padding:8px;border-radius:var(--r8);border:1.5px solid var(--purple);background:var(--purple);color:#fff;font-size:.76rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
+            style="flex:1;padding:8px;border-radius:var(--radius-field);border:1px solid var(--purple);background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-xs);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
             Insumo
           </button>
           <button type="button" id="orig-btn-preparado" onclick="setDespOrigem('preparado')"
-            style="flex:1;padding:8px;border-radius:var(--r8);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:.76rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
+            style="flex:1;padding:8px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-xs);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
             Processado
           </button>
           <button type="button" id="orig-btn-produto" onclick="setDespOrigem('produto')"
-            style="flex:1;padding:8px;border-radius:var(--r8);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:.76rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
+            style="flex:1;padding:8px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-xs);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
             Produto
           </button>
         </div>
         <input type="hidden" id="fdOrigem" value="insumo">
-        <div id="origemNote" style="font-size:.68rem;color:var(--muted);margin-top:4px">Insumos de compras — quantidade debitada do estoque</div>
+        <div id="origemNote" style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px">Insumos de compras — quantidade debitada do estoque</div>
       </div>
 
       <!-- Item -->
       <div class="field">
         <label id="fdQtyLabel">Item *</label>
-        <select class="inp" id="fdItemId" onchange="onDespItemChange()">
+        <select class="inp d-select" id="fdItemId" onchange="onDespItemChange()">
           <option value="">Selecionar...</option>
         </select>
       </div>
@@ -721,11 +731,11 @@
         <div class="f2">
           <div class="field">
             <label id="fdSabor1Label">Sabor *</label>
-            <select class="inp" id="fdSabor1" onchange="_calcPizzaCusto()"><option value="">Selecionar...</option></select>
+            <select class="inp d-select" id="fdSabor1" onchange="_calcPizzaCusto()"><option value="">Selecionar...</option></select>
           </div>
           <div class="field" id="fdSabor2Row">
             <label>2º Sabor (1/2) *</label>
-            <select class="inp" id="fdSabor2" onchange="_calcPizzaCusto()"><option value="">Selecionar...</option></select>
+            <select class="inp d-select" id="fdSabor2" onchange="_calcPizzaCusto()"><option value="">Selecionar...</option></select>
           </div>
         </div>
         <div id="fdCustoPreview" style="margin-top:4px"></div>
@@ -735,11 +745,11 @@
       <div class="f2">
         <div class="field">
           <label>Quantidade perdida *</label>
-          <input class="inp" type="number" id="fdQty" placeholder="0" min="0.001" step="0.001">
+          <input class="inp d-input" type="number" id="fdQty" placeholder="0" min="0.001" step="0.001">
         </div>
         <div class="field">
           <label>Tipo de ocasião *</label>
-          <select class="inp" id="fdTipo"></select>
+          <select class="inp d-select" id="fdTipo"></select>
         </div>
       </div>
 
@@ -747,25 +757,25 @@
       <div class="f2">
         <div class="field">
           <label>Data</label>
-          <input class="inp" type="date" id="fdDate">
+          <input class="inp d-input" type="date" id="fdDate">
         </div>
         <div class="field">
           <label>Responsável *</label>
-          <input class="inp" id="fdResp" placeholder="Nome de quem registrou">
+          <input class="inp d-input" id="fdResp" placeholder="Nome de quem registrou">
         </div>
       </div>
 
       <!-- Observação -->
       <div class="field">
         <label>O que aconteceu</label>
-        <textarea class="inp" id="fdObs" rows="2" placeholder="Descreva brevemente o que aconteceu..."></textarea>
+        <textarea class="inp d-textarea" id="fdObs" rows="2" placeholder="Descreva brevemente o que aconteceu..."></textarea>
       </div>
 
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delDespBtn" style="display:none;margin-right:auto" onclick="deleteDesperdicios(_editDespId)">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovDesp')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveDesp()">Registrar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delDespBtn" style="display:none;margin-right:auto" onclick="deleteDesperdicios(_editDespId)">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovDesp')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveDesp()">Registrar</button>
     </div>
   </div>
 </div>
@@ -778,25 +788,25 @@
     <div class="mb">
       <input type="hidden" id="eSupId">
       <div class="f2">
-        <div class="field"><label>Nome da empresa *</label><input class="inp" id="sfName" placeholder="ex: Up Distribuidora"></div>
+        <div class="field"><label>Nome da empresa *</label><input class="inp d-input" id="sfName" placeholder="ex: Up Distribuidora"></div>
         <div class="field">
           <label>Categoria do fornecedor</label>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;padding:7px 8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8)">
-            <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfCat_alimentos" style="accent-color:var(--purple)"> Alimentos</label>
-            <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfCat_suprimentos" style="accent-color:var(--purple)"> Suprimentos</label>
-            <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfCat_bebidas" style="accent-color:var(--purple)"> Bebidas</label>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;padding:7px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field)">
+            <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfCat_alimentos" style="accent-color:var(--purple)"> Alimentos</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfCat_suprimentos" style="accent-color:var(--purple)"> Suprimentos</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfCat_bebidas" style="accent-color:var(--purple)"> Bebidas</label>
           </div>
         </div>
       </div>
       <div class="f2">
-        <div class="field"><label>Vendedor / Contato</label><input class="inp" id="sfSeller" placeholder="ex: João Miguel"></div>
-        <div class="field"><label>WhatsApp</label><input class="inp" id="sfPhone" placeholder="ex: 82999999999"></div>
+        <div class="field"><label>Vendedor / Contato</label><input class="inp d-input" id="sfSeller" placeholder="ex: João Miguel"></div>
+        <div class="field"><label>WhatsApp</label><input class="inp d-input" id="sfPhone" placeholder="ex: 82999999999"></div>
       </div>
       <div class="f2">
-        <div class="field"><label>E-mail</label><input class="inp" id="sfEmail" type="email" placeholder="ex: joao@empresa.com"></div>
+        <div class="field"><label>E-mail</label><input class="inp d-input" id="sfEmail" type="email" placeholder="ex: joao@empresa.com"></div>
         <div class="field">
           <label>Modalidade de compra</label>
-          <select class="inp" id="sfFormaEntrega">
+          <select class="inp d-select" id="sfFormaEntrega">
             <option value="entrega">Entrega (pedido remoto)</option>
             <option value="presencial">Somente presencial</option>
             <option value="ambos">Entrega ou presencial</option>
@@ -808,8 +818,8 @@
         <div class="field">
           <label>Pedido mínimo</label>
           <div style="display:flex;gap:6px">
-            <input class="inp" id="sfPedidoMin" type="number" placeholder="Ex: 150" min="0" step="0.01" style="flex:1">
-            <select class="inp" id="sfPedidoMinTipo" style="width:80px">
+            <input class="inp d-input" id="sfPedidoMin" type="number" placeholder="Ex: 150" min="0" step="0.01" style="flex:1">
+            <select class="inp d-select" id="sfPedidoMinTipo" style="width:80px">
               <option value="">—</option>
               <option value="valor">R$</option>
               <option value="peso">kg/un</option>
@@ -818,56 +828,56 @@
         </div>
         <div class="field">
           <label>Prazo de entrega (dias)</label>
-          <input class="inp" id="sfPrazoEntrega" type="number" placeholder="Ex: 2" min="0">
+          <input class="inp d-input" id="sfPrazoEntrega" type="number" placeholder="Ex: 2" min="0">
         </div>
       </div>
       <div class="f2">
         <div class="field">
           <label>Antecedência mínima (dias)</label>
-          <input class="inp" id="sfAntecedencia" type="number" placeholder="Ex: 20" min="0">
+          <input class="inp d-input" id="sfAntecedencia" type="number" placeholder="Ex: 20" min="0">
         </div>
         <div class="field">
           <label>Horário limite do pedido</label>
-          <input class="inp" id="sfHorarioLimite" type="time">
+          <input class="inp d-input" id="sfHorarioLimite" type="time">
         </div>
       </div>
       <div class="field">
         <label>Dias que aceita pedido</label>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;padding:7px 8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8)">
-          <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfDia_seg" style="accent-color:var(--purple)"> Seg</label>
-          <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfDia_ter" style="accent-color:var(--purple)"> Ter</label>
-          <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfDia_qua" style="accent-color:var(--purple)"> Qua</label>
-          <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfDia_qui" style="accent-color:var(--purple)"> Qui</label>
-          <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfDia_sex" style="accent-color:var(--purple)"> Sex</label>
-          <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:var(--r6);cursor:pointer"><input type="checkbox" id="sfDia_sab" style="accent-color:var(--purple)"> Sáb</label>
-          <span style="font-size:.67rem;color:var(--muted);align-self:center;padding-left:4px">vazio = qualquer dia</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;padding:7px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field)">
+          <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfDia_seg" style="accent-color:var(--purple)"> Seg</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfDia_ter" style="accent-color:var(--purple)"> Ter</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfDia_qua" style="accent-color:var(--purple)"> Qua</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfDia_qui" style="accent-color:var(--purple)"> Qui</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfDia_sex" style="accent-color:var(--purple)"> Sex</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;padding:4px 9px;border-radius:var(--radius-sm);cursor:pointer"><input type="checkbox" id="sfDia_sab" style="accent-color:var(--purple)"> Sáb</label>
+          <span style="font-size:var(--text-2xs);color:var(--muted);align-self:center;padding-left:4px">vazio = qualquer dia</span>
         </div>
       </div>
       <div class="field">
         <label>Aviso interno</label>
-        <input class="inp" id="sfAviso" placeholder="Ex: Pedir embalagens no início do mês. Gráfica precisa 20 dias.">
+        <input class="inp d-input" id="sfAviso" placeholder="Ex: Pedir embalagens no início do mês. Gráfica precisa 20 dias.">
       </div>
       <hr class="sdiv"><div class="slbl">Condições Comerciais</div>
       <div class="field">
         <label>Formas de pagamento aceitas</label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8)">
-          <label style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:var(--r6);cursor:pointer;background:var(--surface);border:1.5px solid var(--border)"><input type="checkbox" id="sfPgto_pix" style="accent-color:var(--purple)"> PIX</label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:var(--r6);cursor:pointer;background:var(--surface);border:1.5px solid var(--border)"><input type="checkbox" id="sfPgto_especie" style="accent-color:var(--purple)"> Espécie</label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:var(--r6);cursor:pointer;background:var(--surface);border:1.5px solid var(--border)"><input type="checkbox" id="sfPgto_boleto" style="accent-color:var(--purple)"> Boleto</label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:var(--r6);cursor:pointer;background:var(--surface);border:1.5px solid var(--border)"><input type="checkbox" id="sfPgto_cartao" style="accent-color:var(--purple)"> Cartão</label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:var(--r6);cursor:pointer;background:var(--surface);border:1.5px solid var(--border)"><input type="checkbox" id="sfPgto_cheque" style="accent-color:var(--purple)"> Cheque</label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:var(--r6);cursor:pointer;background:var(--surface);border:1.5px solid var(--border)"><input type="checkbox" id="sfPgto_crediario" style="accent-color:var(--purple)"> Crediário</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field)">
+          <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);font-weight:600;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);border:1px solid var(--border)"><input type="checkbox" id="sfPgto_pix" style="accent-color:var(--purple)"> PIX</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);font-weight:600;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);border:1px solid var(--border)"><input type="checkbox" id="sfPgto_especie" style="accent-color:var(--purple)"> Espécie</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);font-weight:600;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);border:1px solid var(--border)"><input type="checkbox" id="sfPgto_boleto" style="accent-color:var(--purple)"> Boleto</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);font-weight:600;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);border:1px solid var(--border)"><input type="checkbox" id="sfPgto_cartao" style="accent-color:var(--purple)"> Cartão</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);font-weight:600;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);border:1px solid var(--border)"><input type="checkbox" id="sfPgto_cheque" style="accent-color:var(--purple)"> Cheque</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);font-weight:600;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);border:1px solid var(--border)"><input type="checkbox" id="sfPgto_crediario" style="accent-color:var(--purple)"> Crediário</label>
         </div>
       </div>
       <div class="f2">
         <div class="field">
           <label>Prazo de pagamento (dias após entrega)</label>
-          <input class="inp" id="sfPrazoPagamento" type="number" min="0" max="120" placeholder="Ex: 30 (0 = à vista)">
-          <span style="font-size:.68rem;color:var(--muted);margin-top:3px">0 ou vazio = pagamento à vista na entrega</span>
+          <input class="inp d-input" id="sfPrazoPagamento" type="number" min="0" max="120" placeholder="Ex: 30 (0 = à vista)">
+          <span style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px">0 ou vazio = pagamento à vista na entrega</span>
         </div>
         <div class="field">
           <label>Taxa de entrega</label>
-          <select class="inp" id="sfTaxaEntregaTipo" onchange="toggleTaxaEntrega()">
+          <select class="inp d-select" id="sfTaxaEntregaTipo" onchange="toggleTaxaEntrega()">
             <option value="gratis">Sem taxa / Frete grátis</option>
             <option value="fixo">Taxa fixa (R$)</option>
             <option value="variavel">Variável / A combinar</option>
@@ -876,15 +886,15 @@
       </div>
       <div id="sfTaxaEntregaFixo" style="display:none" class="field">
         <label>Valor fixo da taxa de entrega (R$)</label>
-        <input class="inp" id="sfTaxaEntregaValor" type="number" min="0" step="0.01" placeholder="Ex: 15.00">
+        <input class="inp d-input" id="sfTaxaEntregaValor" type="number" min="0" step="0.01" placeholder="Ex: 15.00">
       </div>
       <div id="sfTaxaEntregaVar" style="display:none" class="field">
         <label>Observação sobre a taxa variável</label>
-        <input class="inp" id="sfTaxaEntregaObs" placeholder="Ex: Taxa conforme região de entrega, mín. R$ 10">
+        <input class="inp d-input" id="sfTaxaEntregaObs" placeholder="Ex: Taxa conforme região de entrega, mín. R$ 10">
       </div>
       <div class="field">
         <label>Status de confiança</label>
-        <select class="inp" id="sfConfianca">
+        <select class="inp d-select" id="sfConfianca">
           <option value="backup">Backup (segunda opção)</option>
           <option value="prioritario">Prioritário</option>
           <option value="bloqueado">Bloqueado</option>
@@ -893,13 +903,13 @@
       <div id="supNotasSection" style="display:none">
         <hr class="sdiv"><div class="slbl">Histórico de avaliações</div>
         <div id="supNotasList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r10);padding:14px">
-          <div style="font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Adicionar avaliação</div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:14px">
+          <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px;">Adicionar avaliação</div>
           <div class="f2">
-            <div class="field" style="margin-bottom:10px"><label>Data</label><input type="date" class="inp" id="sfNotaData"></div>
+            <div class="field" style="margin-bottom:10px"><label>Data</label><input type="date" class="inp d-input" id="sfNotaData"></div>
             <div class="field" style="margin-bottom:10px">
               <label>Nota (1–5)</label>
-              <select class="inp" id="sfNotaEstrelas">
+              <select class="inp d-select" id="sfNotaEstrelas">
                 <option value="5">★★★★★ Excelente</option>
                 <option value="4">★★★★☆ Bom</option>
                 <option value="3">★★★☆☆ Regular</option>
@@ -908,28 +918,28 @@
               </select>
             </div>
           </div>
-          <div class="field" style="margin-bottom:10px"><label>Ocorrência</label><input class="inp" id="sfNotaServico" placeholder="Ex: Entrega errada, faltou calabresa"></div>
-          <div class="field" style="margin-bottom:10px"><label>Comentário</label><input class="inp" id="sfNotaComentario" placeholder="Ex: Fornecedor não avisou a falta antes da entrega"></div>
-          <button class="btn btn-outline btn-sm" onclick="addNotaSupplier()" style="width:100%">Salvar avaliação</button>
+          <div class="field" style="margin-bottom:10px"><label>Ocorrência</label><input class="inp d-input" id="sfNotaServico" placeholder="Ex: Entrega errada, faltou calabresa"></div>
+          <div class="field" style="margin-bottom:10px"><label>Comentário</label><input class="inp d-input" id="sfNotaComentario" placeholder="Ex: Fornecedor não avisou a falta antes da entrega"></div>
+          <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="addNotaSupplier()" style="width:100%">Salvar avaliação</button>
         </div>
       </div>
       <div class="field">
         <label>Categorias que fornece</label>
-        <div id="sfCatsWrap" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1.5px solid var(--border);border-radius:var(--r8);background:var(--surface2);min-height:42px;cursor:pointer" onclick="toggleCatsDropdown()"></div>
-        <div id="sfCatsDropdown" style="display:none;border:1.5px solid var(--purple-light);border-radius:var(--r8);background:var(--surface);box-shadow:0 8px 24px rgba(107,33,212,.12);padding:8px;margin-top:4px;z-index:10">
+        <div id="sfCatsWrap" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface2);min-height:42px;cursor:pointer" onclick="toggleCatsDropdown()"></div>
+        <div id="sfCatsDropdown" style="display:none;border:1px solid var(--purple-light);border-radius:var(--radius-field);background:var(--surface);box-shadow:var(--shadow-popover);padding:8px;margin-top:4px;z-index:10">
           <div style="display:flex;flex-wrap:wrap;gap:6px" id="sfCatsOptions"></div>
         </div>
         <input type="hidden" id="sfCats">
       </div>
       <hr class="sdiv"><div class="slbl">Insumos que este fornecedor trabalha</div>
-      <div style="font-size:.7rem;color:var(--muted);margin-bottom:8px">Somente estes insumos serão enviados na cotação pelo WhatsApp</div>
-      <input class="inp" id="sfItemSearch" placeholder="Buscar insumo..." style="margin-bottom:8px" oninput="filterSupItems()">
+      <div style="font-size:var(--text-2xs);color:var(--muted);margin-bottom:8px">Somente estes insumos serão enviados na cotação pelo WhatsApp</div>
+      <input class="inp d-input" id="sfItemSearch" placeholder="Buscar insumo..." style="margin-bottom:8px" oninput="filterSupItems()">
       <div id="sfItems" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:2px"></div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delSupBtn" style="display:none;margin-right:auto" onclick="deleteSup()"> Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovSup')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveSup()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delSupBtn" style="display:none;margin-right:auto" onclick="deleteSup()"> Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovSup')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveSup()">Salvar</button>
     </div>
   </div>
 </div>
@@ -941,10 +951,10 @@
     <div class="mb">
       <input type="hidden" id="ePrestId">
       <div class="f2">
-        <div class="field"><label>Nome da empresa *</label><input class="inp" id="pfNome" placeholder="Ex: Frio Sul Refrigeração"></div>
+        <div class="field"><label>Nome da empresa *</label><input class="inp d-input" id="pfNome" placeholder="Ex: Frio Sul Refrigeração"></div>
         <div class="field">
           <label>Categoria de serviço *</label>
-          <select class="inp" id="pfCategoria">
+          <select class="inp d-select" id="pfCategoria">
             <option value="">Selecione...</option>
             <option value="refrigeracao">Refrigeração</option>
             <option value="fornos_gas">Fornos e Gás</option>
@@ -959,33 +969,33 @@
           </select>
         </div>
       </div>
-      <div class="field"><label>Serviço principal</label><input class="inp" id="pfServico" placeholder="Ex: Manutenção de fornos industriais a gás"></div>
+      <div class="field"><label>Serviço principal</label><input class="inp d-input" id="pfServico" placeholder="Ex: Manutenção de fornos industriais a gás"></div>
       <div class="f2">
-        <div class="field"><label>WhatsApp / Telefone</label><input class="inp" id="pfPhone" placeholder="Ex: 82999999999"></div>
-        <div class="field"><label>Contato / Técnico</label><input class="inp" id="pfContato" placeholder="Ex: João Silva"></div>
+        <div class="field"><label>WhatsApp / Telefone</label><input class="inp d-input" id="pfPhone" placeholder="Ex: 82999999999"></div>
+        <div class="field"><label>Contato / Técnico</label><input class="inp d-input" id="pfContato" placeholder="Ex: João Silva"></div>
       </div>
       <div class="f2">
-        <div class="field"><label>E-mail</label><input class="inp" id="pfEmail" type="email" placeholder="Ex: contato@empresa.com"></div>
+        <div class="field"><label>E-mail</label><input class="inp d-input" id="pfEmail" type="email" placeholder="Ex: contato@empresa.com"></div>
         <div class="field">
           <label>Status de confiança</label>
-          <select class="inp" id="pfConfianca">
+          <select class="inp d-select" id="pfConfianca">
             <option value="backup">Backup (segunda opção)</option>
             <option value="prioritario">Prioritário</option>
             <option value="bloqueado">Bloqueado</option>
           </select>
         </div>
       </div>
-      <div class="field"><label>Aviso interno</label><input class="inp" id="pfAviso" placeholder="Ex: Ligar sempre para o João, não para o escritório"></div>
+      <div class="field"><label>Aviso interno</label><input class="inp d-input" id="pfAviso" placeholder="Ex: Ligar sempre para o João, não para o escritório"></div>
       <div id="prestNotasSection" style="display:none">
         <hr class="sdiv"><div class="slbl">Histórico de notas</div>
         <div id="prestNotasList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r10);padding:14px">
-          <div style="font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Adicionar avaliação</div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:14px">
+          <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px;">Adicionar avaliação</div>
           <div class="f2">
-            <div class="field" style="margin-bottom:10px"><label>Data do serviço</label><input type="date" class="inp" id="pfNotaData"></div>
+            <div class="field" style="margin-bottom:10px"><label>Data do serviço</label><input type="date" class="inp d-input" id="pfNotaData"></div>
             <div class="field" style="margin-bottom:10px">
               <label>Nota (1–5)</label>
-              <select class="inp" id="pfNotaEstrelas">
+              <select class="inp d-select" id="pfNotaEstrelas">
                 <option value="5">★★★★★ Excelente</option>
                 <option value="4">★★★★☆ Bom</option>
                 <option value="3">★★★☆☆ Regular</option>
@@ -994,16 +1004,16 @@
               </select>
             </div>
           </div>
-          <div class="field" style="margin-bottom:10px"><label>Serviço realizado</label><input class="inp" id="pfNotaServico" placeholder="Ex: Manutenção preventiva Forno 1"></div>
-          <div class="field" style="margin-bottom:10px"><label>Comentário</label><input class="inp" id="pfNotaComentario" placeholder="Ex: Chegou no horário, resolveu rápido"></div>
-          <button class="btn btn-outline btn-sm" onclick="addNotaPrestador()" style="width:100%">Salvar avaliação</button>
+          <div class="field" style="margin-bottom:10px"><label>Serviço realizado</label><input class="inp d-input" id="pfNotaServico" placeholder="Ex: Manutenção preventiva Forno 1"></div>
+          <div class="field" style="margin-bottom:10px"><label>Comentário</label><input class="inp d-input" id="pfNotaComentario" placeholder="Ex: Chegou no horário, resolveu rápido"></div>
+          <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="addNotaPrestador()" style="width:100%">Salvar avaliação</button>
         </div>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delPrestBtn" style="display:none;margin-right:auto" onclick="deletePrestador()">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovPrest')">Cancelar</button>
-      <button class="btn btn-primary" onclick="savePrestador()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delPrestBtn" style="display:none;margin-right:auto" onclick="deletePrestador()">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovPrest')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="savePrestador()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1015,10 +1025,10 @@
     <div class="mb">
       <input type="hidden" id="eTerceirId">
       <div class="f2">
-        <div class="field"><label>Nome *</label><input class="inp" id="tfNome" placeholder="Ex: Carlos Motoboy"></div>
+        <div class="field"><label>Nome *</label><input class="inp d-input" id="tfNome" placeholder="Ex: Carlos Motoboy"></div>
         <div class="field">
           <label>Função *</label>
-          <select class="inp" id="tfFuncao">
+          <select class="inp d-select" id="tfFuncao">
             <option value="">Selecione...</option>
             <option value="motoboy">Motoboy / Entregador</option>
             <option value="pizzaiolo">Pizzaiolo</option>
@@ -1032,30 +1042,30 @@
         </div>
       </div>
       <div class="f2">
-        <div class="field"><label>Telefone / WhatsApp</label><input class="inp" id="tfPhone" placeholder="(00) 90000-0000" type="tel"></div>
-        <div class="field"><label>CPF</label><input class="inp" id="tfCpf" placeholder="000.000.000-00"></div>
+        <div class="field"><label>Telefone / WhatsApp</label><input class="inp d-input" id="tfPhone" placeholder="(00) 90000-0000" type="tel"></div>
+        <div class="field"><label>CPF</label><input class="inp d-input" id="tfCpf" placeholder="000.000.000-00"></div>
       </div>
       <div class="f2">
-        <div class="field"><label>Valor por hora (R$)</label><input class="inp" id="tfValorHora" type="number" min="0" step="0.01" placeholder="0,00" style="font-family:monospace"></div>
+        <div class="field"><label>Valor por hora (R$)</label><input class="inp d-input" id="tfValorHora" type="number" min="0" step="0.01" placeholder="0,00" style="font-variant-numeric:tabular-nums;"></div>
         <div class="field">
           <label>Status</label>
-          <select class="inp" id="tfStatus">
+          <select class="inp d-select" id="tfStatus">
             <option value="ativo">Ativo</option>
             <option value="inativo">Inativo</option>
           </select>
         </div>
       </div>
-      <div class="field"><label>Observações</label><input class="inp" id="tfObs" placeholder="Ex: Disponível fins de semana, tem moto própria"></div>
+      <div class="field"><label>Observações</label><input class="inp d-input" id="tfObs" placeholder="Ex: Disponível fins de semana, tem moto própria"></div>
       <div id="terceirNotasSection" style="display:none">
         <hr class="sdiv"><div class="slbl">Histórico de avaliações</div>
         <div id="terceirNotasList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r10);padding:14px">
-          <div style="font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Adicionar avaliação</div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:14px">
+          <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px;">Adicionar avaliação</div>
           <div class="f2">
-            <div class="field" style="margin-bottom:10px"><label>Data</label><input type="date" class="inp" id="tfNotaData"></div>
+            <div class="field" style="margin-bottom:10px"><label>Data</label><input type="date" class="inp d-input" id="tfNotaData"></div>
             <div class="field" style="margin-bottom:10px">
               <label>Nota (1–5)</label>
-              <select class="inp" id="tfNotaEstrelas">
+              <select class="inp d-select" id="tfNotaEstrelas">
                 <option value="5">★★★★★ Excelente</option>
                 <option value="4">★★★★☆ Bom</option>
                 <option value="3">★★★☆☆ Regular</option>
@@ -1064,16 +1074,16 @@
               </select>
             </div>
           </div>
-          <div class="field" style="margin-bottom:10px"><label>Ocorrência</label><input class="inp" id="tfNotaOcorrencia" placeholder="Ex: Atraso na entrega, serviço bem feito"></div>
-          <div class="field" style="margin-bottom:10px"><label>Comentário</label><input class="inp" id="tfNotaComentario" placeholder="Detalhes do serviço prestado"></div>
-          <button class="btn btn-outline btn-sm" onclick="addNotaTerceirizado()" style="width:100%">Salvar avaliação</button>
+          <div class="field" style="margin-bottom:10px"><label>Ocorrência</label><input class="inp d-input" id="tfNotaOcorrencia" placeholder="Ex: Atraso na entrega, serviço bem feito"></div>
+          <div class="field" style="margin-bottom:10px"><label>Comentário</label><input class="inp d-input" id="tfNotaComentario" placeholder="Detalhes do serviço prestado"></div>
+          <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="addNotaTerceirizado()" style="width:100%">Salvar avaliação</button>
         </div>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delTerceirBtn" style="display:none;margin-right:auto" onclick="deleteTerceirizado()">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovTerceir')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveTerceirizado()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delTerceirBtn" style="display:none;margin-right:auto" onclick="deleteTerceirizado()">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovTerceir')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveTerceirizado()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1085,10 +1095,10 @@
     <div class="mb">
       <input type="hidden" id="eFuncId">
       <div class="f2">
-        <div class="field"><label>Nome completo *</label><input class="inp" id="ffNome" placeholder="Ex: João da Silva"></div>
+        <div class="field"><label>Nome completo *</label><input class="inp d-input" id="ffNome" placeholder="Ex: João da Silva"></div>
         <div class="field">
           <label>Cargo *</label>
-          <select class="inp" id="ffCargo">
+          <select class="inp d-select" id="ffCargo">
             <option value="">Selecione...</option>
             <option value="gerente">Gerente</option>
             <option value="supervisor">Supervisor</option>
@@ -1102,17 +1112,17 @@
         </div>
       </div>
       <div class="f2">
-        <div class="field"><label>CPF</label><input class="inp" id="ffCpf" placeholder="000.000.000-00"></div>
-        <div class="field"><label>Telefone / WhatsApp</label><input class="inp" id="ffPhone" type="tel" placeholder="(00) 90000-0000"></div>
+        <div class="field"><label>CPF</label><input class="inp d-input" id="ffCpf" placeholder="000.000.000-00"></div>
+        <div class="field"><label>Telefone / WhatsApp</label><input class="inp d-input" id="ffPhone" type="tel" placeholder="(00) 90000-0000"></div>
       </div>
       <div class="f2">
-        <div class="field"><label>Data de admissão</label><input type="date" class="inp" id="ffAdmissao"></div>
-        <div class="field"><label>Salário (R$)</label><input class="inp" id="ffSalario" type="number" min="0" step="0.01" placeholder="0,00" style="font-family:monospace"></div>
+        <div class="field"><label>Data de admissão</label><input type="date" class="inp d-input" id="ffAdmissao"></div>
+        <div class="field"><label>Salário (R$)</label><input class="inp d-input" id="ffSalario" type="number" min="0" step="0.01" placeholder="0,00" style="font-variant-numeric:tabular-nums;"></div>
       </div>
       <div class="f2">
         <div class="field">
           <label>Turno padrão</label>
-          <select class="inp" id="ffTurno">
+          <select class="inp d-select" id="ffTurno">
             <option value="">Não definido</option>
             <option value="abertura">Abertura</option>
             <option value="producao">Produção</option>
@@ -1122,7 +1132,7 @@
         </div>
         <div class="field">
           <label>Status</label>
-          <select class="inp" id="ffStatus">
+          <select class="inp d-select" id="ffStatus">
             <option value="ativo">Ativo</option>
             <option value="ferias">Férias</option>
             <option value="afastado">Afastado</option>
@@ -1130,13 +1140,13 @@
           </select>
         </div>
       </div>
-      <div class="field"><label>Email</label><input type="email" class="inp" id="ffEmail" placeholder="funcionario@email.com"></div>
-      <div class="field"><label>Observações</label><input class="inp" id="ffObs" placeholder="Informações adicionais, alergias, contato de emergência..."></div>
+      <div class="field"><label>Email</label><input type="email" class="inp d-input" id="ffEmail" placeholder="funcionario@email.com"></div>
+      <div class="field"><label>Observações</label><input class="inp d-input" id="ffObs" placeholder="Informações adicionais, alergias, contato de emergência..."></div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delFuncBtn" style="display:none;margin-right:auto" onclick="deleteFuncionario()">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovFuncionario')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveFuncionario()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delFuncBtn" style="display:none;margin-right:auto" onclick="deleteFuncionario()">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovFuncionario')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveFuncionario()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1146,7 +1156,7 @@
   <div class="mbox" style="max-width:420px">
     <div class="mh"><div class="mt">Novo Fornecedor</div><button class="mc" onclick="closeModal('ovTipoForn')"></button></div>
     <div class="mb">
-      <div style="font-size:.82rem;color:var(--muted);margin-bottom:20px">Qual tipo de fornecedor deseja cadastrar?</div>
+      <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:20px">Qual tipo de fornecedor deseja cadastrar?</div>
       <div style="display:flex;gap:14px">
         <button onclick="closeModal('ovTipoForn');openSupModal()" class="tipo-forn-opt">
           <div style="font-size:var(--text-md);font-weight:700;margin-bottom:4px">Insumos</div>
@@ -1176,23 +1186,23 @@
     <div class="mh"><div class="mt" id="userModalTitle">Novo Usuário</div><button class="mc" onclick="closeModal('ovUser')"></button></div>
     <div class="mb">
       <input type="hidden" id="eUserId">
-      <div class="field"><label>Nome completo *</label><input class="inp" id="fuName" placeholder="ex: Ana Silva"></div>
+      <div class="field"><label>Nome completo *</label><input class="inp d-input" id="fuName" placeholder="ex: Ana Silva"></div>
       <div class="f2">
-        <div class="field"><label>E-mail *</label><input class="inp" id="fuEmail" type="email" placeholder="ana@vaiterpizza.com"></div>
+        <div class="field"><label>E-mail *</label><input class="inp d-input" id="fuEmail" type="email" placeholder="ana@vaiterpizza.com"></div>
         <div class="field"><label>Perfil</label>
-          <select class="inp" id="fuRole" onchange="renderPermPreview()">
+          <select class="inp d-select" id="fuRole" onchange="renderPermPreview()">
             <option value="gerente"> Gerente</option><option value="supervisor"> Supervisor</option><option value="comprador"> Comprador</option>
           </select>
         </div>
       </div>
-      <div class="field"><label>Senha inicial</label><input class="inp" id="fuPass" type="password" placeholder="mínimo 6 caracteres"></div>
+      <div class="field"><label>Senha inicial</label><input class="inp d-input" id="fuPass" type="password" placeholder="mínimo 6 caracteres"></div>
       <hr class="sdiv"><div class="slbl">Permissões</div>
       <div id="permPreview"></div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delUserBtn" style="display:none;margin-right:auto" onclick="deleteUser()"> Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovUser')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveUser()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delUserBtn" style="display:none;margin-right:auto" onclick="deleteUser()"> Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovUser')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveUser()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1203,24 +1213,24 @@
     <div class="mh"><div class="mt">Nova Ordem de Produção</div><button class="mc" onclick="closeModal('ovOrdem')"></button></div>
     <div class="mb">
       <div class="f2">
-        <div class="field"><label>Processado</label><select class="inp" id="opItem" onchange="_ppUpdateCusto()"><option value="">Selecionar...</option></select></div>
-        <div class="field"><label>Quantidade</label><input class="inp" type="number" id="opQty" placeholder="0" min="0" step="0.1" oninput="_ppUpdateCusto()"></div>
+        <div class="field"><label>Processado</label><select class="inp d-select" id="opItem" onchange="_ppUpdateCusto()"><option value="">Selecionar...</option></select></div>
+        <div class="field"><label>Quantidade</label><input class="inp d-input" type="number" id="opQty" placeholder="0" min="0" step="0.1" oninput="_ppUpdateCusto()"></div>
       </div>
       <div class="f2">
-        <div class="field"><label>Data prevista</label><input class="inp" type="date" id="opDate"></div>
-        <div class="field"><label>Responsável</label><select class="inp" id="opResp"></select></div>
+        <div class="field"><label>Data prevista</label><input class="inp d-input" type="date" id="opDate"></div>
+        <div class="field"><label>Responsável</label><select class="inp d-select" id="opResp"></select></div>
       </div>
       <div class="f2">
-        <div class="field"><label>Conferente</label><select class="inp" id="opConf"></select></div>
-        <div class="field"><label>Turno</label><select class="inp" id="opTurno"><option>Manhã</option><option>Tarde</option><option>Noite</option></select></div>
+        <div class="field"><label>Conferente</label><select class="inp d-select" id="opConf"></select></div>
+        <div class="field"><label>Turno</label><select class="inp d-select" id="opTurno"><option>Manhã</option><option>Tarde</option><option>Noite</option></select></div>
       </div>
-      <div class="field"><label>Observações</label><textarea class="inp" id="opObs" rows="2"></textarea></div>
+      <div class="field"><label>Observações</label><textarea class="inp d-textarea" id="opObs" rows="2"></textarea></div>
       <!-- Custo calculado da ficha técnica -->
       <div id="opCustoInfo" style="display:none;margin-top:4px"></div>
     </div>
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('ovOrdem')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveOrdem()">Criar Ordem</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovOrdem')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveOrdem()">Criar Ordem</button>
     </div>
   </div>
 </div>
@@ -1231,16 +1241,16 @@
     <div class="mh"><div class="mt"> Exportar Ordens de Produção</div><button class="mc" onclick="closeModal('ovPDF')"></button></div>
     <div class="mb">
       <div class="f2">
-        <div class="field"><label>De</label><input class="inp" type="date" id="pdfDe"></div>
-        <div class="field"><label>Até</label><input class="inp" type="date" id="pdfAte"></div>
+        <div class="field"><label>De</label><input class="inp d-input" type="date" id="pdfDe"></div>
+        <div class="field"><label>Até</label><input class="inp d-input" type="date" id="pdfAte"></div>
       </div>
-      <div class="field"><label>Status</label><select class="inp" id="pdfStatus"><option value="">Todos</option><option value="pendente">Pendentes</option><option value="produzido">Produzidos</option></select></div>
+      <div class="field"><label>Status</label><select class="inp d-select" id="pdfStatus"><option value="">Todos</option><option value="pendente">Pendentes</option><option value="produzido">Produzidos</option></select></div>
       <div id="pdfOrdensList" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto"></div>
-      <div id="pdfEmpty" style="display:none;text-align:center;color:var(--muted);font-size:.8rem;padding:20px">Nenhuma ordem encontrada.</div>
+      <div id="pdfEmpty" style="display:none;text-align:center;color:var(--muted);font-size:var(--text-sm);padding:20px">Nenhuma ordem encontrada.</div>
     </div>
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('ovPDF')">Cancelar</button>
-      <button class="btn btn-primary" onclick="generatePDF()">
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovPDF')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="generatePDF()">
       Gerar PDF</button>
     </div>
   </div>
@@ -1254,22 +1264,22 @@
   <div class="mbox" style="max-width:420px">
     <div class="mh"><div class="mt" id="fsabModalTitle">Novo Sabor</div><button class="mc" onclick="closeModal('ovSabor')"></button></div>
     <div class="mb">
-      <div style="font-size:.72rem;color:var(--muted);background:var(--surface2);border-radius:var(--r8);padding:8px 12px;margin-bottom:12px" id="fsabTipo"></div>
-      <div class="field"><label>Nome do sabor *</label><input class="inp" id="fsabName" placeholder="ex: Frango Caipira"></div>
+      <div style="font-size:var(--text-xs);color:var(--muted);background:var(--surface2);border-radius:var(--radius-field);padding:8px 12px;margin-bottom:12px" id="fsabTipo"></div>
+      <div class="field"><label>Nome do sabor *</label><input class="inp d-input" id="fsabName" placeholder="ex: Frango Caipira"></div>
       <div class="field">
         <label>Acréscimo no preço (R$)</label>
-        <input class="inp" type="number" id="fsabAcr" placeholder="0.00" step="0.50" min="0">
-        <span style="font-size:.68rem;color:var(--muted);margin-top:3px">0 = incluso no preço base</span>
+        <input class="inp d-input" type="number" id="fsabAcr" placeholder="0.00" step="0.50" min="0">
+        <span style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px">0 = incluso no preço base</span>
       </div>
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px">
         <input type="checkbox" id="fsabActive" checked style="accent-color:var(--purple);width:16px;height:16px">
-        <span style="font-size:.8rem">Sabor ativo (aparece na lista)</span>
+        <span style="font-size:var(--text-sm)">Sabor ativo (aparece na lista)</span>
       </label>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delSaborBtn" style="display:none;margin-right:auto" onclick="deleteSabor()"> Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovSabor')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveSabor()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delSaborBtn" style="display:none;margin-right:auto" onclick="deleteSabor()"> Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovSabor')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveSabor()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1280,9 +1290,9 @@
     <div class="mh"><div class="mt" id="fprodModalTitle">Novo Produto</div><button class="mc" onclick="closeModal('ovProd')"></button></div>
     <div class="mb">
       <div class="f2">
-        <div class="field"><label>Nome do produto *</label><input class="inp" id="fprodName" placeholder="ex: Pizza Grande Salgada"></div>
+        <div class="field"><label>Nome do produto *</label><input class="inp d-input" id="fprodName" placeholder="ex: Pizza Grande Salgada"></div>
         <div class="field"><label>Categoria</label>
-          <select class="inp" id="fprodCat">
+          <select class="inp d-select" id="fprodCat">
             <option>Pizza Pequena</option>
             <option>Pizza Grande</option>
             <option>Bebida</option>
@@ -1291,19 +1301,19 @@
         </div>
       </div>
       <div class="f2">
-        <div class="field"><label>Preço de venda (R$) *</label><input class="inp" type="number" id="fprodPrice" placeholder="0.00" step="0.01" min="0"></div>
+        <div class="field"><label>Preço de venda (R$) *</label><input class="inp d-input" type="number" id="fprodPrice" placeholder="0.00" step="0.01" min="0"></div>
         <div class="field" style="justify-content:flex-end">
           <label style="display:flex;align-items:center;gap:8px;margin-top:20px;cursor:pointer">
             <input type="checkbox" id="fprodActive" checked style="accent-color:var(--purple);width:16px;height:16px">
-            <span style="font-size:.8rem">Produto ativo</span>
+            <span style="font-size:var(--text-sm)">Produto ativo</span>
           </label>
         </div>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="delProdBtn" style="display:none;margin-right:auto" onclick="deleteProd()"> Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovProd')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveProd()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delProdBtn" style="display:none;margin-right:auto" onclick="deleteProd()"> Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovProd')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveProd()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1320,8 +1330,8 @@
       </div>
     </div>
     <div class="confirm-actions">
-      <button class="btn btn-ghost" onclick="vtpConfirmClose()">Cancelar</button>
-      <button class="btn btn-primary" id="vtpConfirmBtn" onclick="vtpConfirmExec()"></button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="vtpConfirmClose()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" id="vtpConfirmBtn" onclick="vtpConfirmExec()"></button>
     </div>
   </div>
 </div>
@@ -1332,9 +1342,15 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="js/icons.js?v=3"></script>
-<script src="js/db.js?v=118"></script>
-<script src="js/config.js"></script>
-<script src="js/init.js?v=279"></script>
+<script src="js/db.js?v=120"></script>
+<script src="js/config.js?v=3"></script>
+<!-- Financeiro: só define funções; o render roda depois do boot -->
+<script src="js/fin.js?v=1"></script>
+<script src="js/fin-config.js?v=1"></script>
+<script src="js/fin-lanc.js?v=1"></script>
+<script src="js/fin-import.js?v=1"></script>
+<script src="js/fin-fluxo.js?v=1"></script>
+<script src="js/init.js?v=282"></script>
 
 <!-- Modal: Configurações da Previsão -->
 <div class="overlay" id="ovCfgPrevisao">
@@ -1345,77 +1361,77 @@
     </div>
     <div class="mb" style="display:flex;flex-direction:column;gap:0">
 
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:4px 0 8px"> Receita base de massa</div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:4px 0 8px"> Receita base de massa</div>
       <div class="f2">
         <div class="field">
           <label>Farinha por batida (kg)</label>
-          <input class="inp" type="number" id="cfgFarinhaKg" step="0.5" min="1" placeholder="5">
-          <span style="font-size:.66rem;color:var(--muted)">kg de farinha por batida padrão</span>
+          <input class="inp d-input" type="number" id="cfgFarinhaKg" step="0.5" min="1" placeholder="5">
+          <span style="font-size:var(--text-2xs);color:var(--muted)">kg de farinha por batida padrão</span>
         </div>
         <div class="field">
           <label>Fermento base (g/kg farinha)</label>
-          <input class="inp" type="number" id="cfgFermentoPorKg" step="0.5" min="1" placeholder="10">
-          <span style="font-size:.66rem;color:var(--muted)">gramas de fermento fresco por kg de farinha</span>
+          <input class="inp d-input" type="number" id="cfgFermentoPorKg" step="0.5" min="1" placeholder="10">
+          <span style="font-size:var(--text-2xs);color:var(--muted)">gramas de fermento fresco por kg de farinha</span>
         </div>
       </div>
       <div class="field">
         <label>Temperatura de referência da receita (°C)</label>
-        <input class="inp" type="number" id="cfgTempRef" step="1" min="15" max="35" placeholder="22">
-        <span style="font-size:.66rem;color:var(--muted)">temperatura ambiente quando a receita foi desenvolvida</span>
+        <input class="inp d-input" type="number" id="cfgTempRef" step="1" min="15" max="35" placeholder="22">
+        <span style="font-size:var(--text-2xs);color:var(--muted)">temperatura ambiente quando a receita foi desenvolvida</span>
       </div>
 
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 0 8px"> Peso das bolas de massa</div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:12px 0 8px"> Peso das bolas de massa</div>
       <div class="f2">
         <div class="field">
           <label>Bola pequena (g de farinha)</label>
-          <input class="inp" type="number" id="cfgGramasPequena" step="5" min="100" placeholder="220">
+          <input class="inp d-input" type="number" id="cfgGramasPequena" step="5" min="100" placeholder="220">
         </div>
         <div class="field">
           <label>Bola grande (g de farinha)</label>
-          <input class="inp" type="number" id="cfgGramasGrande" step="5" min="100" placeholder="350">
+          <input class="inp d-input" type="number" id="cfgGramasGrande" step="5" min="100" placeholder="350">
         </div>
       </div>
 
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 0 8px"> Motoboys e Delivery</div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:12px 0 8px"> Motoboys e Delivery</div>
       <div class="f2">
         <div class="field">
           <label>Entregas por motoboy (turno)</label>
-          <input class="inp" type="number" id="cfgEntregasMoto" step="1" min="1" placeholder="8">
+          <input class="inp d-input" type="number" id="cfgEntregasMoto" step="1" min="1" placeholder="8">
         </div>
         <div class="field">
           <label>% delivery dia normal</label>
-          <input class="inp" type="number" id="cfgPctDelivery" step="5" min="0" max="100" placeholder="60">
+          <input class="inp d-input" type="number" id="cfgPctDelivery" step="5" min="0" max="100" placeholder="60">
         </div>
       </div>
       <div class="field">
         <label>% delivery com chuva</label>
-        <input class="inp" type="number" id="cfgPctChuva" step="5" min="0" max="100" placeholder="80">
+        <input class="inp d-input" type="number" id="cfgPctChuva" step="5" min="0" max="100" placeholder="80">
       </div>
 
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 0 8px"> Coeficientes de ajuste</div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:12px 0 8px"> Coeficientes de ajuste</div>
       <div class="f2">
         <div class="field">
           <label>Feriado / data especial</label>
-          <input class="inp" type="number" id="cfgCoefFeriado" step="0.05" min="1" max="3" placeholder="1.35">
-          <span style="font-size:.66rem;color:var(--muted)">1.35 = +35%</span>
+          <input class="inp d-input" type="number" id="cfgCoefFeriado" step="0.05" min="1" max="3" placeholder="1.35">
+          <span style="font-size:var(--text-2xs);color:var(--muted)">1.35 = +35%</span>
         </div>
         <div class="field">
           <label>Evento próximo</label>
-          <input class="inp" type="number" id="cfgCoefEvento" step="0.05" min="1" max="3" placeholder="1.20">
-          <span style="font-size:.66rem;color:var(--muted)">1.20 = +20%</span>
+          <input class="inp d-input" type="number" id="cfgCoefEvento" step="0.05" min="1" max="3" placeholder="1.20">
+          <span style="font-size:var(--text-2xs);color:var(--muted)">1.20 = +20%</span>
         </div>
       </div>
 
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 0 8px"> WhatsApp do time</div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:12px 0 8px"> WhatsApp do time</div>
       <div class="field">
         <label>Número do grupo WA (com código do país)</label>
-        <input class="inp" id="cfgWaGrupo" placeholder="5511999999999" type="tel">
-        <span style="font-size:.66rem;color:var(--muted)">ex: 5511999887766 · sem espaços ou traços</span>
+        <input class="inp d-input" id="cfgWaGrupo" placeholder="5511999999999" type="tel">
+        <span style="font-size:var(--text-2xs);color:var(--muted)">ex: 5511999887766 · sem espaços ou traços</span>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('ovCfgPrevisao')">Cancelar</button>
-      <button class="btn btn-primary" onclick="salvarCfgPrevisao()">Salvar configurações</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovCfgPrevisao')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarCfgPrevisao()">Salvar configurações</button>
     </div>
   </div>
 </div>
@@ -1432,13 +1448,13 @@
 
       <div class="field">
         <label>Nome *</label>
-        <input class="inp" id="invItemNome" placeholder="Ex: Forno elétrico, Pá de pizza, Tablet...">
+        <input class="inp d-input" id="invItemNome" placeholder="Ex: Forno elétrico, Pá de pizza, Tablet...">
       </div>
 
       <div class="f2">
         <div class="field" style="margin-bottom:12px">
           <label>Local</label>
-          <select class="inp" id="invItemLoc">
+          <select class="inp d-select" id="invItemLoc">
             <option value="">Selecione o local</option>
             <option value="cozinha_fin">Cozinha Finalização</option>
             <option value="cozinha_prod">Cozinha Produção</option>
@@ -1452,7 +1468,7 @@
         </div>
         <div class="field" style="margin-bottom:12px">
           <label>Tipo</label>
-          <select class="inp" id="invItemCategoria">
+          <select class="inp d-select" id="invItemCategoria">
             <option value="equipamento">Equipamento</option>
             <option value="estrutura">Estrutura</option>
             <option value="mobiliario">Mobiliário</option>
@@ -1465,13 +1481,13 @@
       <div class="field" style="margin-bottom:12px">
         <label>Tipo de controle</label>
         <div style="display:flex;gap:10px;margin-top:4px">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.82rem;padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--r8);flex:1;background:var(--surface2)">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:var(--text-sm);padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius-field);flex:1;background:var(--surface2)">
             <input type="radio" name="invTipo" value="unico" id="invTipoUnico" style="accent-color:var(--purple)" onchange="invToggleTipo()"> Único
-            <span style="font-size:.68rem;color:var(--muted);display:block">1 ativo identificado</span>
+            <span style="font-size:var(--text-2xs);color:var(--muted);display:block">1 ativo identificado</span>
           </label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.82rem;padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--r8);flex:1;background:var(--surface2)">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:var(--text-sm);padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius-field);flex:1;background:var(--surface2)">
             <input type="radio" name="invTipo" value="quantidade" id="invTipoQtd" style="accent-color:var(--purple)" onchange="invToggleTipo()"> Quantidade
-            <span style="font-size:.68rem;color:var(--muted);display:block">Grupo (pás, panelas...)</span>
+            <span style="font-size:var(--text-2xs);color:var(--muted);display:block">Grupo (pás, panelas...)</span>
           </label>
         </div>
       </div>
@@ -1480,11 +1496,11 @@
         <div class="f2">
           <div class="field" style="margin-bottom:12px">
             <label>Qtd. ideal</label>
-            <input class="inp" type="number" id="invItemQtdIdeal" min="1" placeholder="Ex: 10">
+            <input class="inp d-input" type="number" id="invItemQtdIdeal" min="1" placeholder="Ex: 10">
           </div>
           <div class="field" style="margin-bottom:12px">
             <label>Qtd. atual</label>
-            <input class="inp" type="number" id="invItemQtdAtual" min="0" placeholder="Ex: 8">
+            <input class="inp d-input" type="number" id="invItemQtdAtual" min="0" placeholder="Ex: 8">
           </div>
         </div>
       </div>
@@ -1492,11 +1508,11 @@
       <div class="f2">
         <div class="field" style="margin-bottom:12px">
           <label>Modelo</label>
-          <input class="inp" id="invItemModelo" placeholder="Ex: PRP-004">
+          <input class="inp d-input" id="invItemModelo" placeholder="Ex: PRP-004">
         </div>
         <div class="field" style="margin-bottom:12px">
           <label>Nº de série</label>
-          <input class="inp" id="invItemNroSerie" placeholder="Opcional">
+          <input class="inp d-input" id="invItemNroSerie" placeholder="Opcional">
         </div>
       </div>
 
@@ -1504,19 +1520,19 @@
         <label>Estado</label>
         <div style="display:flex;gap:6px;margin-top:4px">
           <button type="button" id="invStChip_bom" onclick="setInvStatus('bom')"
-            style="padding:6px 14px;border-radius:var(--r8);border:1.5px solid transparent;background:var(--surface2);color:var(--muted);cursor:pointer;font-size:.78rem;font-weight:600;font-family:Inter,sans-serif">
+            style="padding:6px 14px;border-radius:var(--radius-field);border:1px solid transparent;background:var(--surface2);color:var(--muted);cursor:pointer;font-size:var(--text-xs);font-weight:600;font-family:Inter,sans-serif">
             Bom
           </button>
           <button type="button" id="invStChip_atencao" onclick="setInvStatus('atencao')"
-            style="padding:6px 14px;border-radius:var(--r8);border:1.5px solid transparent;background:var(--surface2);color:var(--muted);cursor:pointer;font-size:.78rem;font-weight:600;font-family:Inter,sans-serif">
+            style="padding:6px 14px;border-radius:var(--radius-field);border:1px solid transparent;background:var(--surface2);color:var(--muted);cursor:pointer;font-size:var(--text-xs);font-weight:600;font-family:Inter,sans-serif">
             Atenção
           </button>
           <button type="button" id="invStChip_ruim" onclick="setInvStatus('ruim')"
-            style="padding:6px 14px;border-radius:var(--r8);border:1.5px solid transparent;background:var(--surface2);color:var(--muted);cursor:pointer;font-size:.78rem;font-weight:600;font-family:Inter,sans-serif">
+            style="padding:6px 14px;border-radius:var(--radius-field);border:1px solid transparent;background:var(--surface2);color:var(--muted);cursor:pointer;font-size:var(--text-xs);font-weight:600;font-family:Inter,sans-serif">
             Ruim
           </button>
         </div>
-        <div id="invRuimAlerta" style="display:none;margin-top:8px;padding:8px 12px;background:var(--red-light);border-radius:var(--r8);font-size:.72rem;color:var(--red);font-weight:600">
+        <div id="invRuimAlerta" style="display:none;margin-top:8px;padding:8px 12px;background:var(--red-light);border-radius:var(--radius-field);font-size:var(--text-xs);color:var(--red);font-weight:600">
           Item marcado como Ruim — uma ordem de manutenção será sugerida ao salvar.
         </div>
       </div>
@@ -1524,21 +1540,21 @@
       <div class="f2" style="margin-bottom:12px">
         <div class="field">
           <label>Preço de compra (R$)</label>
-          <input class="inp" type="number" id="invItemPreco" min="0" step="0.01" placeholder="Ex: 1200,00">
+          <input class="inp d-input" type="number" id="invItemPreco" min="0" step="0.01" placeholder="Ex: 1200,00">
         </div>
         <div class="field">
           <label>Garantia (link do documento)</label>
-          <input class="inp" id="invItemGarantia" placeholder="URL da nota ou garantia...">
+          <input class="inp d-input" id="invItemGarantia" placeholder="URL da nota ou garantia...">
         </div>
       </div>
 
       <div class="field" style="margin-bottom:12px">
         <label>Observações</label>
-        <input class="inp" id="invItemObs" placeholder="Observações de uso, localização específica...">
+        <input class="inp d-input" id="invItemObs" placeholder="Observações de uso, localização específica...">
       </div>
 
-      <div style="padding:12px;background:var(--surface2);border-radius:var(--r8);border:1.5px solid var(--border)">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.82rem;font-weight:600">
+      <div style="padding:12px;background:var(--surface2);border-radius:var(--radius-field);border:1px solid var(--border)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--text-sm);font-weight:600">
           <input type="checkbox" id="invItemTemPrev" style="accent-color:var(--purple)" onchange="invTogglePreventiva()">
           Tem manutenção preventiva programada
         </label>
@@ -1546,7 +1562,7 @@
           <div class="f2">
             <div class="field" style="margin-bottom:0">
               <label>Frequência</label>
-              <select class="inp" id="invItemFreq">
+              <select class="inp d-select" id="invItemFreq">
                 <option value="mensal">Mensal</option>
                 <option value="trimestral">Trimestral</option>
                 <option value="semestral">Semestral</option>
@@ -1555,7 +1571,7 @@
             </div>
             <div class="field" style="margin-bottom:0">
               <label>Próxima preventiva</label>
-              <input class="inp" type="date" id="invItemProxPrev">
+              <input class="inp d-input" type="date" id="invItemProxPrev">
             </div>
           </div>
         </div>
@@ -1563,23 +1579,23 @@
 
     </div>
     <div class="mf">
-      <button class="btn btn-ghost btn-sm" id="delInvItemBtn" style="margin-right:auto;display:none" onclick="invDeletarItem()">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('ovInventItem')">Cancelar</button>
-      <button class="btn btn-primary" onclick="invSalvarItem()">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" id="delInvItemBtn" style="margin-right:auto;display:none" onclick="invDeletarItem()">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovInventItem')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="invSalvarItem()">Salvar</button>
     </div>
   </div>
 </div>
 
 <!-- Modal: Picker de Embalagem -->
 <div class="overlay" id="ovEmbPicker">
-  <div style="background:var(--surface);border-radius:var(--r16);width:100%;max-width:500px;max-height:85vh;
-    overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 48px rgba(0,0,0,.22)">
-    <div style="padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+  <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:500px;max-height:85vh;
+    overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-popover)">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
       <div>
-        <div style="font-size:.94rem;font-weight:800">Tipo de embalagem</div>
-        <div style="font-size:.68rem;color:var(--muted);margin-top:2px">Selecione como o fornecedor vende este insumo</div>
+        <div style="font-size:var(--text-base);font-weight:800">Tipo de embalagem</div>
+        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Selecione como o fornecedor vende este insumo</div>
       </div>
-      <button onclick="closeModal('ovEmbPicker')" style="background:none;border:none;cursor:pointer;color:var(--muted);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;line-height:1">×</button>
+      <button onclick="closeModal('ovEmbPicker')" style="background:none;border:none;cursor:pointer;color:var(--muted);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--text-lg);line-height:1">×</button>
     </div>
     <div style="padding:16px 20px;overflow-y:auto;flex:1">
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">
@@ -1607,12 +1623,12 @@
         <button onclick="selecionarEmb('Kg')"         class="_embChip"><strong>Kg</strong><span>vendido por quilo</span></button>
         <button onclick="selecionarEmb('Unidade')"    class="_embChip"><strong>Unidade</strong><span>vendido por peça avulsa</span></button>
       </div>
-      <div style="margin-top:14px;border-top:1.5px solid var(--border);padding-top:14px">
-        <div style="font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Outro tipo</div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+        <div style="font-size:var(--text-2xs);font-weight:600;color:var(--muted);margin-bottom:8px">Outro tipo</div>
         <div style="display:flex;gap:8px">
-          <input class="inp" id="fEmbCustom" placeholder="Ex: Tambor, Bidon, Resma..."
+          <input class="inp d-input" id="fEmbCustom" placeholder="Ex: Tambor, Bidon, Resma..."
             style="flex:1" onkeydown="if(event.key==='Enter')confirmarEmbCustom()">
-          <button class="btn btn-primary" onclick="confirmarEmbCustom()">Confirmar</button>
+          <button class="btn d-btn btn-primary d-btn-primary" onclick="confirmarEmbCustom()">Confirmar</button>
         </div>
       </div>
     </div>
@@ -1626,33 +1642,33 @@
 <div class="overlay" id="etqDetalheOverlay">
   <div class="mbox wide" style="max-width:780px;padding:0;overflow:hidden">
     <!-- Header com breadcrumb -->
-    <div style="padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <div>
-        <div style="font-size:.72rem;color:var(--muted);margin-bottom:3px" id="etqDetalheBreadcrumb">—</div>
-        <div style="font-size:1rem;font-weight:800;color:var(--text)" id="etqDetalheTitle">Detalhes da Etiqueta</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:3px" id="etqDetalheBreadcrumb">—</div>
+        <div style="font-size:var(--text-lg);font-weight:800;color:var(--text)" id="etqDetalheTitle">Detalhes da Etiqueta</div>
       </div>
       <button class="mc" onclick="closeModal('etqDetalheOverlay')"></button>
     </div>
     <!-- Corpo em duas colunas -->
     <div style="display:grid;grid-template-columns:1fr 1fr;min-height:360px;max-height:70vh">
       <!-- Coluna esquerda: etiqueta impressa -->
-      <div style="padding:20px;border-right:1.5px solid var(--border);overflow-y:auto">
-        <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Etiqueta impressa</div>
-        <div id="etqDetalhePreview" style="background:#fff;border:1.5px solid var(--border);border-radius:var(--r8);padding:12px;font-family:monospace;font-size:9px;color:#000;line-height:1.5"></div>
+      <div style="padding:20px;border-right:1px solid var(--border);overflow-y:auto">
+        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:10px">Etiqueta impressa</div>
+        <div id="etqDetalhePreview" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-field);padding:12px;font-variant-numeric:tabular-nums;font-size:var(--text-2xs);color:#000;line-height:1.5"></div>
         <!-- Baixa rápida -->
         <div style="margin-top:14px" id="etqDetalheBaixaZone"></div>
       </div>
       <!-- Coluna direita: etiquetas associadas -->
       <div style="padding:20px;overflow-y:auto;display:flex;flex-direction:column">
-        <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Etiquetas associadas</div>
+        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:10px">Etiquetas associadas</div>
         <div id="etqDetalheAssociadas" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
       </div>
     </div>
     <!-- Footer -->
-    <div style="padding:12px 20px;border-top:1.5px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <button class="btn btn-red btn-sm" id="etqDetalheExcluirBtn" style="margin-right:auto;display:none" onclick="_etqDarBaixaSelecao('excluida')">Excluir</button>
-      <button class="btn btn-outline btn-sm" id="etqDetalheSelAll" onclick="_etqDetalheToggleAll()">Selecionar todas</button>
-      <button class="btn btn-outline" onclick="closeModal('etqDetalheOverlay')">Fechar</button>
+    <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="etqDetalheExcluirBtn" style="margin-right:auto;display:none" onclick="_etqDarBaixaSelecao('excluida')">Excluir</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" id="etqDetalheSelAll" onclick="_etqDetalheToggleAll()">Selecionar todas</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('etqDetalheOverlay')">Fechar</button>
     </div>
   </div>
 </div>
@@ -1660,33 +1676,33 @@
 <!-- Modal: Scanner QR — dar baixa por câmera ou manual -->
 <div class="overlay" id="etqScannerOverlay">
   <div class="mbox" style="max-width:480px;padding:0;overflow:hidden">
-    <div style="padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-      <div style="font-size:1rem;font-weight:800">📷 Dar Baixa por QR</div>
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:var(--text-lg);font-weight:800">📷 Dar Baixa por QR</div>
       <button class="mc" onclick="_etqStopCamera();closeModal('etqScannerOverlay')"></button>
     </div>
     <div class="mb" style="padding:16px 20px">
       <!-- Câmera -->
-      <div style="position:relative;border-radius:var(--r10);overflow:hidden;background:#000;margin-bottom:14px;aspect-ratio:1" id="etqCamZone">
+      <div style="position:relative;border-radius:var(--radius-field);overflow:hidden;background:#000;margin-bottom:14px;aspect-ratio:1" id="etqCamZone">
         <video id="etqCamVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block"></video>
         <canvas id="etqCamCanvas" style="display:none"></canvas>
         <!-- Mira -->
         <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
-          <div style="width:55%;aspect-ratio:1;border:3px solid rgba(255,255,255,.7);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.4)"></div>
+          <div style="width:55%;aspect-ratio:1;border:3px solid rgba(255,255,255,.7);border-radius:var(--radius-field);box-shadow:0 0 0 9999px rgba(0,0,0,.4)"></div>
         </div>
-        <div id="etqScanStatus" style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.75rem;font-weight:700;color:#fff">Aponte para o QR Code da etiqueta</div>
+        <div id="etqScanStatus" style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:var(--text-xs);font-weight:700;color:var(--fg-on-brand)">Aponte para o QR Code da etiqueta</div>
       </div>
       <!-- Divisor -->
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
         <div style="flex:1;height:1px;background:var(--border)"></div>
-        <span style="font-size:.7rem;color:var(--muted);font-weight:600">ou informe o código</span>
+        <span style="font-size:var(--text-2xs);color:var(--muted);font-weight:600">ou informe o código</span>
         <div style="flex:1;height:1px;background:var(--border)"></div>
       </div>
       <!-- Manual -->
       <div style="display:flex;gap:8px">
-        <input class="inp" id="etqHashManual" placeholder="Ex: #6774F4" style="flex:1;font-family:monospace;font-weight:700;letter-spacing:1px;text-transform:uppercase"
+        <input class="inp d-input" id="etqHashManual" placeholder="Ex: #6774F4" style="flex:1;font-variant-numeric:tabular-nums;font-weight:700;"
           oninput="this.value=this.value.toUpperCase()"
           onkeydown="if(event.key==='Enter')_etqBaixaManual()">
-        <button class="btn btn-primary" onclick="_etqBaixaManual()">Buscar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqBaixaManual()">Buscar</button>
       </div>
     </div>
   </div>
@@ -1695,8 +1711,8 @@
 <!-- Modal: Resultado da Baixa -->
 <div class="overlay" id="etqBaixaOverlay">
   <div class="mbox" style="max-width:420px;padding:0;overflow:hidden">
-    <div style="padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-      <div style="font-size:1rem;font-weight:800" id="etqBaixaTitle">Dar Baixa</div>
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:var(--text-lg);font-weight:800" id="etqBaixaTitle">Dar Baixa</div>
       <button class="mc" onclick="closeModal('etqBaixaOverlay')"></button>
     </div>
     <div class="mb" id="etqBaixaBody"></div>
@@ -1713,12 +1729,12 @@
     </div>
     <div class="mb">
       <input type="hidden" id="etqMetodoId">
-      <div class="field"><label>Nome do método *</label><input class="inp" id="etqMetodoNome" placeholder="Ex: Resfriado, Congelado..."></div>
-      <div class="field"><label>Sub-status (opcional)</label><input class="inp" id="etqMetodoStatus" placeholder="Ex: Amostra, Descongelando..."></div>
+      <div class="field"><label>Nome do método *</label><input class="inp d-input" id="etqMetodoNome" placeholder="Ex: Resfriado, Congelado..."></div>
+      <div class="field"><label>Sub-status (opcional)</label><input class="inp d-input" id="etqMetodoStatus" placeholder="Ex: Amostra, Descongelando..."></div>
       <div class="f2">
         <div class="field">
           <label>Ícone</label>
-          <select class="inp" id="etqMetodoIcone">
+          <select class="inp d-select" id="etqMetodoIcone">
             <option value="wind">❄️ Vento (Resfriado)</option>
             <option value="thermometer">🌡️ Termômetro (Congelado)</option>
             <option value="sun">☀️ Sol (Temp. Ambiente)</option>
@@ -1728,14 +1744,14 @@
         </div>
         <div class="field">
           <label>Cor</label>
-          <input type="color" class="inp" id="etqMetodoCor" value="#0EA5E9" style="padding:4px 8px;height:38px">
+          <input type="color" class="inp d-input" id="etqMetodoCor" value="#0EA5E9" style="padding:4px 8px;height:38px">
         </div>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="etqMetodoDelBtn" style="display:none;margin-right:auto" onclick="_etqDeleteMetodo()">Excluir</button>
-      <button class="btn btn-outline" onclick="closeModal('etqMetodoOverlay')">Cancelar</button>
-      <button class="btn btn-primary" onclick="_etqSaveMetodo()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="etqMetodoDelBtn" style="display:none;margin-right:auto" onclick="_etqDeleteMetodo()">Excluir</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('etqMetodoOverlay')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqSaveMetodo()">Salvar</button>
     </div>
   </div>
 </div>
@@ -1750,17 +1766,17 @@
     <div class="mb">
       <input type="hidden" id="etqValidadeItemId">
       <input type="hidden" id="etqValidadeMetodoId">
-      <div id="etqValidadeInfo" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8);padding:12px;margin-bottom:14px;font-size:.82rem;color:var(--muted)"></div>
+      <div id="etqValidadeInfo" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:12px;margin-bottom:14px;font-size:var(--text-sm);color:var(--muted)"></div>
       <div class="field">
         <label>Validade (em dias) *</label>
-        <input class="inp" type="number" id="etqValidadeDias" min="1" max="3650" placeholder="Ex: 3">
-        <span style="font-size:.66rem;color:var(--muted)">Contados a partir da data/hora de manipulação</span>
+        <input class="inp d-input" type="number" id="etqValidadeDias" min="1" max="3650" placeholder="Ex: 3">
+        <span style="font-size:var(--text-2xs);color:var(--muted)">Contados a partir da data/hora de manipulação</span>
       </div>
     </div>
     <div class="mf">
-      <button class="btn btn-red btn-sm" id="etqValidadeDelBtn" style="display:none;margin-right:auto" onclick="_etqDeleteValidade()">Remover</button>
-      <button class="btn btn-outline" onclick="closeModal('etqValidadeOverlay')">Cancelar</button>
-      <button class="btn btn-primary" onclick="_etqSaveValidade()">Salvar</button>
+      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="etqValidadeDelBtn" style="display:none;margin-right:auto" onclick="_etqDeleteValidade()">Remover</button>
+      <button class="btn d-btn btn-outline" onclick="closeModal('etqValidadeOverlay')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqSaveValidade()">Salvar</button>
     </div>
   </div>
 </div>
