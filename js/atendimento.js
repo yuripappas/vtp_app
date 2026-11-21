@@ -26,7 +26,14 @@ async function _atdGarantirSessao() {
 
 // Wrapper para fetch de edge functions: injeta o bearer atualizado e trata erros de auth.
 async function _atdFetch(url, opts = {}) {
-  const { data: sessData } = await _atdGetSbClient().auth.getSession();
+  // Tenta renovar a sessão antes de enviar (evita 401 por token expirado)
+  const sb = _atdGetSbClient();
+  let { data: sessData } = await sb.auth.getSession();
+  if (!sessData?.session) {
+    // Sem sessão local → tenta refresh
+    const { data: refreshed } = await sb.auth.refreshSession();
+    sessData = refreshed;
+  }
   const token = sessData?.session?.access_token || VTP_SUPABASE_KEY;
   opts.headers = { ...(opts.headers || {}), Authorization: 'Bearer ' + token };
   const res = await fetch(url, opts);
@@ -1966,6 +1973,7 @@ async function _atdEnviarMensagem(conversaId) {
       body: JSON.stringify({ conversa_id: conversaId, texto, atendente_id: user?.id ?? null, visibilidade }),
     });
     const json = await res.json();
+    console.log('[atd-enviar] status:', res.status, '| body:', JSON.stringify(json));
     if (!res.ok) throw new Error(_atdErroJson(json));
     // Se veio de Concluídos, troca aba agora (envio confirmado → status já foi atualizado no backend)
     if (eraConcluido) {
@@ -1981,6 +1989,7 @@ async function _atdEnviarMensagem(conversaId) {
     }
     await _atdAbrirConversa(conversaId);
   } catch (e) {
+    console.error('[atd-enviar] erro completo:', e.message);
     toast('Erro ao enviar mensagem: ' + e.message, 'err');
   } finally {
     campo.disabled = false;
