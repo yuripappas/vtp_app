@@ -13,6 +13,33 @@ function _atdGetSbClient() {
   return _atdSbClient;
 }
 
+// Garante sessão Supabase Auth ativa antes de chamar edge functions.
+// Se não houver sessão, mostra toast e redireciona para login.
+async function _atdGarantirSessao() {
+  const sb = _atdGetSbClient();
+  const { data } = await sb.auth.getSession();
+  if (data?.session?.access_token) return true;
+  toast('Sessão expirada. Faça login novamente.', 'err');
+  setTimeout(() => { if (typeof showLogin === 'function') showLogin(); }, 1500);
+  return false;
+}
+
+// Wrapper para fetch de edge functions: injeta o bearer atualizado e trata 401.
+async function _atdFetch(url, opts = {}) {
+  const { data: sessData } = await _atdGetSbClient().auth.getSession();
+  const token = sessData?.session?.access_token || VTP_SUPABASE_KEY;
+  opts.headers = { ...(opts.headers || {}), Authorization: 'Bearer ' + token };
+  const res = await fetch(url, opts);
+  if (res.status === 401) {
+    const json = await res.json().catch(() => ({}));
+    const msg = json.erro || json.error || 'Sessão expirada';
+    toast(msg + '. Faça login novamente.', 'err');
+    setTimeout(() => { if (typeof showLogin === 'function') showLogin(); }, 1500);
+    throw new Error(msg);
+  }
+  return res;
+}
+
 const _atdState = {
   conversas: [],
   conversaAtivaId: null,
@@ -1609,7 +1636,7 @@ async function _atdGerarResposta(conversaId) {
       body: JSON.stringify({ conversa_id: conversaId }),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'falha ao gerar resposta');
+    if (!res.ok) throw new Error(json.erro || json.error || json.detalhe || 'falha ao gerar resposta');
     campo.value = json.resposta;
     campo.focus();
   } catch (e) {
@@ -1928,13 +1955,13 @@ async function _atdEnviarMensagem(conversaId) {
   }
 
   try {
-    const res = await fetch(`${VTP_SUPABASE_URL}/functions/v1/enviar-mensagem`, {
+    const res = await _atdFetch(`${VTP_SUPABASE_URL}/functions/v1/enviar-mensagem`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ conversa_id: conversaId, texto, atendente_id: user?.id ?? null, visibilidade }),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'falha ao enviar');
+    if (!res.ok) throw new Error(json.erro || json.error || json.detalhe || 'falha ao enviar');
     // Se veio de Concluídos, troca aba agora (envio confirmado → status já foi atualizado no backend)
     if (eraConcluido) {
       _atdMudarParaAtivos(conversaId);
@@ -2291,13 +2318,13 @@ async function _atdUploadArquivo(conversaId, input) {
   if (!url) { toast('Erro ao gerar URL do arquivo', 'err'); return; }
 
   // Envia via edge function
-  const res = await fetch(`${VTP_SUPABASE_URL}/functions/v1/enviar-mensagem`, {
+  const res = await _atdFetch(`${VTP_SUPABASE_URL}/functions/v1/enviar-mensagem`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ conversa_id: conversaId, tipo, url, nome_arquivo: file.name, atendente_id: user?.id ?? null, visibilidade: 'publica' }),
   });
   const json = await res.json();
-  if (!res.ok) { toast('Erro ao enviar arquivo: ' + (json.error || ''), 'err'); return; }
+  if (!res.ok) { toast('Erro ao enviar arquivo: ' + (json.erro || json.error || json.detalhe || ''), 'err'); return; }
 
   toast(`${tipo === 'imagem' ? 'Imagem' : tipo === 'audio' ? 'Áudio' : tipo === 'video' ? 'Vídeo' : 'Arquivo'} enviado!`, 'ok');
   await _atdAbrirConversa(conversaId);
@@ -2755,9 +2782,9 @@ async function _atdEnviarTemplate(conversaId) {
   if (btn) { btn.disabled = true; btn.innerHTML = lc('loader', 14, '#fff') + ' Enviando...'; }
 
   try {
-    const res = await fetch(`${VTP_SUPABASE_URL}/functions/v1/enviar-mensagem`, {
+    const res = await _atdFetch(`${VTP_SUPABASE_URL}/functions/v1/enviar-mensagem`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         conversa_id: conversaId,
         atendente_id: user?.id ?? null,
@@ -2768,7 +2795,7 @@ async function _atdEnviarTemplate(conversaId) {
       }),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error((json.detalhe || json.error || 'falha ao enviar'));
+    if (!res.ok) throw new Error(json.erro || json.detalhe || json.error || 'falha ao enviar');
     document.getElementById('popupAtdTemplate')?.remove();
     toast('Template enviado!', 'ok');
     await _atdAbrirConversa(conversaId);
