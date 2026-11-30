@@ -56,9 +56,10 @@ function cpRenderAba() {
     return;
   }
   el.innerHTML = `<div style="padding:20px 24px" id="cpAbaBody"></div>`;
-  if (aba.id === 'compras') cpRenderAbaCompras();
+  // Ao entrar na aba sempre busca de novo: outra pessoa pode ter lançado algo em outro aparelho
+  if (aba.id === 'compras') cpRenderAbaCompras(true);
   else if (aba.id === 'cotacao') cpRenderAbaPedidos();
-  else if (aba.id === 'recebimento') cpRenderAbaRecebimento();
+  else if (aba.id === 'recebimento') cpRenderAbaRecebimento(true);
 }
 
 // ── Dados ──────────────────────────────────────────────────────

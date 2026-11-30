@@ -84,6 +84,7 @@ function _cpRenderComprasConteudo() {
       </div>
       ${ehSemanaAtual ? `<span class="badge b-purple">Semana atual</span>` : `<button class="btn btn-ghost btn-sm" onclick="_cpPer=cpSemana(0);cpRenderAbaCompras()">Voltar para a semana atual</button>`}
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="cpRenderAbaCompras(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
         <button class="btn btn-primary" onclick="cpNovaCompra()">${lc('plus', 15, '#fff')} Nova compra</button>
       </div>
     </div>
