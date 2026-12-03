@@ -179,6 +179,7 @@ async function _pdAbrirEditor({ pedido, forn, modo }) {
 
   let saldos = null;
   try { saldos = await estSaldos(); } catch (e) { console.warn('[pedido] saldo:', e.message); }
+  cpProcPreparar(saldos);
   const doBanco = pedido ? (_pdDados?.porPedido.get(pedido.id) || []) : [];
   const linhas = new Map();
   for (const it of items.filter(i => i.active !== false && !i.isProd)) {
@@ -312,12 +313,12 @@ function _pdLinhaHtml(x, fora) {
   const outros = x.outros.length ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);font-weight:600">${lc('alert-triangle', 11, 'currentColor')} Em pedido p/ ${x.outros.map(o => `${_estEsc(o.forn)} (${_estQ(o.qtd)} ${_estEsc(u)})`).join(', ')} neste ciclo</div>` : '';
   const ultimo = estUltimoPreco(id);
   const nome = `<td style="padding:8px 10px"><div style="font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${_estEsc(it.name)}${_clSituacao(x)}${x.marcado && !x.habil ? '<span class="badge b-gray" style="font-size:var(--text-2xs)">outro fornecedor</span>' : ''}${cpApFechada(it) ? `<span class="badge b-purple" style="font-size:var(--text-2xs)" title="Não se compra a granel: o sugerido vem em embalagens inteiras">${lc('package', 10, 'currentColor')} compra fechada · ${_estEsc(cpApFechada(it).nome)}</span>` : ''}</div>
-    ${outros}${ultimo ? `<div style="font-size:var(--text-xs);color:var(--muted)">últ. compra ${_estR(ultimo.precoUnit)}/${_estEsc(u)} · ${_estEsc(ultimo.fornecedorNome || '')}</div>` : ''}</td>`;
+    ${outros}${ultimo ? `<div style="font-size:var(--text-xs);color:var(--muted)">últ. compra ${_estR(ultimo.precoUnit)}/${_estEsc(u)} · ${_estEsc(ultimo.fornecedorNome || '')}</div>` : ''}${cpProcChip(id, 'pd' + id)}</td>`;
   const cols = `<td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${corSaldo}">${_estQ(x.saldo)} ${_estEsc(u)}</td>
     <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${it.min ? _estQ(it.min) : '—'} / ${it.ideal ? _estQ(it.ideal) : '—'}</td>`;
   if (fora) return `<tr style="border-top:1px solid var(--border)">${nome}${cols}
     <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:var(--muted)">${sug}</td>
-    <td style="padding:8px 10px;text-align:right"><button class="btn btn-outline btn-xs" onclick="_pdHabilitar(${id})">${lc('plus', 12, 'currentColor')} Habilitar</button></td></tr>`;
+    <td style="padding:8px 10px;text-align:right"><button class="btn btn-outline btn-xs" onclick="_pdHabilitar(${id})">${lc('plus', 12, 'currentColor')} Habilitar</button></td></tr>${cpProcLinhas(id, 'pd' + id, false, 2)}`;
   const editavel = a.modo === 'editar' ? x.marcado : a.modo === 'aprovar';
   const campoN = a.modo === 'aprovar' ? 'nAprov' : 'n';
   const nVal = x[campoN];
@@ -334,7 +335,7 @@ function _pdLinhaHtml(x, fora) {
     <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${x.sugerida > 0 ? 'var(--purple)' : 'var(--muted)'};font-weight:600">${x.sugerida > 0 && editavel ? `<span style="cursor:pointer;text-decoration:underline dotted" title="Usar o sugerido" onclick="_pdUsarSug(${id})">${sug}</span>` : sug}</td>
     <td style="padding:8px 10px;min-width:230px">${comprar}</td>
     <td id="pdEst${id}" style="padding:8px 10px;text-align:right;white-space:nowrap">${_estR(_pdQtd(x, a.modo === 'aprovar') * x.preco)}<div style="font-size:var(--text-2xs);color:var(--muted)">${x.preco ? `${_estR(x.preco * _pdF(x))}/${_estEsc(_pdUn(x))}` : 'sem preço'}</div></td>
-  </tr>`;
+  </tr>${cpProcLinhas(id, 'pd' + id, a.modo === 'editar', 3)}`;
 }
 
 function _pdToggleCat(c) {

@@ -161,6 +161,7 @@ async function _clAbrirEditor({ lista, nome, cats, modo }) {
 
   let saldos = null;
   try { saldos = await estSaldos(); } catch (e) { console.warn('[listas] saldo:', e.message); }
+  cpProcPreparar(saldos);
   const doBanco = lista ? (_clDados?.porLista.get(lista.id) || []) : [];
   const linhas = new Map();
   const candidatos = items.filter(i => i.active !== false && !i.isProd && (!cats.length || cats.includes(i.cat || 'Outros')));
@@ -246,13 +247,13 @@ function _clRender() {
     return `<tr style="border-top:1px solid var(--border);${a.modo === 'editar' && !x.marcado ? 'opacity:.6' : ''}">
       ${a.modo === 'editar' ? `<td style="padding:8px 10px;width:28px"><input type="checkbox" ${x.marcado ? 'checked' : ''} onchange="_clToggle(${id}, this.checked)" style="accent-color:var(--purple);width:16px;height:16px"></td>` : ''}
       <td style="padding:8px 10px"><div style="font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${_estEsc(it.name)}${_clSituacao(x)}</div>
-        ${ultimo ? `<div style="font-size:var(--text-xs);color:var(--muted)">últ. compra ${_estR(ultimo.precoUnit)} · ${_estEsc(ultimo.fornecedorNome || '')}</div>` : ''}</td>
+        ${ultimo ? `<div style="font-size:var(--text-xs);color:var(--muted)">últ. compra ${_estR(ultimo.precoUnit)} · ${_estEsc(ultimo.fornecedorNome || '')}</div>` : ''}${cpProcChip(id, 'cl' + id)}</td>
       <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${corSaldo}">${_estQ(x.saldo)} ${u}</td>
       <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${it.min ? _estQ(it.min) : '—'} / ${it.ideal ? _estQ(it.ideal) : '—'}</td>
       <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${x.sugerida > 0 ? 'var(--purple)' : 'var(--muted)'};font-weight:600">${x.sugerida > 0 ? _estQ(x.sugerida) + ' ' + u : '—'}</td>
       <td style="padding:8px 10px;min-width:170px">${qtdCel}</td>
       <td id="clEst${id}" style="padding:8px 10px;text-align:right;white-space:nowrap">${_estR((Number(a.modo === 'editar' ? x.qtd : x.qtdAprov) || 0) * (it.cost || 0))}</td>
-    </tr>`;
+    </tr>${cpProcLinhas(id, 'cl' + id, a.modo === 'editar', 3)}`;
   };
   document.getElementById('clBody').innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
