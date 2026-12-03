@@ -687,19 +687,20 @@ function _cadEstoqueDica() {
 }
 
 // ── Bloco "Estoque" dos modais de insumo e preparado ─────────────
-// Local de entrada: onde a compra (insumo) ou a produção (preparado) entra.
-// Local de saída: de onde a venda debita. Ex.: caixa de pizza entra na
-// Gráfica e sai na Loja — o que liga os dois é a Transferência.
-// "Também guardado em": locais extras onde o item aparece na contagem.
-let _estBoxSel = {}; // boxId → Set de locais extras marcados
+// Saldo único (dez/2026): o item tem UM saldo na loja. Os locais marcados aqui
+// servem só para a contagem (o item aparece no card desses locais).
+// "Guardado em terceiro": a compra entra no estoque do fornecedor (ex.: caixas
+// na Gráfica) e vai para a loja a cada entrega conferida no Recebimento.
+let _estBoxSel = {}, _estBoxTer = {}, _estBoxItem = {}, _estBoxPrep = {};
 
 function _estBoxRender(boxId, item, isPreparado) {
   const box = document.getElementById(boxId);
   if (!box) return;
-  const locais = estLocaisEstoque();
-  const ent    = item?.localEntrada || '';
-  const sai    = item?.localSaida   || '';
-  _estBoxSel[boxId] = new Set((item?.locais || []).filter(l => l !== ent && l !== sai));
+  const locais = estLocaisEstoque().filter(l => !estLocalTerceiro(l.id));
+  _estBoxSel[boxId] = new Set(item ? estLocaisDoItem(item).filter(l => l !== EST_SEM_LOCAL) : []);
+  _estBoxTer[boxId] = item ? (estTerceiroDoItem(item) || '') : '';
+  _estBoxItem[boxId] = item;
+  _estBoxPrep[boxId] = !!isPreparado;
 
   const origens = item ? (estDebitoAutoMapa().get(item.id) || []) : null;
   let debHtml;
@@ -707,49 +708,44 @@ function _estBoxRender(boxId, item, isPreparado) {
     debHtml = `<span style="color:var(--muted)">Definido pelas fichas técnicas: se o item entrar na ficha de um produto vendido, ele sai do saldo a cada venda.</span>`;
   } else if (origens.length) {
     const lista = origens.slice(0, 3).join(', ') + (origens.length > 3 ? ` e mais ${origens.length - 3}` : '');
-    debHtml = `<strong style="color:var(--green)">Débito automático: sim</strong> <span style="color:var(--text2)">— sai do saldo na venda de ${lista}.</span>`;
+    debHtml = `<strong style="color:var(--green)">Débito automático: sim</strong> <span style="color:var(--text2)">— sai do saldo da loja na venda de ${lista}.</span>`;
   } else {
     debHtml = `<strong style="color:var(--text2)">Débito automático: não</strong> <span style="color:var(--muted)">— não está na ficha de nenhum produto vendido; sai do saldo só na contagem.</span>`;
   }
-
-  // Locais numa tabela só: guardado aqui · entrada · saída das vendas (+ saldo atual)
-  _estBoxSel[boxId] = new Set([...(item?.locais || []), ent, sai].filter(Boolean));
-  _estBoxEnt[boxId] = ent;
-  _estBoxSai[boxId] = sai || ent;   // saída não definida = sai de onde entra
   box.innerHTML = `
     <div style="display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:var(--r8);background:${origens?.length ? 'var(--green-light)' : 'var(--surface2)'};font-size:var(--text-xs);line-height:1.5;margin-bottom:10px">
       <span style="flex-shrink:0;line-height:0;margin-top:2px">${lc('zap', 13, origens?.length ? 'var(--green)' : 'var(--muted)')}</span><div>${debHtml}</div>
     </div>
     ${locais.length ? `<div id="${boxId}-tab"></div>
-      <span style="font-size:var(--text-xs);color:var(--text2);display:block;margin-top:6px">Marque onde o item é guardado: ele aparece na contagem desses locais. ${isPreparado ? 'A produção' : 'A compra'} entra no local de entrada; as vendas debitam do local de saída.</span>`
-    : `<div style="font-size:var(--text-xs);color:var(--muted)">Nenhum local de estoque cadastrado. Cadastre em Configurações › Personalização › Estoque.</div>`}`;
-  _estBoxItem[boxId] = item;
+      <span style="font-size:var(--text-xs);color:var(--text2);display:block;margin-top:6px">O saldo do item é um só. Marque os locais onde ele fica guardado: serve apenas para ele aparecer na contagem desses locais (a contagem soma todos).</span>`
+    : `<div style="font-size:var(--text-xs);color:var(--muted)">Nenhum local de estoque cadastrado. Cadastre em Configurações › Personalização › Estoque.</div>`}
+    <div id="${boxId}-ter"></div>`;
   _estBoxSync(boxId);
 }
-let _estBoxEnt = {}, _estBoxSai = {}, _estBoxItem = {};
 
 function _estBoxSync(boxId) {
   const wrap = document.getElementById(boxId + '-tab');
-  if (!wrap) return;
-  const sel = _estBoxSel[boxId], ent = _estBoxEnt[boxId], sai = _estBoxSai[boxId];
   const it = _estBoxItem[boxId], sal = it && typeof _estSaldosCache !== 'undefined' ? _estSaldosCache?.porItem.get(it.id) : null;
-  const radio = (campo, l, on, dis) => `<input type="radio" name="${boxId}-${campo}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''} onchange="_estBoxSet('${boxId}','${campo}','${l}')" style="accent-color:var(--purple);width:16px;height:16px">`;
-  wrap.innerHTML = `<table class="cad-tab"><thead><tr><th>Local</th><th style="text-align:center" title="O item é guardado (e contado) neste local">Guarda</th><th style="text-align:center" title="Onde a compra/produção entra">Entrada</th><th style="text-align:center" title="De onde as vendas debitam">${lc('zap', 10, 'currentColor')} Venda</th>${sal ? '<th class="r">Saldo</th>' : ''}</tr></thead>
-    <tbody>${estLocaisEstoque().map(l => {
-      const on = sel.has(l.id), fixo = l.id === ent || l.id === sai;
-      const v = sal?.porLocal[l.id]?.saldo;
-      return `<tr><td style="font-weight:${on ? 700 : 500};color:${on ? 'var(--text)' : 'var(--text2)'}">${l.label}</td>
-        <td style="text-align:center"><input type="checkbox" ${on ? 'checked' : ''} ${fixo ? 'disabled title="É o local de entrada ou de saída"' : ''} onchange="_estBoxToggle('${boxId}','${l.id}')" style="accent-color:var(--purple);width:16px;height:16px"></td>
-        <td style="text-align:center">${radio('ent', l.id, l.id === ent, false)}</td>
-        <td style="text-align:center">${radio('sai', l.id, l.id === sai, false)}</td>
-        ${sal ? `<td class="r" style="white-space:nowrap;color:${v < -0.0005 ? 'var(--danger-fg)' : 'var(--text2)'}">${v != null && Math.abs(v) > 0.0005 ? _estQ(v) + ' ' + (it.unit || '') : '—'}</td>` : ''}</tr>`;
-    }).join('')}</tbody></table>`;
-}
-function _estBoxSet(boxId, campo, l) {
-  if (campo === 'ent') { if (_estBoxSai[boxId] === _estBoxEnt[boxId] || !_estBoxSai[boxId]) _estBoxSai[boxId] = l; _estBoxEnt[boxId] = l; }
-  else _estBoxSai[boxId] = l;
-  _estBoxSel[boxId].add(l);
-  _estBoxSync(boxId);
+  if (wrap) {
+    const sel = _estBoxSel[boxId];
+    wrap.innerHTML = `<table class="cad-tab"><thead><tr><th>Local de contagem</th><th style="text-align:center">Contado aqui</th></tr></thead>
+      <tbody>${estLocaisEstoque().filter(l => !estLocalTerceiro(l.id)).map(l => {
+        const on = sel.has(l.id);
+        return `<tr><td style="font-weight:${on ? 700 : 500};color:${on ? 'var(--text)' : 'var(--text2)'}">${l.label}</td>
+          <td style="text-align:center"><input type="checkbox" ${on ? 'checked' : ''} onchange="_estBoxToggle('${boxId}','${l.id}')" style="accent-color:var(--purple);width:16px;height:16px"></td></tr>`;
+      }).join('')}</tbody></table>
+      ${sal ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:6px">Saldo da loja agora: <strong>${_estQ(sal.total)} ${it.unit || ''}</strong></div>` : ''}`;
+  }
+  const ter = document.getElementById(boxId + '-ter');
+  const ters = estLocaisTerceiro();
+  if (ter) ter.innerHTML = !_estBoxPrep[boxId] && ters.length ? `
+    <div class="field" style="margin:12px 0 0"><label style="text-transform:none">Guardado em terceiro</label>
+      <select class="inp" onchange="_estBoxTer['${boxId}']=this.value;_estBoxSync('${boxId}')">
+        <option value="">Não — a compra entra direto na loja</option>
+        ${ters.map(t => `<option value="${t.id}"${_estBoxTer[boxId] === t.id ? ' selected' : ''}>Sim — ${_estEsc(t.label)}</option>`).join('')}
+      </select>
+      ${_estBoxTer[boxId] ? `<span style="font-size:var(--text-xs);color:var(--text2);display:block;margin-top:4px">A compra (nota) entra no estoque da ${_estEsc(estLocalLabel(_estBoxTer[boxId]))} e não conta no CMV. Cada entrega para a loja é conferida no Recebimento e entra como compra da loja.${sal && it ? ` Na ${_estEsc(estLocalLabel(_estBoxTer[boxId]))} agora: <strong>${_estQ(sal.porLocal[_estBoxTer[boxId]]?.saldo || 0)} ${it.unit || ''}</strong>.` : ''}</span>` : ''}
+    </div>` : '';
 }
 
 function _estBoxToggle(boxId, localId) {
@@ -758,13 +754,12 @@ function _estBoxToggle(boxId, localId) {
   _estBoxSync(boxId);
 }
 
-// Campos que vão pro item. `locais` sempre inclui entrada e saída.
+// Campos que vão pro item. localEntrada/localSaida são do modelo antigo e saem.
 function _estBoxLer(boxId) {
   if (!document.getElementById(boxId + '-tab')) return {}; // sem locais cadastrados: não mexe no que o item já tem
-  const ent = _estBoxEnt[boxId] || null;
-  const sai = _estBoxSai[boxId] || null;
-  const locais = [...new Set([ent, sai, ...(_estBoxSel[boxId] || [])].filter(Boolean))];
-  return { localEntrada: ent, localSaida: sai, locais };
+  const out = { localEntrada: null, localSaida: null, locais: [...(_estBoxSel[boxId] || [])] };
+  if (!_estBoxPrep[boxId]) out.localTerceiro = _estBoxTer[boxId] || '';
+  return out;
 }
 
 function deleteItem() {

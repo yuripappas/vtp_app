@@ -2,23 +2,27 @@
  * VTP Compras — Vai Ter Pizza!
  * estoque-saldo.js — Motor de saldo do estoque por ciclos
  *
- * Um saldo só por item e local:
+ * Modelo "saldo único" (dez/2026). Dois centros de estoque:
  *
- *   saldo = última contagem aprovada daquele local
- *         + entradas (recebimento, produção, entrada manual, transferência recebida)
- *         − baixas − transferências enviadas
- *         − vendas automáticas (débito automático, calculado dos pedidos do CW)
+ *  • LOJA (Vai Ter Pizza) — um saldo só por item. Os locais (Corredor,
+ *    Estoque Cozinha…) servem apenas para organizar a contagem:
+ *      saldo = soma do contado em todos os locais na última rodada aplicada
+ *            + entradas − baixas − vendas automáticas (débito da ficha)
+ *            + entregas vindas da Gráfica
+ *    tudo DEPOIS da data da rodada. Não existe transferência entre locais da loja.
  *
- * tudo DEPOIS da data da contagem. A contagem sempre sobrescreve: quando uma
- * nova é aprovada, ela vira a base e o que veio antes deixa de contar.
+ *  • TERCEIRO (Gráfica) — o que já foi comprado e ainda está guardado no
+ *    fornecedor. Entra pela compra (nota) e sai a cada entrega para a loja
+ *    (transferência gráfica → loja, que no CMV conta como compra da loja).
+ *    Não tem contagem: saldo = comprado − entregue.
  *
- * Item que ainda não teve nenhuma contagem no módulo novo usa o saldo antigo
- * (item.qty) como saldo, sem débito de venda — não dá pra saber desde quando
- * descontar. Ele aparece marcado como "sem contagem" até a primeira contagem
- * de ciclo. Toda movimentação nova também ajusta item.qty (ver
- * estAplicarLegado em estoque-mov.js); para não somar duas vezes, o saldo
- * antigo "puro" é item.qty − movimentações, e ele fica no local de saída,
- * enquanto cada movimentação entra no local dela. O total continua = item.qty.
+ * Rodada = as contagens de todos os locais com a mesma data_ref. Ela só vira
+ * a base do item quando todos os cards dela que têm o item foram aplicados
+ * (senão o saldo cairia para só o que foi contado no 1º local aplicado).
+ *
+ * Item que ainda não teve nenhuma contagem usa o saldo antigo (item.qty), sem
+ * débito de venda. Toda movimentação nova também ajusta item.qty (ver
+ * estAplicarLegado em estoque-mov.js).
  *
  * Dados: tabelas est_* no Supabase (ver migration 20261010120000) + cw_pedidos.
  */
@@ -46,27 +50,38 @@ async function _estSelectTodos(montarQuery) {
   return out;
 }
 
-// Última contagem aprovada de cada (item, local).
-// → Map "itemId|localId" → { qtd, data, contagemId }
+// Base de cada (item, centro): a última rodada completa aplicada, somando o
+// contado em todos os locais da rodada. → Map "itemId|centro" → { qtd, data, contagemId }
+// Card ainda aberto (pendente/andamento/revisão) numa rodada recente segura a
+// rodada; card abandonado há mais de 30 dias não segura mais.
+const _EST_CARD_ABERTO = ['pendente', 'andamento', 'revisao'];
 async function estBuscarBasesContagem(ateISO = null) {
   const linhas = await _estSelectTodos(() => {
     let q = _estSb()
       .from('est_contagem_itens')
       .select('item_id, contado, contagem:est_contagens!inner(id, local_id, data_ref, status, excluido_em)')
-      .eq('contagem.status', 'aplicada')
+      .neq('contagem.status', 'cancelada')
       .is('contagem.excluido_em', null)
-      .is('removido_em', null)
-      .not('contado', 'is', null);
+      .is('removido_em', null);
     if (ateISO) q = q.lte('contagem.data_ref', ateISO);
     return q;
   });
-  const bases = new Map();
+  const recente = Date.now() - 30 * 864e5;
+  // "item|centro" → Map(segundo da rodada → { soma, conta, aberta, data, contagemId })
+  const rodadas = new Map();
   for (const l of linhas) {
-    const k = l.item_id + '|' + l.contagem.local_id;
-    const atual = bases.get(k);
-    if (!atual || _estMs(l.contagem.data_ref) > _estMs(atual.data)) {
-      bases.set(k, { qtd: Number(l.contado), data: l.contagem.data_ref, contagemId: l.contagem.id });
-    }
+    const c = l.contagem, k = l.item_id + '|' + estCentro(c.local_id);
+    const t = Math.round(_estMs(c.data_ref) / 1000);
+    const porRodada = rodadas.get(k) || rodadas.set(k, new Map()).get(k);
+    const r = porRodada.get(t) || porRodada.set(t, { soma: 0, conta: false, aberta: false, data: c.data_ref, contagemId: null }).get(t);
+    if (c.status === 'aplicada') {
+      if (l.contado !== null) { r.soma += Number(l.contado) || 0; r.conta = true; r.contagemId = c.id; }
+    } else if (_EST_CARD_ABERTO.includes(c.status) && _estMs(c.data_ref) > recente) r.aberta = true;
+  }
+  const bases = new Map();
+  for (const [k, porRodada] of rodadas) {
+    const ok = [...porRodada.entries()].filter(([, r]) => r.conta && !r.aberta).sort((a, b) => b[0] - a[0])[0];
+    if (ok) bases.set(k, { qtd: ok[1].soma, data: ok[1].data, contagemId: ok[1].contagemId });
   }
   return bases;
 }
@@ -175,16 +190,39 @@ function estCatsForaCMV() {
 const estCatNoCMV  = (cat, fora = estCatsForaCMV()) => !fora.has(cat || 'Outros');
 const estItemNoCMV = (item, fora) => estCatNoCMV(item?.cat, fora);
 
-// ── Locais do item ─────────────────────────────────────────────
+// ── Centros e locais ───────────────────────────────────────────
+// EST_LOJA é o centro "Vai Ter Pizza" (o saldo único). Local marcado como
+// estoque em terceiro (a Gráfica) é um centro à parte. Qualquer outro local
+// pertence à loja e só existe para a contagem.
 
 const EST_SEM_LOCAL = '_sem_local';
+const EST_LOJA = 'loja';
 
+function estLocalTerceiro(id) {
+  if (!id || id === EST_LOJA || id === EST_SEM_LOCAL) return false;
+  const l = (typeof inventarioLocs !== 'undefined' ? inventarioLocs : []).find(x => x.id === id);
+  return l ? l.terceiro === true || (l.terceiro === undefined && /^grafica/i.test(id)) : /^grafica/i.test(id);
+}
+const estCentro = l => estLocalTerceiro(l) ? l : EST_LOJA;
+const estLocaisTerceiro = () => (typeof inventarioLocs !== 'undefined' ? inventarioLocs : []).filter(l => estLocalTerceiro(l.id));
+const estCentroLabel = c => c === EST_LOJA ? 'Vai Ter Pizza' : estLocalLabel(c);
+
+// Locais da loja onde o item é contado (cadastro). Campos antigos (localEntrada/
+// localSaida) ainda valem para itens que não foram salvos de novo.
 function estLocaisDoItem(item) {
-  const l = [...new Set([item.localEntrada, item.localSaida, ...(item.locais || [])].filter(Boolean))];
+  const l = [...new Set([item.localEntrada, item.localSaida, ...(item.locais || [])].filter(x => x && x !== EST_SEM_LOCAL && !estLocalTerceiro(x)))];
   return l.length ? l : [EST_SEM_LOCAL];
 }
-const estLocalSaida   = item => item.localSaida   || item.localEntrada || estLocaisDoItem(item)[0];
-const estLocalEntrada = item => item.localEntrada || item.localSaida   || estLocaisDoItem(item)[0];
+// Estoque em terceiro do item (ex.: caixas guardadas na Gráfica), ou null
+function estTerceiroDoItem(item) {
+  if (!item) return null;
+  if ('localTerceiro' in item) return item.localTerceiro || null;
+  return [item.localEntrada, item.localSaida, ...(item.locais || [])].find(estLocalTerceiro) || null;
+}
+// Saída (vendas, baixas, produção) é sempre do saldo da loja. Compra de item
+// guardado em terceiro entra no terceiro; o resto entra na loja.
+const estLocalSaida   = () => EST_LOJA;
+const estLocalEntrada = item => estTerceiroDoItem(item) || EST_LOJA;
 const estTipoItem     = item => item.isProd ? 'preparado' : 'insumo';
 
 // ── Apresentações de compra (embalagens) ─────────────────────────
@@ -207,25 +245,34 @@ function estQtdApresentacao(qtd, unidade, ap) {
 }
 
 // ── Cálculo ────────────────────────────────────────────────────
-// Quanto cada movimentação mexe em cada local: [[localId, delta], …]
+// Quanto cada movimentação mexe em cada centro: [[centro, delta], …]
+// Transferência entre locais da loja (registros antigos) não mexe em nada.
 function estEfeitoMov(m) {
   const q = Number(m.qtd) || 0;
-  if (m.tipo === 'transferencia') return [[m.local_origem, -q], [m.local_destino, q]];
-  if (m.sinal > 0) return [[m.local_destino || m.local_origem, q]];
-  if (m.sinal < 0) return [[m.local_origem || m.local_destino, -q]];
+  if (m.tipo === 'transferencia') {
+    const o = estCentro(m.local_origem), d = estCentro(m.local_destino);
+    return o === d ? [] : [[o, -q], [d, q]];
+  }
+  if (m.sinal > 0) return [[estCentro(m.local_destino || m.local_origem), q]];
+  if (m.sinal < 0) return [[estCentro(m.local_origem || m.local_destino), -q]];
   return [];
 }
+// Entrega da Gráfica para a loja (conta como compra da loja no CMV)
+const estEhEntregaTerceiro = m => m.tipo === 'transferencia' && estLocalTerceiro(m.local_origem) && !estLocalTerceiro(m.local_destino);
 
 const _EST_GRUPO_MOV = {
   recebimento: 'entradas', compra_avulsa: 'entradas', producao: 'entradas', entrada_manual: 'entradas',
   baixa: 'baixas', consumo_producao: 'baixas', ajuste_contagem: 'ajustes', transferencia: 'transferencias',
 };
+const _estPlVazio = () => ({ saldo: 0, base: 0, baseData: null, entradas: 0, vendas: 0, baixas: 0, transferencias: 0, ajustes: 0 });
 
 /**
  * Calcula o saldo de todos os itens ativos (agora, ou no momento `ate`).
  * → { porItem: Map itemId → resumo, debitos:[pedidos], geradoEm }
- *   resumo = { item, total, porLocal: { localId: { saldo, base, baseData, entradas,
- *              vendas, baixas, transferencias, ajustes } }, semContagem, baseMaisAntiga }
+ *   resumo = { item, total (saldo da loja), terceiro (saldo em terceiros),
+ *              porLocal: { centro: { saldo, base, baseData, entradas, vendas,
+ *              baixas, transferencias, ajustes } }, semContagem }
+ *   porLocal tem a chave EST_LOJA e, se houver, a do terceiro (ex.: Gráfica).
  */
 async function estCalcularSaldos({ ate = null } = {}) {
   // `ate`: saldo naquele momento (ex.: hora em que o estoque foi contado),
@@ -233,70 +280,58 @@ async function estCalcularSaldos({ ate = null } = {}) {
   const [bases, movs] = await Promise.all([estBuscarBasesContagem(ate), estBuscarMovimentacoes({ ate })]);
   const ativos = items.filter(i => i.active !== false);
 
-  // Débitos de venda: só a partir da contagem mais antiga entre as bases
-  const datasBase = [...bases.values()].map(b => b.data).sort((a, b) => _estMs(a) - _estMs(b));
+  // Débitos de venda: só a partir da base de loja mais antiga
+  const datasBase = [...bases.entries()].filter(([k]) => k.endsWith('|' + EST_LOJA)).map(([, b]) => b.data).sort((a, b) => _estMs(a) - _estMs(b));
   const debitos = datasBase.length ? await estBuscarDebitos(new Date(_estMs(datasBase[0])).toISOString(), ate) : [];
-
-  // Locais contados por item (inclusive fora do cadastro dele)
-  const locaisContados = new Map();
-  for (const k of bases.keys()) { const [id, l] = k.split('|'); (locaisContados.get(+id) || locaisContados.set(+id, new Set()).get(+id)).add(l); }
 
   const porItem = new Map();
   for (const item of ativos) {
-    const locais = [...new Set([...estLocaisDoItem(item), ...(locaisContados.get(item.id) || [])])];
-    const temContagem = locais.some(l => bases.has(item.id + '|' + l));
-    const porLocal = {};
-    for (const l of locais) {
-      const b = bases.get(item.id + '|' + l);
-      porLocal[l] = {
-        saldo: 0, base: b ? b.qtd : 0, baseData: b ? b.data : null,
-        entradas: 0, vendas: 0, baixas: 0, transferencias: 0, ajustes: 0,
-      };
+    const porLocal = { [EST_LOJA]: _estPlVazio() };
+    const ter = estTerceiroDoItem(item);
+    if (ter) porLocal[ter] = _estPlVazio();
+    for (const [k, b] of bases) {
+      const [id, centro] = [Number(k.slice(0, k.indexOf('|'))), k.slice(k.indexOf('|') + 1)];
+      if (id !== item.id) continue;
+      const pl = porLocal[centro] || (porLocal[centro] = _estPlVazio());
+      pl.base = b.qtd; pl.baseData = b.data;
     }
-    if (!temContagem) {
-      // Sem contagem ainda: saldo antigo (importação CW, sem as movimentações) no local de saída
-      const l = estLocalSaida(item);
+    const semContagem = !porLocal[EST_LOJA].baseData;
+    if (semContagem) {
+      // Sem contagem ainda: saldo antigo (importação CW) menos o que as movimentações já mexeram nele
       const movsItem = movs.filter(m => m.item_id === item.id && m.ref_tipo !== 'desperdicio_legado');
-      porLocal[l].base = (Number(item.qty) || 0) - movsItem.reduce((s, m) => s + estEfeitoMov(m).reduce((a, [, d]) => a + d, 0), 0);
+      porLocal[EST_LOJA].base = (Number(item.qty) || 0) - movsItem.reduce((s, m) => s + estEfeitoMov(m).reduce((a, [c, d]) => a + (c === EST_LOJA || !porLocal[c]?.baseData ? d : 0), 0), 0);
     }
-    // "Sem local" não existe mais: o histórico antigo lançado lá (desperdício migrado)
-    // fica para trás da primeira contagem do item e não pesa no saldo
-    const corteItem = Object.values(porLocal).map(p => p.baseData).filter(Boolean).sort((a, b) => _estMs(a) - _estMs(b))[0] || null;
-    porItem.set(item.id, { item, porLocal, semContagem: !temContagem, corteItem, total: 0 });
+    porItem.set(item.id, { item, porLocal, semContagem, total: 0, terceiro: 0 });
   }
 
-  // Movimentações depois da base de cada local
+  // Movimentações depois da base de cada centro
   for (const m of movs) {
     const r = porItem.get(m.item_id);
     if (!r || (r.semContagem && m.ref_tipo === 'desperdicio_legado')) continue; // migradas: já estavam no item.qty
-    for (const [loc, delta] of estEfeitoMov(m)) {
-      if (!loc) continue;
-      const corte = r.porLocal[loc]?.baseData || (loc === EST_SEM_LOCAL ? r.corteItem : null);
-      if (corte && _estMs(m.data_mov) <= _estMs(corte)) continue;
-      const pl = r.porLocal[loc] || (r.porLocal[loc] = { saldo: 0, base: 0, baseData: null, entradas: 0, vendas: 0, baixas: 0, transferencias: 0, ajustes: 0 });
-      const g = _EST_GRUPO_MOV[m.tipo] || 'ajustes';
+    for (const [centro, delta] of estEfeitoMov(m)) {
+      const pl = r.porLocal[centro] || (r.porLocal[centro] = _estPlVazio());
+      if (pl.baseData && _estMs(m.data_mov) <= _estMs(pl.baseData)) continue;
+      const g = estEhEntregaTerceiro(m) && centro === EST_LOJA ? 'entradas' : (_EST_GRUPO_MOV[m.tipo] || 'ajustes');
       pl[g] += delta;
     }
   }
 
-  // Vendas automáticas: debitam o local de saída, depois da base dele
+  // Vendas automáticas: debitam a loja, depois da base dela
   for (const ped of debitos) {
     for (const [idStr, qtd] of Object.entries(ped.itens)) {
       const r = porItem.get(Number(idStr));
       if (!r || r.semContagem) continue;
-      const pl = r.porLocal[estLocalSaida(r.item)];
-      if (!pl || !pl.baseData || _estMs(ped.ts) <= _estMs(pl.baseData)) continue;
+      const pl = r.porLocal[EST_LOJA];
+      if (!pl.baseData || _estMs(ped.ts) <= _estMs(pl.baseData)) continue;
       pl.vendas -= qtd;
     }
   }
 
   for (const r of porItem.values()) {
-    let total = 0;
-    for (const pl of Object.values(r.porLocal)) {
+    for (const [c, pl] of Object.entries(r.porLocal)) {
       pl.saldo = pl.base + pl.entradas + pl.vendas + pl.baixas + pl.transferencias + pl.ajustes;
-      total += pl.saldo;
+      if (c === EST_LOJA) r.total = pl.saldo; else r.terceiro += pl.saldo;
     }
-    r.total = total;
   }
   return { porItem, debitos, geradoEm: new Date().toISOString() };
 }

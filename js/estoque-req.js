@@ -5,10 +5,9 @@
  * Estoque trancado: quem usa pede, quem controla o estoque entrega.
  *  • Nasce na Pré-produção (ordem de produção → destino Cozinha Produção) ou
  *    avulsa (ex.: Cozinha Finalização pedindo o da mise en place).
- *  • Atender = TRANSFERÊNCIA do local onde o item é guardado para o local de
- *    destino (só entre os locais do cadastro do item — nada de local novo).
- *    est_movimentacoes tipo 'transferencia', ref_tipo 'requisicao',
- *    ref_id = est_requisicao_itens.id. A sobra fica no destino até a contagem.
+ *  • Atender = REGISTRO do que o estoque entregou (quem, quanto, quando).
+ *    Desde o saldo único (dez/2026) não move estoque: o saldo é um só e os
+ *    insumos saem dele pelo débito automático / consumo da ordem de produção.
  *  • Só quem tem "Estoque: Atender requisições" (Configurações › Usuários ›
  *    Perfis; padrão: Gestor) entrega ou cancela.
  *
@@ -185,32 +184,12 @@ async function estAtenderRequisicao(id) {
   const linhas = _reqDados.itens.get(id) || [];
   let saldos = null;
   try { saldos = await estSaldos(); } catch (e) { /* entrega sem mostrar saldo */ }
-  const saldoEm = (itemId, l) => saldos?.porItem.get(itemId)?.porLocal[l]?.saldo;
   const linhaHtml = (l, k) => {
-    const item = items.find(i => i.id === l.item_id);
-    const locais = item ? estLocaisReaisDoItem(item) : [];
-    const destOk = locais.includes(r.destino);
-    const de = item ? _reqOrigemPadrao(item, r.destino) : null;
-    const opts = (lista, sel) => lista.map(x => {
-      const s = saldoEm(l.item_id, x);
-      return `<option value="${x}"${x === sel ? ' selected' : ''}>${_estEsc(estLocalLabel(x))}${s != null ? ` · ${_estQ(s)} ${_estEsc(l.unidade || '')}` : ''}</option>`;
-    }).join('');
-    // Destino fora do cadastro do item: não inventa local — registra sem transferência
-    const para = destOk ? r.destino : '';
-    const optsPara = `<option value=""${para ? '' : ' selected'}>Não transferir (só registrar)</option>` + opts(locais, para);
-    return `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 12px;display:flex;flex-direction:column;gap:8px" data-k="${k}">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
-        <div style="font-weight:700;font-size:var(--text-md)">${_estEsc(l.item_nome)}</div>
-        <div style="font-size:var(--text-xs);color:var(--muted);white-space:nowrap">pedido: <b style="color:var(--text)">${_estQ(l.qtd_pedida)} ${_estEsc(l.unidade || '')}</b></div>
-      </div>
-      <div style="display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:end">
-        ${_estCampo(`Entregar (${_estEsc(l.unidade || 'un')})`, `<input class="inp" id="rqQ${k}" inputmode="decimal" value="${_estFmtInp(l.qtd_pedida)}">`, 'margin:0')}
-        ${_estCampo('De', de ? `<select class="inp" id="rqDe${k}">${opts(locais.filter(x => x !== r.destino), de)}</select>`
-          : `<div class="inp" style="color:var(--muted)">—</div><input type="hidden" id="rqDe${k}" value="">`, 'margin:0')}
-        ${_estCampo('Para', `<select class="inp" id="rqPara${k}">${optsPara}</select>`, 'margin:0')}
-      </div>
-      ${!destOk ? `<div style="font-size:var(--text-xs);color:var(--warning-fg)">${lc('alert-triangle', 12, 'currentColor')} ${_estEsc(estLocalLabel(r.destino))} não está nos locais do cadastro deste item: a entrega fica registrada sem transferência. Para transferir, inclua ${_estEsc(estLocalLabel(r.destino))} nos locais do item em Configurações › Insumos.</div>`
-        : !de ? `<div style="font-size:var(--text-xs);color:var(--warning-fg)">${lc('alert-triangle', 12, 'currentColor')} O item só está cadastrado em ${_estEsc(estLocalLabel(r.destino))}: a entrega fica registrada sem transferência.</div>` : ''}
+    const s = saldos?.porItem.get(l.item_id)?.total;
+    return `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 12px;display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:end" data-k="${k}">
+      <div><div style="font-weight:700;font-size:var(--text-md)">${_estEsc(l.item_nome)}</div>
+        <div style="font-size:var(--text-xs);color:var(--muted)">pedido: <b style="color:var(--text)">${_estQ(l.qtd_pedida)} ${_estEsc(l.unidade || '')}</b>${s != null ? ` · estoque da loja: ${_estQ(s)} ${_estEsc(l.unidade || '')}` : ''}</div></div>
+      ${_estCampo(`Entregue (${_estEsc(l.unidade || 'un')})`, `<input class="inp" id="rqQ${k}" inputmode="decimal" value="${_estFmtInp(l.qtd_pedida)}">`, 'margin:0')}
     </div>`;
   };
   _estModal('ovReqAtender', `Entregar requisição #${r.numero}`, `
@@ -220,7 +199,7 @@ async function estAtenderRequisicao(id) {
       ${lc('repeat', 18, 'var(--purple)')}
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">${linhas.map(linhaHtml).join('')}</div>
-    ${_estDica('Entregue menos se faltar no estoque; 0 = não entregue. A transferência sai no seu nome, com data e hora de agora.')}`,
+    ${_estDica('Só registro: o saldo do estoque é único e não muda aqui. Entregue menos se faltar; 0 = não entregue.')}`,
     `_reqSalvarEntrega('${id}')`, 'Confirmar entrega', 640, r.obs ? _estEsc(r.obs) : '');
 }
 
@@ -230,8 +209,7 @@ async function _reqSalvarEntrega(id) {
   if (!r) return;
   const plano = linhas.map((l, k) => {
     const item = items.find(i => i.id === l.item_id);
-    return { l, item, qtd: _estNumBr(document.getElementById('rqQ' + k)?.value, l.unidade),
-      de: document.getElementById('rqDe' + k)?.value || null, para: document.getElementById('rqPara' + k)?.value || null };
+    return { l, item, qtd: _estNumBr(document.getElementById('rqQ' + k)?.value, l.unidade) };
   });
   if (plano.some(p => !(p.qtd >= 0) || isNaN(p.qtd))) return toast('Confira as quantidades', 'err');
   if (!plano.some(p => p.qtd > 0)) return toast('Nada para entregar. Para desistir, cancele a requisição.', 'err');
@@ -239,15 +217,10 @@ async function _reqSalvarEntrega(id) {
   if (btn) { btn.disabled = true; btn.textContent = 'Salvando…'; }
   try {
     const agora = new Date().toISOString();
-    const movs = plano.filter(p => p.qtd > 0 && p.item && p.de && p.para && p.de !== p.para).map(p => _estMovRow(p.item, {
-      tipo: 'transferencia', sinal: 0, qtd: _estRound(p.qtd), local_origem: p.de, local_destino: p.para,
-      motivo: `Requisição #${r.numero}`, data_mov: agora, ref_tipo: 'requisicao', ref_id: p.l.id,
-    }));
-    if (movs.length) await estInserirMovs(movs);
-    for (const p of plano) await cpUpdate('est_requisicao_itens', p.l.id, { qtd_entregue: _estRound(p.qtd), local_origem: p.de, local_destino: p.para });
+    for (const p of plano) await cpUpdate('est_requisicao_itens', p.l.id, { qtd_entregue: _estRound(p.qtd) });
     await cpUpdate('est_requisicoes', id, { status: 'entregue', atendido_por: estUsuario(), atendido_em: agora });
     document.getElementById('ovReqAtender')?.remove();
-    toast(`Requisição #${r.numero} entregue${movs.length ? ` · ${movs.length} transferência${movs.length > 1 ? 's' : ''}` : ''}`, 'ok');
+    toast(`Requisição #${r.numero} entregue`, 'ok');
     _estMovDados = null;
     estRenderAbaReq(true);
   } catch (e) {

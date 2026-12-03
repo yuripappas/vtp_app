@@ -56,7 +56,9 @@ async function cpRenderAbaRecebimento(forcar = false) {
       const nAvulsa = new Map();
       if (avulsas.length) (await cpSelect('cp_compra_itens', q => q.select('compra_id').in('compra_id', avulsas.map(c => c.id))))
         .forEach(i => nAvulsa.set(i.compra_id, (nAvulsa.get(i.compra_id) || 0) + 1));
-      _rcDados = { pedidos, porPedido, avulsas, nAvulsa, realPorPedido };
+      // Entregas da Gráfica (estoque em terceiro → loja)
+      const entregas = typeof estEntregasCarregar === 'function' ? await estEntregasCarregar(r.inicioISO, r.fimISO) : [];
+      _rcDados = { pedidos, porPedido, avulsas, nAvulsa, realPorPedido, entregas };
     } catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar os pedidos: ${_estEsc(e.message)}
         <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaRecebimento(true)">Tentar de novo</button></div>`;
@@ -84,26 +86,32 @@ function _rcAlerta(p) {
   return '';
 }
 
+// Em aberto primeiro: pedido não recebido ou entrega da gráfica solicitada
+const _rcEmAberto = x => (x.k === 'p' && _rcAberto(x.p)) || (x.k === 'e' && x.e.status === 'solicitada') ? 0 : 1;
+
 function _rcRenderLista() {
   const el = document.getElementById('cpAbaBody');
-  const { pedidos, porPedido, avulsas = [], nAvulsa = new Map() } = _rcDados;
+  const { pedidos, porPedido, avulsas = [], nAvulsa = new Map(), entregas = [] } = _rcDados;
   // Lista única: em aberto primeiro (rascunho → solicitado → parcial), depois recebidos e cancelados
   // Em aberto primeiro; depois recebidos, compras avulsas e cancelados, do mais recente para o mais antigo
   const lista = [...pedidos.map(p => ({ k: 'p', p, t: _estMs(_rcAberto(p) ? p.created_at : _rcDataFech(p)) })),
-                 ...avulsas.map(c => ({ k: 'c', c, t: _estMs(c.created_at) }))]
-    .sort((x, y) => ((x.k === 'p' && _rcAberto(x.p) ? 0 : 1) - (y.k === 'p' && _rcAberto(y.p) ? 0 : 1)) || (y.t - x.t));
+                 ...avulsas.map(c => ({ k: 'c', c, t: _estMs(c.created_at) })),
+                 ...entregas.map(e => ({ k: 'e', e, t: _estMs(e.status === 'solicitada' ? e.created_at : (e.recebido_em || e.updated_at)) }))]
+    .sort((x, y) => (_rcEmAberto(x) - _rcEmAberto(y)) || (y.t - x.t));
   const btn = (icon, txt, fn, extra = '') => `<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();${fn}" ${extra}>${lc(icon, 12, 'currentColor')} ${txt}</button>`;
   el.innerHTML = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
       ${_perRenderBar('cprec', '_rcRecarregar')}
-      <span style="font-size:var(--text-sm);color:var(--text2)">${pedidos.filter(_rcAberto).length} em aberto (sempre aparecem) · ${pedidos.filter(p => !_rcAberto(p)).length} pedido(s) recebido(s) ou cancelado(s) · ${avulsas.length} compra(s) avulsa(s) no período</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="cpRenderAbaRecebimento(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+      <span style="font-size:var(--text-sm);color:var(--text2)">${pedidos.filter(_rcAberto).length + entregas.filter(e => e.status === 'solicitada').length} em aberto (sempre aparecem) · ${pedidos.filter(p => !_rcAberto(p)).length} pedido(s) recebido(s) ou cancelado(s) · ${avulsas.length} compra(s) avulsa(s)${entregas.length ? ` · ${entregas.filter(e => e.status !== 'solicitada').length} entrega(s) da gráfica` : ''} no período</span>
+      ${typeof estSolicitarEntrega === 'function' && estLocaisTerceiro().length ? `<button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="estSolicitarEntrega()">${lc('truck', 13, 'currentColor')} Solicitar entrega da Gráfica</button>` : ''}
+      <button class="btn btn-ghost btn-sm" style="${typeof estSolicitarEntrega === 'function' && estLocaisTerceiro().length ? '' : 'margin-left:auto'}" onclick="cpRenderAbaRecebimento(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
     <div class="card" style="margin-bottom:0">
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${['Fornecedor', 'Status', 'Previsão', 'Itens', 'Total', 'Ações'].map((h, i) =>
           `<th style="padding:11px 14px;text-align:${[3, 4].includes(i) ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${h}</th>`).join('')}</tr></thead>
-        <tbody>${lista.length ? lista.map(({ k, p, c }) => {
+        <tbody>${lista.length ? lista.map(({ k, p, c, e }) => {
+          if (k === 'e') return estEntregaLinhaRecebimento(e);
           if (k === 'c') return `<tr onclick="_rcVerCompra('${c.id}')" style="border-top:1px solid var(--border);cursor:pointer;background:color-mix(in srgb, var(--success-bg) 45%, transparent)">
             <td style="padding:12px 14px"><div style="font-weight:700">${_estEsc(c.fornecedor_nome || '—')}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">nota de ${cpDataBr(c.data_compra)}${c.numero_nota ? ' · NF ' + _estEsc(c.numero_nota) : ''}</div></td>

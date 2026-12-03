@@ -17,6 +17,10 @@
  * nas compras, pelo custo da nota.
  * Faturamento: soma de cw_pedidos.total (mesma fonte do Dashboard e do Vendas).
  *
+ * Estoque em terceiro (Gráfica): fica fora do CMV. A compra na gráfica (nota)
+ * não conta; cada ENTREGA da gráfica para a loja conta como compra da loja,
+ * pelo custo da nota. Contagens feitas na gráfica (até nov/2026) são ignoradas.
+ *
  * Duas bases (seletor na tela, _cmvBase):
  *  • 'geral' (padrão): estoque inicial/final = insumos comprados + processados
  *    contados, convertidos nos insumos de origem pela ficha (peso_g em gramas por
@@ -99,7 +103,7 @@ async function estCalcularCMV(ciclo, contagens) {
   const noCmv = cat => estCatNoCMV(cat, fora);
   const inicio = ciclo.inicio;
   const ate = ciclo.fim || null;
-  const concl = contagens.filter(c => c.status === 'aplicada' && c.tipo_id === 'cmv');
+  const concl = contagens.filter(c => c.status === 'aplicada' && c.tipo_id === 'cmv' && !estLocalTerceiro(c.local_id));
   // Abertura: contagens de ciclo aprovadas no instante de início do ciclo
   const abertura = concl.filter(c => Math.abs(_estMs(c.data_ref) - _estMs(inicio)) < 1000);
   const fechamento = concl.filter(c => c.ciclo_id === ciclo.id && c.fecha_ciclo);
@@ -162,7 +166,8 @@ async function estCalcularCMV(ciclo, contagens) {
     if (_estMs(m.data_mov) <= _estMs(inicio)) continue;
     const v = (Number(m.qtd) || 0) * (Number(m.custo_unit) || 0);
     const info = { nome: m.item_nome, cat: m.categoria, unid: m.unidade };
-    if (m.tipo === 'recebimento' || m.tipo === 'compra_avulsa') lancar(m.item_id, m.qtd, v, 'compras', 'comprasV', info);
+    if (m.tipo === 'recebimento' || m.tipo === 'compra_avulsa') { if (!estLocalTerceiro(m.local_destino)) lancar(m.item_id, m.qtd, v, 'compras', 'comprasV', info); }
+    else if (estEhEntregaTerceiro(m)) lancar(m.item_id, m.qtd, v || (Number(m.qtd) || 0) * (items.find(i => i.id === m.item_id)?.cost || 0), 'compras', 'comprasV', info);
     else if (m.tipo === 'producao') reg(m.item_id, m.item_nome, m.categoria, m.unidade).producao += +m.qtd;   // só informativo
     else if (m.tipo === 'baixa') {
       lancar(m.item_id, m.qtd, v, 'perdas', 'perdasV', info);

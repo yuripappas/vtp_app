@@ -102,11 +102,12 @@ function _ctgEscopo(tipo, cats) {
   const set = new Set(cats || []);
   return i => set.has(i.cat || 'Outros');
 }
-// Itens do card de um local: os cadastrados nele + os que têm saldo ali mesmo sem
-// estar no cadastro (senão esse saldo nunca seria contado e o digital não bateria com o real)
+// Itens do card de um local: os cadastrados para serem contados nele.
+// (Saldo único: não existe mais saldo "preso" num local fora do cadastro.)
+// Local de estoque em terceiro (Gráfica) não tem contagem.
 function _ctgItensDoLocal(escopo, localId) {
-  const comSaldo = id => Math.abs(_estSaldosCache?.porItem.get(id)?.porLocal[localId]?.saldo || 0) > 0.0005;
-  return items.filter(i => i.active !== false && escopo(i) && (estLocaisDoItem(i).includes(localId) || comSaldo(i.id)));
+  if (estLocalTerceiro(localId)) return [];
+  return items.filter(i => i.active !== false && escopo(i) && estLocaisDoItem(i).includes(localId));
 }
 function _ctgLocaisCom(escopo) {
   return [...estLocaisEstoque().map(l => l.id), EST_SEM_LOCAL].filter(l => _ctgItensDoLocal(escopo, l).length > 0);
@@ -445,44 +446,63 @@ function _ctgExcluirRodadaConfirmar() {
 
 // ── Aplicar ao estoque / fechar ciclo ─────────────────────────
 
-// Congela o esperado no momento da contagem, lança os ajustes (registro) e
-// marca a contagem como aplicada — a partir daí ela é a base do saldo.
+// Marca os cards como aplicados e, para cada item cuja rodada ficou completa
+// (todos os locais em que ele foi contado já aplicados), lança UM ajuste:
+// soma do contado em todos os locais − saldo da loja no momento da contagem.
+// O ajuste é só registro (data da contagem): o motor usa a rodada como base.
 async function _ctgAplicar(cards) {
   const sb = _estSb(), user = estUsuario(), agora = new Date().toISOString();
   const deb = estDebitoAutoMapa();
   const porData = {};
   cards.forEach(c => { (porData[c.data_ref] ||= []).push(c); });
   for (const [dataRef, cs] of Object.entries(porData)) {
-    const saldos = await estCalcularSaldos({ ate: dataRef });
+    const saldos = await estCalcularSaldos({ ate: dataRef });   // antes de aplicar: base = rodada anterior
+    const esperadoItem = id => _estRound(saldos.porItem.get(id)?.total ?? 0);
+    const tocados = new Set();
     for (const c of cs) {
       const itens = await _estSelectTodos(() => sb.from('est_contagem_itens').select('*').eq('contagem_id', c.id).is('removido_em', null));
-      const atualizadas = [], ajustes = [];
-      for (const i of itens) {
-        const r = saldos.porItem.get(i.item_id);
-        const esperado = _estRound(r ? (r.porLocal[c.local_id]?.saldo ?? 0) : 0);
-        atualizadas.push({ ...i, esperado, debito_auto: deb.has(i.item_id), atualizado_por: user });
-        if (i.contado === null) continue;
-        const dif = Number(i.contado) - esperado;
-        if (Math.abs(dif) <= 0.0005) continue;
-        const item = items.find(x => x.id === i.item_id);
-        ajustes.push({
-          tipo: 'ajuste_contagem', item_id: i.item_id, item_nome: i.item_nome, item_tipo: i.item_tipo,
-          unidade: i.unidade, categoria: i.categoria, qtd: _estRound(Math.abs(dif)), sinal: dif > 0 ? 1 : -1,
-          local_origem: dif < 0 ? c.local_id : null, local_destino: dif > 0 ? c.local_id : null,
-          custo_unit: i.custo_unit || item?.cost || 0, motivo: _ctgTitulo(c),
-          ref_tipo: 'contagem', ref_id: c.id, data_mov: c.data_ref, criado_por: user,
-        });
-      }
+      const atualizadas = itens.map(i => { tocados.add(i.item_id); return { ...i, esperado: esperadoItem(i.item_id), debito_auto: deb.has(i.item_id), atualizado_por: user }; });
       for (let k = 0; k < atualizadas.length; k += 300) {
         const { error } = await sb.from('est_contagem_itens').upsert(atualizadas.slice(k, k + 300));
         if (error) throw new Error(error.message);
       }
-      if (ajustes.length) await estInserirMovs(ajustes); // ponte: item.qty passa a refletir o contado
       const upd = { status: 'aplicada', atualizado_por: user };
       if (!c.aprovado_por) { upd.aprovado_por = user; upd.aprovado_em = agora; }
       const { error } = await sb.from('est_contagens').update(upd).eq('id', c.id);
       if (error) throw new Error(error.message);
+      c.status = 'aplicada';
     }
+    // Rodada inteira (todos os locais com a mesma data)
+    const rodada = (await _estSelectTodos(() => sb.from('est_contagens').select('id, nome, local_id, status, data_ref').eq('data_ref', dataRef).is('excluido_em', null).neq('status', 'cancelada')))
+      .filter(c => !estLocalTerceiro(c.local_id));
+    const ids = rodada.map(c => c.id);
+    if (!ids.length) continue;
+    const linhas = [];
+    for (let k = 0; k < ids.length; k += 200) linhas.push(...await _estSelectTodos(() => sb.from('est_contagem_itens').select('*').in('contagem_id', ids.slice(k, k + 200)).is('removido_em', null)));
+    const jaAjustados = new Set((await _estSelectTodos(() => sb.from('est_movimentacoes').select('item_id').eq('tipo', 'ajuste_contagem').in('ref_id', ids).is('excluido_em', null))).map(m => m.item_id));
+    const stCard = new Map(rodada.map(c => [c.id, c]));
+    const ajustes = [];
+    for (const id of tocados) {
+      if (jaAjustados.has(id)) continue;
+      const doItem = linhas.filter(l => l.item_id === id);
+      if (!doItem.length || doItem.some(l => stCard.get(l.contagem_id)?.status !== 'aplicada')) continue;   // falta aplicar outro local
+      const contados = doItem.filter(l => l.contado !== null);
+      if (!contados.length) continue;
+      const total = contados.reduce((s, l) => s + (Number(l.contado) || 0), 0);
+      const dif = _estRound(total - esperadoItem(id));
+      if (Math.abs(dif) <= 0.0005) continue;
+      const i = contados[0], item = items.find(x => x.id === id);
+      const nome = stCard.get(i.contagem_id)?.nome || 'Contagem';
+      ajustes.push({
+        tipo: 'ajuste_contagem', item_id: id, item_nome: i.item_nome, item_tipo: i.item_tipo,
+        unidade: i.unidade, categoria: i.categoria, qtd: _estRound(Math.abs(dif)), sinal: dif > 0 ? 1 : -1,
+        local_origem: dif < 0 ? EST_LOJA : null, local_destino: dif > 0 ? EST_LOJA : null,
+        custo_unit: i.custo_unit || item?.cost || 0,
+        motivo: `${nome} — ${contados.length > 1 ? contados.length + ' locais' : estLocalLabel(stCard.get(i.contagem_id)?.local_id)}`,
+        ref_tipo: 'contagem', ref_id: i.contagem_id, data_mov: dataRef, criado_por: user,
+      });
+    }
+    if (ajustes.length) await estInserirMovs(ajustes); // ponte: item.qty passa a refletir o contado
   }
   estInvalidarSaldos();
 }
@@ -794,7 +814,8 @@ const CTG_MEDIA_N = 4, CTG_MEDIA_TOL = 0.5;
 function _ctgAlerta(row, tot) {
   if (tot === null || isNaN(tot)) return null;
   const u = _ctgUn(row), it = _ctgItem(row), ult = _ctgAtual?.ultimas?.get(row.item_id);
-  const sist = row.esperado ?? _ctgAtual?.saldos?.porItem.get(row.item_id)?.porLocal[_ctgAtual.c.local_id]?.saldo;
+  // Saldo do sistema é da loja toda: só serve de referência quando o item é contado num local só
+  const sist = it && estLocaisDoItem(it).length === 1 ? (row.esperado ?? _ctgAtual?.saldos?.porItem.get(row.item_id)?.total) : null;
   const esperado = Math.max(Number(sist) || 0, 0), ultima = Number(ult?.contado) || 0;
   const refBaixo = Math.max(esperado, ultima);
   const refAlto = Math.max(Number(it?.ideal) || 0, esperado, ultima);
@@ -1143,7 +1164,7 @@ function _ctgRenderDetalhe(el) {
           </div>
           ${aberto ? `<div style="border-top:1px solid var(--border);padding:12px 16px;background:var(--card-bg);font-size:var(--text-sm);color:var(--text2)">
             ${r.contado !== null ? `<strong>Contado:</strong> ${_ctgDescPacotes(r.pacotes, r.contado, _ctgUn(r), r)}` : 'Não contado'}
-            ${c.status === 'aplicada' && r.esperado !== null ? `<div style="margin-top:4px">Saldo no sistema na hora da contagem: ${_estQ(r.esperado)} ${_estEsc(_ctgUn(r))}</div>` : ''}
+            ${c.status === 'aplicada' && r.esperado !== null ? `<div style="margin-top:4px">Saldo da loja (todos os locais) na hora da contagem: ${_estQ(r.esperado)} ${_estEsc(_ctgUn(r))}</div>` : ''}
           </div>` : ''}
         </div>`;
       }).join('') || `<div style="padding:30px;text-align:center;color:var(--muted)">Nenhum item</div>`}

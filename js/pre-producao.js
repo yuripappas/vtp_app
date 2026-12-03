@@ -376,7 +376,7 @@ function _ppNovaResumo() {
   if (!ins.length) { el.innerHTML = ''; return; }
   const saldoCentral = id => {
     const r = _ppSaldos?.porItem.get(id); if (!r) return null;
-    return Object.entries(r.porLocal).filter(([l]) => l !== REQ_LOCAL_PRODUCAO).reduce((s, [, v]) => s + (v.saldo || 0), 0);
+    return r.total;
   };
   el.innerHTML = `<div style="border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden;margin-top:4px">
     <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);font-size:var(--text-sm);font-weight:700;cursor:pointer">
@@ -512,10 +512,8 @@ async function _ppCancelarSalvar(id) {
 
 let _ppConc = null;
 
-function _ppLocalConsumo(ins) {
-  const locais = estLocaisReaisDoItem(ins);
-  return locais.includes(REQ_LOCAL_PRODUCAO) ? REQ_LOCAL_PRODUCAO : estLocalSaida(ins);
-}
+// Saldo único: o consumo da produção sai do estoque da loja
+function _ppLocalConsumo() { return EST_LOJA; }
 
 function ppConcluirItem(linhaId) {
   let l = null, o = null;
@@ -555,7 +553,7 @@ function ppConcluirItem(linhaId) {
         <div id="ppcRend" style="align-self:end;padding-bottom:10px"></div>
       </div>
       ${_estCampo('Observação', `<input class="inp" id="ppcObs" placeholder="ex: carne com muita gordura">`)}
-      ${_estDica(`Ao confirmar: os insumos usados saem do estoque da cozinha e ${_ppEsc(l.item_nome)} entra em ${_ppEsc(estLocalLabel(it ? estLocalEntrada(it) : ''))}.`)}`;
+      ${_estDica(`Ao confirmar: os insumos usados saem do estoque da loja e ${_ppEsc(l.item_nome)} entra nele.`)}`;
   }
   _estModal('ovPpConc', `Concluir · ${_ppEsc(l.item_nome)}`, corpo, '_ppConcSalvar()', 'Confirmar', 600, `Ordem #${o.numero} · registrado no nome de ${_ppEsc(estUsuario())}`);
   if (l.tipo === 'porcionar') _ppConcPorcoes(); else _ppConcRend();

@@ -605,27 +605,24 @@ function _estOptsItens(filtro, selId) {
       `<option value="${i.id}"${i.id === selId ? ' selected' : ''}>${_estEsc(i.name)} (${_estEsc(i.unit)})</option>`).join('')}</optgroup>`).join('');
 }
 
-function _estOptsLocais(sel, incluirSem = false) {
-  return estLocaisEstoque().map(l => `<option value="${l.id}"${l.id === sel ? ' selected' : ''}>${_estEsc(l.label)}</option>`).join('')
-    + (incluirSem ? `<option value="${EST_SEM_LOCAL}"${sel === EST_SEM_LOCAL ? ' selected' : ''}>Sem local</option>` : '');
+// Saldo único: os lançamentos são sempre no estoque da loja (ou num estoque
+// em terceiro, como a Gráfica). Locais de contagem não recebem movimentação.
+function _estOptsLocais(sel) {
+  const c = estCentro(sel);
+  return [{ id: EST_LOJA, label: 'Vai Ter Pizza (loja)' }, ...estLocaisTerceiro()]
+    .map(l => `<option value="${l.id}"${l.id === c ? ' selected' : ''}>${_estEsc(l.label)}</option>`).join('');
 }
 
-// Locais habilitados no cadastro do item, com o saldo de cada um (sem item: todos os locais)
-function _estOptsLocaisItem(item, sel) {
+function _estOptsLocaisItem(item) {
   if (!item) return `<option value="">Escolha o item primeiro</option>`;
-  const locais = estLocaisReaisDoItem(item);
-  if (!locais.length) return `<option value="">Cadastre um local no item</option>`;   // não existe movimentação sem local
-  const sal = _estSaldosCache?.porItem.get(item.id);
-  const alvo = locais.includes(sel) ? sel : locais[0];
-  const deb = estDebitoAutoMapa().has(item.id) ? estLocalSaida(item) : null;
-  return locais.map(l => { const v = sal?.porLocal[l]?.saldo;
-    return `<option value="${l}"${l === alvo ? ' selected' : ''}>${_estEsc(estLocalLabel(l))}${v != null ? ` · ${_estQ(v)} ${_estEsc(item.unit || '')}` : ''}${l === deb ? ' · ⚡ débito das vendas' : ''}</option>`; }).join('');
+  const v = _estSaldosCache?.porItem.get(item.id)?.total;
+  return `<option value="${EST_LOJA}" selected>Vai Ter Pizza (loja)${v != null ? ` · ${_estQ(v)} ${_estEsc(item.unit || '')}` : ''}</option>`;
 }
-function _estAtualizarLocais(p, campo) {
+function _estAtualizarLocais(p) {
   const item = _estItemDoSelect(p + 'Item'), sel = document.getElementById(p + 'Local');
   if (!sel) return;
-  sel.innerHTML = _estOptsLocaisItem(item, item ? (campo === 'saida' ? estLocalSaida(item) : estLocalEntrada(item)) : '');
-  sel.disabled = !item;
+  sel.innerHTML = _estOptsLocaisItem(item);
+  sel.disabled = true;
 }
 
 const _estCampo = (label, html, extra = '', dica = '') => `<div class="field" style="${extra}"><label>${label}</label>${html}${dica ? _estDica(dica) : ''}</div>`;
@@ -710,15 +707,11 @@ function _estItemDoSelect(selId) {
   return items.find(i => i.id === id) || null;
 }
 
-// Ao trocar o item, sugere o local de entrada/saída dele
-function _estSugerirLocal(selItem, selLocal, campo) {
+// Ao trocar o item, mostra a unidade dele
+function _estSugerirLocal(selItem) {
   const item = _estItemDoSelect(selItem);
-  const loc = document.getElementById(selLocal);
-  if (!item || !loc) return;
-  const l = campo === 'saida' ? estLocalSaida(item) : estLocalEntrada(item);
-  if ([...loc.options].some(o => o.value === l)) loc.value = l;
   const un = document.getElementById(selItem + '-un');
-  if (un) un.textContent = item.unit || '';
+  if (item && un) un.textContent = item.unit || '';
 }
 
 const _EST_ORIGENS = [
@@ -775,25 +768,16 @@ function _estPainelAtualizar(p, sinal) {
   const local = $('Local')?.value || '';
   const sal = _estSaldosCache?.porItem.get(item.id);
   const total = sal ? sal.total : null;
-  const atualLocal = sal ? (sal.porLocal[local]?.saldo ?? 0) : null;
+  const atualLocal = total;
   const qtd = _estNumBr($('Qtd').value, un) || 0;
   const custo = Number(item.cost) || 0;
   const fq = v => v == null ? '…' : `${_estQ(v)} <span style="font-size:var(--text-sm);font-weight:500;color:var(--muted)">${_estEsc(un)}</span>`;
   $('PnAtual').innerHTML = fq(total);
   const novo = total == null ? null : total + sinal * qtd;
-  const novoLocal = atualLocal == null ? null : atualLocal + sinal * qtd;
-  // Saldo em cada local: os habilitados no cadastro + algum outro que ainda tenha saldo
-  if (sal) {
-    const hab = estLocaisReaisDoItem(item);
-    const locs = [...new Set([...hab, ...Object.keys(sal.porLocal).filter(l => Math.abs(sal.porLocal[l]?.saldo || 0) > 0.0005)])];
-    $('PnLocais').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${locs.map(l => {
-      const v = sal.porLocal[l]?.saldo ?? 0, on = l === local;
-      const depois = on && qtd ? ` → <strong style="color:${novoLocal < -0.0005 ? 'var(--danger-fg)' : 'var(--purple)'}">${_estQ(novoLocal)}</strong>` : '';
-      return `<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;font-size:var(--text-xs);
-        border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'}">
-        ${l === estLocalSaida(item) && estDebitoAutoMapa().has(item.id) ? lc('zap', 11, 'var(--green)') : ''}${_estEsc(estLocalLabel(l))}${hab.includes(l) ? '' : ' <span style="color:var(--muted)">(fora do cadastro)</span>'}:
-        <strong style="color:${v < -0.0005 ? 'var(--danger-fg)' : 'var(--text)'}">${_estQ(v)}</strong>${depois} ${_estEsc(un)}</span>`; }).join('')}</div>`;
-  } else $('PnLocais').innerHTML = '';
+  const novoLocal = novo;
+  // Quanto ainda está guardado em terceiro (Gráfica), só para referência
+  $('PnLocais').innerHTML = sal && Math.abs(sal.terceiro) > 0.0005
+    ? `<div style="font-size:var(--text-xs);color:var(--info-fg);margin-top:8px">${lc('truck', 11, 'currentColor')} Mais ${_estQ(sal.terceiro)} ${_estEsc(un)} guardados na Gráfica (não fazem parte do saldo da loja)</div>` : '';
   $('PnNovo').innerHTML = fq(novo);
   $('PnNovo').style.color = novo != null && novo < -0.0005 ? 'var(--danger-fg)' : qtd ? 'var(--purple)' : 'var(--text)';
   $('PnCusto').textContent = _estR(custo);
@@ -807,14 +791,14 @@ function _estPainelAtualizar(p, sinal) {
   } else {
     $('PnValor').textContent = _estR(qtd * custo);
     $('PnMedio').textContent = total == null ? '…' : _estR(Math.max(0, novo) * custo);
-    $('PnDica').textContent = novoLocal != null && novoLocal < -0.0005 ? `O saldo em ${estLocalLabel(local)} fica negativo: confira a quantidade ou o local.` : '';
+    $('PnDica').textContent = novoLocal != null && novoLocal < -0.0005 ? 'O saldo da loja fica negativo: confira a quantidade.' : '';
   }
 }
 
 function _estPainelIniciar(p, sinal) {
   _estPainelAtualizar(p, sinal);
   if (!_estSaldosCache) estSaldos().then(() => { const sel = document.getElementById(p + 'Local'), v = sel?.value;
-    _estAtualizarLocais(p, sinal > 0 ? 'entrada' : 'saida'); if (sel && v && [...sel.options].some(o => o.value === v)) sel.value = v; _estPainelAtualizar(p, sinal); }).catch(() => {});
+    _estAtualizarLocais(p); if (sel && v && [...sel.options].some(o => o.value === v)) sel.value = v; _estPainelAtualizar(p, sinal); }).catch(() => {});
 }
 
 function estAbrirEntrada(origem = 'insumo') {
@@ -840,7 +824,7 @@ function _estEntradaRender() {
     ${_estCampo(proc ? 'Processado *' : 'Insumo *', _estBuscaItemHtml('eeItem', _estFiltroOrigem(e.origem), e.itemId,
         "_estEn.itemId=+document.getElementById('eeItem').value||null;_estAtualizarLocais('ee','entrada');_estSugerirLocal('eeItem','eeLocal','entrada');const it=_estItemDoSelect('eeItem');if(it)document.getElementById('eeCusto').value=_estFmtInp(it.cost);_estPainelAtualizar('ee',1)"),
       '', proc ? 'Os insumos crus usados na produção saem do estoque na contagem.' : '')}
-    ${_estCampo('Local *', `<select class="inp" id="eeLocal" onchange="_estPainelAtualizar('ee',1)"></select>`)}
+    ${_estCampo('Estoque', `<select class="inp" id="eeLocal" onchange="_estPainelAtualizar('ee',1)"></select>`, '', 'O saldo é único: os locais servem só para a contagem.')}
     ${_estPainelHtml('ee', 1)}
     ${_estCampo('Observação', `<input class="inp" id="eeMotivo" value="${_estEsc(e.eeMotivo || '')}" placeholder="${proc ? 'opcional' : 'ex: ajuste de contagem, devolução'}">`, '', 'Data e hora: o momento em que você registrar.')}`;
   document.getElementById('eeQtd').value = e.eeQtd || '';
@@ -979,7 +963,7 @@ function _estBaixaRender() {
     alvo = `
       ${_estCampo(b.origem === 'preparado' ? 'Processado *' : 'Insumo *', _estBuscaItemHtml('ebItem', _estFiltroOrigem(b.origem), b.itemId,
         "_estBx.itemId=+document.getElementById('ebItem').value||null;_estAtualizarLocais('eb','saida');_estSugerirLocal('ebItem','ebLocal','saida');_estPainelAtualizar('eb',-1)"))}
-      ${_estCampo('Local *', `<select class="inp" id="ebLocal" onchange="_estPainelAtualizar('eb',-1)"></select>`)}
+      ${_estCampo('Estoque', `<select class="inp" id="ebLocal" onchange="_estPainelAtualizar('eb',-1)"></select>`, '', 'O saldo é único: os locais servem só para a contagem.')}
       ${_estPainelHtml('eb', -1)}`;
   }
 
@@ -1056,8 +1040,6 @@ function _estSalvarBaixa() {
   if (!_estBaixaPartes(qtd, true).length) return toast('Escolha o produto e o sabor', 'err');
   const partes = _estBaixaPartes(qtd);
   if (!partes.length) return toast('Deixe pelo menos um item marcado', 'err');
-  const semLocal = partes.filter(x => !estLocaisReaisDoItem(x.item).length).map(x => x.item.name);
-  if (semLocal.length) return toast(`Cadastre o local de: ${semLocal.join(', ')}`, 'err');
   const base = produtosPizza.find(x => x.id === b.baseId);
   const nome = b.produtoId ? produtos.find(p => p.id === b.produtoId)?.name
     : `${base.nome} · ${[b.s1, base.tamanho === 'grande' ? (b.s2 || b.s1) : null].filter(Boolean)
@@ -1093,7 +1075,7 @@ function estEditarMovModal(id) {
     ${m.tipo === 'transferencia' ? `<div class="f2">
         ${_estCampo('De', `<select class="inp" id="emDe">${_estOptsLocais(m.local_origem)}</select>`)}
         ${_estCampo('Para', `<select class="inp" id="emPara">${_estOptsLocais(m.local_destino)}</select>`)}</div>`
-      : _estCampo('Local', `<select class="inp" id="emLocal">${_estOptsLocais(m[loc], true)}</select>`)}
+      : _estCampo('Estoque', `<select class="inp" id="emLocal">${_estOptsLocais(m[loc])}</select>`)}
     ${m.tipo === 'baixa' ? _estCampo('Tipo de saída', `<select class="inp" id="emTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${m.tipo_baixa === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`) : ''}
     ${_estCampo('Observação', `<input class="inp" id="emMotivo" value="${_estEsc(m.motivo || '')}">`)}
     ${_estDica('A alteração fica registrada no histórico com o seu nome.')}`,

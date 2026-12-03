@@ -1297,7 +1297,7 @@ function _cfgRenderInvLocais() {
   el.innerHTML = `
     <div style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--r8);border-left:3px solid var(--border);margin-bottom:8px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
       ${lc('info',12,'var(--text2)')}
-      <span>Os mesmos locais servem ao <strong>Inventário</strong> (ativos) e ao <strong>Estoque</strong> (insumos). Desligue "Guarda insumos" nos locais que não entram na contagem de estoque, como o Escritório.</span>
+      <span>Os mesmos locais servem ao <strong>Inventário</strong> (ativos) e ao <strong>Estoque</strong> (insumos). No estoque, o saldo de cada insumo é um só: os locais servem para organizar a contagem. Desligue "Guarda insumos" nos locais que não entram na contagem, como o Escritório. "Estoque em terceiro" é para o que fica guardado no fornecedor (a Gráfica).</span>
     </div>
     ${semLocal ? `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--orange-light);border-radius:var(--r8);margin-bottom:8px;font-size:var(--text-sm);color:var(--orange-dark)">
       ${lc('alert-triangle',14,'currentColor')}
@@ -1318,6 +1318,10 @@ function _cfgRenderInvLocais() {
           <input type="checkbox" ${guarda ? 'checked' : ''} onchange="_cfgToggleLocalEstoque(${idx}, this.checked)" style="accent-color:var(--purple);width:14px;height:14px">
           Guarda insumos
         </label>
+        ${guarda ? `<label title="Estoque guardado no fornecedor (ex.: Gráfica): a compra entra aqui e vai para a loja a cada entrega. Fica fora da contagem e do CMV." style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:var(--text-xs);font-weight:600;color:${estLocalTerceiro(loc.id) ? 'var(--info-fg)' : 'var(--muted)'};user-select:none;white-space:nowrap">
+          <input type="checkbox" ${estLocalTerceiro(loc.id) ? 'checked' : ''} onchange="_cfgToggleLocalTerceiro(${idx}, this.checked)" style="accent-color:var(--info-fg);width:14px;height:14px">
+          Estoque em terceiro
+        </label>` : ''}
         <div class="cfg-row-actions">
           <button class="btn btn-ghost btn-xs" onclick="_cfgEditarInvLoc(${idx})" title="Editar">${lc('edit-2',12,'currentColor')}</button>
           ${_cfgDelBtn(`_cfgRemoverInvLoc(${idx})`, 'Remover local')}
@@ -1325,6 +1329,15 @@ function _cfgRenderInvLocais() {
       </div>`;
     }).join('')}`;
   _cfgUpdateNavBadge('inv_locais', lista.length);
+}
+
+function _cfgToggleLocalTerceiro(idx, on) {
+  const loc = inventarioLocs[idx];
+  if (!loc) return;
+  inventarioLocs[idx] = { ...loc, terceiro: !!on };
+  saveInventarioLocs();
+  if (typeof estInvalidarSaldos === 'function') estInvalidarSaldos();
+  _cfgRenderInvLocais();
 }
 
 function _cfgToggleLocalEstoque(idx, on) {
