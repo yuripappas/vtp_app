@@ -129,7 +129,7 @@ async function cpRenderAbaPedidos(forcar = false) {
       <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="cpRenderAbaPedidos(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-      ${coluna('Rascunho', 'edit-3', col(['montagem']), 'Clique em Novo pedido e escolha o fornecedor')}
+      ${coluna('Rascunho', 'edit-3', col(['montagem']), 'Clique em Novo pedido: por fornecedor ou por insumo')}
       ${coluna('Em cotação', 'tag', col(['cotacao', 'devolvido']), 'Pedidos esperando o preço do fornecedor')}
       ${coluna('Aguardando aprovação', 'clock', col(['aprovacao']), 'Nenhum pedido esperando o supervisor')}
       ${coluna('Aprovado · enviar pedido', 'check-circle', col(['aprovado']), 'Depois de enviar, o pedido vai para o Recebimento')}
@@ -139,11 +139,21 @@ async function cpRenderAbaPedidos(forcar = false) {
 // ── Novo pedido: escolhe o fornecedor ──────────────────────────
 
 function cpNovoPedido() {
-  const forns = (typeof suppliers !== 'undefined' ? suppliers : []).filter(s => s.active !== false).sort((a, b) => a.name.localeCompare(b.name));
+  const card = (m, icon, tit, txt, on) => `<button type="button" class="pdModo" data-m="${m}" onclick="_pdNovoModo('${m}')"
+    style="flex:1;display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:var(--r10);cursor:pointer;font-family:inherit;color:var(--text);
+    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'}">
+    <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--text-md)">${lc(icon, 15, 'var(--purple)')} ${tit}</span>
+    <span style="font-size:var(--text-xs);color:var(--muted);line-height:1.4">${txt}</span></button>`;
   _estModal('ovPdNovo', 'Novo pedido', `
-    ${_estCampo('Fornecedor *', cpComboHtml('pdForn', { tipo: 'fornecedor' }))}
-    <div style="font-size:var(--text-xs);color:var(--muted);line-height:1.5">A tela abre com os insumos deste fornecedor e a sugestão pelo estoque. Insumos de outros fornecedores aparecem no fim, para habilitar se precisar.</div>`,
-    '_pdCriar()', 'Montar pedido', 520);
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      ${card('forn', 'truck', 'Por fornecedor', 'Escolhe o fornecedor e vê os insumos dele com a sugestão pelo estoque.', true)}
+      ${card('ins', 'package', 'Por insumo', 'Vê o estoque de todos os insumos, adiciona o que quer e escolhe o fornecedor de cada um.', false)}
+    </div>
+    <div id="pdNovoForn">
+      ${_estCampo('Fornecedor *', cpComboHtml('pdForn', { tipo: 'fornecedor' }))}
+      <div style="font-size:var(--text-xs);color:var(--muted);line-height:1.5">A tela abre com os insumos deste fornecedor e a sugestão pelo estoque. Insumos de outros fornecedores aparecem no fim, para habilitar se precisar.</div>
+    </div>`,
+    '_pdCriar()', 'Montar pedido', 560);
 }
 
 function _pdCriar() {
