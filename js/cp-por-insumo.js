@@ -75,7 +75,7 @@ async function _piAbrir() {
     const forn = _piFornPadrao(it, trav);
     linhas.set(it.id, { item: it, saldo, terceiro, outros, sugerida, forn, ap: cpApPadrao(it), n: null, add: false, preco: forn ? _pdPrecoEst(it, forn) : 0 });
   }
-  _piAtual = { linhas, trav, q: '', filtro: 'sugestao', cats: new Set() };
+  _piAtual = { linhas, trav, q: '', filtro: 'sugestao', cats: new Set(), forn: null };
   _piRender();
 }
 
@@ -91,6 +91,7 @@ function _piVisiveis() {
   const a = _piAtual, q = a.q.toLowerCase();
   return [...a.linhas.values()]
     .filter(x => !a.cats.size || a.cats.has(x.item.cat || 'Outros'))
+    .filter(x => !a.forn || x.forn === a.forn)
     .filter(x => PI_FILTROS[a.filtro].teste(x))
     .filter(x => !q || x.item.name.toLowerCase().includes(q) || (x.item.cat || '').toLowerCase().includes(q));
 }
@@ -98,76 +99,93 @@ function _piVisiveis() {
 function _piRender() {
   const a = _piAtual; if (!a) return;
   const todas = [...a.linhas.values()];
-  const naCat = x => !a.cats.size || a.cats.has(x.item.cat || 'Outros');
+  const naCat = x => (!a.cats.size || a.cats.has(x.item.cat || 'Outros')) && (!a.forn || x.forn === a.forn);
   const conta = f => todas.filter(naCat).filter(PI_FILTROS[f].teste).length;
   const vis = _piVisiveis();
   const porCat = {};
   vis.forEach(x => { (porCat[x.item.cat || 'Outros'] ||= []).push(x); });
-  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${t}</th>`;
-  const chip = (on, txt, fn, n) => `<button onclick="${fn}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+  const th = (t, al = 'right', w = '') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;${w ? `width:${w}` : ''}">${t}</th>`;
+  const chip = (on, txt, fn, n) => `<button onclick="${fn}" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
     border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${on && n === undefined ? lc('check', 12, 'currentColor') : ''}${txt}${n !== undefined ? ` <span style="opacity:.75">${n}</span>` : ''}</button>`;
   const catsLista = [...new Set(todas.map(x => x.item.cat || 'Outros'))].sort();
   const nSug = vis.filter(x => !x.add && x.sugerida > 0 && x.forn && !x.outros.length && !(x.terceiro > 0)).length;
+  const fornsLista = [...new Set(todas.map(x => x.forn).filter(Boolean))].map(f => cpFornecedor(f)).filter(Boolean).sort((p, q) => p.name.localeCompare(q.name));
   document.getElementById('piBody').innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-      <input class="inp" id="piBusca" placeholder="Buscar insumo…" value="${_estEsc(a.q)}" style="max-width:300px;font-size:var(--text-md)"
+      <input class="inp" id="piBusca" placeholder="Buscar insumo…" value="${_estEsc(a.q)}" style="flex:1;min-width:200px;max-width:360px;font-size:var(--text-md)"
         oninput="_piAtual.q=this.value;clearTimeout(window._piQT);window._piQT=setTimeout(()=>{_piRender();const b=document.getElementById('piBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},200)">
-      ${Object.entries(PI_FILTROS).map(([id, f]) => chip(a.filtro === id, f.label, `_piAtual.filtro='${id}';_piRender()`, conta(id))).join('')}
-      <button class="btn btn-outline btn-sm" style="margin-left:auto" ${nSug ? '' : 'disabled'} onclick="_piSugeridosConfirmar()" title="Mostra o que vai entrar antes de adicionar">${lc('list-plus', 13, 'currentColor')} Adicionar sugeridos dos visíveis${nSug ? ` (${nSug})` : ''}</button>
+      <select class="inp" style="width:auto;max-width:220px;font-size:var(--text-sm)" onchange="_piAtual.forn=+this.value||null;_piRender()">
+        <option value="">Todos os fornecedores</option>${fornsLista.map(s => `<option value="${s.id}"${s.id === a.forn ? ' selected' : ''}>${_estEsc(s.name)}</option>`).join('')}</select>
+      <button class="btn btn-outline btn-sm" style="margin-left:auto;white-space:nowrap" onclick="_piSugeridosConfirmar()" title="Mostra o que vai entrar antes de adicionar">${lc('check-square', 14, 'currentColor')} Adicionar sugeridos (${nSug})</button>
     </div>
-    ${catsLista.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+      ${Object.entries(PI_FILTROS).map(([id, f]) => chip(a.filtro === id, f.label, `_piAtual.filtro='${id}';_piRender()`, conta(id))).join('')}
+    </div>
+    ${catsLista.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
       <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px">Categorias</span>
       ${chip(!a.cats.size, 'Todas', '_piAtual.cats.clear();_piRender()')}
       ${catsLista.map(c => chip(a.cats.has(c), _estEsc(c.charAt(0) + c.slice(1).toLowerCase()), `_piToggleCat(${JSON.stringify(c).replace(/"/g, '&quot;')})`)).join('')}
     </div>` : ''}
-    ${vis.length ? Object.keys(porCat).sort().map(cat => `
-      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px">${_estEsc(cat)}</div>
-      <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
+    ${vis.length ? `<div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
-          <thead style="background:var(--surface2)"><tr><th></th>${th('Insumo', 'left')}${th('Estoque')}${th('Mín / ideal')}${th('Sugerido')}${th('Fornecedor', 'left')}${th('Comprar', 'left')}${th('Estimado')}</tr></thead>
-          <tbody>${porCat[cat].sort((x, y) => x.item.name.localeCompare(y.item.name)).map(_piLinhaHtml).join('')}</tbody>
-        </table></div>`).join('')
+          <thead style="background:var(--surface2)"><tr>${th('Insumo', 'left')}${th('Estoque', 'right', '100px')}${th('Mín / ideal', 'right', '100px')}${th('Sugerido', 'right', '110px')}${th('Fornecedor', 'left', '190px')}${th('Comprar', 'right', '230px')}</tr></thead>
+          <tbody>${Object.keys(porCat).sort().map(cat => `<tr><td colspan="6" style="padding:6px 10px;background:var(--surface2);border-top:1px solid var(--border);font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.06em">${_estEsc(cat)} <span style="font-weight:600;color:var(--muted)">· ${porCat[cat].length}</span></td></tr>
+            ${porCat[cat].sort((x, y) => x.item.name.localeCompare(y.item.name)).map(_piLinhaHtml).join('')}`).join('')}</tbody>
+        </table></div>`
       : `<div style="padding:40px;text-align:center;color:var(--muted)">Nenhum insumo com esses filtros.</div>`}`;
   _piRodape();
 }
 
 function _piToggleCat(c) { const s = _piAtual.cats; if (s.has(c)) s.delete(c); else s.add(c); _piRender(); }
 
+// Texto abaixo da quantidade: conversão para a unidade base + estimado
+function _piConvTxt(x) {
+  const q = _pdQtd(x), u = x.item.unit || 'un';
+  return [x.ap && q > 0 ? `= ${_estQ(q)} ${u}` : '', x.preco ? _estR(q * x.preco) : 'sem preço'].filter(Boolean).join(' · ');
+}
+
 function _piLinhaHtml(x) {
   const a = _piAtual, it = x.item, id = it.id, u = it.unit || 'un';
   const corSaldo = it.min > 0 && x.saldo < it.min ? 'var(--danger-fg)' : 'var(--text)';
   const sugN = _pdSugN(x);
-  const sug = x.sugerida > 0 ? `${x.ap ? `${sugN} ${_estEsc(x.ap.nome)}` : `${_estQ(sugN)} ${_estEsc(u)}`}` : '—';
-  const outros = x.outros.length ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);font-weight:600">${lc('alert-triangle', 11, 'currentColor')} Já pedido: ${x.outros.map(o => `${_estEsc(o.forn)} (${_estQ(o.qtd)} ${_estEsc(u)} · ${_estEsc(PD_STATUS[o.status]?.label || o.status)})`).join(', ')}</div>` : '';
-  // Fornecedor: habilitados primeiro; travados aparecem desabilitados; demais em "outros"
+  const unSug = x.ap ? x.ap.nome : u;
+  const sug = x.sugerida > 0 ? `${x.ap ? sugN : _estQ(sugN)} ${_estEsc(unSug)}` : '—';
+  const badge = (cls, txt, tit = '') => `<span class="badge ${cls}" style="font-size:var(--text-2xs)"${tit ? ` title="${_estEsc(tit)}"` : ''}>${txt}</span>`;
+  const jaQtd = x.outros.reduce((s, o) => s + o.qtd, 0);
+  const selos = [
+    _clSituacao(x),
+    x.outros.length ? badge('b-gray', `Já pedido ${_estQ(jaQtd)} ${_estEsc(u)}`, x.outros.map(o => `${o.forn}: ${_estQ(o.qtd)} ${u} · ${PD_STATUS[o.status]?.label || o.status}`).join('\n')) : '',
+    x.terceiro > 0 ? badge('b-purple', `Na ${_estEsc(estTerceiroDoItem(it) ? estCentroLabel(estTerceiroDoItem(it)) : 'Gráfica')} ${_estQ(x.terceiro)} ${_estEsc(u)}`, 'Tem saldo guardado em terceiro: solicite entrega em vez de comprar') : '',
+  ].filter(Boolean).join('');
+  // Fornecedor: select discreto (sem borda); habilitados primeiro, travados desabilitados
   const hab = new Set(_clFornsDoItem(it).filter(f => cpFornecedor(f)));
   const todos = (typeof suppliers !== 'undefined' ? suppliers : []).filter(s => s.active !== false).sort((p, q) => p.name.localeCompare(q.name));
   const opt = s => { const t = a.trav.get(s.id); return `<option value="${s.id}"${s.id === x.forn ? ' selected' : ''}${t ? ' disabled' : ''}>${_estEsc(s.name)}${t ? ` — pedido ${_estEsc(t.toLowerCase())}` : ''}</option>`; };
-  const selForn = `<select class="inp" id="piForn${id}" style="width:100%;min-width:150px;max-width:210px;font-size:var(--text-sm);${x.add && !x.forn ? 'border-color:var(--danger-fg)' : ''}" onchange="_piSetForn(${id}, this.value)">
-      <option value=""${x.forn ? '' : ' selected'}>Escolha…</option>
+  const falta = !x.forn;
+  const selForn = `<select id="piForn${id}" title="Trocar fornecedor" onchange="_piSetForn(${id}, this.value)"
+      style="width:100%;max-width:180px;border:1px solid ${falta && x.add ? 'var(--danger-fg)' : 'transparent'};background:transparent;border-radius:var(--r6,6px);padding:4px 2px;font-family:inherit;font-size:var(--text-sm);cursor:pointer;text-overflow:ellipsis;
+      color:${falta ? 'var(--danger-fg)' : 'var(--text2)'};font-weight:${falta ? 700 : 500}" onmouseover="this.style.borderColor='var(--border)'" onmouseout="this.style.borderColor='${falta && x.add ? 'var(--danger-fg)' : 'transparent'}'">
+      <option value=""${x.forn ? '' : ' selected'}>Escolher fornecedor</option>
       ${hab.size ? `<optgroup label="Habilitados">${todos.filter(s => hab.has(s.id)).map(opt).join('')}</optgroup>` : ''}
       <optgroup label="${hab.size ? 'Outros (habilita ao concluir)' : 'Fornecedores (habilita ao concluir)'}">${todos.filter(s => !hab.has(s.id)).map(opt).join('')}</optgroup></select>`;
   const ops = cpApOpcoes(it, x.ap);
   const sel = ops.findIndex(o => (o.nome || null) === (x.ap?.nome || null) && Math.abs(o.fator - _pdF(x)) < 1e-6);
-  const comprar = x.add ? `<div style="display:flex;align-items:center;gap:6px">
-      <input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(x.n)}" style="width:72px;text-align:right;font-weight:700" oninput="_piSetN(${id}, this.value)">
-      <select class="inp" style="width:auto;max-width:150px;font-size:var(--text-sm)" onchange="_piSetAp(${id}, this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? _estEsc(o.nome) : _estEsc(u)}</option>`).join('')}</select></div>
-    <div id="piConv${id}" style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${x.ap && _pdQtd(x) > 0 ? `= ${_estQ(_pdQtd(x))} ${_estEsc(u)}` : ''}</div>`
-    : `<span style="color:var(--muted)">—</span>`;
-  const btn = x.add
-    ? `<button class="btn btn-ghost btn-xs" title="Tirar do pedido" onclick="_piToggle(${id})" style="color:var(--danger-fg)">${lc('x', 14, 'currentColor')}</button>`
-    : `<button class="btn btn-outline btn-xs" title="Adicionar ao pedido" onclick="_piToggle(${id})" style="width:28px;height:28px;padding:0;justify-content:center;color:var(--purple);border-color:var(--purple)">${lc('plus', 14, 'currentColor')}</button>`;
-  const ter = x.terceiro > 0 ? `<div style="font-size:var(--text-xs);color:var(--purple);font-weight:600">${lc('warehouse', 11, 'currentColor')} ${_estQ(x.terceiro)} ${_estEsc(u)} na ${_estEsc(estTerceiroDoItem(it) ? estCentroLabel(estTerceiroDoItem(it)) : 'Gráfica')}: solicite entrega em vez de comprar</div>` : '';
+  const nBtn = sugN > 0 ? `${x.ap ? sugN : _estQ(sugN)} ${_estEsc(unSug)}` : `1 ${_estEsc(unSug)}`;
+  const comprar = x.add ? `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+      <input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(x.n)}" style="width:64px;text-align:right;font-weight:700;padding:5px 8px" oninput="_piSetN(${id}, this.value)">
+      ${ops.length > 1 ? `<select class="inp" style="width:auto;max-width:120px;font-size:var(--text-sm);padding:5px 6px" onchange="_piSetAp(${id}, this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? _estEsc(o.nome) : _estEsc(u)}</option>`).join('')}</select>` : `<span style="font-size:var(--text-sm);color:var(--text2)">${_estEsc(u)}</span>`}
+      <button class="btn btn-ghost btn-xs" title="Tirar do pedido" onclick="_piToggle(${id})" style="padding:4px;color:var(--muted)">${lc('x', 15, 'currentColor')}</button></div>
+    <div id="piConv${id}" style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px;padding-right:30px">${_piConvTxt(x)}</div>`
+    : `<button class="btn btn-outline btn-xs" title="Adicionar ao pedido" onclick="_piToggle(${id})" style="color:var(--purple);border-color:var(--purple);white-space:nowrap">${lc('plus', 13, 'currentColor')} ${nBtn}</button>`;
   return `<tr style="border-top:1px solid var(--border);${x.add ? 'background:var(--purple-xlight)' : ''}">
-    <td style="padding:8px 10px;width:36px">${btn}</td>
-    <td style="padding:8px 10px"><div style="font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${_estEsc(it.name)}${_clSituacao(x)}</div>${ter}${outros}${cpProcChip(id, 'pi' + id)}</td>
-    <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${corSaldo}">${_estQ(x.saldo)} ${_estEsc(u)}</td>
-    <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${it.min ? _estQ(it.min) : '—'} / ${it.ideal ? _estQ(it.ideal) : '—'}</td>
-    <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${x.sugerida > 0 ? 'var(--purple)' : 'var(--muted)'};font-weight:600">${sug}</td>
-    <td style="padding:8px 10px">${selForn}</td>
-    <td style="padding:8px 10px;min-width:200px">${comprar}</td>
-    <td id="piEst${id}" style="padding:8px 10px;text-align:right;white-space:nowrap">${x.add ? _estR(_pdQtd(x) * x.preco) : ''}</td>
-  </tr>${cpProcLinhas(id, 'pi' + id, true, 4)}`;
+    <td style="padding:9px 10px"><div style="font-weight:600">${_estEsc(it.name)}</div>
+      ${selos ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${selos}</div>` : ''}${cpProcChip(id, 'pi' + id)}</td>
+    <td style="padding:9px 10px;text-align:right;white-space:nowrap;color:${corSaldo}">${_estQ(x.saldo)} ${_estEsc(u)}</td>
+    <td style="padding:9px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${it.min ? _estQ(it.min) : '—'} / ${it.ideal ? _estQ(it.ideal) : '—'}</td>
+    <td style="padding:9px 10px;text-align:right;white-space:nowrap;color:${x.sugerida > 0 ? 'var(--purple)' : 'var(--muted)'};font-weight:600">${sug}</td>
+    <td style="padding:9px 6px">${selForn}</td>
+    <td style="padding:9px 10px;text-align:right">${comprar}</td>
+  </tr>${cpProcLinhas(id, 'pi' + id, false, 3)}`;
 }
 
 function _piToggle(id) {
@@ -187,8 +205,7 @@ function _piSetForn(id, v) {
 function _piSetN(id, v) {
   const x = _piAtual.linhas.get(id);
   x.n = cpNum(v);
-  const e = document.getElementById('piEst' + id); if (e) e.textContent = _estR(_pdQtd(x) * x.preco);
-  const c = document.getElementById('piConv' + id); if (c) c.textContent = x.ap && _pdQtd(x) > 0 ? `= ${_estQ(_pdQtd(x))} ${x.item.unit || ''}` : '';
+  const c = document.getElementById('piConv' + id); if (c) c.textContent = _piConvTxt(x);
   _piRodape();
 }
 function _piSetAp(id, v) {
