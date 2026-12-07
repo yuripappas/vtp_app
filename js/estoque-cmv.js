@@ -72,6 +72,16 @@ function estExplodirItem(itemId, qtd, acc = {}, visitados = new Set()) {
 let _cmvCicloId = null;
 let _cmvCache = {};   // cicloId → resultado
 
+// CMV projetado do período: o mesmo cálculo da aba "CMV projetado" (vendas × fichas)
+async function _cmvProjetado(inicioISO, fimISO) {
+  try {
+    const linhas = await vendasCarregarPeriodo(inicioISO, fimISO);
+    let receita = 0, custo = 0;
+    Object.values(vendasPorCategoria(linhas)).forEach(x => { receita += x.receita; custo += x.custo; });
+    return { receita, custo };
+  } catch (e) { console.warn('[cmv] projetado:', e.message); return null; }
+}
+
 async function _cmvFaturamento(inicioISO, fimISO) {
   const PAGE = 1000; let total = 0, pedidos = 0;
   for (let from = 0; ; from += PAGE) {
@@ -110,12 +120,13 @@ async function estCalcularCMV(ciclo, contagens) {
   const fimReal = ate || (fechamento.length ? fechamento.map(c => c.data_ref).sort((a, b) => _estMs(b) - _estMs(a))[0] : null);
   const fimConsulta = fimReal || new Date().toISOString();
 
-  const [itensIni, itensFim, movs, debitos, fat] = await Promise.all([
+  const [itensIni, itensFim, movs, debitos, fat, proj] = await Promise.all([
     _cmvItensDasContagens(abertura.map(c => c.id)),
     _cmvItensDasContagens(fechamento.map(c => c.id)),
     estBuscarMovimentacoes({ desde: inicio, ate: fimConsulta }),
     estBuscarDebitos(inicio, fimConsulta),
     _cmvFaturamento(inicio, fimConsulta),
+    _cmvProjetado(inicio, fimConsulta),
   ]);
 
   // Por item: quantidades e valores
@@ -243,7 +254,11 @@ async function estCalcularCMV(ciclo, contagens) {
     ciclo, inicio, fim: fimReal, aberto: !fimReal, temIni, temFim, aberturaCount: abertura.length,
     compras, fat: fat.total, pedidos: fat.pedidos, procIni, procFim, nProc: procs.length, porBase,
     custos: _cmvVariacaoCustos(inicio, fimReal), geradoEm: new Date().toISOString(),
+    proj: proj?.custo ?? null, projRec: proj?.receita ?? null,
   };
+  // Projetado e GAP pelo mesmo motor da aba "CMV projetado" (vendas × custo da ficha de cada venda)
+  res.projPct = res.proj !== null && res.projRec > 0 ? res.proj / res.projRec * 100 : null;
+  Object.defineProperty(res, 'gapProj', { get: () => res.real !== null && res.proj !== null ? res.real - res.proj - res.perdas : null, enumerable: true });
   // Campos da base escolhida (seguem o seletor sem recalcular) + a outra base para comparação
   for (const k of ['ei', 'ef', 'real', 'gap', 'teorico', 'perdas', 'divergencias', 'consumoTop', 'itens'])
     Object.defineProperty(res, k, { get: () => res.porBase[_cmvBase][k], enumerable: true });
@@ -303,14 +318,18 @@ function _cmvRender(r) {
   const ciclos = _ctgDados.ciclos;
   const pct = (v, base) => base > 0 && v !== null ? (v / base * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '—';
   const meta = (typeof _vdMetaCMV !== 'undefined' ? _vdMetaCMV : 30);
-  const card = (titulo, valor, sub, cor = 'var(--text)', destaque = false) => `
+  const card = (titulo, valor, sub, cor = 'var(--text)', destaque = false, nota = '') => `
     <div style="background:${destaque ? 'var(--purple-xlight)' : 'var(--card-bg)'};border:1.5px solid ${destaque ? 'var(--purple)' : 'var(--card-border)'};border-radius:var(--r12);padding:14px 18px">
       <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${titulo}</div>
       <div style="font-size:var(--text-2xl);font-weight:800;color:${cor};margin-top:4px">${valor}</div>
+      ${nota ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-top:6px;line-height:1.4">${nota}</div>` : ''}
     </div>`;
   const nd = '<span style="color:var(--muted)">—</span>';
   const cmvPct = r.real !== null && r.fat > 0 ? r.real / r.fat * 100 : null;
   const teoPct = r.fat > 0 ? r.teorico / r.fat * 100 : null;
+  const pp = v => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' p.p.';
+  const notaProj = r.projPct === null ? '' : `Projetado <b>${r.projPct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</b>${cmvPct !== null
+    ? ` · gap <b style="color:${cmvPct - r.projPct > 0.05 ? 'var(--danger-fg)' : 'var(--success-fg)'}">${pp(cmvPct - r.projPct)}</b> (${_estR(r.real - r.proj)})` : ''}`;
 
   const periodo = `${new Date(r.inicio).toLocaleDateString('pt-BR')} → ${r.fim ? new Date(r.fim).toLocaleDateString('pt-BR') : 'em aberto'}`;
   let aviso = '';
@@ -331,10 +350,10 @@ function _cmvRender(r) {
     ${aviso ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}<div>${aviso}</div></div>` : ''}
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px">
-      ${card('CMV real %', cmvPct !== null ? pct(r.real, r.fat) : nd, `meta ${meta}% · teórico ${teoPct !== null ? pct(r.teorico, r.fat) : '—'}${r.outra?.real != null ? ` · ${_cmvBase === 'geral' ? 'Compras' : 'Geral'}: ${pct(r.outra.real, r.fat)}` : ''}`, cmvPct === null ? 'var(--text)' : cmvPct > meta ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
+      ${card('CMV real %', cmvPct !== null ? pct(r.real, r.fat) : nd, `meta ${meta}% · teórico ${teoPct !== null ? pct(r.teorico, r.fat) : '—'}${r.outra?.real != null ? ` · ${_cmvBase === 'geral' ? 'Compras' : 'Geral'}: ${pct(r.outra.real, r.fat)}` : ''}`, cmvPct === null ? 'var(--text)' : cmvPct > meta ? 'var(--danger-fg)' : 'var(--success-fg)', true, notaProj)}
       ${card('Faturamento do ciclo', _estR(r.fat), `cw_pedidos · ${periodo}`)}
       ${card('CMV real', r.real !== null ? _estR(r.real) : nd, 'estoque inicial + compras − estoque final')}
-      ${card('CMV teórico', _estR(r.teorico), 'vendas × fichas técnicas')}
+      ${card('CMV projetado', r.proj !== null ? _estR(r.proj) : nd, 'vendas × fichas técnicas (mesmo da aba CMV projetado)')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px">
       ${card('Estoque inicial', r.temIni ? _estR(r.ei) : nd, r.temIni ? `${r.aberturaCount} local(is) contado(s) · ${_cmvBase === 'geral' ? 'com processados' : 'só insumos comprados'}` : 'contagem de abertura pendente')}
@@ -343,8 +362,8 @@ function _cmvRender(r) {
       ${card('Perdas registradas', _estR(r.perdas), `${pct(r.perdas, r.fat)} do faturamento · baixas`, 'var(--danger-fg)')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px">
-      ${card('GAP não explicado', r.gap !== null ? _estR(r.gap) : nd, 'CMV real − teórico − perdas', r.gap === null ? 'var(--text)' : Math.abs(r.gap) > 0.005 ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
-      ${card('GAP %', r.gap !== null ? pct(r.gap, r.fat) : nd, 'do faturamento — ficha errada, porcionamento ou perda não registrada')}
+      ${card('GAP não explicado', r.gapProj !== null ? _estR(r.gapProj) : nd, 'CMV real − projetado − perdas', r.gapProj === null ? 'var(--text)' : Math.abs(r.gapProj) > 0.005 ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
+      ${card('GAP %', r.gapProj !== null ? pct(r.gapProj, r.fat) : nd, 'do faturamento — ficha errada, porcionamento ou perda não registrada')}
     </div>
 
     ${r.divergencias.length ? (() => {
@@ -382,7 +401,7 @@ function _cmvRender(r) {
       <div class="card" style="margin:0;padding:16px 18px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div><div style="font-size:var(--text-lg);font-weight:800">Linha do tempo do CMV</div>
-            <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Real por ciclo fechado · projetado por semana (vendas × fichas)</div></div>
+            <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Real e projetado de cada ciclo fechado na semana das vendas · demais semanas: projetado (vendas × fichas)</div></div>
           <select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_cmvLtMeses=+this.value;_cmvDesenharLinhaTempo()">
             ${[1, 3, 6, 12].map(m => `<option value="${m}"${m === _cmvLtMeses ? ' selected' : ''}>Últimos ${m} ${m === 1 ? 'mês' : 'meses'}</option>`).join('')}
           </select>
@@ -487,14 +506,15 @@ async function _cmvDesenharLinhaTempo() {
     let rec = 0, cus = 0; Object.values(c).forEach(x => { rec += x.receita; cus += x.custo; });
     return rec > 0 ? +(cus / rec * 100).toFixed(1) : null;
   });
-  // Real: cada ciclo fechado cai na semana em que fechou
+  // Real: cada ciclo fechado cai na semana das suas vendas (a do início); o projetado
+  // dessa semana passa a ser o do próprio ciclo, igual ao card e à aba CMV projetado
   const real = semanas.map(() => null);
   for (const ci of (_ctgDados?.ciclos || []).filter(c => c.status === 'fechado' && c.fim && _estMs(c.fim) >= semanas[0].getTime())) {
     try {
       const r = _cmvCache[ci.id] || (_cmvCache[ci.id] = await estCalcularCMV(ci, _ctgDados.contagens));
       if (r.real === null || !(r.fat > 0)) continue;
-      const k = semanas.findIndex((s, i) => _estMs(ci.fim) >= s.getTime() && (!semanas[i + 1] || _estMs(ci.fim) < semanas[i + 1].getTime()));
-      if (k >= 0) real[k] = +(r.real / r.fat * 100).toFixed(1);
+      const k = semanas.findIndex((s, i) => _estMs(ci.inicio) >= s.getTime() && (!semanas[i + 1] || _estMs(ci.inicio) < semanas[i + 1].getTime()));
+      if (k >= 0) { real[k] = +(r.real / r.fat * 100).toFixed(1); if (r.projPct !== null && r.projPct !== undefined) proj[k] = +r.projPct.toFixed(1); }
     } catch (e) { console.warn('[cmv] ciclo', ci.id, e.message); }
   }
   const meta = typeof _vdMetaCMV !== 'undefined' ? _vdMetaCMV : 30;
@@ -504,13 +524,13 @@ async function _cmvDesenharLinhaTempo() {
       labels: semanas.map(s => s.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })),
       datasets: [
         { label: 'CMV real (ciclo)', data: real, borderColor: _cmvCor('--chart-3', '#F5A800'), backgroundColor: _cmvCor('--chart-3', '#F5A800'), spanGaps: true, pointRadius: 5, tension: .25 },
-        { label: 'CMV projetado (semana)', data: proj, borderColor: _cmvCor('--chart-1', '#6B21D4'), backgroundColor: _cmvCor('--chart-1', '#6B21D4'), spanGaps: true, pointRadius: 2, tension: .25 },
+        { label: 'CMV projetado', data: proj, borderColor: _cmvCor('--chart-1', '#6B21D4'), backgroundColor: _cmvCor('--chart-1', '#6B21D4'), spanGaps: true, pointRadius: 2, tension: .25 },
         { label: `Meta ${meta}%`, data: semanas.map(() => meta), borderColor: _cmvCor('--muted', '#999'), borderDash: [5, 5], pointRadius: 0, borderWidth: 1 },
       ],
     },
     options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-        tooltip: { callbacks: { label: c => c.parsed.y === null ? '' : `${c.dataset.label}: ${c.parsed.y.toLocaleString('pt-BR')}%` } } },
+        tooltip: { callbacks: { label: c => c.parsed.y === null ? '' : `${c.dataset.label}: ${c.parsed.y.toLocaleString('pt-BR')}%${c.datasetIndex === 1 && c.dataIndex === semanas.length - 1 ? ' (semana em andamento)' : ''}` } } },
       scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } } },
   });
 }
