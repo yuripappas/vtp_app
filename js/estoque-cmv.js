@@ -401,7 +401,7 @@ function _cmvRender(r) {
       <div class="card" style="margin:0;padding:16px 18px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div><div style="font-size:var(--text-lg);font-weight:800">Linha do tempo do CMV</div>
-            <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Real e projetado de cada ciclo fechado na semana das vendas · demais semanas: projetado (vendas × fichas)</div></div>
+            <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Real × projetado de cada ciclo fechado, marcado na data de conclusão</div></div>
           <select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_cmvLtMeses=+this.value;_cmvDesenharLinhaTempo()">
             ${[1, 3, 6, 12].map(m => `<option value="${m}"${m === _cmvLtMeses ? ' selected' : ''}>Últimos ${m} ${m === 1 ? 'mês' : 'meses'}</option>`).join('')}
           </select>
@@ -491,46 +491,38 @@ function _cmvDesenharTop(r) {
 // Linha do tempo: CMV real (ciclos fechados) × projetado por semana
 async function _cmvDesenharLinhaTempo() {
   if (!document.getElementById('cmvLinhaChart')) return;
-  const fim = new Date();
   const ini = new Date(); ini.setMonth(ini.getMonth() - _cmvLtMeses); ini.setHours(0, 0, 0, 0);
-  // semanas começando na segunda
-  const seg = d => { const x = new Date(d); const w = x.getDay(); x.setDate(x.getDate() - (w === 0 ? 6 : w - 1)); x.setHours(0, 0, 0, 0); return x; };
-  const semanas = [];
-  for (let d = seg(ini); d <= fim; d = new Date(d.getTime() + 7 * 864e5)) semanas.push(d);
-  let linhas = [];
-  try { linhas = await vendasCarregarPeriodo(semanas[0].toISOString(), fim.toISOString()); } catch (e) { console.warn('[cmv] linha do tempo:', e.message); }
-  const proj = semanas.map((s, i) => {
-    const prox = semanas[i + 1] || new Date(fim.getTime() + 1);
-    const ls = linhas.filter(l => _estMs(l.ts) >= s.getTime() && _estMs(l.ts) < prox.getTime());
-    const c = vendasPorCategoria(ls);
-    let rec = 0, cus = 0; Object.values(c).forEach(x => { rec += x.receita; cus += x.custo; });
-    return rec > 0 ? +(cus / rec * 100).toFixed(1) : null;
-  });
-  // Real: cada ciclo fechado cai na semana das suas vendas (a do início); o projetado
-  // dessa semana passa a ser o do próprio ciclo, igual ao card e à aba CMV projetado
-  const real = semanas.map(() => null);
-  for (const ci of (_ctgDados?.ciclos || []).filter(c => c.status === 'fechado' && c.fim && _estMs(c.fim) >= semanas[0].getTime())) {
+  // Só ciclos fechados: um ponto por ciclo, marcado na data de conclusão (fim)
+  const ciclos = (_ctgDados?.ciclos || []).filter(c => c.status === 'fechado' && c.fim && _estMs(c.fim) >= ini.getTime())
+    .sort((a, b) => _estMs(a.fim) - _estMs(b.fim));
+  const pts = [];
+  for (const ci of ciclos) {
     try {
       const r = _cmvCache[ci.id] || (_cmvCache[ci.id] = await estCalcularCMV(ci, _ctgDados.contagens));
-      if (r.real === null || !(r.fat > 0)) continue;
-      const k = semanas.findIndex((s, i) => _estMs(ci.inicio) >= s.getTime() && (!semanas[i + 1] || _estMs(ci.inicio) < semanas[i + 1].getTime()));
-      if (k >= 0) { real[k] = +(r.real / r.fat * 100).toFixed(1); if (r.projPct !== null && r.projPct !== undefined) proj[k] = +r.projPct.toFixed(1); }
+      if (!(r.fat > 0)) continue;
+      pts.push({ ci, real: r.real !== null ? +(r.real / r.fat * 100).toFixed(1) : null, proj: r.projPct != null ? +r.projPct.toFixed(1) : null });
     } catch (e) { console.warn('[cmv] ciclo', ci.id, e.message); }
   }
+  const dm = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const dmy = iso => new Date(iso).toLocaleDateString('pt-BR');
   const meta = typeof _vdMetaCMV !== 'undefined' ? _vdMetaCMV : 30;
   _cmvChart('cmvLinhaChart', {
     type: 'line',
     data: {
-      labels: semanas.map(s => s.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })),
+      labels: pts.map(p => `${dm(p.ci.inicio)} → ${dm(p.ci.fim)}`),
       datasets: [
-        { label: 'CMV real (ciclo)', data: real, borderColor: _cmvCor('--chart-3', '#F5A800'), backgroundColor: _cmvCor('--chart-3', '#F5A800'), spanGaps: true, pointRadius: 5, tension: .25 },
-        { label: 'CMV projetado', data: proj, borderColor: _cmvCor('--chart-1', '#6B21D4'), backgroundColor: _cmvCor('--chart-1', '#6B21D4'), spanGaps: true, pointRadius: 2, tension: .25 },
-        { label: `Meta ${meta}%`, data: semanas.map(() => meta), borderColor: _cmvCor('--muted', '#999'), borderDash: [5, 5], pointRadius: 0, borderWidth: 1 },
+        { label: 'CMV real', data: pts.map(p => p.real), borderColor: _cmvCor('--chart-3', '#F5A800'), backgroundColor: _cmvCor('--chart-3', '#F5A800'), spanGaps: true, pointRadius: 5, tension: .25 },
+        { label: 'CMV projetado', data: pts.map(p => p.proj), borderColor: _cmvCor('--chart-1', '#6B21D4'), backgroundColor: _cmvCor('--chart-1', '#6B21D4'), spanGaps: true, pointRadius: 4, tension: .25 },
+        { label: `Meta ${meta}%`, data: pts.map(() => meta), borderColor: _cmvCor('--muted', '#999'), borderDash: [5, 5], pointRadius: 0, borderWidth: 1 },
       ],
     },
     options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-        tooltip: { callbacks: { label: c => c.parsed.y === null ? '' : `${c.dataset.label}: ${c.parsed.y.toLocaleString('pt-BR')}%${c.datasetIndex === 1 && c.dataIndex === semanas.length - 1 ? ' (semana em andamento)' : ''}` } } },
-      scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } } },
+        tooltip: { callbacks: {
+          title: it => { const p = pts[it[0]?.dataIndex]; return p ? `Ciclo ${dmy(p.ci.inicio)} → ${dmy(p.ci.fim)}` : ''; },
+          label: c => c.parsed.y === null ? '' : `${c.dataset.label}: ${c.parsed.y.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
+          afterBody: it => { const p = pts[it[0]?.dataIndex]; return p && p.real !== null && p.proj !== null ? `Gap: ${(p.real - p.proj >= 0 ? '+' : '−') + Math.abs(p.real - p.proj).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p.p.` : ''; },
+        } } },
+      scales: { x: { title: { display: true, text: 'ciclo (ponto no fim do ciclo)', font: { size: 10 } } }, y: { beginAtZero: true, ticks: { callback: v => v + '%' } } } },
   });
 }
