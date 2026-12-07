@@ -23,6 +23,18 @@ const db = (() => {
   // senão data.js "semeia" a entidade vazia e sobrescreve o Supabase.
   const _remoteCache = new Map();
 
+  // Grava o cache local; se não couber (cota cheia — o kv_store passa de 5 MB),
+  // APAGA a cópia antiga da chave. Senão o localStorage fica com o valor velho e
+  // _get (que lê o localStorage primeiro) devolve dado desatualizado pra sempre,
+  // mesmo com o valor novo já em _remoteCache.
+  function _cacheLocal(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) {
+      try { localStorage.removeItem(key); } catch (_) {}
+      return false;
+    }
+  }
+
   function _get(key, defaultVal) {
     try {
       const raw = localStorage.getItem(key);
@@ -73,7 +85,7 @@ const db = (() => {
         const value = payload.new?.value;
         if (!key || value === undefined) return;
         _remoteCache.set(key, value);
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+        _cacheLocal(key, value);
         window._vtpSetGlobal?.(key, value);
         window._vtpOnRealtimeUpdate?.(key);
       })
@@ -92,7 +104,7 @@ const db = (() => {
       // Sincroniza dados do Supabase → memória + localStorage
       for (const row of (data || [])) {
         _remoteCache.set(row.key, row.value);
-        try { localStorage.setItem(row.key, JSON.stringify(row.value)); } catch (_) {}
+        _cacheLocal(row.key, row.value);
       }
       // Remove do localStorage chaves vtp_ que não existem mais no Supabase
       const VTP_KEYS = Object.values(ENTITY_MAP || {});
@@ -118,6 +130,7 @@ const db = (() => {
     } catch (e) {
       if (e.name === 'QuotaExceededError' || e.code === 22) {
         console.error('[db] localStorage cheio:', e);
+        try { localStorage.removeItem(key); } catch (_) {} // não deixa a cópia antiga valendo
         // Já foi pro Supabase e está na memória — localStorage é só cache.
         if (_sbClient) return true;
         if (typeof toast === 'function') {
