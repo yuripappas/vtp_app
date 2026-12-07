@@ -347,6 +347,10 @@ let _vtpNavFromPop = false; // flag para evitar loop no popstate
 // Chave → módulos que a usam (para saber quem re-renderizar)
 const _VTP_KEY_MODS = {
   'vtp_items':          ['estoque','compras','cadastros','dashboard','inventario','cmv'],
+  // Precificação (CMV › Precificação): sem isso a aba aberta fica com a cópia
+  // antiga e, ao editar um preço, regrava a tabela inteira desatualizada.
+  'vtp_precificacao_produtos': ['cmv'],
+  'vtp_precificacao_config':   ['cmv'],
   'vtp_listas':         ['compras','dashboard'],
   'vtp_suppliers':      ['compras','cadastros'],
   'vtp_funcionarios':   ['rh','dashboard','configuracoes'],

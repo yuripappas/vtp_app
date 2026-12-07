@@ -1018,6 +1018,60 @@ function _pcSalvarNovoProduto(btn) {
 
 // ── Render ───────────────────────────────────────────────────────
 
+// ── Busca e filtros da tabela (sabor · tamanho · salgada/doce) ──
+// Filtra as linhas já renderizadas (display), sem re-render — assim o campo
+// de busca não perde o foco a cada tecla. Estado fica em memória da sessão.
+let _pcBusca = '', _pcFiltroTam = 'todos', _pcFiltroCat = 'todos';
+const _pcNorm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function _pcCategoriaProduto(p) {
+  if (p.tipo === 'produto') return 'outros';
+  return opcoes.find(o => o.id === p.sabor1Id)?.categoria || 'outros';
+}
+
+function _pcAplicarFiltros() {
+  const q = _pcNorm(_pcBusca).trim();
+  const linhas = document.querySelectorAll('#pcTabela tbody tr[data-pc]');
+  let vis = 0;
+  linhas.forEach(tr => {
+    const ok = (!q || tr.dataset.busca.includes(q))
+      && (_pcFiltroTam === 'todos' || tr.dataset.tam === _pcFiltroTam)
+      && (_pcFiltroCat === 'todos' || tr.dataset.cat === _pcFiltroCat);
+    tr.style.display = ok ? '' : 'none';
+    if (ok) vis++;
+  });
+  const vazio = document.getElementById('pcVazioFiltro');
+  if (vazio) vazio.style.display = linhas.length && !vis ? '' : 'none';
+  const cont = document.getElementById('pcContFiltro');
+  if (cont) cont.textContent = vis === linhas.length ? '' : `· mostrando ${vis}`;
+}
+
+function _pcSetBusca(v) { _pcBusca = v; _pcAplicarFiltros(); }
+function _pcSetFiltro(tipo, v) {
+  if (tipo === 'tam') _pcFiltroTam = v; else _pcFiltroCat = v;
+  document.querySelectorAll(`[data-pc-filtro="${tipo}"]`).forEach(b => {
+    const ativo = b.dataset.valor === v;
+    b.classList.toggle('btn-primary', ativo);
+    b.classList.toggle('btn-ghost', !ativo);
+  });
+  _pcAplicarFiltros();
+}
+
+function _pcFiltrosHtml() {
+  const grupo = (tipo, atual, opts) => `<div style="display:flex;gap:4px;background:var(--surface2);border-radius:10px;padding:3px">${opts.map(([v, l]) => {
+    const ativo = atual === v;
+    return `<button type="button" class="btn btn-xs ${ativo ? 'btn-primary' : 'btn-ghost'}" data-pc-filtro="${tipo}" data-valor="${v}" onclick="_pcSetFiltro('${tipo}','${v}')">${l}</button>`;
+  }).join('')}</div>`;
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+    <div style="position:relative;flex:1;min-width:200px;max-width:340px">
+      <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none">${lc('search', 14, 'currentColor')}</span>
+      <input type="search" class="inp" placeholder="Buscar sabor…" value="${_pcBusca.replace(/"/g, '&quot;')}" oninput="_pcSetBusca(this.value)" style="width:100%;padding:7px 10px 7px 32px;font-size:.84rem">
+    </div>
+    ${grupo('tam', _pcFiltroTam, [['todos', 'Todos'], ['grande', 'Grande'], ['pequena', 'Pequena']])}
+    ${grupo('cat', _pcFiltroCat, [['todos', 'Todas'], ['salgada', 'Salgada'], ['doce', 'Doce']])}
+  </div>`;
+}
+
 function renderVendasPrecos() {
   const el = document.getElementById('vendasTabContent');
   if (!el) return;
@@ -1068,8 +1122,9 @@ function renderVendasPrecos() {
       </td>`;
     };
 
-    return `<tr>
-      <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><b>${_pcNomeProduto(p)}</b></td>
+    const nome = _pcNomeProduto(p);
+    return `<tr data-pc="1" data-busca="${_pcNorm(nome).replace(/"/g, '')}" data-tam="${p.tipo === 'produto' ? 'outros' : p.tamanho}" data-cat="${_pcCategoriaProduto(p)}">
+      <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><b>${nome}</b></td>
       <td style="text-align:right;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--muted)">R$ ${fmt(precos.custo)}</td>
       ${celulaSite(precos.site)}
       ${cfg.plataformas.map(plat => celulaPlataforma(plat.id, precos[plat.id])).join('')}
@@ -1087,7 +1142,7 @@ function renderVendasPrecos() {
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px;align-items:stretch">
       <div class="card" style="padding:14px 16px;flex:1;min-width:230px;background:var(--purple-xlight,#EFE7FE);border:1.5px dashed var(--purple)">
         <div style="font-weight:700;font-size:.88rem">Site / loja própria</div>
-        <div style="font-size:.7rem;color:var(--muted);margin-top:6px">Preço praticado é gerado pela meta de CMV — sem comissão de terceiros.</div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:6px">Preço do site é o do cardápio ativo — a meta de CMV só colore o CMV de cada produto.</div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:.82rem">
           <label style="color:var(--muted)">Meta de CMV</label>
           <div style="display:flex;align-items:center;gap:6px"><input type="number" class="inp" value="${cfg.metaCmvSite}" min="1" max="90" onchange="_pcSetMetaCmvSite(this.value)" style="width:70px;text-align:right;font-size:.86rem;padding:6px 8px">%</div>
@@ -1103,13 +1158,15 @@ function renderVendasPrecos() {
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Produtos precificados <span style="font-weight:400;text-transform:none">— ${produtosSalvos.length} cadastrado${produtosSalvos.length === 1 ? '' : 's'}</span></div>
+      <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Produtos precificados <span style="font-weight:400;text-transform:none">— ${produtosSalvos.length} cadastrado${produtosSalvos.length === 1 ? '' : 's'} <span id="pcContFiltro"></span></span></div>
       <button class="btn btn-primary btn-xs" onclick="_pcAbrirModalProduto()">+ Adicionar produto</button>
     </div>
 
+    ${_pcFiltrosHtml()}
+
     <div class="card" style="padding:0;overflow:hidden">
       <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:.84rem">
+        <table id="pcTabela" style="width:100%;border-collapse:collapse;font-size:.84rem">
           <thead><tr style="background:var(--surface2)">
             <th style="text-align:left;font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:10px 12px">Produto</th>
             <th style="text-align:right;font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:10px 12px">Custo</th>
@@ -1119,10 +1176,12 @@ function renderVendasPrecos() {
           </tr></thead>
           <tbody>
             ${produtosSalvos.length ? produtosSalvos.map(linhaProduto).join('') : `<tr><td colspan="${4 + cfg.plataformas.length}" style="padding:24px;text-align:center;color:var(--muted)">Nenhum produto cadastrado — clique em "+ Adicionar produto" pra começar.</td></tr>`}
+            <tr id="pcVazioFiltro" style="display:none"><td colspan="${4 + cfg.plataformas.length}" style="padding:24px;text-align:center;color:var(--muted)">Nenhum produto com esse filtro.</td></tr>
           </tbody>
         </table>
       </div>
     </div>`;
+  _pcAplicarFiltros();
 }
 
 
