@@ -10,7 +10,7 @@ window._vtpSetTab_marketing = (v) => { _mktPaginaAtiva = v; };
 
 let _mktSbClient = null;
 function _mktGetSbClient() {
-  if (!_mktSbClient) _mktSbClient = supabase.createClient(VTP_SUPABASE_URL, VTP_SUPABASE_KEY);
+  if (!_mktSbClient) _mktSbClient = vtpSb(); // cliente único (sessão do Auth)
   return _mktSbClient;
 }
 
@@ -37,7 +37,7 @@ function _mktCloseModal() { document.getElementById('_mktModal')?.remove(); }
 function _mktHeader(title, actionsHtml) {
   return `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-      <h2 style="font-size:1.1rem;font-weight:800;margin:0">${title}</h2>
+      <h2 style="font-size:var(--text-lg);font-weight:800;margin:0">${title}</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${actionsHtml || ''}</div>
     </div>`;
 }

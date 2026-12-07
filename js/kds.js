@@ -279,6 +279,28 @@ function _kdsLigar() {
   }
   if (!_kds.poll) _kds.poll = setInterval(() => { if (_kdsAtivo()) _kdsCarregar(); }, 20000);
   if (!_kds.tick) _kds.tick = setInterval(_kdsTick, 1000);
+  if (!_kds.fechamento) _kds.fechamento = setInterval(_kdsFechamentoLoja, 60000);
+}
+
+// Fim do expediente (23h, horário da loja): a sessão do Supabase Auth fica salva no
+// tablet, então sem isso o próximo turno abriria com o operador de ontem. Encerra a
+// jornada e sai da plataforma na primeira passagem das 23h depois de entrar — quem
+// entrar depois das 23h (fechamento) só sai na próxima.
+const KDS_HORA_FECHAMENTO = 23;
+function _kdsProximoFechamento(desde) {
+  const d = new Date(desde);
+  const f = new Date(d.getFullYear(), d.getMonth(), d.getDate(), KDS_HORA_FECHAMENTO, 0, 0);
+  if (f.getTime() <= d.getTime()) f.setDate(f.getDate() + 1);
+  return f.getTime();
+}
+function _kdsFechamentoLoja() {
+  const s = _kds.sessao;
+  if (!s) return;
+  if (!s.inicio) { s.inicio = Date.now(); _kdsLs('vtp_kds_sessao', s); return; } // sessão de antes desta versão
+  if (Date.now() >= _kdsProximoFechamento(s.inicio)) {
+    _kdsAviso('Fim do expediente: o KDS foi encerrado. Entre de novo no próximo turno.');
+    _kdsSair();
+  }
 }
 
 // Atualiza só os cronômetros, sem redesenhar a tela
@@ -687,7 +709,7 @@ function _kdsMenu(btn) {
   const r = btn.getBoundingClientRect();
   const full = document.body.classList.contains('kds-full');
   const itens = [
-    _kds.sessao && ['Sair (trocar de usuário)', '_kdsSair()'],
+    _kds.sessao && ['Trocar operador', '_kdsSair()'],
     [full ? 'Sair da tela cheia' : 'Tela cheia', `_kdsTelaCheia(${!full})`],
     _kds.tela && ['Trocar a tela deste aparelho', '_kdsEscolherTela(null)'],
     _kdsGestor() && ['Configurar tempos', "_kdsAbrirModal({tipo:'config'})"],
@@ -721,7 +743,7 @@ async function _kdsEntrarUsuario() {
   const { data, error } = await _kdsDb().rpc('kds_entrar_usuario', { p_usuario_id: String(u.id), p_nome: u.name, p_posto: _kds.tela, p_dispositivo: _kdsDispositivo() });
   _kds.entrando = false;
   if (error || !data) { _kdsAviso('Não foi possível abrir sua jornada no KDS', 'err'); _kds.erroEntrada = true; _kdsRender(); return; }
-  _kds.sessao = { usuario_id: String(u.id), operador_id: data.operador_id, nome: u.name, jornada_id: data.jornada_id, posto: _kds.tela };
+  _kds.sessao = { usuario_id: String(u.id), operador_id: data.operador_id, nome: u.name, jornada_id: data.jornada_id, posto: _kds.tela, inicio: Date.now() };
   _kdsLs('vtp_kds_sessao', _kds.sessao);
   _kdsRender(); _kdsCarregar();
 }

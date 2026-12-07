@@ -90,14 +90,14 @@ function _crmDataRel(iso) {
 }
 
 function _crmNasc(d) {
-  if (!d) return '<span class="chip chip-gray">Não informada</span>';
+  if (!d) return '<span class="chip d-badge d-badge-soft d-badge-sm chip-gray d-badge-neutral">Não informada</span>';
   const [a, m, dd] = d.split('-');
   return `${dd}/${m}/${a}`;
 }
 
 function _crmChipRfv(g) {
   const r = _CRM_RFV[g];
-  return r ? `<span class="chip ${r.chip}">${r.label}</span>` : '<span style="color:var(--muted)">—</span>';
+  return r ? `<span class="chip d-badge d-badge-soft d-badge-sm ${r.chip}">${r.label}</span>` : '<span style="color:var(--muted)">—</span>';
 }
 
 function _crmNum(n) { return Number(n || 0).toLocaleString('pt-BR'); }
@@ -213,17 +213,17 @@ async function _crmRenderClientes() {
 
   _mktBody(`
     ${_mktHeader('Clientes', `
-      <button class="btn btn-outline btn-sm" onclick="_crmModalRfv()">${lc('sliders', 12)} Parâmetros RFV</button>
-      <button class="btn btn-outline btn-sm" onclick="_crmExportar()">${lc('download', 12)} Exportar</button>`)}
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_crmModalRfv()">${lc('sliders', 12)} Parâmetros RFV</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_crmExportar()">${lc('download', 12)} Exportar</button>`)}
     ${_crmInfoSync()}
-    <div class="card" style="padding:12px 14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="card d-card ds-card" style="padding:12px 14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <div style="position:relative;flex:0 1 280px;min-width:200px">
         <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none">${lc('search', 14, 'var(--muted)')}</span>
-        <input class="inp" id="crmBusca" placeholder="Pesquise por nome ou telefone" style="padding-left:32px" value="${_crmEsc(_crmLista.busca)}"
+        <input class="inp d-input" id="crmBusca" placeholder="Pesquise por nome ou telefone" style="padding-left:32px" value="${_crmEsc(_crmLista.busca)}"
           oninput="_crmLista.busca=this.value;_crmLista.pagina=1;_crmDesenharTabela()">
       </div>
       <div style="position:relative">
-        <button class="btn btn-outline btn-sm" onclick="_crmMenuFiltro(this)">${lc('plus', 12)} Filtro</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_crmMenuFiltro(this)">${lc('plus', 12)} Filtro</button>
       </div>
       <div id="crmChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     </div>
@@ -235,7 +235,7 @@ async function _crmRenderClientes() {
 function _crmDesenharTabela() {
   const chips = document.getElementById('crmChips');
   if (chips) chips.innerHTML = _crmLista.filtros.map((f, i) => `
-    <span class="chip chip-purple" style="display:inline-flex;align-items:center;gap:6px">
+    <span class="chip d-badge d-badge-soft d-badge-sm chip-purple d-badge-primary" style="display:inline-flex;align-items:center;gap:6px">
       ${_crmEsc(_crmDescreverFiltro(f))}
       <button onclick="_crmLista.filtros.splice(${i},1);_crmLista.pagina=1;_crmDesenharTabela()" style="background:none;border:none;cursor:pointer;padding:0;line-height:0">${lc('x', 12, 'currentColor')}</button>
     </span>`).join('');
@@ -263,7 +263,7 @@ function _crmDesenharTabela() {
   if (!el) return;
   el.innerHTML = `
     <div class="tbl-wrap">
-      <table>
+      <table class="d-table">
         <thead><tr>
           ${th('nome', 'Cliente')}
           ${th('qtd_pedidos', 'Total de pedidos', 'r')}
@@ -292,13 +292,13 @@ function _crmDesenharTabela() {
     </div>
     <div style="display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:10px;font-size:var(--text-xs);color:var(--muted);flex-wrap:wrap">
       <span>Registros por página
-        <select class="inp" style="width:auto;display:inline-block;padding:3px 6px;margin-left:4px" onchange="_crmLista.porPagina=+this.value;_crmLista.pagina=1;_crmDesenharTabela()">
+        <select class="inp d-select" style="width:auto;display:inline-block;padding:3px 6px;margin-left:4px" onchange="_crmLista.porPagina=+this.value;_crmLista.pagina=1;_crmDesenharTabela()">
           ${[10, 25, 50, 100].map(n => `<option ${n === _crmLista.porPagina ? 'selected' : ''}>${n}</option>`).join('')}
         </select>
       </span>
       <span>${total ? `${ini + 1}–${Math.min(ini + _crmLista.porPagina, total)} de ${_crmNum(total)}` : '0 de 0'}</span>
-      <button class="btn btn-ghost btn-sm" ${_crmLista.pagina <= 1 ? 'disabled' : ''} onclick="_crmLista.pagina--;_crmDesenharTabela()">${lc('chevron-left', 14)}</button>
-      <button class="btn btn-ghost btn-sm" ${_crmLista.pagina >= paginas ? 'disabled' : ''} onclick="_crmLista.pagina++;_crmDesenharTabela()">${lc('chevron-right', 14)}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" ${_crmLista.pagina <= 1 ? 'disabled' : ''} onclick="_crmLista.pagina--;_crmDesenharTabela()">${lc('chevron-left', 14)}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" ${_crmLista.pagina >= paginas ? 'disabled' : ''} onclick="_crmLista.pagina++;_crmDesenharTabela()">${lc('chevron-right', 14)}</button>
     </div>`;
 }
 
@@ -314,9 +314,9 @@ function _crmMenuFiltro(btn) {
   document.getElementById('crmMenuFiltro')?.remove();
   const menu = document.createElement('div');
   menu.id = 'crmMenuFiltro';
-  menu.style.cssText = 'position:absolute;top:100%;left:0;margin-top:4px;z-index:50;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-md);padding:6px;min-width:260px;max-height:420px;overflow-y:auto';
+  menu.style.cssText = 'position:absolute;top:100%;left:0;margin-top:4px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);box-shadow:var(--shadow-md);padding:6px;min-width:260px;max-height:420px;overflow-y:auto';
   menu.innerHTML = Object.entries(_CRM_FILTROS).map(([k, f]) =>
-    `<button class="btn btn-ghost btn-sm" style="display:block;width:100%;text-align:left;padding:8px 10px" onclick="document.getElementById('crmMenuFiltro')?.remove();_crmModalFiltro('${k}')">${f.label}</button>`).join('');
+    `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="display:block;width:100%;text-align:left;padding:8px 10px" onclick="document.getElementById('crmMenuFiltro')?.remove();_crmModalFiltro('${k}')">${f.label}</button>`).join('');
   btn.parentElement.appendChild(menu);
   setTimeout(() => document.addEventListener('click', function fechar(e) {
     if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', fechar); }
@@ -328,14 +328,14 @@ function _crmModalFiltro(campo) {
   let corpo = '';
   if (def.tipo === 'num') {
     corpo = `<div style="display:flex;gap:10px">
-      <div class="field" style="flex:1"><label>No mínimo</label><input class="inp" id="crmFMin" type="number" step="any" min="0"></div>
-      <div class="field" style="flex:1"><label>No máximo</label><input class="inp" id="crmFMax" type="number" step="any" min="0"></div></div>`;
+      <div class="field" style="flex:1"><label>No mínimo</label><input class="inp d-input" id="crmFMin" type="number" step="any" min="0"></div>
+      <div class="field" style="flex:1"><label>No máximo</label><input class="inp d-input" id="crmFMax" type="number" step="any" min="0"></div></div>`;
   } else if (def.tipo === 'data') {
     corpo = `<div style="display:flex;gap:10px">
-      <div class="field" style="flex:1"><label>De</label><input class="inp" id="crmFDe" type="date"></div>
-      <div class="field" style="flex:1"><label>Até</label><input class="inp" id="crmFAte" type="date"></div></div>`;
+      <div class="field" style="flex:1"><label>De</label><input class="inp d-input" id="crmFDe" type="date"></div>
+      <div class="field" style="flex:1"><label>Até</label><input class="inp d-input" id="crmFAte" type="date"></div></div>`;
   } else if (def.tipo === 'aniv') {
-    corpo = `<div class="field"><label>Faz aniversário nos próximos (dias)</label><input class="inp" id="crmFAniv" type="number" min="0" value="7"></div>`;
+    corpo = `<div class="field"><label>Faz aniversário nos próximos (dias)</label><input class="inp d-input" id="crmFAniv" type="number" min="0" value="7"></div>`;
   } else if (def.tipo === 'lista') {
     corpo = `<div style="display:flex;flex-direction:column;gap:6px">${def.opcoes().map(([k, l]) =>
       `<label style="display:flex;gap:8px;align-items:center;font-size:var(--text-sm)"><input type="checkbox" class="crmFOpc" value="${k}"> ${l}</label>`).join('')}</div>`;
@@ -346,8 +346,8 @@ function _crmModalFiltro(campo) {
       <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="crmFSN" value="0"> ${nao}</label></div>`;
   }
   _mktModal(def.label, corpo,
-    `<button class="btn btn-outline btn-sm" onclick="_mktCloseModal()">Cancelar</button>
-     <button class="btn btn-primary btn-sm" onclick="_crmAplicarFiltro('${campo}')">Aplicar</button>`, 420);
+    `<button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_mktCloseModal()">Cancelar</button>
+     <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_crmAplicarFiltro('${campo}')">Aplicar</button>`, 420);
 }
 
 function _crmAplicarFiltro(campo) {
@@ -396,15 +396,15 @@ function _crmExportar() {
 async function _crmAbrirCliente(id) {
   const c = (_crmCache.clientes || []).find(x => x.id === id);
   if (!c) return;
-  const kpi = (v, l) => `<div style="flex:1;min-width:110px;background:var(--bg-subtle);border-radius:var(--radius-md);padding:10px 12px">
-    <div style="font-weight:800;font-size:1.05rem">${v}</div><div class="kpi-l">${l}</div></div>`;
+  const kpi = (v, l) => `<div style="flex:1;min-width:110px;background:var(--bg-subtle);border-radius:var(--radius-field);padding:10px 12px">
+    <div style="font-weight:800;font-size:var(--text-lg)">${v}</div><div class="kpi-l d-stat-title">${l}</div></div>`;
   const linha = (l, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:var(--text-sm)"><span style="color:var(--muted)">${l}</span><span style="text-align:right">${v}</span></div>`;
 
   _mktModal(_crmEsc(c.nome || 'Cliente'), `
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       ${_crmChipRfv(c.rfv_grupo)}
-      ${c.rfv_r ? `<span class="chip chip-gray">R ${c.rfv_r} · F ${c.rfv_f} · V ${c.rfv_v}</span>` : ''}
-      ${c.ativo ? '' : '<span class="chip chip-red">Bloqueado no Cardápio Web</span>'}
+      ${c.rfv_r ? `<span class="chip d-badge d-badge-soft d-badge-sm chip-gray d-badge-neutral">R ${c.rfv_r} · F ${c.rfv_f} · V ${c.rfv_v}</span>` : ''}
+      ${c.ativo ? '' : '<span class="chip d-badge d-badge-soft d-badge-sm chip-red d-badge-error">Bloqueado no Cardápio Web</span>'}
       <span style="font-size:var(--text-sm);color:var(--muted)">${_crmTel(c.telefone)}</span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
@@ -420,7 +420,7 @@ async function _crmAbrirCliente(id) {
     ${linha('Cliente desde', c.cw_criado_em ? fmtD(c.cw_criado_em) : '—')}
     ${linha('Canal do 1º pedido', _CRM_CANAL[c.canal_cadastro] || '—')}
     <div style="font-weight:700;margin:14px 0 4px">Comunicação e fidelidade</div>
-    ${linha('Aceita disparos via WhatsApp', c.aceita_whatsapp ? '<span class="chip chip-green">Sim</span>' : '<span class="chip chip-red">Não</span>')}
+    ${linha('Aceita disparos via WhatsApp', c.aceita_whatsapp ? '<span class="chip d-badge d-badge-soft d-badge-sm chip-green d-badge-success">Sim</span>' : '<span class="chip d-badge d-badge-soft d-badge-sm chip-red d-badge-error">Não</span>')}
     ${linha('Cashback', 'R$ ' + fmt(c.cashback) + (c.cashback_expira_em ? ` <span style="color:var(--muted)">(vence ${_crmNasc(c.cashback_expira_em)})</span>` : ''))}
     ${linha('Pontos', _crmNum(c.pontos))}
     <div style="font-weight:700;margin:14px 0 6px">Histórico de pedidos</div>
@@ -433,13 +433,13 @@ async function _crmAbrirCliente(id) {
   const el = document.getElementById('crmHistCliente');
   if (!el) return;
   if (error) { el.innerHTML = _mktEmpty('Erro ao carregar pedidos: ' + error.message); return; }
-  el.innerHTML = data.length ? `<div class="tbl-wrap"><table>
+  el.innerHTML = data.length ? `<div class="tbl-wrap"><table class="d-table">
       <thead><tr><th>Data</th><th>Pedido</th><th>Canal</th><th class="r">Total</th><th>Status</th></tr></thead>
       <tbody>${data.map(p => `<tr>
         <td>${fmtDT(p.cw_created_at)}</td><td>#${p.display_id ?? p.id}</td>
         <td>${_CRM_CANAL[p.sales_channel] || p.sales_channel || '—'}</td>
         <td class="r">R$ ${fmt(p.total)}</td>
-        <td>${['canceled', 'canceling'].includes(p.status) ? '<span class="chip chip-red">Cancelado</span>' : '<span class="chip chip-gray">Concluído</span>'}</td>
+        <td>${['canceled', 'canceling'].includes(p.status) ? '<span class="chip d-badge d-badge-soft d-badge-sm chip-red d-badge-error">Cancelado</span>' : '<span class="chip d-badge d-badge-soft d-badge-sm chip-gray d-badge-neutral">Concluído</span>'}</td>
       </tr>`).join('')}</tbody></table></div>`
     : _mktEmpty('Nenhum pedido deste cliente nos últimos 12 meses');
 }
@@ -449,8 +449,8 @@ async function _crmAbrirCliente(id) {
 function _crmModalRfv() {
   const cfg = _crmCache.rfv || { recencia: [10, 20, 30, 40], frequencia: [12, 9, 5, 2], valor: [100, 80, 50, 30] };
   const cores = { 5: 'chip-green', 4: 'chip-green', 3: 'chip-yellow', 2: 'chip-red', 1: 'chip-red' };
-  const nota = n => `<span class="chip ${cores[n]}" style="width:26px;justify-content:center;flex-shrink:0">${n}</span>`;
-  const inp = (id, v, step = 1) => `<input class="inp" id="${id}" type="number" min="0" step="${step}" value="${v}" style="width:84px;padding:5px 8px" oninput="_crmRfvFaixas()">`;
+  const nota = n => `<span class="chip d-badge d-badge-soft d-badge-sm ${cores[n]}" style="width:26px;justify-content:center;flex-shrink:0">${n}</span>`;
+  const inp = (id, v, step = 1) => `<input class="inp d-input" id="${id}" type="number" min="0" step="${step}" value="${v}" style="width:84px;padding:5px 8px" oninput="_crmRfvFaixas()">`;
   const col = (titulo, desc, linhas) => `
     <div style="flex:1;min-width:220px">
       <div style="font-weight:700">${titulo}</div>
@@ -486,8 +486,8 @@ function _crmModalRfv() {
         [1, `<span id="crmV1t"></span>`],
       ])}
     </div>`,
-    `<button class="btn btn-outline btn-sm" onclick="_mktCloseModal()">Cancelar</button>
-     <button class="btn btn-primary btn-sm" id="crmRfvSalvar" onclick="_crmSalvarRfv()">Salvar e recalcular</button>`, 860);
+    `<button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_mktCloseModal()">Cancelar</button>
+     <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" id="crmRfvSalvar" onclick="_crmSalvarRfv()">Salvar e recalcular</button>`, 860);
   _crmRfvFaixas();
 }
 
@@ -547,20 +547,20 @@ function _crmChart(id, cfg) {
 }
 
 function _crmCard(titulo, sub, corpo, extraStyle = '') {
-  return `<div class="card" style="padding:16px;${extraStyle}">
+  return `<div class="card d-card ds-card" style="padding:16px;${extraStyle}">
     <div style="font-weight:700">${titulo}</div>
     ${sub ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${sub}</div>` : ''}
     <div style="margin-top:12px">${corpo}</div></div>`;
 }
 
 function _crmKpiGrande(label, valor) {
-  return `<div class="card" style="padding:16px;flex:1;min-width:180px">
+  return `<div class="card d-card ds-card" style="padding:16px;flex:1;min-width:180px">
     <div style="font-size:var(--text-sm);font-weight:600">${label}</div>
-    <div style="font-size:1.9rem;font-weight:800;color:var(--green);margin-top:6px">${valor}</div></div>`;
+    <div style="font-size:var(--text-4xl);font-weight:800;color:var(--success-fg);margin-top:6px">${valor}</div></div>`;
 }
 
 function _crmTabelaGrupos(linhas, total) {
-  return `<div class="tbl-wrap"><table><thead><tr><th>Grupo de clientes</th><th class="r">Qtd de clientes</th></tr></thead>
+  return `<div class="tbl-wrap"><table class="d-table"><thead><tr><th>Grupo de clientes</th><th class="r">Qtd de clientes</th></tr></thead>
     <tbody>${linhas.map(([l, n, cor]) => `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${cor};margin-right:8px"></span>${l}</td>
       <td class="r">${_crmNum(n)} <span style="color:var(--muted)">(${total ? (n / total * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : 0}%)</span></td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -639,7 +639,7 @@ async function _crmRenderBase() {
 
   _mktBody(`
     ${_mktHeader('Base de clientes', `
-      <select class="inp" style="width:auto" onchange="_crmBaseGrupo=this.value;_crmRenderBase()">
+      <select class="inp d-select" style="width:auto" onchange="_crmBaseGrupo=this.value;_crmRenderBase()">
         <option value="">Todos os clientes</option>
         ${Object.entries(_CRM_RFV).map(([k, x]) => `<option value="${k}" ${k === _crmBaseGrupo ? 'selected' : ''}>${x.label}</option>`).join('')}
       </select>`)}
@@ -748,7 +748,7 @@ function _crmMatrizRfv(base) {
   return `<div style="display:flex;gap:8px">
       <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:var(--text-2xs);color:var(--muted);text-align:center">Frequência e ticket médio (média)</div>
       <div style="flex:1">
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);border-radius:var(--radius-md);overflow:hidden">${celulas.join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);border-radius:var(--radius-field);overflow:hidden">${celulas.join('')}</div>
         <div style="display:grid;grid-template-columns:repeat(5,1fr);font-size:var(--text-2xs);color:var(--muted);text-align:center;margin-top:4px">${[1, 2, 3, 4, 5].map(x => `<span>${x}</span>`).join('')}</div>
         <div style="text-align:center;font-size:var(--text-2xs);color:var(--muted)">Recência</div>
       </div>
@@ -773,10 +773,10 @@ async function _crmDesenharTempoEntre() {
   const linhas = data.slice((_crmTempoPagina - 1) * porPag, _crmTempoPagina * porPag);
 
   el.innerHTML = _crmCard('Tempo entre pedidos', 'Tempo entre um pedido e o seguinte, por ciclo de compra', `
-    <div style="font-size:1.9rem;font-weight:800">${geral.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</div>
+    <div style="font-size:var(--text-4xl);font-weight:800">${geral.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</div>
     <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:10px">Média geral de dias entre pedidos</div>
     <div style="position:relative;height:220px;margin-bottom:14px"><canvas id="crmChTempo"></canvas></div>
-    <div class="tbl-wrap"><table>
+    <div class="tbl-wrap"><table class="d-table">
       <thead><tr><th>Ciclo</th><th class="r">Média</th><th class="r">Mediana</th><th class="r">Mínimo</th><th class="r">Máximo</th><th class="r">Total de clientes</th></tr></thead>
       <tbody>${linhas.map(x => `<tr><td>${x.ciclo}º - ${x.ciclo + 1}º pedido</td>
         <td class="r">${Number(x.media).toLocaleString('pt-BR')} dias</td><td class="r">${Number(x.mediana).toLocaleString('pt-BR')} dias</td>
@@ -784,8 +784,8 @@ async function _crmDesenharTempoEntre() {
     </table></div>
     <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;font-size:var(--text-xs);color:var(--muted)">
       <span>${(_crmTempoPagina - 1) * porPag + 1}–${Math.min(_crmTempoPagina * porPag, data.length)} de ${data.length}</span>
-      <button class="btn btn-ghost btn-sm" ${_crmTempoPagina <= 1 ? 'disabled' : ''} onclick="_crmTempoPagina--;_crmDesenharTempoEntre()">${lc('chevron-left', 14)}</button>
-      <button class="btn btn-ghost btn-sm" ${_crmTempoPagina >= paginas ? 'disabled' : ''} onclick="_crmTempoPagina++;_crmDesenharTempoEntre()">${lc('chevron-right', 14)}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" ${_crmTempoPagina <= 1 ? 'disabled' : ''} onclick="_crmTempoPagina--;_crmDesenharTempoEntre()">${lc('chevron-left', 14)}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" ${_crmTempoPagina >= paginas ? 'disabled' : ''} onclick="_crmTempoPagina++;_crmDesenharTempoEntre()">${lc('chevron-right', 14)}</button>
     </div>`);
 
   _crmChart('crmChTempo', {

@@ -56,7 +56,7 @@ async function cpRenderAbaRecebimento(forcar = false) {
       _rcDados = { pedidos, porPedido, avulsas, nAvulsa };
     } catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar os pedidos: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaRecebimento(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cpRenderAbaRecebimento(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -67,7 +67,7 @@ async function cpRenderAbaRecebimento(forcar = false) {
 function _rcAlerta(p) {
   if (p.status === 'rascunho') {
     const h = (Date.now() - _estMs(p.created_at)) / 36e5;
-    if (h >= 2) return `<span style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:var(--text-xs);font-weight:700;color:var(--orange-dark);white-space:nowrap">${lc('alert-triangle', 11, 'currentColor')} não enviado há ${h >= 48 ? Math.floor(h / 24) + ' dias' : Math.floor(h) + ' h'}</span>`;
+    if (h >= 2) return `<span style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:var(--text-xs);font-weight:700;color:var(--warning-fg);white-space:nowrap">${lc('alert-triangle', 11, 'currentColor')} não enviado há ${h >= 48 ? Math.floor(h / 24) + ' dias' : Math.floor(h) + ' h'}</span>`;
   }
   if (['solicitado', 'parcial'].includes(p.status) && p.previsao_entrega && p.previsao_entrega < _rcHoje()) {
     return `<span style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:var(--text-xs);font-weight:700;color:var(--danger-fg);white-space:nowrap">${lc('clock', 11, 'currentColor')} entrega atrasada</span>`;
@@ -84,22 +84,22 @@ function _rcRenderLista() {
   const lista = [...pedidos.map(p => ({ k: 'p', p, t: _estMs(_rcAberto(p) ? p.created_at : _rcDataFech(p)) })),
                  ...avulsas.map(c => ({ k: 'c', c, t: _estMs(c.created_at) }))]
     .sort((x, y) => ((x.k === 'p' && _rcAberto(x.p) ? 0 : 1) - (y.k === 'p' && _rcAberto(y.p) ? 0 : 1)) || (y.t - x.t));
-  const btn = (icon, txt, fn, extra = '') => `<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();${fn}" ${extra}>${lc(icon, 12, 'currentColor')} ${txt}</button>`;
+  const btn = (icon, txt, fn, extra = '') => `<button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();${fn}" ${extra}>${lc(icon, 12, 'currentColor')} ${txt}</button>`;
   el.innerHTML = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
       ${_perRenderBar('cprec', '_rcRecarregar')}
       <span style="font-size:var(--text-sm);color:var(--text2)">${pedidos.filter(_rcAberto).length} em aberto (sempre aparecem) · ${pedidos.filter(p => !_rcAberto(p)).length} pedido(s) recebido(s) ou cancelado(s) · ${avulsas.length} compra(s) avulsa(s) no período</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="cpRenderAbaRecebimento(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="cpRenderAbaRecebimento(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
-    <div class="card" style="margin-bottom:0">
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <div class="card d-card ds-card" style="margin-bottom:0">
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${['Fornecedor', 'Status', 'Previsão', 'Itens', 'Total', 'Ações'].map((h, i) =>
-          `<th style="padding:11px 14px;text-align:${[3, 4].includes(i) ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${h}</th>`).join('')}</tr></thead>
+          `<th style="padding:11px 14px;text-align:${[3, 4].includes(i) ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);">${h}</th>`).join('')}</tr></thead>
         <tbody>${lista.length ? lista.map(({ k, p, c }) => {
           if (k === 'c') return `<tr style="border-top:1px solid var(--border);background:color-mix(in srgb, var(--info-bg) 25%, transparent)">
             <td style="padding:12px 14px"><div style="font-weight:700">${_estEsc(c.fornecedor_nome || '—')}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">nota de ${cpDataBr(c.data_compra)}${c.numero_nota ? ' · NF ' + _estEsc(c.numero_nota) : ''}</div></td>
-            <td style="padding:12px 14px"><span class="badge" style="background:var(--info-bg);color:var(--info-fg);font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc('shopping-cart', 11, 'currentColor')} Compra avulsa</span>
+            <td style="padding:12px 14px"><span class="badge d-badge d-badge-soft d-badge-sm" style="background:var(--info-bg);color:var(--info-fg);font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc('shopping-cart', 11, 'currentColor')} Compra avulsa</span>
               <div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">registrada ${_estDH(c.created_at)}${c.criado_por ? ' por ' + _estEsc(c.criado_por) : ''}</div></td>
             <td style="padding:12px 14px;color:var(--muted)">—</td>
             <td style="padding:12px 14px;text-align:right">${nAvulsa.get(c.id) || 0}</td>
@@ -114,7 +114,7 @@ function _rcRenderLista() {
           return `<tr style="border-top:1px solid var(--border);${fundo}">
             <td style="padding:12px 14px"><div style="font-weight:700">${_estEsc(p.fornecedor_nome)}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">gerado ${_estDH(p.created_at)} por ${_estEsc(p.criado_por)}</div></td>
-            <td style="padding:12px 14px"><span class="badge ${st.cls}" style="font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc(st.icon, 11, 'currentColor')} ${st.label}</span>
+            <td style="padding:12px 14px"><span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc(st.icon, 11, 'currentColor')} ${st.label}</span>
               ${p.solicitado_em ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">enviado ${_estDH(p.solicitado_em)} por ${_estEsc(p.solicitado_por || '')}</div>` : ''}
               ${p.recebido_em ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">recebido ${_estDH(p.recebido_em)}${p.recebido_por ? ' por ' + _estEsc(p.recebido_por) : ''}</div>` : ''}
               ${p.status === 'cancelado' && p.cancelado_motivo ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:3px">"${_estEsc(p.cancelado_motivo)}"</div>` : ''}
@@ -124,7 +124,7 @@ function _rcRenderLista() {
             <td style="padding:12px 14px;text-align:right;font-weight:700;white-space:nowrap">${_estR(p.total_previsto)}</td>
             <td style="padding:12px 14px"><div style="display:flex;gap:6px;flex-wrap:wrap">
               ${aberto ? btn('copy', 'Copiar mensagem', `_rcCopiarMsg('${p.id}')`) : ''}
-              ${p.status === 'rascunho' ? `<button class="btn btn-primary btn-xs" onclick="_rcMarcarEnviado('${p.id}')">${lc('send', 12, '#fff')} Marquei como enviado</button>` : ''}
+              ${p.status === 'rascunho' ? `<button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="_rcMarcarEnviado('${p.id}')">${lc('send', 12, '#fff')} Marquei como enviado</button>` : ''}
               ${aberto ? btn('clipboard-check', 'Conferir', `cpConferirPedido('${p.id}')`) : btn('eye', 'Ver', `cpConferirPedido('${p.id}')`)}
               ${btn('printer', 'Imprimir', `_rcImprimir('${p.id}')`)}
               ${aberto ? btn('x', 'Cancelar', `_rcCancelar('${p.id}')`, 'style="color:var(--danger-fg)"') : ''}
@@ -172,7 +172,7 @@ async function _rcMarcarEnviado(id) {
 function _rcCancelar(id) {
   const p = _rcPedido(id);
   _estModal('ovRcCanc', `Cancelar pedido · ${_estEsc(p.fornecedor_nome)}`, `
-    ${_estCampo('Motivo *', `<input class="inp" id="rcCancMotivo" placeholder="ex: fornecedor sem estoque, comprado em outro lugar">`)}
+    ${_estCampo('Motivo *', `<input class="inp d-input" id="rcCancMotivo" placeholder="ex: fornecedor sem estoque, comprado em outro lugar">`)}
     <label style="display:flex;align-items:center;gap:8px;font-size:var(--text-sm);cursor:pointer;text-transform:none;letter-spacing:0;color:var(--text);font-weight:500">
       <input type="checkbox" id="rcCancDevolver" checked style="accent-color:var(--purple)"> Devolver os itens para uma nova cotação</label>
     ${p.status === 'parcial' ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:8px">O que já foi recebido continua no estoque; só o restante é cancelado.</div>` : ''}`,
@@ -210,7 +210,7 @@ function _rcImprimir(id) {
     <h1>Pedido de compra — Vai Ter Pizza!</h1>
     <div class="m">Fornecedor: <b>${_estEsc(p.fornecedor_nome)}</b>${s?.seller ? ` · ${_estEsc(s.seller)}` : ''}${s?.phone ? ` · ${_estEsc(s.phone)}` : ''}</div>
     <div class="m">Gerado em ${_estDH(p.created_at)}${p.previsao_entrega ? ` · previsão de entrega ${cpDataBr(p.previsao_entrega)}` : ''} · status: ${RC_STATUS[p.status].label}</div>
-    <table><thead><tr><th>Item</th><th class="r">Qtd pedida</th><th class="r">Preço combinado</th><th class="r">Subtotal</th><th class="chk">Recebido</th></tr></thead><tbody>
+    <table class="d-table"><thead><tr><th>Item</th><th class="r">Qtd pedida</th><th class="r">Preço combinado</th><th class="r">Subtotal</th><th class="chk">Recebido</th></tr></thead><tbody>
     ${its.map(i => `<tr><td>${_estEsc(i.item_nome)}</td><td class="r">${_estEsc(estQtdApresentacao(i.qtd_pedida, i.unidade, i.apresentacao))}</td><td class="r">${i.preco_combinado ? _estR(i.preco_combinado) : '—'}</td><td class="r">${_estR((i.qtd_pedida || 0) * (i.preco_combinado || 0))}</td><td></td></tr>`).join('')}
     </tbody><tfoot><tr><th colspan="3" class="r">Total estimado</th><th class="r">${_estR(p.total_previsto)}</th><th></th></tr></tfoot></table>
     <p class="m" style="margin-top:28px">Conferido por: ______________________ &nbsp; Data: ___/___/______</p>
@@ -240,19 +240,19 @@ function _rcRenderConf() {
   const aberto = ['rascunho', 'solicitado', 'parcial'].includes(p.status);
   const body = document.getElementById('ovRcConf-body');
   const th = (t, sub = '', al = 'right') => `<th style="padding:9px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap;vertical-align:bottom">${t}${sub ? `<div style="font-weight:500;font-size:var(--text-2xs)">${sub}</div>` : ''}</th>`;
-  const num = (k, campo, val, w = 100, extra = '') => `<input class="inp" type="text" inputmode="decimal" value="${val == null || val === '' ? '' : String(val).replace('.', ',')}" style="width:${w}px;text-align:right;font-weight:700;${extra}" oninput="_rcSet(${k},'${campo}',this.value)">`;
+  const num = (k, campo, val, w = 100, extra = '') => `<input class="inp d-input" type="text" inputmode="decimal" value="${val == null || val === '' ? '' : String(val).replace('.', ',')}" style="width:${w}px;text-align:right;font-weight:700;${extra}" oninput="_rcSet(${k},'${campo}',this.value)">`;
   body.innerHTML = `
     ${aberto ? `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
-      ${_estCampo('Data do recebimento', `<input class="inp" type="date" value="${a.data}" onchange="_rcAtual.data=this.value">`)}
-      ${_estCampo('Nº da nota', `<input class="inp" value="${_estEsc(a.numero)}" oninput="_rcAtual.numero=this.value" placeholder="opcional">`)}
-      <label class="btn btn-outline btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('file-text', 13, 'currentColor')} ${a.notaArquivo ? 'Nota anexada ✓' : 'Anexar nota (XML, foto ou PDF)'}
+      ${_estCampo('Data do recebimento', `<input class="inp d-input" type="date" value="${a.data}" onchange="_rcAtual.data=this.value">`)}
+      ${_estCampo('Nº da nota', `<input class="inp d-input" value="${_estEsc(a.numero)}" oninput="_rcAtual.numero=this.value" placeholder="opcional">`)}
+      <label class="btn d-btn btn-outline btn-sm d-btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('file-text', 13, 'currentColor')} ${a.notaArquivo ? 'Nota anexada ✓' : 'Anexar nota (XML, foto ou PDF)'}
         <input type="file" accept=".xml,.pdf,image/*" style="display:none" onchange="_rcAnexarNota(this.files[0])"></label>
-      <label class="btn btn-outline btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('camera', 13, 'currentColor')} Fotos do recebimento${a.fotos.length ? ` (${a.fotos.length})` : ''}
+      <label class="btn d-btn btn-outline btn-sm d-btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('camera', 13, 'currentColor')} Fotos do recebimento${a.fotos.length ? ` (${a.fotos.length})` : ''}
         <input type="file" accept="image/*" multiple capture="environment" style="display:none" onchange="_rcAtual.fotos.push(...this.files);_rcRenderConf()"></label>
       <span id="rcNotaStatus" style="font-size:var(--text-xs);color:var(--muted)"></span>
     </div>` : ''}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>
           ${th('Produto', '', 'left')}${th('Pedido', 'quantidade')}${th('Já recebido', 'quantidade')}
           ${aberto ? th('Recebido agora', 'quantidade') : ''}
@@ -265,16 +265,16 @@ function _rcRenderConf() {
             <td style="padding:9px 10px;text-align:right;white-space:nowrap">${_estQ(i.qtd_pedida)} ${u}${i.apresentacao?.fator > 0 ? `<div style="font-size:var(--text-xs);color:var(--text2)">${_estQ(i.qtd_pedida / i.apresentacao.fator)} ${_estEsc(i.apresentacao.nome)}</div>` : ''}</td>
             <td style="padding:9px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${_estQ(i.qtd_recebida)} ${u}</td>
             ${aberto ? `<td style="padding:9px 10px;text-align:right;white-space:nowrap">${num(k, 'receber', i.receber)} <span style="font-size:var(--text-xs);color:var(--muted)">${u}</span>
-              <div id="rcDifQ${k}" style="font-size:var(--text-2xs);color:var(--orange-dark)"></div></td>` : ''}
+              <div id="rcDifQ${k}" style="font-size:var(--text-2xs);color:var(--warning-fg)"></div></td>` : ''}
             <td style="padding:9px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${i.preco_combinado ? `${_estR(i.preco_combinado)}/${u}` : '—'}</td>
             <td style="padding:9px 10px;text-align:right;white-space:nowrap">${aberto ? `R$ ${num(k, 'precoFinal', i.precoFinal, 90)} <span style="font-size:var(--text-xs);color:var(--muted)">/${u}</span>
               <div id="rcDifP${k}" style="font-size:var(--text-2xs);color:var(--danger-fg)"></div>` : `${i.preco_final ? `${_estR(i.preco_final)}/${u}` : '—'}`}</td>
             <td style="padding:9px 10px;text-align:right;white-space:nowrap;font-weight:700" id="rcSub${k}">${_estR((aberto ? i.receber : i.qtd_recebida) * (aberto ? i.precoFinal : (i.preco_final || 0)))}</td></tr>`;
         }).join('')}</tbody>
         ${aberto ? `<tfoot>
-          <tr style="border-top:1.5px solid var(--border)"><td colspan="6" style="padding:8px 10px;text-align:right;color:var(--text2)">Itens</td><td style="padding:8px 10px;text-align:right" id="rcItens"></td></tr>
+          <tr style="border-top:1px solid var(--border)"><td colspan="6" style="padding:8px 10px;text-align:right;color:var(--text2)">Itens</td><td style="padding:8px 10px;text-align:right" id="rcItens"></td></tr>
           <tr><td colspan="6" style="padding:6px 10px;text-align:right;color:var(--text2)">Entrega (R$)</td><td style="padding:6px 10px;text-align:right">
-            <input class="inp" type="text" inputmode="decimal" value="${a.frete ? String(a.frete).replace('.', ',') : ''}" placeholder="0,00" style="width:100px;text-align:right" oninput="_rcAtual.frete=_rcNum(this.value);_rcTotal()"></td></tr>
+            <input class="inp d-input" type="text" inputmode="decimal" value="${a.frete ? String(a.frete).replace('.', ',') : ''}" placeholder="0,00" style="width:100px;text-align:right" oninput="_rcAtual.frete=_rcNum(this.value);_rcTotal()"></td></tr>
           <tr><td colspan="6" style="padding:10px;text-align:right;font-weight:700">Total desta entrega</td><td style="padding:10px;text-align:right;font-weight:800" id="rcTotal"></td></tr>
         </tfoot>` : ''}
       </table></div>
@@ -313,7 +313,7 @@ async function _rcAnexarNota(file) {
     else {
       msg(`${lc('refresh-cw', 12, 'currentColor')} a IA está lendo a nota…`);
       const res = await fetch(`${VTP_SUPABASE_URL}/functions/v1/ler-nota`, { method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${VTP_SUPABASE_KEY}` },
+        headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
         body: JSON.stringify({ arquivo: await cpLerBase64(file), media_type: file.type || 'image/jpeg' }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'erro ' + res.status);

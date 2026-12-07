@@ -1,3 +1,4 @@
+import { exigirUsuarioApp } from '../_shared/auth-comum.ts';
 // VTP Atendimento — wpp-connect (Meta WABA)
 // Consulta o status e dados do número de WhatsApp Business via Graph API.
 // Com WABA oficial não há QR code — a conexão é permanente enquanto o
@@ -14,6 +15,8 @@ const CORS = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  // F8 do Supabase Auth: só usuário do app logado (docs/auth-supabase-plano.md)
+  const negado = await exigirUsuarioApp(req); if (negado) return negado;
 
   const WA_PHONE_ID = Deno.env.get('WA_PHONE_NUMBER_ID') ?? '';
   const WA_TOKEN    = Deno.env.get('WA_ACCESS_TOKEN') ?? '';

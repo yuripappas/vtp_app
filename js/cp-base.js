@@ -26,16 +26,14 @@ window._vtpGetTab_compras = () => _cpAba;
 window._vtpSetTab_compras = v => { if (CP_ABAS.some(a => a.id === v)) _cpAba = v; };
 
 function cpTabsHtml() {
-  return `<div style="display:flex;gap:2px;border-bottom:1.5px solid var(--border);padding:0 24px;background:var(--bg);flex-wrap:wrap;align-items:flex-end">
+  return `<div class="d-tabs ds-tabbar" style="padding:8px 24px 0">
     ${CP_ABAS.map(a => {
       const on = _cpAba === a.id;
       return `<button onclick="cpSetAba('${a.id}')"
-        style="display:inline-flex;align-items:center;gap:7px;padding:12px 16px 10px;border:none;background:none;cursor:pointer;font-family:inherit;
-        font-size:var(--text-md);font-weight:${on ? 700 : 500};color:${on ? 'var(--purple)' : a.breve ? 'var(--muted)' : 'var(--text2)'};
-        border-bottom:2.5px solid ${on ? 'var(--purple)' : 'transparent'};margin-bottom:-1.5px">
-        ${lc(a.icon, 15, 'currentColor')} ${a.label}${a.breve ? ' <span class="badge b-gray" style="font-size:var(--text-2xs)">em breve</span>' : ''}</button>`;
+        class="d-tab${on ? ' active' : ''}">
+        ${lc(a.icon, 15, 'currentColor')} ${a.label}${a.breve ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs)">em breve</span>' : ''}</button>`;
     }).join('')}
-    <button class="btn btn-ghost btn-sm" style="margin-left:auto;margin-bottom:6px;color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('fornecedores')">${lc('truck', 13, 'currentColor')} Fornecedores</button>
+    <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto;margin-bottom:6px;color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('fornecedores')">${lc('truck', 13, 'currentColor')} Fornecedores</button>
   </div>`;
 }
 

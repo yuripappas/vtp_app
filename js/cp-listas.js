@@ -50,7 +50,7 @@ async function cpRenderAbaListas(forcar = false) {
     try { await _clCarregar(); }
     catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar as listas: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaListas(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cpRenderAbaListas(true)">Tentar de novo</button></div>`;
       return;
     }
     if (_clDados.arquivadasAgora) toast(`${_clDados.arquivadasAgora} lista(s) aprovada(s) da semana passada foram para o arquivo`, 'ok');
@@ -70,13 +70,13 @@ async function cpRenderAbaListas(forcar = false) {
     const st = STATUS[l.status];
     const quem = l.status === 'aprovada' ? `aprovada por ${l.aprovado_por}` : l.status === 'aguardando' ? `enviada por ${l.enviado_por || l.criado_por}` : `por ${l.criado_por}`;
     const cotados = linhas.filter(i => i.lote_id).length;
-    return `<div onclick="cpAbrirLista('${l.id}')" style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r10);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px"
+    return `<div onclick="cpAbrirLista('${l.id}')" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-field);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px"
         onmouseover="this.style.borderColor='var(--purple)'" onmouseout="this.style.borderColor='var(--card-border)'">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div style="font-size:var(--text-md);font-weight:700;line-height:1.3">${_estEsc(l.nome)}</div>
-        <span class="badge ${st.cls}" style="font-size:var(--text-2xs);white-space:nowrap">${st.label}</span>
+        <span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="font-size:var(--text-2xs);white-space:nowrap">${st.label}</span>
       </div>
-      ${l.status === 'devolvida' && l.comentario_aprovacao ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);line-height:1.4">"${_estEsc(l.comentario_aprovacao)}"</div>` : ''}
+      ${l.status === 'devolvida' && l.comentario_aprovacao ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);line-height:1.4">"${_estEsc(l.comentario_aprovacao)}"</div>` : ''}
       <div style="display:flex;justify-content:space-between;font-size:var(--text-sm)">
         <span style="color:var(--text2)">${linhas.length} ${linhas.length === 1 ? 'item' : 'itens'}${l.status === 'aprovada' && linhas.length ? ` · ${cotados}/${linhas.length} em cotação` : ''}</span>
         <strong>${_estR(valor)}</strong>
@@ -84,19 +84,19 @@ async function cpRenderAbaListas(forcar = false) {
       <div style="font-size:var(--text-xs);color:var(--muted)">semana de ${cpDataBr(l.semana_inicio)} · ${_estEsc(quem)}</div>
     </div>`;
   };
-  const coluna = (titulo, icon, ls, vazio) => `<div style="background:var(--surface2);border-radius:var(--r12);padding:12px;min-height:180px;display:flex;flex-direction:column;gap:8px">
+  const coluna = (titulo, icon, ls, vazio) => `<div style="background:var(--surface2);border-radius:var(--radius-box);padding:12px;min-height:180px;display:flex;flex-direction:column;gap:8px">
     <div style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);font-weight:700;color:var(--text2)">${lc(icon, 14, 'currentColor')} ${titulo}
-      <span class="badge b-gray" style="margin-left:auto">${ls.length}</span></div>
+      <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="margin-left:auto">${ls.length}</span></div>
     ${ls.length ? ls.map(card).join('') : `<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:var(--text-xs);color:var(--muted);text-align:center;padding:16px">${vazio}</div>`}
   </div>`;
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-      <button class="btn btn-primary" onclick="cpNovaLista()">${lc('plus', 14, '#fff')} Nova lista</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="cpNovaLista()">${lc('plus', 14, '#fff')} Nova lista</button>
       <span style="font-size:var(--text-sm);color:var(--muted)">Semana de compras: ${cpDataBr(cpSemana(0).de)} a ${cpDataBr(cpSemana(0).ate)}</span>
       <div style="margin-left:auto;display:flex;gap:8px">
-        <button class="btn btn-outline btn-sm" onclick="cpListasArquivadas()">${lc('archive', 13, 'currentColor')} Arquivadas</button>
-        <button class="btn btn-ghost btn-sm" onclick="cpRenderAbaListas(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="cpListasArquivadas()">${lc('archive', 13, 'currentColor')} Arquivadas</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="cpRenderAbaListas(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:12px;overflow-x:auto">
@@ -111,9 +111,9 @@ async function cpRenderAbaListas(forcar = false) {
 function cpNovaLista() {
   const cats = [...new Set(items.filter(i => i.active !== false && !i.isProd).map(i => i.cat || 'Outros'))].sort();
   _estModal('ovClNova', 'Nova lista de compra', `
-    ${_estCampo('Nome da lista *', `<input class="inp" id="clnNome" placeholder="ex: Laticínios, Higiene e Limpeza, Geral">`)}
+    ${_estCampo('Nome da lista *', `<input class="inp d-input" id="clnNome" placeholder="ex: Laticínios, Higiene e Limpeza, Geral">`)}
     <div class="field"><label>Categorias <span style="font-weight:400;text-transform:none;letter-spacing:0">(opcional — deixe vazio para ver todas)</span></label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${cats.map(c => `<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px solid var(--border);border-radius:99px;font-size:var(--text-xs);font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--text2)">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${cats.map(c => `<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--text2)">
         <input type="checkbox" class="clnCat" value="${_estEsc(c)}" style="accent-color:var(--purple)" onchange="const n=document.getElementById('clnNome');if(!n.dataset.mexeu){const s=[...document.querySelectorAll('.clnCat:checked')].map(x=>x.value);n.value=s.length===1?s[0].charAt(0)+s[0].slice(1).toLowerCase():''}">${_estEsc(c)}</label>`).join('')}</div></div>
     <div style="font-size:var(--text-xs);color:var(--muted)">A lista abre com a sugestão do estoque: o que está abaixo do ideal, arredondado para a embalagem de compra. Você marca o que vai comprar e ajusta.</div>`,
     '_clCriar()', 'Montar lista', 620);
@@ -191,17 +191,17 @@ function _clRender() {
   document.getElementById('clHead').innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
       <div>
-        <div style="font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700">${tituloModo}</div>
-        ${a.modo === 'editar' ? `<input class="inp" value="${_estEsc(a.nome)}" oninput="_clAtual.nome=this.value" style="font-size:var(--text-xl);font-weight:800;border:none;padding:2px 0;background:transparent;width:420px;max-width:70vw">`
+        <div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">${tituloModo}</div>
+        ${a.modo === 'editar' ? `<input class="inp d-input" value="${_estEsc(a.nome)}" oninput="_clAtual.nome=this.value" style="font-size:var(--text-xl);font-weight:800;border:none;padding:2px 0;background:transparent;width:420px;max-width:70vw">`
           : `<div style="font-size:var(--text-xl);font-weight:800">${_estEsc(a.nome)}</div>`}
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:2px">${a.cats.length ? _estEsc(a.cats.join(', ')) : 'Todas as categorias'}${l ? ` · semana de ${cpDataBr(l.semana_inicio)} · criada por ${_estEsc(l.criado_por)}` : ''}</div>
       </div>
       <div style="display:flex;gap:14px;align-items:center">
         <div style="text-align:right"><div style="font-size:var(--text-xs);color:var(--muted)">${marcadas.length} ${marcadas.length === 1 ? 'item' : 'itens'} · estimado</div><div id="clTotal" style="font-size:var(--text-xl);font-weight:800">${_estR(valor)}</div></div>
-        <button class="btn btn-ghost btn-sm" onclick="_clFechar()">${lc('x', 16, 'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_clFechar()">${lc('x', 16, 'currentColor')}</button>
       </div>
     </div>
-    ${l?.status === 'devolvida' && l.comentario_aprovacao ? `<div style="margin-top:10px;padding:9px 12px;border-radius:var(--r8);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm)">
+    ${l?.status === 'devolvida' && l.comentario_aprovacao ? `<div style="margin-top:10px;padding:9px 12px;border-radius:var(--radius-field);background:var(--orange-light);color:var(--warning-fg);font-size:var(--text-sm)">
       Devolvida por ${_estEsc(l.aprovado_por || '')}: "${_estEsc(l.comentario_aprovacao)}"</div>` : ''}`;
 
   // Corpo — filtros de necessidade (só ao montar)
@@ -218,7 +218,7 @@ function _clRender() {
   window._clVisiveis = vis.map(x => x.item.id);
   const porCat = {};
   vis.forEach(x => { (porCat[x.item.cat || 'Outros'] ||= []).push(x); });
-  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${t}</th>`;
+  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
   const linhaHtml = x => {
     const it = x.item, id = it.id, u = _estEsc(it.unit || '');
     const corSaldo = it.min > 0 && x.saldo < it.min ? 'var(--danger-fg)' : 'var(--text)';
@@ -226,14 +226,14 @@ function _clRender() {
     let qtdCel;
     if (a.modo === 'editar') {
       qtdCel = `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
-        <input class="inp" type="number" min="0" step="0.001" value="${x.qtd ?? ''}" placeholder="${x.sugerida || ''}" ${x.marcado ? '' : 'disabled'}
+        <input class="inp d-input" type="number" min="0" step="0.001" value="${x.qtd ?? ''}" placeholder="${x.sugerida || ''}" ${x.marcado ? '' : 'disabled'}
           style="width:100px;text-align:right;font-weight:700" oninput="_clSetQtd(${id}, this.value)"><span style="width:28px;font-size:var(--text-xs);color:var(--muted)">${u}</span></div>
         <div style="font-size:var(--text-2xs);color:var(--muted);text-align:right" id="clEmb${id}">${_clEmb(it, x.qtd)}</div>`;
     } else if (a.modo === 'aprovar') {
       const mudou = Math.abs((x.qtdAprov ?? 0) - (x.qtd ?? 0)) > 0.0005;
       qtdCel = `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
         <span style="font-size:var(--text-xs);color:var(--muted);${mudou ? 'text-decoration:line-through' : ''}">${_estQ(x.qtd)}</span>
-        <input class="inp" type="number" min="0" step="0.001" value="${x.qtdAprov ?? ''}" style="width:100px;text-align:right;font-weight:700;${mudou ? 'border-color:var(--purple)' : ''}" oninput="_clSetAprov(${id}, this.value)">
+        <input class="inp d-input" type="number" min="0" step="0.001" value="${x.qtdAprov ?? ''}" style="width:100px;text-align:right;font-weight:700;${mudou ? 'border-color:var(--purple)' : ''}" oninput="_clSetAprov(${id}, this.value)">
         <span style="width:28px;font-size:var(--text-xs);color:var(--muted)">${u}</span></div>
         <div style="font-size:var(--text-2xs);color:var(--muted);text-align:right">${(x.qtdAprov ?? 0) === 0 ? '<span style="color:var(--danger-fg)">cortado</span>' : _clEmb(it, x.qtdAprov)}</div>`;
     } else {
@@ -256,31 +256,31 @@ function _clRender() {
   };
   document.getElementById('clBody').innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-      <input class="inp" id="clBusca" placeholder="Buscar item…" value="${_estEsc(a.q)}" style="max-width:320px;font-size:var(--text-md)"
+      <input class="inp d-input" id="clBusca" placeholder="Buscar item…" value="${_estEsc(a.q)}" style="max-width:320px;font-size:var(--text-md)"
         oninput="_clAtual.q=this.value;clearTimeout(window._clQT);window._clQT=setTimeout(()=>{_clRender();const b=document.getElementById('clBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},200)">
       ${a.modo === 'editar' ? (() => {
         const fornIds = [...new Set(todas.flatMap(x => _clFornsDoItem(x.item)))].filter(f => cpFornecedor(f)).sort((f1, f2) => cpFornecedor(f1).name.localeCompare(cpFornecedor(f2).name));
         const catsLista = [...new Set(todas.map(x => x.item.cat || 'Outros'))].sort();
-        return `${fornIds.length ? `<select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_clAtual.forn=this.value;_clRender()">
+        return `${fornIds.length ? `<select class="inp d-select" style="width:auto;font-size:var(--text-sm)" onchange="_clAtual.forn=this.value;_clRender()">
           <option value="">Todos os fornecedores</option>${fornIds.map(f => `<option value="${f}"${String(f) === a.forn ? ' selected' : ''}>${_estEsc(cpFornecedor(f).name)}</option>`).join('')}</select>` : ''}
-        ${catsLista.length > 1 ? `<select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_clAtual.cat=this.value;_clRender()">
+        ${catsLista.length > 1 ? `<select class="inp d-select" style="width:auto;font-size:var(--text-sm)" onchange="_clAtual.cat=this.value;_clRender()">
           <option value="">Todas as categorias</option>${catsLista.map(c => `<option value="${_estEsc(c)}"${c === a.cat ? ' selected' : ''}>${_estEsc(c)}</option>`).join('')}</select>` : ''}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           ${Object.entries(_CL_FILTROS).map(([id, f]) => { const on = a.filtro === id; return `<button onclick="_clAtual.filtro='${id}';_clRender()" title="${f.dica}"
-            style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-            border:1.5px solid ${on ? f.cor : 'var(--border)'};background:${on ? f.bg : 'var(--card-bg)'};color:${on ? f.cor : 'var(--text2)'}">${f.label} <span style="opacity:.75">${conta(id)}</span></button>`; }).join('')}
+            style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+            border:1px solid ${on ? f.cor : 'var(--border)'};background:${on ? f.bg : 'var(--card-bg)'};color:${on ? f.cor : 'var(--text2)'}">${f.label} <span style="opacity:.75">${conta(id)}</span></button>`; }).join('')}
           <span style="margin-left:auto;display:flex;gap:6px">
-            <button class="btn btn-outline btn-xs" onclick="_clMarcarVisiveis(true)" title="Marca os itens da tela com a quantidade sugerida">${lc('check-square', 12, 'currentColor')} Marcar visíveis</button>
-            <button class="btn btn-ghost btn-xs" onclick="_clMarcarVisiveis(false)">Desmarcar visíveis</button>
+            <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_clMarcarVisiveis(true)" title="Marca os itens da tela com a quantidade sugerida">${lc('check-square', 12, 'currentColor')} Marcar visíveis</button>
+            <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_clMarcarVisiveis(false)">Desmarcar visíveis</button>
           </span>`;
       })() : ''}
       ${a.modo === 'aprovar' ? `<span style="font-size:var(--text-sm);color:var(--text2)">Ajuste as quantidades se precisar. Zero corta o item.</span>` : ''}
     </div>
     ${Object.keys(porCat).sort().map(cat => `
-      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px">${_estEsc(cat)}</div>
-      <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin:14px 0 6px">${_estEsc(cat)}</div>
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
           <thead style="background:var(--surface2)"><tr>${a.modo === 'editar' ? '<th></th>' : ''}${th('Item', 'left')}${th('Saldo')}${th('Mín / ideal')}${th('Sugerido')}${th(a.modo === 'aprovar' ? 'Aprovar' : 'Comprar')}${th('Estimado')}</tr></thead>
           <tbody>${porCat[cat].sort((p, q2) => p.item.name.localeCompare(q2.item.name)).map(linhaHtml).join('')}</tbody>
         </table></div>`).join('')}
@@ -289,18 +289,18 @@ function _clRender() {
   // Rodapé
   const f = document.getElementById('clFoot');
   if (a.modo === 'editar') {
-    f.innerHTML = `${l ? `<button class="btn btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_clExcluir()">Excluir lista</button>` : '<span style="margin-right:auto"></span>'}
-      <button class="btn btn-outline" onclick="_clSalvar(false)">Salvar rascunho</button>
-      <button class="btn btn-primary" onclick="_clSalvar(true)">${lc('send', 14, '#fff')} Enviar para aprovação</button>`;
+    f.innerHTML = `${l ? `<button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_clExcluir()">Excluir lista</button>` : '<span style="margin-right:auto"></span>'}
+      <button class="btn d-btn btn-outline" onclick="_clSalvar(false)">Salvar rascunho</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_clSalvar(true)">${lc('send', 14, '#fff')} Enviar para aprovação</button>`;
   } else if (a.modo === 'aprovar') {
-    f.innerHTML = `<input class="inp" id="clComentario" placeholder="Comentário (obrigatório para devolver)" style="margin-right:auto;max-width:420px">
-      <button class="btn btn-outline" style="color:var(--orange-dark)" onclick="_clDevolver()">${lc('corner-up-left', 14, 'currentColor')} Devolver</button>
-      <button class="btn btn-primary" onclick="_clAprovar()">${lc('check', 14, '#fff')} Aprovar lista</button>`;
+    f.innerHTML = `<input class="inp d-input" id="clComentario" placeholder="Comentário (obrigatório para devolver)" style="margin-right:auto;max-width:420px">
+      <button class="btn d-btn btn-outline" style="color:var(--warning-fg)" onclick="_clDevolver()">${lc('corner-up-left', 14, 'currentColor')} Devolver</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_clAprovar()">${lc('check', 14, '#fff')} Aprovar lista</button>`;
   } else {
     const aguard = l?.status === 'aguardando';
     f.innerHTML = `<span style="margin-right:auto;font-size:var(--text-sm);color:var(--muted);align-self:center">${aguard ? 'Aguardando aprovação de gerente ou supervisor.' : l?.aprovado_por ? `Aprovada por ${_estEsc(l.aprovado_por)} em ${_estDH(l.aprovado_em)}${l.comentario_aprovacao ? ` · "${_estEsc(l.comentario_aprovacao)}"` : ''}` : ''}</span>
-      ${aguard && l.criado_por === estUsuario() ? `<button class="btn btn-outline" onclick="_clRetirar()">Retirar para editar</button>` : ''}
-      <button class="btn btn-primary" onclick="_clFechar()">Fechar</button>`;
+      ${aguard && l.criado_por === estUsuario() ? `<button class="btn d-btn btn-outline" onclick="_clRetirar()">Retirar para editar</button>` : ''}
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_clFechar()">Fechar</button>`;
   }
 }
 
@@ -315,8 +315,8 @@ const _CL_FILTROS = {
   todos:    { label: 'Todos',          dica: 'Todos os insumos, para escolher à mão', cor: 'var(--text)', bg: 'var(--surface2)', teste: () => true },
 };
 function _clSituacao(x) {
-  if (_clZerado(x)) return `<span class="badge b-red" style="font-size:var(--text-2xs)">Zerado</span>`;
-  if (_clAbaixoMin(x)) return `<span class="badge b-orange" style="font-size:var(--text-2xs)">Abaixo do mínimo</span>`;
+  if (_clZerado(x)) return `<span class="badge d-badge d-badge-soft d-badge-sm b-red d-badge-error" style="font-size:var(--text-2xs)">Zerado</span>`;
+  if (_clAbaixoMin(x)) return `<span class="badge d-badge d-badge-soft d-badge-sm b-orange d-badge-warning" style="font-size:var(--text-2xs)">Abaixo do mínimo</span>`;
   return '';
 }
 const _clFornsDoItem = it => [...new Set([...(it.supIds || []), it.supId, it.supIdExclusivo].filter(Boolean))];

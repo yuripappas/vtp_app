@@ -16,15 +16,13 @@ const _EST_ABAS = [
 let _estFil = { local: '', q: '', cat: '', abaixo: false, zerados: false, proc: false, sort: 'nome', dir: 1 };
 
 function _estTopTabsHtml() {
-  return `<div style="display:flex;gap:2px;border-bottom:1.5px solid var(--border);margin-bottom:20px">
+  return `<div class="d-tabs ds-tabbar" style="margin-bottom:16px">
     ${_EST_ABAS.map(a => {
       const on = _estCpAba === a.id;
       return `<button onclick="_estSetAba('${a.id}')"
-        style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border:none;background:none;cursor:pointer;font-family:inherit;
-        font-size:var(--text-md);font-weight:${on ? 700 : 500};color:${on ? 'var(--purple)' : 'var(--text2)'};
-        border-bottom:2.5px solid ${on ? 'var(--purple)' : 'transparent'};margin-bottom:-1.5px">
+        class="d-tab${on ? ' active' : ''}">
         ${lc(a.icon, 15, 'currentColor')} ${a.label}${a.id === 'contagens' ? (() => { const n = typeof estCtgQtdAndamento === 'function' ? estCtgQtdAndamento() : 0;
-          return ` <span id="estCtgBadge" class="badge b-red" style="min-width:20px;justify-content:center;${n ? '' : 'display:none'}">${n}</span>`; })() : ''}</button>`;
+          return ` <span id="estCtgBadge" class="badge d-badge d-badge-soft d-badge-sm b-red d-badge-error" style="min-width:20px;justify-content:center;${n ? '' : 'display:none'}">${n}</span>`; })() : ''}</button>`;
     }).join('')}
   </div>`;
 }
@@ -60,7 +58,7 @@ async function estRenderAbaEstoque(forcar = false) {
     if (emSegundoPlano) return; // mantém o que já está na tela
     el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red);font-size:var(--text-md)">
       Não consegui calcular o estoque: ${_estEsc(e.message)}<br>
-      <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="estRenderAbaEstoque(true)">Tentar de novo</button></div>`;
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="estRenderAbaEstoque(true)">Tentar de novo</button></div>`;
     return;
   }
   if (!document.getElementById('estAbaBody') || _estCpAba !== 'estoque') return; // usuário saiu da aba
@@ -127,19 +125,19 @@ function _estRenderAbaEstoqueConteudo(dados) {
   const cats = [...new Set(todas.map(r => r.item.cat || 'Outros'))].sort();
 
   const card = (titulo, icone, corpo) => `
-    <div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:18px 20px;min-width:0">
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-box);padding:18px 20px;min-width:0">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <span style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${titulo}</span>
-        <span style="width:32px;height:32px;border-radius:var(--r8);background:var(--purple-xlight);display:flex;align-items:center;justify-content:center">${lc(icone, 16, 'var(--purple)')}</span>
+        <span style="width:32px;height:32px;border-radius:var(--radius-field);background:var(--purple-xlight);display:flex;align-items:center;justify-content:center">${lc(icone, 16, 'var(--purple)')}</span>
       </div>${corpo}</div>`;
 
   const chip = (on, onclick, txt, cor = 'var(--purple)', bg = 'var(--purple-xlight)') => `<button onclick="${onclick}"
-    style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
-    border:1.5px solid ${on ? cor : 'var(--border)'};background:${on ? bg : 'var(--card-bg)'};color:${on ? cor : 'var(--text2)'}">${txt}</button>`;
+    style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
+    border:1px solid ${on ? cor : 'var(--border)'};background:${on ? bg : 'var(--card-bg)'};color:${on ? cor : 'var(--text2)'}">${txt}</button>`;
 
   const th = (id, txt, align = 'left') => {
     const on = f.sort === id;
-    return `<th onclick="_estOrdenar('${id}')" style="text-align:${align};padding:11px 14px;font-size:var(--text-xs);font-weight:700;color:${on ? 'var(--purple)' : 'var(--muted)'};text-transform:uppercase;letter-spacing:.04em;cursor:pointer;white-space:nowrap;user-select:none">
+    return `<th onclick="_estOrdenar('${id}')" style="text-align:${align};padding:11px 14px;font-size:var(--text-xs);font-weight:700;color:${on ? 'var(--purple)' : 'var(--muted)'};cursor:pointer;white-space:nowrap;user-select:none">
       ${txt}${on ? (f.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
   };
 
@@ -165,16 +163,16 @@ function _estRenderAbaEstoqueConteudo(dados) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
       ${chip(!f.local, `_estFil.local='';_estRerender()`, 'Todos os locais')}
       ${locais.map(l => chip(f.local === l.id, `_estFil.local='${l.id}';_estRerender()`, _estEsc(l.label))).join('')}
-      <button class="btn btn-ghost btn-sm" style="color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('estoque')">${lc('settings', 13, 'currentColor')} Locais</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('estoque')">${lc('settings', 13, 'currentColor')} Locais</button>
     </div>
 
-    <div class="card" style="margin-bottom:0">
-      <div style="padding:14px 16px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card" style="margin-bottom:0">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:12px">Produtos em estoque</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <input class="inp" placeholder="Buscar produto…" value="${_estEsc(f.q)}" style="flex:1;min-width:200px;max-width:340px;font-size:var(--text-md)"
+        <input class="inp d-input" placeholder="Buscar produto…" value="${_estEsc(f.q)}" style="flex:1;min-width:200px;max-width:340px;font-size:var(--text-md)"
           oninput="_estFil.q=this.value;clearTimeout(window._estQT);window._estQT=setTimeout(_estRerender,180)" id="estBusca">
-        <select class="inp" style="width:auto;font-size:var(--text-md)" onchange="_estFil.cat=this.value;_estRerender()">
+        <select class="inp d-select" style="width:auto;font-size:var(--text-md)" onchange="_estFil.cat=this.value;_estRerender()">
           <option value="">Todas as categorias</option>
           ${cats.map(c => `<option value="${_estEsc(c)}"${f.cat === c ? ' selected' : ''}>${_estEsc(c)}</option>`).join('')}
         </select>
@@ -184,10 +182,10 @@ function _estRenderAbaEstoqueConteudo(dados) {
         </div>
       </div>
       <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
           <thead style="background:var(--surface2)"><tr>
             ${th('nome', 'Produto')}${th('cat', 'Categoria')}
-            ${th('custo', 'Custo', 'right')}<th style="text-align:right;padding:11px 14px;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">Últ. compra</th>
+            ${th('custo', 'Custo', 'right')}<th style="text-align:right;padding:11px 14px;font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">Últ. compra</th>
             ${th('min', 'Mínimo', 'right')}${th('saldo', f.local ? 'Saldo no local' : 'Estoque atual', 'right')}
             ${th('valor', 'Valor', 'right')}${th('status', 'Status')}
           </tr></thead>
@@ -195,7 +193,7 @@ function _estRenderAbaEstoqueConteudo(dados) {
             ${linhas.length ? linhas.map(({ r, saldo, st }) => {
               const it = r.item;
               const ult = estUltimoPreco(it.id);
-              const sub = r.semContagem ? `<span style="color:var(--orange-dark)">sem contagem</span>`
+              const sub = r.semContagem ? `<span style="color:var(--warning-fg)">sem contagem</span>`
                         : (() => { const d = Object.values(r.porLocal).map(p => p.baseData).filter(Boolean).sort((a, b) => _estMs(a) - _estMs(b)).pop(); return d ? `contado ${_estData(d)}` : ''; })();
               const corSaldo = st.id === 'abaixo' ? 'var(--warning-fg)' : (st.id === 'zerado' || st.id === 'negativo') ? 'var(--danger-fg)' : 'var(--text)';
               return `<tr onclick="estAbrirDetalheItem(${it.id})" style="border-top:1px solid var(--border);cursor:pointer"
@@ -203,10 +201,10 @@ function _estRenderAbaEstoqueConteudo(dados) {
                 <td style="padding:12px 14px">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                     <span style="font-weight:600">${_estEsc(it.name)}</span>
-                    ${it.isProd ? `<span class="badge b-orange" style="font-size:var(--text-2xs)">Processado</span>` : ''}
+                    ${it.isProd ? `<span class="badge d-badge d-badge-soft d-badge-sm b-orange d-badge-warning" style="font-size:var(--text-2xs)">Processado</span>` : ''}
                     ${debAuto.has(it.id) ? `<span title="Débito automático pela ficha técnica" style="line-height:0">${lc('zap', 12, 'var(--green)')}</span>` : ''}
                   </div>
-                  ${!f.local && estLocaisDoItem(it)[0] === EST_SEM_LOCAL ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);margin-top:2px">sem local definido</div>` : ''}
+                  ${!f.local && estLocaisDoItem(it)[0] === EST_SEM_LOCAL ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);margin-top:2px">sem local definido</div>` : ''}
                 </td>
                 <td style="padding:12px 14px;color:var(--text2);font-size:var(--text-sm)">${_estEsc(it.cat || '—')}</td>
                 <td style="padding:12px 14px;text-align:right;white-space:nowrap">${it.cost ? _estR(it.cost) : '—'}</td>
@@ -216,13 +214,13 @@ function _estRenderAbaEstoqueConteudo(dados) {
                   <div style="font-weight:700;color:${corSaldo}">${_estQ(saldo)} ${_estEsc(it.unit)}</div>
                   <div style="font-size:var(--text-xs);color:var(--muted)">${sub}</div></td>
                 <td style="padding:12px 14px;text-align:right;white-space:nowrap">${_estR(Math.max(saldo, 0) * (it.cost || 0))}</td>
-                <td style="padding:12px 14px"><span class="badge ${st.cls}">${st.label}</span></td>
+                <td style="padding:12px 14px"><span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}">${st.label}</span></td>
               </tr>`;
             }).join('') : `<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--muted)">Nenhum item com esses filtros</td></tr>`}
           </tbody>
         </table>
       </div>
-      <div style="padding:10px 16px;border-top:1.5px solid var(--border);font-size:var(--text-xs);color:var(--muted)">
+      <div style="padding:10px 16px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted)">
         ${linhas.length} de ${todas.length} itens · calculado às ${new Date(dados.geradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
       </div>
     </div>`;
@@ -259,8 +257,8 @@ function estAbrirDetalheItem(itemId) {
   const locDebito = origens.length ? estLocalSaida(it) : null;
   const linhasLocal = Object.entries(r.porLocal).filter(([loc, p]) => estLocaisReaisDoItem(it).includes(loc) || Math.abs(p.saldo) > 0.0005).map(([loc, p]) => `
     <tr style="border-top:1px solid var(--border)">
-      <td style="padding:10px 12px;font-weight:600">${loc === EST_SEM_LOCAL ? '<span style="color:var(--orange-dark)">Sem local</span>' : _estEsc(estLocalLabel(loc))}
-        ${loc === locDebito ? `<div style="display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:2px 8px;border-radius:99px;background:var(--green-light);color:var(--green);font-size:var(--text-2xs);font-weight:700;white-space:nowrap">${lc('zap', 10, 'currentColor')} débito das vendas</div>` : ''}</td>
+      <td style="padding:10px 12px;font-weight:600">${loc === EST_SEM_LOCAL ? '<span style="color:var(--warning-fg)">Sem local</span>' : _estEsc(estLocalLabel(loc))}
+        ${loc === locDebito ? `<div style="display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:2px 8px;border-radius:var(--radius-selector);background:var(--green-light);color:var(--success-fg);font-size:var(--text-2xs);font-weight:700;white-space:nowrap">${lc('zap', 10, 'currentColor')} débito das vendas</div>` : ''}</td>
       <td style="padding:10px 12px;text-align:right;white-space:nowrap">${_estQ(p.base)}
         <div style="font-size:var(--text-2xs);color:var(--muted)">${p.baseData ? 'contagem ' + _estData(p.baseData) : r.semContagem && p.base ? 'saldo antigo' : 'sem contagem'}</div></td>
       <td style="padding:10px 12px;text-align:right;color:${cor(p.entradas)}">${sinal(p.entradas)}</td>
@@ -279,28 +277,28 @@ function estAbrirDetalheItem(itemId) {
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:2px">${_estEsc(it.cat || '')} · ${it.isProd ? 'Processado' : 'Insumo'} · custo ${it.cost ? _estR(it.cost) + '/' + u : '—'}</div>
       </div>
       <div style="text-align:right">
-        <div style="font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700">Estoque atual</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">Estoque atual</div>
         <div style="font-size:var(--text-2xl);font-weight:800;color:${r.total < -0.0005 ? 'var(--red)' : 'var(--text)'}">${_estQ(r.total)} ${u}</div>
       </div>
     </div>
 
-    <div style="display:flex;gap:8px;align-items:flex-start;padding:10px 14px;border-radius:var(--r8);background:${origens.length ? 'var(--green-light)' : 'var(--surface2)'};font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">
+    <div style="display:flex;gap:8px;align-items:flex-start;padding:10px 14px;border-radius:var(--radius-field);background:${origens.length ? 'var(--green-light)' : 'var(--surface2)'};font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">
       <span style="line-height:0;margin-top:2px">${lc('zap', 14, origens.length ? 'var(--green)' : 'var(--muted)')}</span>
       <div>${origens.length
-        ? `<strong style="color:var(--green)">Débito automático</strong> — sai do saldo de <strong>${_estEsc(estLocalLabel(estLocalSaida(it)))}</strong> na venda de ${_estEsc(origens.slice(0, 6).join(', '))}${origens.length > 6 ? ` e mais ${origens.length - 6}` : ''}. Para mudar o local, edite o cadastro do item.`
+        ? `<strong style="color:var(--success-fg)">Débito automático</strong> — sai do saldo de <strong>${_estEsc(estLocalLabel(estLocalSaida(it)))}</strong> na venda de ${_estEsc(origens.slice(0, 6).join(', '))}${origens.length > 6 ? ` e mais ${origens.length - 6}` : ''}. Para mudar o local, edite o cadastro do item.`
         : `<strong>Sem débito automático</strong> — não está na ficha de nenhum produto vendido. Sai do saldo só na contagem ou por uma saída manual.`}</div>
     </div>
 
-    ${r.semContagem ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">
+    ${r.semContagem ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--radius-field);background:var(--orange-light);color:var(--warning-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">
       ${lc('info', 14, 'currentColor')}<div>Este item ainda não passou por uma contagem de ciclo. O saldo mostrado é o antigo (importado do Cardápio Web), sem descontar vendas. A partir da primeira contagem, ele passa a ser calculado aqui.</div>
     </div>` : ''}
 
     <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2);margin-bottom:8px">De onde vem o saldo</div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>
           ${['Local', 'Base', 'Entradas', 'Vendas', 'Saídas', 'Transf.', 'Saldo'].map((h, i) =>
-            `<th style="padding:9px 12px;text-align:${i ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${h}</th>`).join('')}
+            `<th style="padding:9px 12px;text-align:${i ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);">${h}</th>`).join('')}
         </tr></thead>
         <tbody>${linhasLocal}</tbody>
       </table>
@@ -309,9 +307,9 @@ function estAbrirDetalheItem(itemId) {
       Saldo = última contagem do local + entradas (compras, produção, manuais) − vendas automáticas − saídas ± transferências, tudo depois da contagem.
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
-      ${estLocaisReaisDoItem(it).length > 1 ? `<button class="btn btn-outline" onclick="estAbrirTransferencia(${it.id})">${lc('repeat', 13, 'currentColor')} Transferir entre locais</button>` : ''}
-      <button class="btn btn-outline" onclick="${it.isProd ? `openEditPreparo(${it.id})` : `openEditItem(${it.id})`};document.getElementById('ovEstItem')?.remove()">${lc('edit-2', 13, 'currentColor')} Editar cadastro</button>
-      <button class="btn btn-primary" onclick="this.closest('.overlay').remove()">Fechar</button>
+      ${estLocaisReaisDoItem(it).length > 1 ? `<button class="btn d-btn btn-outline" onclick="estAbrirTransferencia(${it.id})">${lc('repeat', 13, 'currentColor')} Transferir entre locais</button>` : ''}
+      <button class="btn d-btn btn-outline" onclick="${it.isProd ? `openEditPreparo(${it.id})` : `openEditItem(${it.id})`};document.getElementById('ovEstItem')?.remove()">${lc('edit-2', 13, 'currentColor')} Editar cadastro</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="this.closest('.overlay').remove()">Fechar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target === ov) ov.remove(); };

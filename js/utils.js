@@ -3,6 +3,42 @@
  * utils.js — Funções utilitárias, helpers e UI geral
  */
 
+// ds:visual — padrão dos gráficos (design system): fonte do app, texto e grade nos tokens.
+// Também é chamado ao trocar o tema (claro/escuro), para os gráficos acompanharem.
+function _dsAplicarGraficos() {
+  if (typeof Chart === 'undefined') return;
+  const _dsCss = getComputedStyle(document.documentElement), _dsV = (v, d) => _dsCss.getPropertyValue(v).trim() || d;
+  Chart.defaults.font.family = _dsV('--font-sans', 'Inter, sans-serif');
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = _dsV('--fg-subtle', '#7A6FA0');
+  Chart.defaults.borderColor = _dsV('--border', '#E4DCF5');
+  Chart.defaults.plugins.legend.labels.boxWidth = 10;
+  Chart.defaults.plugins.tooltip.backgroundColor = _dsV('--bg-inverse', '#1A0A2E');
+  Chart.defaults.plugins.tooltip.titleColor = _dsV('--fg-inverse', '#FFFFFF');
+  Chart.defaults.plugins.tooltip.bodyColor = _dsV('--fg-inverse', '#FFFFFF');
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.elements.bar.borderRadius = 4;
+  Object.values(Chart.instances || {}).forEach(c => { try { c.update('none'); } catch (e) {} });
+}
+_dsAplicarGraficos();
+
+// Tema claro/escuro (novo, aprovado): guarda a escolha no aparelho e aplica no <html>.
+function _dsTemaAtual() { return document.documentElement.dataset.theme === 'vtp-dark' ? 'escuro' : 'claro'; }
+function _dsIconeTema() {
+  const ic = lc(_dsTemaAtual() === 'escuro' ? 'sun' : 'moon', 18, 'currentColor');
+  document.querySelectorAll('.ds-theme-btn').forEach(b => { b.innerHTML = ic; b.title = _dsTemaAtual() === 'escuro' ? 'Tema claro' : 'Tema escuro'; });
+}
+function vtpAlternarTema() {
+  const escuro = _dsTemaAtual() !== 'escuro';
+  if (escuro) document.documentElement.dataset.theme = 'vtp-dark'; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('vtp-tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+  _dsIconeTema();
+  _dsAplicarGraficos();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _dsIconeTema); else _dsIconeTema();
+// ds:/visual
+
 const gst   = i => i.qty <= i.min * .4 ? 'crit' : i.qty < i.min ? 'warn' : i.qty < i.ideal ? 'warn' : 'ok';
 const gneed = i => Math.max(0, i.ideal - i.qty);
 const fmt   = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -182,11 +218,11 @@ function toggleBrandSwitcher(anchorEl) {
   // diferente do sino/config (fora do drawer), então precisa ficar por cima dele.
   wrap.style.cssText = 'position:fixed;inset:0;z-index:960';
   wrap.innerHTML = `
-    <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-xl);box-shadow:0 16px 48px rgba(0,0,0,.16);overflow:hidden">
-      <div style="padding:10px 14px;font-size:var(--text-2xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-subtle);border-bottom:1px solid var(--border)">Empresas &amp; unidades</div>
+    <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);box-shadow:var(--shadow-popover);overflow:hidden">
+      <div style="padding:10px 14px;font-size:var(--text-2xs);font-weight:800;color:var(--fg-subtle);border-bottom:1px solid var(--border)">Empresas &amp; unidades</div>
       <div style="padding:8px">
-        <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-md);background:var(--accent-subtle)">
-          <div style="width:30px;height:30px;border-radius:var(--radius-md);overflow:hidden;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-field);background:var(--accent-subtle)">
+          <div style="width:30px;height:30px;border-radius:var(--radius-field);overflow:hidden;flex-shrink:0">
             <img src="${logoSrc}" style="width:100%;height:100%;object-fit:cover">
           </div>
           <div style="flex:1;min-width:0">
@@ -303,6 +339,7 @@ const modInfo = {
   etiquetagem:    { title: 'Etiquetagem',             sub: 'Impressão · Validades · Produção · Cadastros' },
   kds:            { title: 'KDS',                     sub: 'Pizzaiolo · Finalização · Pedido' },
   gestao:         { title: 'Gestão',                  sub: 'Plano de Ação · Raio X · Processos' },
+  financeiro:     { title: 'Financeiro',              sub: 'Lançamentos · Fluxo de caixa · Configurações' },
 };
 
 // ─── Hash-based routing ────────────────────────────────────────
@@ -318,9 +355,13 @@ let _vtpNavFromPop = false; // flag para evitar loop no popstate
 // Chave → módulos que a usam (para saber quem re-renderizar)
 const _VTP_KEY_MODS = {
   'vtp_items':          ['estoque','compras','cadastros','dashboard','inventario','cmv'],
+  // Precificação (CMV › Precificação): sem isso a aba aberta fica com a cópia
+  // antiga e, ao editar um preço, regrava a tabela inteira desatualizada.
+  'vtp_precificacao_produtos': ['cmv'],
+  'vtp_precificacao_config':   ['cmv'],
   'vtp_listas':         ['compras','dashboard'],
-  'vtp_suppliers':      ['compras','cadastros'],
-  'vtp_funcionarios':   ['rh','dashboard','configuracoes'],
+  'vtp_suppliers':      ['compras','cadastros','financeiro'],
+  'vtp_funcionarios':   ['rh','dashboard','configuracoes','financeiro'],
   'vtp_rh_escalas':     ['rh'],
   'vtp_rh_presencas':   ['rh'],
   'vtp_rh_horasextras': ['rh'],
@@ -588,6 +629,7 @@ function goModule(mod) {
   else if (mod === 'etiquetagem')  renderEtiquetagem();
   else if (mod === 'kds')          renderKds();
   else if (mod === 'gestao')       renderGestao();
+  else if (mod === 'financeiro')   renderFinanceiro();
 
   // Fase 1: re-fetch em background — atualiza se dados mudaram desde o último acesso
   if (mod !== 'omnichannel') _vtpRefreshMod(mod);

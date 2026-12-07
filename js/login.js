@@ -32,6 +32,7 @@ const MODULE_PERMISSIONS = {
   etiquetagem:   ['gerente', 'supervisor', 'comprador', 'funcionario'],
   kds:           ['gerente', 'supervisor', 'comprador', 'funcionario'],
   gestao:        ['gerente', 'supervisor'],
+  financeiro:    ['gerente'],
 };
 
 // Módulo → label de permissão granular (árvore de Perfis de Acesso em Configurações → Usuários).
@@ -58,6 +59,7 @@ const MOD_PERM_LABEL = {
   rh:            'RH',
   etiquetagem:   'Etiquetagem',
   gestao:        ['Gestão: Plano de Ação', 'Gestão: Raio X', 'Gestão: Processos'],
+  financeiro:    ['Financeiro: Lançamentos', 'Financeiro: Fluxo de caixa', 'Financeiro: Análises', 'Financeiro: Configurações'],
 };
 
 // Retorna true/false se o módulo tem label mapeado, ou null se não mapeado (sem opinião)
@@ -107,27 +109,38 @@ function showApp() {
 }
 
 // ══════════════════════════════════════════════════════════════
-// HASH DE SENHA — Web Crypto API (SHA-256)
-// Prefixo "sha256:" distingue senhas hasheadas de legado plaintext.
+// SUPABASE AUTH — sessão no servidor (docs/auth-supabase-plano.md, F1)
+// A senha é conferida pelo Supabase Auth. No primeiro acesso depois da troca,
+// a Edge Function auth-entrar confere a senha antiga e cria a conta com a
+// mesma senha. vtp_session (sessionStorage) continua só como cache do usuário
+// do app para getCurrentUser().
 // ══════════════════════════════════════════════════════════════
 
-async function _hashPass(pass) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
-  return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function _checkPass(input, stored) {
-  if (!stored) return false;
-  if (stored.startsWith('sha256:')) {
-    return (await _hashPass(input)) === stored;
+// Chama uma Edge Function com o JWT da sessão (ou a anon key, sem sessão).
+// Sempre devolve um objeto { ok, erro?, ... }.
+async function _vtpFn(nome, body) {
+  try {
+    const { data, error } = await vtpSb().functions.invoke(nome, { body });
+    if (!error) return data || { ok: false, erro: 'Resposta vazia do servidor' };
+    // Resposta da nossa função com status de erro ({ ok:false, erro }); outra coisa
+    // (função não publicada, gateway) vira mensagem genérica.
+    try { const j = await error.context?.json?.(); if (j && 'ok' in j) return j; } catch (_) {}
+    return { ok: false, erro: 'Sem conexão com o servidor. Tente de novo.' };
+  } catch (e) {
+    return { ok: false, erro: 'Sem conexão com o servidor. Tente de novo.' };
   }
-  // Legado plaintext — aceita e agenda migração silenciosa
-  return input === stored;
 }
 
-// ══════════════════════════════════════════════════════════════
-// LOGIN / LOGOUT
-// ══════════════════════════════════════════════════════════════
+// Depois do signIn (ou ao restaurar a sessão): qual usuário do app é este?
+async function _vtpAbrirSessao() {
+  const { data, error } = await vtpSb().rpc('app_minha_sessao');
+  if (error) return { erro: 'Não foi possível abrir sua sessão: ' + error.message };
+  if (!data || !data.vtp_user_id) return { erro: 'Seu acesso não está ligado a um usuário do app. Fale com o gerente.' };
+  if (!data.ativo) return { erro: 'Usuário inativo. Fale com o gerente.' };
+  const user = (users || []).find(u => String(u.id) === String(data.vtp_user_id));
+  if (!user) return { erro: 'Usuário não encontrado. Recarregue a página.' };
+  return { user, trocar: !!data.trocar_senha };
+}
 
 // Atualiza o avatar em todas as cópias existentes (header desktop + mobile)
 function _syncAvatarUI(name, foto) {
@@ -137,6 +150,30 @@ function _syncAvatarUI(name, foto) {
   document.querySelectorAll('#sbAvatar, #sbAvatar-m').forEach(el => {
     if (foto) el.innerHTML = html; else el.textContent = html;
   });
+}
+
+function _mostrarUsuarioUI(user) {
+  const sbName = document.getElementById('sbUserName');
+  if (sbName) sbName.textContent = user.name;
+  const sbRole = document.getElementById('sbUserRole');
+  if (sbRole) { const p=PERMS[user.role]; sbRole.innerHTML = p ? (lc(p.icon||'user',11,p.color) + ' ' + p.label) : user.role; }
+  _syncAvatarUI(user.name, user.foto);
+  const dashBadge = document.getElementById('dashRoleBadge');
+  if (dashBadge) dashBadge.textContent = (PERMS[user.role]?.label || user.role) + ' · ' + user.name;
+}
+
+// Libera o app para o usuário. novoLogin = veio da tela de login (vs. sessão restaurada).
+function _entrarNoApp(user, novoLogin) {
+  setSession(user);
+  applyPermissions(user);
+  showApp();
+  if (novoLogin) {
+    logAudit('login', 'Acesso ao sistema', 'sistema');
+    if (user.role === 'funcionario') goModule('checklist'); else renderDashboard();
+  } else {
+    _vtpRestoreRoute(); // restaura o módulo salvo no hash (ex: #estoque)
+  }
+  _mostrarUsuarioUI(user);
 }
 
 async function doLogin() {
@@ -150,61 +187,98 @@ async function doLogin() {
     return;
   }
 
-  const user = users.find(u => u.email.toLowerCase() === email && u.active !== false);
-  if (!user) {
-    errorEl.textContent = 'E-mail não encontrado.';
-    shakeForm();
-    return;
-  }
-
+  errorEl.textContent = '';
   if (btnLogin) { btnLogin.disabled = true; btnLogin.textContent = 'Verificando...'; }
-
-  const storedPass = db._get(`vtp_pass_${user.id}`, null) || _defaultPass(user.role);
-  const ok = await _checkPass(password, storedPass);
-
-  if (btnLogin) { btnLogin.disabled = false; btnLogin.textContent = 'Entrar →'; }
-
-  if (!ok) {
-    errorEl.textContent = 'Senha incorreta.';
+  const falhar = msg => {
+    if (btnLogin) { btnLogin.disabled = false; btnLogin.textContent = 'Entrar →'; }
+    errorEl.textContent = msg;
     shakeForm();
-    return;
+  };
+
+  const sb = vtpSb();
+  let { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    const codigo = error.code || '';
+    if (codigo === 'user_banned') return falhar('Usuário inativo. Fale com o gerente.');
+    if (codigo && codigo !== 'invalid_credentials') return falhar('Não foi possível entrar: ' + error.message);
+    // Primeiro acesso depois da troca do login: confere a senha antiga e cria a conta.
+    const r = await _vtpFn('auth-entrar', { acao: 'entrar', email, senha: password });
+    if (!r.ok) return falhar(r.erro || 'E-mail ou senha incorretos.');
+    ({ error } = await sb.auth.signInWithPassword({ email, password }));
+    if (error) return falhar('Não foi possível entrar: ' + error.message);
   }
 
-  // Migração silenciosa: se senha ainda era plaintext, re-salva com hash
-  if (!storedPass.startsWith('sha256:')) {
-    _hashPass(password).then(h => db._set(`vtp_pass_${user.id}`, h));
-  }
-
-  setSession(user);
-  logAudit('login', 'Acesso ao sistema', 'sistema');
-  applyPermissions(user);
-  showApp();
-
-  if (user.role === 'funcionario') {
-    goModule('checklist');
-  } else {
-    renderDashboard();
-  }
-
-  const sbName = document.getElementById('sbUserName');
-  if (sbName) sbName.textContent = user.name;
-  const sbRole = document.getElementById('sbUserRole');
-  if (sbRole) { const p=PERMS[user.role]; sbRole.innerHTML = p ? (lc(p.icon||'user',11,p.color) + ' ' + p.label) : user.role; }
-  _syncAvatarUI(user.name, user.foto);
-  const dashBadge = document.getElementById('dashRoleBadge');
-  if (dashBadge) dashBadge.textContent = (PERMS[user.role]?.label || user.role) + ' · ' + user.name;
+  // Recarrega com a sessão aberta: o boot sincroniza os dados já como usuário
+  // (desde a F7 a anon key não lê nada) e initAuth abre o app — ou a tela
+  // "Crie sua senha" / a mensagem de acesso recusado.
+  if (btnLogin) btnLogin.textContent = 'Entrando...';
+  try { sessionStorage.setItem('vtp_login_novo', '1'); } catch (_) {}
+  location.reload();
 }
 
 function doLogout() {
   logAudit('logout', 'Saiu do sistema', 'sistema');
   clearSession();
+  // scope local: sai só deste aparelho (global derrubaria a pessoa nos outros).
   showLogin();
+  // Espera o registro de auditoria subir (db.js grava com 400 ms de atraso e
+  // precisa da sessão), sai e recarrega: a página não guarda em memória os
+  // dados de quem saiu.
+  setTimeout(() => {
+    vtpSb().auth.signOut({ scope: 'local' }).catch(() => {}).finally(() => location.reload());
+  }, 900);
 }
 
-// Senha padrão por perfil (usuários novos sem senha definida)
-function _defaultPass(role) {
-  const defaults = { gerente: 'gerente123', supervisor: 'supervisor123', comprador: 'comprador123' };
-  return defaults[role] || '123456';
+// Senha padrão do perfil ou provisória do gerente: cria uma senha própria antes de usar o app.
+function _mostrarTrocaObrigatoria(user) {
+  const ls = document.getElementById('loginScreen');
+  if (ls) ls.classList.add('open');
+  document.getElementById('appScreen').style.display = 'none';
+  const form = document.getElementById('loginForm');
+  if (!form) return;
+  form.innerHTML = `
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="width:72px;height:72px;border-radius:var(--radius-box);overflow:hidden;margin:0 auto 12px;box-shadow:var(--shadow-md)">
+        <img src="assets/logo-bg.jpg" alt="VTP360" style="width:100%;height:100%;object-fit:cover">
+      </div>
+      <div style="font-size:var(--text-lg);font-weight:800;color:var(--fg)">Crie sua senha</div>
+      <div style="font-size:var(--text-xs);color:var(--fg-muted);margin-top:6px;line-height:1.5">
+        Olá, ${String(user.name || '').split(' ')[0]}! Você entrou com uma senha padrão ou provisória.
+        Para continuar, crie uma senha só sua.
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="field">
+        <label>Nova senha</label>
+        <input class="inp d-input" type="password" id="novaSenha" placeholder="mínimo 6 caracteres" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Confirmar nova senha</label>
+        <input class="inp d-input" type="password" id="novaSenhaConf" placeholder="repita a senha" autocomplete="new-password">
+      </div>
+      <div id="novaSenhaErr" style="font-size:var(--text-xs);color:var(--red);min-height:18px;text-align:center"></div>
+      <button class="btn d-btn btn-primary d-btn-primary" id="novaSenhaBtn" onclick="_salvarSenhaObrigatoria()" style="width:100%;justify-content:center;padding:11px">Salvar e entrar</button>
+      <button type="button" class="btn d-btn btn-ghost d-btn-ghost" onclick="doLogout()" style="width:100%;justify-content:center">Sair</button>
+    </div>`;
+  setTimeout(() => document.getElementById('novaSenha')?.focus(), 60);
+}
+
+async function _salvarSenhaObrigatoria() {
+  const nova = document.getElementById('novaSenha')?.value;
+  const conf = document.getElementById('novaSenhaConf')?.value;
+  const err  = document.getElementById('novaSenhaErr');
+  const btn  = document.getElementById('novaSenhaBtn');
+  if (!nova || nova.length < 6) { err.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+  if (nova !== conf)            { err.textContent = 'As senhas não coincidem.'; return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
+  const r = await _vtpFn('auth-entrar', { acao: 'trocar_senha', senha: nova });
+  if (!r.ok) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Salvar e entrar'; }
+    err.textContent = r.erro || 'Não foi possível salvar a senha.';
+    return;
+  }
+  // Recarrega: initAuth encontra a sessão já liberada e abre o app.
+  location.reload();
 }
 
 function shakeForm() {
@@ -279,14 +353,24 @@ function canAccess(mod) {
 // TROCAR SENHA
 // ══════════════════════════════════════════════════════════════
 
+// Gerente define a senha (provisória) de alguém — Configurações → Usuários.
+// A pessoa cria a própria senha no próximo login. Devolve Promise<boolean>.
 async function saveUserPassword(userId, newPassword) {
   if (!newPassword || newPassword.length < 6) {
     toast('Senha deve ter pelo menos 6 caracteres', 'err');
     return false;
   }
-  const hash = await _hashPass(newPassword);
-  db._set(`vtp_pass_${userId}`, hash);
+  const r = await _vtpFn('usuarios-admin', { acao: 'definir_senha', vtp_user_id: String(userId), senha: newPassword });
+  if (!r.ok) { toast(r.erro || 'Não foi possível definir a senha', 'err'); return false; }
   return true;
+}
+
+// Acerta no Supabase Auth o e-mail e o bloqueio (inativo/excluído) de um usuário
+// depois de salvar a lista. Silencioso quando a pessoa ainda não tem conta.
+async function _vtpSincronizarConta(userId) {
+  const r = await _vtpFn('usuarios-admin', { acao: 'sincronizar', vtp_user_id: String(userId) });
+  if (!r.ok) toast('Usuário salvo, mas o acesso não foi atualizado: ' + (r.erro || 'erro'), 'err');
+  return !!r.ok;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -294,27 +378,35 @@ async function saveUserPassword(userId, newPassword) {
 // ══════════════════════════════════════════════════════════════
 
 function initAuth() {
-  _verificarResetToken().then(isReset => { if (isReset) return;
-  if (isLoggedIn()) {
-    const user = getCurrentUser();
-    // Verifica se o usuário ainda existe e está ativo
-    const stillExists = users.find(u => u.id === user.id && u.active !== false);
-    if (stillExists) {
-      applyPermissions(stillExists);
-      showApp();
-      _vtpRestoreRoute(); // restaura o módulo salvo no hash (ex: #estoque)
-      const sbName = document.getElementById('sbUserName');
-      if (sbName) sbName.textContent = stillExists.name;
-      const sbRole = document.getElementById('sbUserRole');
-      if (sbRole) { const p=PERMS[stillExists.role]; sbRole.innerHTML = p ? (lc(p.icon||'user',11,p.color) + ' ' + p.label) : stillExists.role; }
-      _syncAvatarUI(stillExists.name, stillExists.foto);
-      const dashBadge = document.getElementById('dashRoleBadge');
-      if (dashBadge) dashBadge.textContent = (PERMS[stillExists.role]?.label || stillExists.role) + ' · ' + stillExists.name;
-      return;
-    }
+  // Links antigos de "esqueci minha senha" (?reset=) não valem mais.
+  if (new URLSearchParams(location.search).has('reset')) {
+    history.replaceState({}, '', location.pathname + location.hash);
   }
-  showLogin();
-  }); // end _verificarResetToken
+  const sb = vtpSb();
+  // Sessão encerrada em outra aba ou expirada sem refresh: volta para o login.
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === 'SIGNED_OUT' && isLoggedIn()) { clearSession(); showLogin(); }
+  });
+  (async () => {
+    let novoLogin = false;
+    try { novoLogin = sessionStorage.getItem('vtp_login_novo') === '1'; sessionStorage.removeItem('vtp_login_novo'); } catch (_) {}
+    const { data } = await sb.auth.getSession();
+    let erro = '';
+    if (data?.session) {
+      const s = await _vtpAbrirSessao();
+      if (!s.erro) {
+        if (s.trocar) { _mostrarTrocaObrigatoria(s.user); return; }
+        _entrarNoApp(s.user, novoLogin);
+        return;
+      }
+      erro = s.erro;
+      await sb.auth.signOut({ scope: 'local' });
+    }
+    // Sem sessão do Supabase (inclui o vtp_session do login antigo): entra de novo.
+    clearSession();
+    showLogin();
+    if (erro && novoLogin) { const el = document.getElementById('loginError'); if (el) el.textContent = erro; }
+  })();
 }
 
 // Enter no campo de senha faz login
@@ -362,13 +454,13 @@ function abrirModalPerfil(anchorEl) {
 
   const fotoHtml  = u.foto
     ? `<img src="${u.foto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
-    : `<span style="font-size:1.4rem;font-weight:800;color:#fff">${u.name.charAt(0).toUpperCase()}</span>`;
+    : `<span style="font-size:var(--text-2xl);font-weight:800;color:var(--fg-on-brand)">${u.name.charAt(0).toUpperCase()}</span>`;
 
   const badgeHtml = isGestao
     ? `<div style="margin-top:10px">
         <span style="display:inline-flex;align-items:center;gap:4px;background:var(--purple-xlight);color:var(--purple);
-          font-size:var(--text-2xs);font-weight:800;text-transform:uppercase;letter-spacing:.7px;
-          padding:3px 9px;border-radius:var(--radius-pill)">
+          font-size:var(--text-2xs);font-weight:800;
+          padding:3px 9px;border-radius:var(--radius-selector)">
           ${lc(p.icon || 'user', 10, 'var(--purple)')} ${p.label}
         </span>
       </div>`
@@ -378,7 +470,7 @@ function abrirModalPerfil(anchorEl) {
     const color = danger ? 'var(--red)' : 'var(--fg)';
     return `<button onclick="${onclick}"
       style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;
-        background:none;border-radius:var(--radius-md);cursor:pointer;font-family:var(--font-sans);
+        background:none;border-radius:var(--radius-field);cursor:pointer;font-family:var(--font-sans);
         font-size:var(--text-sm);color:${color};text-align:left;transition:background var(--dur-fast)"
       onmouseenter="this.style.background='${danger ? 'var(--red-light)' : 'var(--bg-subtle)'}'"
       onmouseleave="this.style.background='none'">
@@ -393,8 +485,8 @@ function abrirModalPerfil(anchorEl) {
 
   wrap.innerHTML = `
     <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;
-      background:var(--surface);border:1.5px solid var(--border);
-      border-radius:var(--radius-xl);box-shadow:0 16px 48px rgba(0,0,0,.16);
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius-box);box-shadow:var(--shadow-popover);
       overflow:hidden;animation:confirmIn .18s var(--ease-out) both">
 
       <!-- Cabeçalho -->
@@ -451,8 +543,8 @@ function abrirEditarPerfil() {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-      <div style="padding:18px 22px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:400px;box-shadow:var(--shadow-popover)">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:800">
           ${lc('pencil', 16, 'var(--purple)')} Editar perfil
         </div>
@@ -465,9 +557,9 @@ function abrirEditarPerfil() {
       <!-- Avatar -->
       <div style="display:flex;flex-direction:column;align-items:center;padding:20px 22px 0">
         <div id="perfilAvatarPreview"
-          style="width:72px;height:72px;border-radius:50%;background:var(--purple);color:#fff;
-            font-size:1.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;
-            border:3px solid var(--border);box-shadow:0 4px 16px rgba(107,33,212,.2);
+          style="width:72px;height:72px;border-radius:50%;background:var(--purple);color:var(--fg-on-brand);
+            font-size:var(--text-3xl);font-weight:800;display:flex;align-items:center;justify-content:center;
+            border:3px solid var(--border);box-shadow:var(--shadow-md);
             margin-bottom:6px;cursor:pointer;position:relative"
           onclick="document.getElementById('perfilFotoInput').click()" title="Trocar foto">
           ${u.foto ? `<img src="${u.foto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : u.name.charAt(0).toUpperCase()}
@@ -483,23 +575,23 @@ function abrirEditarPerfil() {
       <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px">
         <div class="field" style="margin:0">
           <label>Nome completo</label>
-          <input type="text" id="perfilNome" class="inp" value="${u.name}" placeholder="Seu nome">
+          <input type="text" id="perfilNome" class="inp d-input" value="${u.name}" placeholder="Seu nome">
         </div>
         <div class="field" style="margin:0">
           <label>E-mail</label>
-          <input type="email" id="perfilEmail" class="inp" value="${u.email}"
+          <input type="email" id="perfilEmail" class="inp d-input" value="${u.email}"
             ${!isGestor ? 'readonly style="opacity:.6;cursor:not-allowed"' : ''}>
           ${!isGestor ? `<div style="font-size:var(--text-2xs);color:var(--fg-subtle);margin-top:3px">Só o gestor pode alterar o e-mail</div>` : ''}
         </div>
         <div class="field" style="margin:0">
           <label>Telefone</label>
-          <input type="tel" id="perfilTelefone" class="inp" value="${u.phone || ''}" placeholder="(00) 00000-0000">
+          <input type="tel" id="perfilTelefone" class="inp d-input" value="${u.phone || ''}" placeholder="(00) 00000-0000">
         </div>
       </div>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border)">
-        <button class="btn btn-ghost" onclick="document.getElementById('modalEditarPerfil').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarPerfil()">Salvar</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="document.getElementById('modalEditarPerfil').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarPerfil()">Salvar</button>
       </div>
     </div>`;
 
@@ -524,25 +616,34 @@ function previewFotoPerfil(input) {
   reader.readAsDataURL(file);
 }
 
-function salvarPerfil() {
+async function salvarPerfil() {
   const u     = getCurrentUser();
   if (!u) return;
   const nome  = document.getElementById('perfilNome')?.value.trim();
-  const email = document.getElementById('perfilEmail')?.value.trim();
+  const email = document.getElementById('perfilEmail')?.value.trim().toLowerCase();
   const phone = document.getElementById('perfilTelefone')?.value.trim();
 
   if (!nome) { toast('Informe seu nome', 'err'); return; }
+
+  // Nome, telefone e foto: cada um grava o próprio (RPC; vtp_users não aceita escrita direta).
+  const foto = window._perfilFotoTemp || null;
+  const { error } = await vtpSb().rpc('usuario_meu_perfil_salvar', { p_nome: nome, p_phone: phone || '', p_foto: foto });
+  if (error) { toast(error.message || 'Não foi possível salvar', 'err'); return; }
 
   const uIdx = users.findIndex(x => x.id === u.id);
   if (uIdx >= 0) {
     users[uIdx].name  = nome;
     users[uIdx].phone = phone;
-    if (u.role === 'gerente') users[uIdx].email = email;
-    if (window._perfilFotoTemp) users[uIdx].foto = window._perfilFotoTemp;
-    localStorage.setItem('vtp_users', JSON.stringify(users));
+    if (foto) users[uIdx].foto = foto;
+    db._setLocal('vtp_users', users);
+    // Gerente trocando o próprio e-mail: passa pela lista inteira e acerta o login.
+    if (u.role === 'gerente' && email && email !== String(users[uIdx].email || '').toLowerCase()) {
+      users[uIdx].email = email;
+      if (await saveU()) await _vtpSincronizarConta(u.id);
+    }
   }
 
-  const sessaoAtualizada = { ...u, name: nome, phone, foto: window._perfilFotoTemp || u.foto };
+  const sessaoAtualizada = { ...u, name: nome, phone, email: uIdx >= 0 ? users[uIdx].email : u.email, foto: foto || u.foto };
   setSession(sessaoAtualizada);
   window._perfilFotoTemp = null;
 
@@ -568,8 +669,8 @@ function abrirAlterarSenha() {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-      <div style="padding:18px 22px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:380px;box-shadow:var(--shadow-popover)">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:800">
           ${lc('key-round', 16, 'var(--purple)')} Alterar senha
         </div>
@@ -582,7 +683,7 @@ function abrirAlterarSenha() {
         <div class="field" style="margin:0">
           <label>Nova senha</label>
           <div style="position:relative">
-            <input type="password" id="perfilSenha" class="inp" placeholder="Mínimo 6 caracteres" style="padding-right:38px">
+            <input type="password" id="perfilSenha" class="inp d-input" placeholder="Mínimo 6 caracteres" style="padding-right:38px">
             <button onclick="togglePassField('perfilSenha')"
               style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--fg-subtle)">
               ${lc('eye', 16, 'currentColor')}
@@ -591,12 +692,12 @@ function abrirAlterarSenha() {
         </div>
         <div class="field" style="margin:0">
           <label>Confirmar nova senha</label>
-          <input type="password" id="perfilSenhaConf" class="inp" placeholder="Repita a senha">
+          <input type="password" id="perfilSenhaConf" class="inp d-input" placeholder="Repita a senha">
         </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border)">
-        <button class="btn btn-ghost" onclick="document.getElementById('modalAlterarSenha').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarSenha()">Salvar senha</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="document.getElementById('modalAlterarSenha').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarSenha()">Salvar senha</button>
       </div>
     </div>`;
 
@@ -611,7 +712,8 @@ async function salvarSenha() {
   const conf  = document.getElementById('perfilSenhaConf')?.value;
   if (!senha || senha.length < 6) { toast('Mínimo 6 caracteres', 'err'); return; }
   if (senha !== conf) { toast('As senhas não coincidem', 'err'); return; }
-  await saveUserPassword(u.id, senha);
+  const r = await _vtpFn('auth-entrar', { acao: 'trocar_senha', senha });
+  if (!r.ok) { toast(r.erro || 'Não foi possível alterar a senha', 'err'); return; }
   document.getElementById('modalAlterarSenha')?.remove();
   toast('Senha alterada com sucesso!');
 }
@@ -682,9 +784,9 @@ function _abrirModalTexto(titulo, icon, conteudoHtml) {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:520px;
-      max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-      <div style="padding:18px 22px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:520px;
+      max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow-popover)">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
         <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:800">
           ${lc(icon, 16, 'var(--purple)')} ${titulo}
         </div>
@@ -698,7 +800,7 @@ function _abrirModalTexto(titulo, icon, conteudoHtml) {
         ${conteudoHtml}
       </div>
       <div style="padding:14px 22px;border-top:1px solid var(--border);flex-shrink:0">
-        <button class="btn btn-primary" style="width:100%;justify-content:center"
+        <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center"
           onclick="this.closest('[style*=inset]').remove()">Entendi</button>
       </div>
     </div>`;
@@ -709,141 +811,24 @@ function _abrirModalTexto(titulo, icon, conteudoHtml) {
 
 // ══════════════════════════════════════════════════════════════
 // ESQUECI MINHA SENHA
+// O link por e-mail antigo era inseguro (tokens legíveis por qualquer um) e saiu.
+// Até o envio de e-mail do Supabase Auth ser configurado, o gerente define uma
+// senha provisória em Configurações → Usuários.
 // ══════════════════════════════════════════════════════════════
 
 function abrirEsqueciSenha() {
   const ov = document.createElement('div');
+  ov.id = '_ovEsqueci';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:1100;display:flex;align-items:center;justify-content:center;padding:20px';
   ov.innerHTML = `
-    <div style="background:var(--surface,#fff);border-radius:16px;width:100%;max-width:360px;padding:28px 28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)" onclick="event.stopPropagation()">
-      <div style="font-size:1rem;font-weight:700;margin-bottom:6px;color:var(--text,#111)">Esqueci minha senha</div>
-      <div style="font-size:.8rem;color:var(--muted,#888);margin-bottom:18px;line-height:1.5">Digite seu e-mail cadastrado e enviaremos um link para criar uma nova senha.</div>
-      <div class="field" style="margin-bottom:14px">
-        <label>E-mail</label>
-        <input class="inp" type="email" id="resetEmail" placeholder="seu@email.com" autocomplete="email">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:360px;padding:28px 28px 24px;box-shadow:var(--shadow-popover)" onclick="event.stopPropagation()">
+      <div style="font-size:var(--text-lg);font-weight:700;margin-bottom:6px;color:var(--fg)">Esqueci minha senha</div>
+      <div style="font-size:var(--text-sm);color:var(--fg-muted);margin-bottom:18px;line-height:1.5">
+        Peça ao gerente para definir uma senha provisória para você em
+        <strong>Configurações → Usuários</strong>. No próximo acesso, você cria a sua senha.
       </div>
-      <div id="resetMsg" style="font-size:.75rem;min-height:18px;margin-bottom:10px;text-align:center"></div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('_ovEsqueci').remove()">Cancelar</button>
-        <button class="btn btn-primary" style="flex:1" onclick="_enviarResetSenha(this)">Enviar link</button>
-      </div>
+      <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center" onclick="document.getElementById('_ovEsqueci').remove()">Entendi</button>
     </div>`;
-  ov.id = '_ovEsqueci';
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
   document.body.appendChild(ov);
-  setTimeout(() => document.getElementById('resetEmail')?.focus(), 60);
-}
-
-async function _enviarResetSenha(btn) {
-  const email = document.getElementById('resetEmail')?.value.trim().toLowerCase();
-  const msg   = document.getElementById('resetMsg');
-  if (!email) { msg.style.color = 'var(--red)'; msg.textContent = 'Digite seu e-mail.'; return; }
-
-  const user = users.find(u => u.email.toLowerCase() === email && u.active !== false);
-  if (!user) {
-    msg.style.color = 'var(--red,#e53e3e)';
-    msg.textContent = 'E-mail não encontrado. Verifique com o gestor.';
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Enviando...';
-
-  const token   = crypto.randomUUID();
-  const expires = new Date(Date.now() + 3600000).toISOString(); // 1 hora
-  const tokens  = db._get('vtp_reset_tokens', {});
-  tokens[token] = { userId: user.id, email: user.email, expires };
-  db._set('vtp_reset_tokens', tokens);
-
-  const resetLink = `https://app.vaiterpizza.com?reset=${token}`;
-
-  try {
-    await fetch('https://yuridisrupy.app.n8n.cloud/webhook/vtp-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'reset', to: user.email, name: user.name, resetLink })
-    });
-  } catch(e) {}
-
-  msg.style.color = 'var(--green)';
-  msg.textContent = 'Link enviado! Verifique seu e-mail.';
-}
-
-async function _verificarResetToken() {
-  const params = new URLSearchParams(window.location.search);
-  const token  = params.get('reset');
-  if (!token) return false;
-
-  // Remove o token da URL sem recarregar
-  window.history.replaceState({}, '', window.location.pathname);
-
-  await new Promise(r => setTimeout(r, 800)); // aguarda sync do Supabase
-  const tokens = db._get('vtp_reset_tokens', {});
-  const data   = tokens[token];
-
-  if (!data || new Date(data.expires) < new Date()) {
-    _mostrarErroReset('Link inválido ou expirado. Solicite um novo.');
-    return true;
-  }
-
-  _mostrarTelaReset(token, data);
-  return true;
-}
-
-function _mostrarErroReset(msg) {
-  const ls = document.getElementById('loginScreen');
-  if (ls) ls.classList.add('open');
-  document.getElementById('appScreen').style.display = 'none';
-  const err = document.getElementById('loginError');
-  if (err) err.textContent = msg;
-}
-
-function _mostrarTelaReset(token, data) {
-  const ls = document.getElementById('loginScreen');
-  if (ls) ls.classList.add('open');
-  document.getElementById('appScreen').style.display = 'none';
-
-  const form = document.getElementById('loginForm');
-  if (!form) return;
-  form.innerHTML = `
-    <div style="text-align:center;margin-bottom:24px">
-      <div style="width:72px;height:72px;border-radius:var(--r12);overflow:hidden;margin:0 auto 12px;box-shadow:0 4px 16px rgba(107,33,212,.3)">
-        <img src="assets/logo-bg.jpg" alt="VTP360" style="width:100%;height:100%;object-fit:cover">
-      </div>
-      <div style="font-size:1.1rem;font-weight:800;color:var(--text)">Nova senha</div>
-      <div style="font-size:.75rem;color:var(--muted);margin-top:3px">Defina sua nova senha de acesso</div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="field">
-        <label>Nova senha</label>
-        <input class="inp" type="password" id="novaSenha" placeholder="mínimo 6 caracteres">
-      </div>
-      <div class="field">
-        <label>Confirmar nova senha</label>
-        <input class="inp" type="password" id="novaSenhaConf" placeholder="repita a senha">
-      </div>
-      <div id="resetSenhaErr" style="font-size:.75rem;color:var(--red);min-height:18px;text-align:center"></div>
-      <button class="btn btn-primary" onclick="_salvarNovaSenha('${token}',${data.userId})" style="width:100%;justify-content:center;padding:11px">Salvar nova senha</button>
-    </div>`;
-}
-
-async function _salvarNovaSenha(token, userId) {
-  const nova  = document.getElementById('novaSenha')?.value;
-  const conf  = document.getElementById('novaSenhaConf')?.value;
-  const err   = document.getElementById('resetSenhaErr');
-
-  if (!nova || nova.length < 6) { err.textContent = 'Senha deve ter pelo menos 6 caracteres.'; return; }
-  if (nova !== conf)            { err.textContent = 'As senhas não coincidem.'; return; }
-
-  await saveUserPassword(userId, nova);
-
-  // Remove token usado
-  const tokens = db._get('vtp_reset_tokens', {});
-  delete tokens[token];
-  db._set('vtp_reset_tokens', tokens);
-
-  toast('Senha atualizada! Faça login com a nova senha.', 'ok');
-
-  // Restaura tela de login
-  setTimeout(() => location.reload(), 1500);
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ponto de Impressão — VTP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/config.js"></script>
+<script src="js/config.js?v=3"></script>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -48,6 +48,12 @@
     margin-bottom: 16px;
   }
   button:disabled { opacity: .5; cursor: not-allowed; }
+  #acesso input {
+    width: 100%; padding: 12px; font-size: .95rem; margin-bottom: 10px;
+    border: 1px solid #D1D5DB; border-radius: 10px; font-family: inherit;
+  }
+  #acessoErro { color: #991B1B; font-size: .8rem; min-height: 1.2em; margin-bottom: 8px; text-align: center; }
+  .sair { background: none; color: #6B7280; font-weight: 600; padding: 6px; margin: 0; font-size: .8rem; }
   #contador {
     text-align: center;
     font-size: .8rem;
@@ -69,9 +75,17 @@
   <div class="card">
     <h1>🖨️ Ponto de Impressão</h1>
     <div id="status" class="status offline">Desconectado</div>
-    <button id="btnConectar" onclick="conectar()">Conectar impressora</button>
+    <!-- Acesso: conta de dispositivo do Supabase Auth (a fila não abre mais com a anon key) -->
+    <div id="acesso" style="display:none">
+      <input type="email" id="acessoEmail" placeholder="E-mail do dispositivo" autocomplete="username">
+      <input type="password" id="acessoSenha" placeholder="Senha" autocomplete="current-password">
+      <div id="acessoErro"></div>
+      <button onclick="entrarDispositivo()">Entrar</button>
+    </div>
+    <button id="btnConectar" onclick="conectar()" style="display:none">Conectar impressora</button>
     <div id="contador">0 etiquetas impressas nesta sessão</div>
     <div id="log"></div>
+    <button class="sair" id="btnSair" onclick="sairDispositivo()" style="display:none">Sair deste aparelho</button>
   </div>
 
 <script>
@@ -82,9 +96,43 @@ let sb = null;
 let jobsProcessados = 0;
 let wakeLock = null;
 
+// Cliente único (js/config.js): a sessão fica salva no tablet e o token é renovado sozinho.
 function getSb() {
-  if (!sb) sb = supabase.createClient(VTP_SUPABASE_URL, VTP_SUPABASE_KEY);
+  if (!sb) sb = vtpSb();
   return sb;
+}
+
+function mostrarAcesso(logado) {
+  document.getElementById('acesso').style.display = logado ? 'none' : '';
+  document.getElementById('btnConectar').style.display = logado ? '' : 'none';
+  document.getElementById('btnSair').style.display = logado ? '' : 'none';
+  if (!logado) setStatus('Entre com a conta do dispositivo', 'offline');
+}
+
+async function entrarDispositivo() {
+  const email = document.getElementById('acessoEmail').value.trim().toLowerCase();
+  const senha = document.getElementById('acessoSenha').value;
+  const err = document.getElementById('acessoErro');
+  if (!email || !senha) { err.textContent = 'Preencha e-mail e senha.'; return; }
+  const { error } = await getSb().auth.signInWithPassword({ email, password: senha });
+  if (error) { err.textContent = 'Não foi possível entrar: ' + error.message; return; }
+  err.textContent = '';
+  document.getElementById('acessoSenha').value = '';
+  mostrarAcesso(true);
+  log('Sessão aberta.');
+  const dispositivos = 'usb' in navigator ? await navigator.usb.getDevices() : [];
+  if (dispositivos.length > 0) conectar(); else setStatus('Desconectado', 'offline');
+}
+
+async function sairDispositivo() {
+  await getSb().auth.signOut({ scope: 'local' });
+  mostrarAcesso(false);
+  log('Sessão encerrada.');
+}
+
+async function temSessao() {
+  const { data } = await getSb().auth.getSession();
+  return !!data?.session;
 }
 
 function setStatus(texto, classe) {
@@ -115,6 +163,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function conectar() {
+  if (!(await temSessao())) { mostrarAcesso(false); return; }
   if (!('usb' in navigator)) {
     setStatus('WebUSB não suportado neste navegador', 'erro');
     log('Use o Chrome no Android — não funciona em Safari/iOS.');
@@ -212,6 +261,9 @@ async function iniciarFila() {
 // Se o navegador já tiver permissão de um uso anterior, reconecta sozinho
 // ao carregar a página — sem precisar tocar em nada.
 window.addEventListener('load', async () => {
+  const logado = await temSessao();
+  mostrarAcesso(logado);
+  if (!logado) return;
   if (!('usb' in navigator)) return;
   const dispositivos = await navigator.usb.getDevices();
   if (dispositivos.length > 0) conectar();

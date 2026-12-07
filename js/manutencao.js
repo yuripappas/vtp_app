@@ -287,16 +287,14 @@ function renderManutencao() {
   ];
 
   el.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:0 24px;background:var(--surface);flex-wrap:wrap">
-      <div style="display:flex;gap:0;overflow-x:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-wrap:wrap">
+      <div class="d-tabs ds-tabbar">
         ${tabs.map(t => {
           const active = _manutTab === t.id;
           return `<button onclick="_manutSetTab('${t.id}')"
-            style="display:flex;align-items:center;gap:6px;padding:13px 14px;border:none;border-bottom:2.5px solid ${active?'var(--purple)':'transparent'};
-            background:none;color:${active?'var(--purple)':'var(--muted)'};font-size:var(--text-sm);font-weight:${active?'700':'500'};
-            cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap">
+            class="d-tab${active ? ' active' : ''}">
             ${lc(t.icon,13,'currentColor')} ${t.label}
-            ${t.badge > 0 ? `<span style="padding:1px 6px;border-radius:10px;background:${t.id==='corretivas'?'var(--red)':active?'var(--purple)':'var(--orange-dark)'};color:#fff;font-size:var(--text-2xs);font-weight:800">${t.badge}</span>` : ''}
+            ${t.badge > 0 ? `<span style="padding:1px 6px;border-radius:var(--radius-field);background:${t.id==='corretivas'?'var(--red)':active?'var(--purple)':'var(--orange-dark)'};color:var(--fg-on-brand);font-size:var(--text-2xs);font-weight:800">${t.badge}</span>` : ''}
           </button>`;
         }).join('')}
       </div>
@@ -334,8 +332,8 @@ function _manutRenderVisaoGeral() {
 
   if (header) header.innerHTML = `
     <button onclick="manutAbrirModalEquip(null)"
-      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--r8);
-      border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
+      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-field);
+      border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
       ${lc('plus',13,'currentColor')} Equipamento
     </button>`;
 
@@ -352,10 +350,10 @@ function _manutRenderVisaoGeral() {
   const gastoMes = _gastoMes();
 
   const kpiStrip = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:24px">
+    <div class="ds-stats" style="margin-bottom:24px">
       ${_kpiCard(String(nPrevAtras), 'Atrasadas', 'alert-circle', 'var(--red)', 'var(--red-light)', nPrevAtras > 0)}
       ${_kpiCard(String(nPrevPend),  'Esta semana', 'alert-triangle', 'var(--orange-dark)', 'var(--orange-light)', nPrevPend > 0)}
-      ${_kpiCard(String(nCertAlerta),'Licenças a vencer', 'file-badge', 'var(--yellow)', 'var(--yellow-light)', nCertAlerta > 0)}
+      ${_kpiCard(String(nCertAlerta),'Licenças a vencer', 'file-badge', 'var(--warning-fg)', 'var(--yellow-light)', nCertAlerta > 0)}
       ${_kpiCard(String(nCorrAberta),'Corretivas abertas', 'tool', 'var(--purple)', 'var(--purple-xlight)', nCorrAberta > 0)}
       ${_kpiCard('R$ ' + fmt(gastoMes), 'Gasto (30 dias)', 'receipt', 'var(--green)', 'var(--green-light)', gastoMes > 0)}
     </div>`;
@@ -378,7 +376,7 @@ function _manutRenderVisaoGeral() {
     return `
       <div style="margin-bottom:28px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-          <div style="width:30px;height:30px;border-radius:var(--r8);background:${grupo.bg};display:flex;align-items:center;justify-content:center">
+          <div style="width:30px;height:30px;border-radius:var(--radius-field);background:${grupo.bg};display:flex;align-items:center;justify-content:center">
             ${lc(grupo.icon, 15, grupo.color)}
           </div>
           <div>
@@ -397,7 +395,7 @@ function _manutRenderVisaoGeral() {
   const certStrip = certs.length ? `
     <div style="margin-top:8px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-        <div style="width:30px;height:30px;border-radius:var(--r8);background:var(--surface2);display:flex;align-items:center;justify-content:center">
+        <div style="width:30px;height:30px;border-radius:var(--radius-field);background:var(--surface2);display:flex;align-items:center;justify-content:center">
           ${lc('file-badge', 15, 'var(--muted)')}
         </div>
         <div>
@@ -414,12 +412,12 @@ function _manutRenderVisaoGeral() {
 }
 
 function _kpiCard(valor, label, icon, color, bg, ativo) {
-  return `<div style="padding:12px 14px;border:1.5px solid ${ativo?color:'var(--border)'};border-radius:var(--r10);background:${ativo?bg:'var(--surface)'}">
-    <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+  return `<div class="ds-kpi">
+    <div style="display:flex;align-items:center;gap:8px">
       ${lc(icon, 14, ativo ? color : 'var(--muted)')}
-      <span style="font-size:1.2rem;font-weight:800;color:${ativo?color:'var(--muted)'}">${valor}</span>
+      <span class="ds-kpi-v" style="color:${ativo?color:'var(--color-base-content)'}">${valor}</span>
     </div>
-    <div style="font-size:var(--text-2xs);color:${ativo?color:'var(--muted)'}; font-weight:${ativo?'700':'500'}">${label}</div>
+    <div class="ds-kpi-l">${label}</div>
   </div>`;
 }
 
@@ -436,10 +434,10 @@ function _cardEquipVisao(e) {
 
   return `
   <div onclick="manutVerEquipamento('${e.id}')"
-    style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1.5px solid ${borderColor};
-    border-radius:var(--r8);background:var(--surface);cursor:pointer;transition:background .12s"
+    style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid ${borderColor};
+    border-radius:var(--radius-field);background:var(--surface);cursor:pointer;transition:background .12s"
     onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
-    <div style="width:36px;height:36px;border-radius:var(--r8);background:${cat.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+    <div style="width:36px;height:36px;border-radius:var(--radius-field);background:${cat.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
       ${lc(cat.icon, 16, cat.color)}
     </div>
     <div style="flex:1;min-width:0">
@@ -451,7 +449,7 @@ function _cardEquipVisao(e) {
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
       ${urgInfo ? `<span style="font-size:var(--text-xs);color:${urgInfo.color};display:flex;align-items:center;gap:3px;font-weight:600;white-space:nowrap">${lc(urgInfo.icon,10,'currentColor')} ${urgInfo.texto}</span>` : `<span style="font-size:var(--text-xs);color:var(--muted)">Sem preventiva</span>`}
-      <span style="padding:2px 8px;border-radius:10px;background:${statusColor}22;color:${statusColor};font-size:var(--text-2xs);font-weight:800;border:1px solid ${statusColor};white-space:nowrap">${statusLabel}</span>
+      <span style="padding:2px 8px;border-radius:var(--radius-field);background:${statusColor}22;color:${statusColor};font-size:var(--text-2xs);font-weight:800;border:1px solid ${statusColor};white-space:nowrap">${statusLabel}</span>
     </div>
   </div>`;
 }
@@ -460,15 +458,15 @@ function _rowCertResumida(c) {
   const urgInfo = _manutUrgenciaInfo(c);
   const crit    = MANUT_CRIT[c.criticidade] || MANUT_CRIT.media;
   return `
-  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid ${urgInfo.color === 'var(--muted)' ? 'var(--border)' : urgInfo.color};border-radius:var(--r8);background:var(--surface)">
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid ${urgInfo.color === 'var(--muted)' ? 'var(--border)' : urgInfo.color};border-radius:var(--radius-field);background:var(--surface)">
     ${lc('file-text', 14, urgInfo.color)}
     <div style="flex:1">
       <div style="font-size:var(--text-sm);font-weight:700">${c.nome}</div>
       ${c.vencimento ? `<div style="font-size:var(--text-2xs);color:${urgInfo.color};font-weight:600;margin-top:1px">${urgInfo.texto}</div>` : ''}
     </div>
-    <span style="padding:2px 8px;border-radius:10px;background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700;flex-shrink:0">${crit.label}</span>
+    <span style="padding:2px 8px;border-radius:var(--radius-field);background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700;flex-shrink:0">${crit.label}</span>
     <button onclick="event.stopPropagation();manutAbrirModalLicenca('${c.id}')"
-      style="padding:4px 8px;border-radius:var(--r6);border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer">
+      style="padding:4px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer">
       ${lc('edit-2', 11, 'currentColor')}
     </button>
   </div>`;
@@ -489,12 +487,12 @@ function manutVerEquipamento(equipId) {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:520px;box-shadow:var(--shadow-popover);overflow:hidden">
       <!-- Header -->
-      <div style="padding:18px 20px 14px;border-bottom:1.5px solid var(--border);background:${cat.bg}">
+      <div style="padding:18px 20px 14px;border-bottom:1px solid var(--border);background:${cat.bg}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:44px;height:44px;border-radius:var(--r10);background:var(--surface);display:flex;align-items:center;justify-content:center">
+            <div style="width:44px;height:44px;border-radius:var(--radius-field);background:var(--surface);display:flex;align-items:center;justify-content:center">
               ${lc(cat.icon, 22, cat.color)}
             </div>
             <div>
@@ -515,18 +513,18 @@ function manutVerEquipamento(equipId) {
         <!-- Manutenções vinculadas -->
         ${itens.length ? `
         <div style="margin-bottom:16px">
-          <div style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px">Manutenções programadas</div>
+          <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:8px">Manutenções programadas</div>
           <div style="display:flex;flex-direction:column;gap:5px">
             ${itens.map(i => {
               const urgInfo = _manutUrgenciaInfo(i);
               const tipoBadge = _isCert(i) ? 'Certif.' : _isCorretiva(i) ? 'Corretiva' : 'Preventiva';
               const tipoCor   = _isCert(i) ? 'var(--muted)' : _isCorretiva(i) ? 'var(--red)' : 'var(--purple)';
-              return `<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--r8);background:var(--surface2)">
+              return `<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface2)">
                 <div style="flex:1">
                   <div style="font-size:var(--text-sm);font-weight:600">${i.nome}</div>
                   <div style="font-size:var(--text-2xs);color:${urgInfo.color};margin-top:1px">${urgInfo.texto}</div>
                 </div>
-                <span style="font-size:var(--text-2xs);padding:1px 6px;border-radius:8px;background:${tipoCor}22;color:${tipoCor};border:1px solid ${tipoCor};white-space:nowrap">${tipoBadge}</span>
+                <span style="font-size:var(--text-2xs);padding:1px 6px;border-radius:var(--radius-sm);background:${tipoCor}22;color:${tipoCor};border:1px solid ${tipoCor};white-space:nowrap">${tipoBadge}</span>
               </div>`;
             }).join('')}
           </div>
@@ -534,13 +532,13 @@ function manutVerEquipamento(equipId) {
 
         <!-- Histórico -->
         <div>
-          <div style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px">
+          <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:8px">
             Histórico de execuções ${logs.length ? `(${logs.length})` : ''}
           </div>
           ${logs.length ? `
           <div style="display:flex;flex-direction:column;gap:4px">
             ${logs.slice(0,10).map(l => `
-              <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r8)">
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-field)">
                 <div style="width:7px;height:7px;border-radius:50%;background:var(--green);margin-top:5px;flex-shrink:0"></div>
                 <div style="flex:1">
                   <div style="font-size:var(--text-sm);font-weight:600">${l.nome}</div>
@@ -560,11 +558,11 @@ function manutVerEquipamento(equipId) {
         </div>
       </div>
 
-      <div style="padding:14px 20px;border-top:1.5px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
-        <button class="btn btn-outline" onclick="manutAbrirModalEquip('${e.id}');document.getElementById('popupEquipDetalhe').remove()">
+      <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn d-btn btn-outline" onclick="manutAbrirModalEquip('${e.id}');document.getElementById('popupEquipDetalhe').remove()">
           ${lc('edit-2',13,'currentColor')} Editar
         </button>
-        <button class="btn btn-primary" onclick="manutAbrirRegistrar(null,'${e.id}');document.getElementById('popupEquipDetalhe').remove()">
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutAbrirRegistrar(null,'${e.id}');document.getElementById('popupEquipDetalhe').remove()">
           ${lc('check-circle',13,'#fff')} Registrar manutenção
         </button>
       </div>
@@ -583,8 +581,8 @@ function _manutRenderPreventivas() {
   const header  = document.getElementById('manutHeaderAcao');
   if (header) header.innerHTML = `
     <button onclick="manutAbrirModalItem(null,'preventiva')"
-      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--r8);
-      border:none;background:var(--purple);color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
+      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-field);
+      border:none;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
       ${lc('plus',13,'#fff')} Nova preventiva
     </button>`;
 
@@ -603,30 +601,30 @@ function _manutRenderPreventivas() {
 
   content.innerHTML = `
     ${equipFiltroNome ? `
-    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r8);background:var(--purple-xlight);border:1.5px solid var(--purple-light);margin-bottom:12px;font-size:var(--text-sm);font-weight:600;color:var(--purple)">
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-field);background:var(--purple-xlight);border:1px solid var(--purple-light);margin-bottom:12px;font-size:var(--text-sm);font-weight:600;color:var(--purple)">
       ${lc('filter',11,'currentColor')} ${equipFiltroNome}
       <button onclick="_manutEquipFiltro=null;_manutRenderPreventivas()" style="background:none;border:none;cursor:pointer;color:var(--purple);padding:0;margin-left:4px">${lc('x',11,'currentColor')}</button>
     </div>` : ''}
 
     ${ativas.length
       ? `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px">${ativas.map(_manutCardItem).join('')}</div>`
-      : `<div style="display:flex;align-items:center;gap:10px;padding:18px 20px;border:1.5px solid var(--green);border-radius:var(--r10);background:var(--green-light);margin-bottom:20px">
+      : `<div style="display:flex;align-items:center;gap:10px;padding:18px 20px;border:1px solid var(--green);border-radius:var(--radius-field);background:var(--green-light);margin-bottom:20px">
           ${lc('check-circle',18,'var(--green)')}
           <div>
-            <div style="font-size:var(--text-sm);font-weight:700;color:var(--green)">Tudo em dia</div>
-            <div style="font-size:var(--text-xs);color:var(--green);opacity:.8">Nenhuma preventiva atrasada ou próxima do prazo</div>
+            <div style="font-size:var(--text-sm);font-weight:700;color:var(--success-fg)">Tudo em dia</div>
+            <div style="font-size:var(--text-xs);color:var(--success-fg);opacity:.8">Nenhuma preventiva atrasada ou próxima do prazo</div>
           </div>
         </div>`
     }
 
     <!-- Agendadas -->
-    <div style="border-top:1.5px solid var(--border);padding-top:12px">
+    <div style="border-top:1px solid var(--border);padding-top:12px">
       <button onclick="_manutAgendaAberto=!_manutAgendaAberto;_manutRenderPreventivas()"
         style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;cursor:pointer;padding:0;margin-bottom:${_manutAgendaAberto?'12':'0'}px">
-        <span style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)">
+        <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted)">
           Agendadas
         </span>
-        <span style="padding:1px 7px;border-radius:8px;background:var(--surface2);color:var(--muted);font-size:var(--text-2xs);font-weight:700">${agendadas.length}</span>
+        <span style="padding:1px 7px;border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted);font-size:var(--text-2xs);font-weight:700">${agendadas.length}</span>
         <span style="margin-left:auto;color:var(--muted)">${lc(_manutAgendaAberto?'chevron-up':'chevron-down',14,'currentColor')}</span>
       </button>
 
@@ -644,9 +642,9 @@ function _manutCardAgendada(item) {
   const urgInfo = _manutUrgenciaInfo(item);
   const semData = !item.proximaExecucao;
 
-  return `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border:1.5px solid var(--border);
-    border-radius:var(--r8);background:var(--surface)">
-    <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;background:${cat.bg};color:${cat.color};font-size:var(--text-2xs);font-weight:600;white-space:nowrap;flex-shrink:0">${lc(cat.icon,9,'currentColor')} ${cat.label}</span>
+  return `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--border);
+    border-radius:var(--radius-field);background:var(--surface)">
+    <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--radius-sm);background:${cat.bg};color:${cat.color};font-size:var(--text-2xs);font-weight:600;white-space:nowrap;flex-shrink:0">${lc(cat.icon,9,'currentColor')} ${cat.label}</span>
     <div style="flex:1;min-width:0">
       <span style="font-size:var(--text-sm);font-weight:600">${item.nome}</span>
       <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:1px;display:flex;gap:8px;flex-wrap:wrap">
@@ -658,8 +656,8 @@ function _manutCardAgendada(item) {
       ${semData ? `${lc('minus-circle',10,'var(--muted)')} Sem reagendamento` : `${lc('calendar',10,'currentColor')} ${urgInfo.texto}`}
     </span>
     <div style="display:flex;gap:4px;flex-shrink:0">
-      <button onclick="manutAbrirRegistrar('${item.id}')" style="padding:4px 10px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--purple);font-size:var(--text-xs);font-weight:600;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap">${lc('check-circle',11,'currentColor')} Registrar</button>
-      <button onclick="manutAbrirModalItem('${item.id}')" style="padding:4px 7px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer">${lc('edit-2',11,'currentColor')}</button>
+      <button onclick="manutAbrirRegistrar('${item.id}')" style="padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--purple);font-size:var(--text-xs);font-weight:600;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap">${lc('check-circle',11,'currentColor')} Registrar</button>
+      <button onclick="manutAbrirModalItem('${item.id}')" style="padding:4px 7px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer">${lc('edit-2',11,'currentColor')}</button>
     </div>
   </div>`;
 }
@@ -673,8 +671,8 @@ function _manutRenderCertificacoes() {
   const header  = document.getElementById('manutHeaderAcao');
   if (header) header.innerHTML = `
     <button onclick="manutAbrirModalLicenca(null)"
-      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--r8);
-      border:none;background:var(--purple);color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
+      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-field);
+      border:none;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
       ${lc('plus',13,'#fff')} Nova licença / alvará
     </button>`;
 
@@ -714,8 +712,8 @@ function _cardCertificacao(c) {
           <span>Emitido: ${fmtD(c.ultimaExecucao)}</span>
           <span>Vence: ${fmtD(c.vencimento)}</span>
         </div>
-        <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;transition:width .3s"></div>
+        <div style="height:6px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:var(--radius-xs);transition:width .3s"></div>
         </div>
       </div>`;
   })();
@@ -723,11 +721,11 @@ function _cardCertificacao(c) {
   const borderColor = status === 'atrasado' ? 'var(--red)' : status === 'pendente' ? 'var(--yellow)' : 'var(--border)';
 
   return `
-  <div style="border:1.5px solid ${borderColor};border-radius:var(--r12);background:var(--surface);overflow:hidden">
+  <div style="border:1px solid ${borderColor};border-radius:var(--radius-box);background:var(--surface);overflow:hidden">
     <div style="padding:14px 16px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px">
         <div style="display:flex;align-items:center;gap:9px">
-          <div style="width:38px;height:38px;border-radius:var(--r8);background:${urgInfo.color === 'var(--muted)' ? 'var(--surface2)' : urgInfo.color + '22'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <div style="width:38px;height:38px;border-radius:var(--radius-field);background:${urgInfo.color === 'var(--muted)' ? 'var(--surface2)' : urgInfo.color + '22'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
             ${lc('file-text', 18, urgInfo.color)}
           </div>
           <div>
@@ -738,7 +736,7 @@ function _cardCertificacao(c) {
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-          <span style="padding:2px 8px;border-radius:10px;background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700">${crit.label}</span>
+          <span style="padding:2px 8px;border-radius:var(--radius-field);background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700">${crit.label}</span>
         </div>
       </div>
       ${validadeBar}
@@ -746,11 +744,11 @@ function _cardCertificacao(c) {
     </div>
     <div style="padding:8px 16px;border-top:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:flex-end;gap:6px">
       <button onclick="manutAbrirModalLicenca('${c.id}')"
-        style="padding:4px 10px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-xs);font-weight:600;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px">
+        style="padding:4px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-xs);font-weight:600;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px">
         ${lc('edit-2',11,'currentColor')} Editar
       </button>
       <button onclick="manutAbrirRenovarCert('${c.id}')"
-        style="padding:4px 12px;border-radius:var(--r6);border:none;background:var(--purple);color:#fff;font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px">
+        style="padding:4px 12px;border-radius:var(--radius-sm);border:none;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px">
         ${lc('refresh-cw',11,'#fff')} Renovar
       </button>
     </div>
@@ -769,7 +767,7 @@ function manutAbrirModalLicenca(itemId) {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.22)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:24px;width:100%;max-width:420px;box-shadow:var(--shadow-popover)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
         <div style="font-size:var(--text-md);font-weight:800;display:flex;align-items:center;gap:8px">
           ${lc('file-badge',15,'var(--purple)')} ${item ? 'Editar licença / alvará' : 'Nova licença / alvará'}
@@ -777,27 +775,27 @@ function manutAbrirModalLicenca(itemId) {
         <button onclick="document.getElementById('popupManutLicenca').remove()" style="background:none;border:none;cursor:pointer">${lc('x',16,'var(--muted)')}</button>
       </div>
       <div class="field"><label>Nome do documento *</label>
-        <input type="text" id="mlcNome" class="inp" value="${item?.nome||''}" placeholder="Ex: Licença Sanitária, Alvará de Funcionamento">
+        <input type="text" id="mlcNome" class="inp d-input" value="${item?.nome||''}" placeholder="Ex: Licença Sanitária, Alvará de Funcionamento">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Data de vencimento *</label>
-          <input type="date" id="mlcVenc" class="inp" value="${item?.vencimento||''}">
+          <input type="date" id="mlcVenc" class="inp d-input" value="${item?.vencimento||''}">
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Valor (R$)</label>
-          <input type="number" id="mlcValor" class="inp" placeholder="0,00" min="0" step="0.01">
+          <input type="number" id="mlcValor" class="inp d-input" placeholder="0,00" min="0" step="0.01">
         </div>
       </div>
       <div class="field"><label>Responsável por renovar</label>
-        <input type="text" id="mlcResp" class="inp" value="${item?.responsavel||''}" placeholder="Nome">
+        <input type="text" id="mlcResp" class="inp d-input" value="${item?.responsavel||''}" placeholder="Nome">
       </div>
       <div class="field"><label>Observações</label>
-        <input type="text" id="mlcObs" class="inp" value="${item?.observacoes||''}" placeholder="Órgão emissor, processo, etc.">
+        <input type="text" id="mlcObs" class="inp d-input" value="${item?.observacoes||''}" placeholder="Órgão emissor, processo, etc.">
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutLicenca').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="manutSalvarLicenca('${itemId||''}')">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutLicenca').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutSalvarLicenca('${itemId||''}')">
           ${lc('check',13,'#fff')} ${item ? 'Salvar' : 'Adicionar'}
         </button>
       </div>
@@ -869,7 +867,7 @@ function manutAbrirRenovarCert(itemId) {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px';
   const hoje = new Date().toISOString().slice(0,10);
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.22)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:24px;width:100%;max-width:420px;box-shadow:var(--shadow-popover)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
         <div style="font-size:var(--text-md);font-weight:800;display:flex;align-items:center;gap:8px">
           ${lc('refresh-cw',15,'var(--purple)')} Renovar licença
@@ -880,36 +878,36 @@ function manutAbrirRenovarCert(itemId) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Data de renovação *</label>
-          <input type="date" id="mrvRenovData" class="inp" value="${hoje}">
+          <input type="date" id="mrvRenovData" class="inp d-input" value="${hoje}">
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Novo vencimento *</label>
-          <input type="date" id="mrvRenovVenc" class="inp" value="">
+          <input type="date" id="mrvRenovVenc" class="inp d-input" value="">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Valor pago (R$)</label>
-          <input type="number" id="mrvRenovValor" class="inp" placeholder="0,00" min="0" step="0.01">
+          <input type="number" id="mrvRenovValor" class="inp d-input" placeholder="0,00" min="0" step="0.01">
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Responsável</label>
-          <input type="text" id="mrvRenovResp" class="inp" value="${item.responsavel||''}" placeholder="Nome">
+          <input type="text" id="mrvRenovResp" class="inp d-input" value="${item.responsavel||''}" placeholder="Nome">
         </div>
       </div>
       <div class="field"><label>Observações</label>
-        <input type="text" id="mrvRenovObs" class="inp" placeholder="Número do processo, protocolo, etc.">
+        <input type="text" id="mrvRenovObs" class="inp d-input" placeholder="Número do processo, protocolo, etc.">
       </div>
       <div style="margin-bottom:14px">
         <button onclick="toast('Upload de arquivos disponível em breve','warn')"
-          style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r8);
+          style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-field);
           border:1.5px dashed var(--border);background:var(--surface2);color:var(--muted);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
           ${lc('paperclip',13,'currentColor')} Anexar comprovante (em breve)
         </button>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutRenov').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="manutConfirmarRenovacao('${itemId}')">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutRenov').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutConfirmarRenovacao('${itemId}')">
           ${lc('refresh-cw',13,'#fff')} Confirmar renovação
         </button>
       </div>
@@ -957,8 +955,8 @@ function _manutRenderCorretivas() {
   const header  = document.getElementById('manutHeaderAcao');
   if (header) header.innerHTML = `
     <button onclick="manutAbrirModalCorretiva(null)"
-      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--r8);
-      border:none;background:var(--red);color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
+      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-field);
+      border:none;background:var(--red);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
       ${lc('alert-triangle',13,'#fff')} Registrar problema
     </button>`;
 
@@ -972,20 +970,19 @@ function _manutRenderCorretivas() {
   ];
 
   content.innerHTML = `
-    <div style="display:flex;gap:0;border-bottom:1.5px solid var(--border);margin-bottom:16px">
+    <div class="d-tabs ds-tabbar" style="margin-bottom:16px">
       ${tabs.map(t => {
         const active = _manutCorrFiltro === t.id;
         return `<button onclick="_manutCorrFiltro='${t.id}';_manutRenderCorretivas()"
-          style="display:flex;align-items:center;gap:5px;padding:9px 14px;border:none;border-bottom:2.5px solid ${active?'var(--purple)':'transparent'};
-          background:none;color:${active?'var(--purple)':'var(--muted)'};font-size:var(--text-sm);font-weight:${active?'700':'500'};cursor:pointer;font-family:Inter,sans-serif">
-          ${t.label} <span style="padding:0 6px;border-radius:8px;background:${active?'var(--purple)':'var(--surface2)'};color:${active?'#fff':'var(--muted)'};font-size:var(--text-2xs);font-weight:700">${t.n}</span>
+          class="d-tab${active ? ' active' : ''}">
+          ${t.label} <span style="padding:0 6px;border-radius:var(--radius-sm);background:${active?'var(--purple)':'var(--surface2)'};color:${active?'#fff':'var(--muted)'};font-size:var(--text-2xs);font-weight:700">${t.n}</span>
         </button>`;
       }).join('')}
     </div>
 
     ${_manutCorrFiltro === 'abertas' ? (
       abertas.length ? `<div style="display:flex;flex-direction:column;gap:8px">${abertas.map(_cardCorretiva).join('')}</div>`
-      : `<div style="text-align:center;padding:60px 0;color:var(--muted)">${lc('check-circle',36,'var(--green)')}<div style="margin-top:12px;font-size:var(--text-md);color:var(--green);font-weight:700">Nenhum problema em aberto</div></div>`
+      : `<div style="text-align:center;padding:60px 0;color:var(--muted)">${lc('check-circle',36,'var(--green)')}<div style="margin-top:12px;font-size:var(--text-md);color:var(--success-fg);font-weight:700">Nenhum problema em aberto</div></div>`
     ) : (
       resolvidas.length ? `<div style="display:flex;flex-direction:column;gap:6px">${resolvidas.map(_cardCorrResolv).join('')}</div>`
       : `<div style="text-align:center;padding:48px 0;color:var(--muted)">${lc('clock',36,'var(--border)')}<div style="margin-top:12px;font-size:var(--text-md)">Sem histórico de corretivas resolvidas</div></div>`
@@ -999,13 +996,13 @@ function _cardCorretiva(item) {
   const dias  = Math.round((Date.now() - new Date(item.created_at)) / 86400000);
 
   return `
-  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--red);
-    border-radius:var(--r8);background:var(--surface);overflow:hidden">
-    <div style="width:4px;align-self:stretch;border-radius:2px;background:${crit.color};flex-shrink:0"></div>
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--red);
+    border-radius:var(--radius-field);background:var(--surface);overflow:hidden">
+    <div style="width:4px;align-self:stretch;border-radius:var(--radius-xs);background:${crit.color};flex-shrink:0"></div>
     <div style="flex:1;min-width:0">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <span style="font-size:var(--text-sm);font-weight:700">${item.nome}</span>
-        <span style="padding:1px 7px;border-radius:8px;background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700;white-space:nowrap">${crit.label}</span>
+        <span style="padding:1px 7px;border-radius:var(--radius-sm);background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700;white-space:nowrap">${crit.label}</span>
         <span style="font-size:var(--text-2xs);color:var(--red);display:inline-flex;align-items:center;gap:3px">${lc('clock',9,'currentColor')} ${dias}d aberto</span>
       </div>
       <div style="margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1016,16 +1013,16 @@ function _cardCorretiva(item) {
     </div>
     <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
       <button onclick="manutResolverCorretiva('${item.id}')"
-        style="padding:5px 11px;border-radius:var(--r8);border:none;background:var(--green);color:#fff;
+        style="padding:5px 11px;border-radius:var(--radius-field);border:none;background:var(--green);color:var(--fg-on-brand);
         font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
         ${lc('check-circle',12,'#fff')} Resolver
       </button>
       <button onclick="manutAbrirModalCorretiva('${item.id}')"
-        style="padding:5px 7px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer">
+        style="padding:5px 7px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer">
         ${lc('edit-2',12,'currentColor')}
       </button>
       <button onclick="manutDeletarItem('${item.id}')"
-        style="padding:5px 7px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--red);cursor:pointer">
+        style="padding:5px 7px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--red);cursor:pointer">
         ${lc('trash-2',12,'currentColor')}
       </button>
     </div>
@@ -1035,7 +1032,7 @@ function _cardCorretiva(item) {
 function _cardCorrResolv(item) {
   const equip = item.equipamentoId ? manutEquip.find(e => e.id === item.equipamentoId) : null;
   return `
-  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r8);background:var(--surface)">
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface)">
     <div style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
     <div style="flex:1">
       <div style="font-size:var(--text-sm);font-weight:600">${item.nome}</div>
@@ -1059,8 +1056,8 @@ function _manutRenderHistorico() {
   const header  = document.getElementById('manutHeaderAcao');
   if (header) header.innerHTML = `
     <button onclick="manutAbrirRegistrar(null,null)"
-      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--r8);
-      border:none;background:var(--purple);color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
+      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-field);
+      border:none;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif">
       ${lc('plus',13,'#fff')} Registrar execução
     </button>`;
 
@@ -1071,15 +1068,15 @@ function _manutRenderHistorico() {
 
   const logs = [...manutLog].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
   content.innerHTML = `
-    <div class="card" style="overflow:hidden;padding:0">
-      <table style="width:100%;border-collapse:collapse">
+    <div class="card d-card ds-card" style="overflow:hidden;padding:0">
+      <table class="d-table" style="width:100%;border-collapse:collapse">
         <thead>
           <tr style="background:var(--surface2)">
-            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left">Data</th>
-            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left">Manutenção</th>
-            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left">Equipamento</th>
-            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left">Resp. / Fornecedor</th>
-            <th style="padding:10px 12px;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:right">Valor</th>
+            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:left">Data</th>
+            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:left">Manutenção</th>
+            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:left">Equipamento</th>
+            <th style="padding:10px 14px;font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:left">Resp. / Fornecedor</th>
+            <th style="padding:10px 12px;font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Valor</th>
           </tr>
         </thead>
         <tbody>
@@ -1092,13 +1089,13 @@ function _manutRenderHistorico() {
               <td style="padding:9px 14px">
                 <div style="font-size:var(--text-sm);font-weight:600">${l.nome}</div>
                 ${l.descricao ? `<div style="font-size:var(--text-2xs);color:var(--muted);margin-top:1px">${l.descricao.length>60?l.descricao.slice(0,60)+'…':l.descricao}</div>` : ''}
-                <span style="display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:1px 6px;border-radius:8px;background:${cat.bg};color:${cat.color};font-size:var(--text-2xs);font-weight:600">
+                <span style="display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:1px 6px;border-radius:var(--radius-sm);background:${cat.bg};color:${cat.color};font-size:var(--text-2xs);font-weight:600">
                   ${lc(cat.icon,8,'currentColor')} ${cat.label}
                 </span>
               </td>
               <td style="padding:9px 14px;font-size:var(--text-sm);color:var(--text2)">${equip ? equip.nome : '—'}</td>
               <td style="padding:9px 14px;font-size:var(--text-sm);color:var(--text2)">${sup ? sup.name : (l.responsavel || '—')}</td>
-              <td style="padding:9px 12px;font-size:var(--text-sm);font-weight:700;font-family:monospace;color:var(--purple);text-align:right">${l.valor ? 'R$ '+fmt(l.valor) : '—'}</td>
+              <td style="padding:9px 12px;font-size:var(--text-sm);font-weight:700;font-variant-numeric:tabular-nums;color:var(--purple);text-align:right">${l.valor ? 'R$ '+fmt(l.valor) : '—'}</td>
             </tr>`;
           }).join('')}
         </tbody>
@@ -1119,23 +1116,23 @@ function _manutCardItem(item) {
   const sup     = item.fornecedorId && typeof suppliers !== 'undefined' ? suppliers.find(s => s.id === item.fornecedorId) : null;
   const borderColor = status === 'atrasado' ? 'var(--red)' : status === 'pendente' ? 'var(--yellow)' : 'var(--border)';
 
-  return `<div style="display:flex;align-items:center;border:1.5px solid ${borderColor};border-radius:var(--r8);background:var(--surface);overflow:hidden">
+  return `<div style="display:flex;align-items:center;border:1px solid ${borderColor};border-radius:var(--radius-field);background:var(--surface);overflow:hidden">
     <div style="width:4px;flex-shrink:0;align-self:stretch;background:${crit.color}"></div>
     <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;flex:1;min-width:0;flex-wrap:wrap">
       <div style="font-size:var(--text-sm);font-weight:700;min-width:160px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nome}</div>
-      <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;background:${cat.bg};color:${cat.color};font-size:var(--text-2xs);font-weight:600;white-space:nowrap;flex-shrink:0">${lc(cat.icon,9,'currentColor')} ${cat.label}</span>
-      <span style="padding:2px 7px;border-radius:8px;background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700;white-space:nowrap;flex-shrink:0">${crit.label}</span>
+      <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--radius-sm);background:${cat.bg};color:${cat.color};font-size:var(--text-2xs);font-weight:600;white-space:nowrap;flex-shrink:0">${lc(cat.icon,9,'currentColor')} ${cat.label}</span>
+      <span style="padding:2px 7px;border-radius:var(--radius-sm);background:${crit.bg};color:${crit.color};font-size:var(--text-2xs);font-weight:700;white-space:nowrap;flex-shrink:0">${crit.label}</span>
       <span style="font-size:var(--text-2xs);color:var(--muted);white-space:nowrap;flex-shrink:0">${MANUT_FREQ_LABELS[item.frequencia] || item.frequencia}</span>
       <span style="font-size:var(--text-xs);font-weight:600;color:${urgInfo.color};display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0">${lc(urgInfo.icon,11,'currentColor')} ${urgInfo.texto}</span>
-      ${equip ? `<span style="font-size:var(--text-2xs);padding:2px 7px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0">${lc('cpu',9,'var(--muted)')} ${equip.nome}</span>` : ''}
-      ${sup ? `<span style="font-size:var(--text-2xs);padding:2px 7px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0">${lc('building-2',9,'var(--muted)')} ${sup.name}</span>` : ''}
+      ${equip ? `<span style="font-size:var(--text-2xs);padding:2px 7px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);color:var(--text2);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0">${lc('cpu',9,'var(--muted)')} ${equip.nome}</span>` : ''}
+      ${sup ? `<span style="font-size:var(--text-2xs);padding:2px 7px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);color:var(--text2);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0">${lc('building-2',9,'var(--muted)')} ${sup.name}</span>` : ''}
     </div>
     <div style="display:flex;align-items:center;gap:4px;padding:9px 12px;flex-shrink:0;border-left:1px solid var(--border)">
-      <button onclick="manutAbrirRegistrar('${item.id}')" style="padding:5px 11px;border-radius:var(--r8);border:none;background:var(--purple);color:#fff;font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
+      <button onclick="manutAbrirRegistrar('${item.id}')" style="padding:5px 11px;border-radius:var(--radius-field);border:none;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
         ${lc('check-circle',12,'#fff')} Registrar
       </button>
-      <button onclick="manutAbrirModalItem('${item.id}')" style="padding:5px 7px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer">${lc('edit-2',12,'currentColor')}</button>
-      <button onclick="manutDeletarItem('${item.id}')" style="padding:5px 7px;border-radius:var(--r6);border:1.5px solid var(--border);background:var(--surface);color:var(--red);cursor:pointer">${lc('trash-2',12,'currentColor')}</button>
+      <button onclick="manutAbrirModalItem('${item.id}')" style="padding:5px 7px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer">${lc('edit-2',12,'currentColor')}</button>
+      <button onclick="manutDeletarItem('${item.id}')" style="padding:5px 7px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--red);cursor:pointer">${lc('trash-2',12,'currentColor')}</button>
     </div>
   </div>`;
 }
@@ -1162,86 +1159,86 @@ function manutAbrirModalItem(itemId, tipoDefault) {
       `<option value="${s.id}" ${item?.fornecedorId===s.id?'selected':''}>${s.name}</option>`) : []).join('');
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:24px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.22)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:24px;width:100%;max-width:480px;box-shadow:var(--shadow-popover)">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:16px">
         ${lc('clipboard-list',15,'var(--purple)')} ${item ? 'Editar item' : 'Novo item'}
       </div>
       <div class="field"><label>Nome *</label>
-        <input type="text" id="mniNome" class="inp" value="${item?.nome||''}" placeholder="Ex: Limpeza do forno">
+        <input type="text" id="mniNome" class="inp d-input" value="${item?.nome||''}" placeholder="Ex: Limpeza do forno">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Tipo</label>
-          <select id="mniTipo" class="inp" onchange="_manutToggleTipoModal()">
+          <select id="mniTipo" class="inp d-select" onchange="_manutToggleTipoModal()">
             <option value="preventiva"  ${tipoInicial==='preventiva' ?'selected':''}>Preventiva</option>
             <option value="certificacao"${tipoInicial==='certificacao'||tipoInicial==='documento'?'selected':''}>Certificação / Alvará</option>
           </select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Categoria</label>
-          <select id="mniCat" class="inp">${catOpts}</select>
+          <select id="mniCat" class="inp d-select">${catOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Criticidade</label>
-          <select id="mniCrit" class="inp">
+          <select id="mniCrit" class="inp d-select">
             ${Object.entries(MANUT_CRIT).map(([k,v]) => `<option value="${k}" ${item?.criticidade===k?'selected':''}>${v.label}</option>`).join('')}
           </select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Equipamento</label>
           <div style="position:relative">
-            <input type="text" id="mniEquipSearch" class="inp" autocomplete="off"
+            <input type="text" id="mniEquipSearch" class="inp d-input" autocomplete="off"
               value="${equipPreSel ? equipPreSel.nome : ''}"
               placeholder="Buscar equipamento..."
               oninput="_mniEquipFiltrar()" onfocus="_mniEquipFiltrar()">
             <input type="hidden" id="mniEquip" value="${item?.equipamentoId||''}">
-            <div id="mniEquipList" style="position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1.5px solid var(--purple);border-top:none;border-radius:0 0 var(--r8) var(--r8);max-height:160px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 24px rgba(0,0,0,.12)"></div>
+            <div id="mniEquipList" style="position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--purple);border-top:none;border-radius:0 0 var(--radius-field) var(--radius-field);max-height:160px;overflow-y:auto;z-index:20;display:none;box-shadow:var(--shadow-popover)"></div>
           </div>
         </div>
       </div>
       <div id="mniFreqWrap" style="display:${isCert?'none':'grid'};grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Frequência</label>
-          <select id="mniFreq" class="inp" onchange="_manutToggleCustomDias()">${freqOpts}</select>
+          <select id="mniFreq" class="inp d-select" onchange="_manutToggleCustomDias()">${freqOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Última execução</label>
-          <input type="date" id="mniUltimaExec" class="inp" value="${item?.ultimaExecucao||''}">
+          <input type="date" id="mniUltimaExec" class="inp d-input" value="${item?.ultimaExecucao||''}">
         </div>
       </div>
       <div id="mniDiasCustomWrap" style="display:none">
         <div class="field"><label>Repetir a cada (dias)</label>
-          <input type="number" id="mniDiasCustom" class="inp" value="${item?.diasCustom||''}" min="1">
+          <input type="number" id="mniDiasCustom" class="inp d-input" value="${item?.diasCustom||''}" min="1">
         </div>
       </div>
       <div id="mniVencWrap" style="display:${isCert?'block':'none'}">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="field" style="margin:0 0 12px">
             <label>Data de emissão</label>
-            <input type="date" id="mniEmissao" class="inp" value="${item?.ultimaExecucao||''}">
+            <input type="date" id="mniEmissao" class="inp d-input" value="${item?.ultimaExecucao||''}">
           </div>
           <div class="field" style="margin:0 0 12px">
             <label>Data de vencimento *</label>
-            <input type="date" id="mniVencimento" class="inp" value="${item?.vencimento||''}">
+            <input type="date" id="mniVencimento" class="inp d-input" value="${item?.vencimento||''}">
           </div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Fornecedor / Empresa</label>
-          <select id="mniForn" class="inp">${supOpts}</select>
+          <select id="mniForn" class="inp d-select">${supOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Responsável interno</label>
-          <input type="text" id="mniResp" class="inp" value="${item?.responsavel||''}" placeholder="Nome">
+          <input type="text" id="mniResp" class="inp d-input" value="${item?.responsavel||''}" placeholder="Nome">
         </div>
       </div>
       <div class="field"><label>Observações</label>
-        <input type="text" id="mniObs" class="inp" value="${item?.observacoes||''}" placeholder="Notas adicionais">
+        <input type="text" id="mniObs" class="inp d-input" value="${item?.observacoes||''}" placeholder="Notas adicionais">
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutItem').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="manutSalvarItem('${itemId||''}')">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutItem').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutSalvarItem('${itemId||''}')">
           ${lc('check',13,'#fff')} ${item ? 'Salvar' : 'Adicionar'}
         </button>
       </div>
@@ -1375,22 +1372,22 @@ function manutAbrirModalCorretiva(itemId) {
       `<option value="${s.id}" ${item?.fornecedorId===s.id?'selected':''}>${s.name}</option>`) : []).join('');
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:24px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.22)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:24px;width:100%;max-width:460px;box-shadow:var(--shadow-popover)">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px">
         ${lc('alert-triangle',15,'var(--red)')} Registrar problema
       </div>
       <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:16px">Algo quebrou ou precisa de atenção imediata</div>
       <div class="field"><label>Descrição do problema *</label>
-        <input type="text" id="mcrNome" class="inp" value="${item?.nome||''}" placeholder="Ex: Forno não aquece corretamente">
+        <input type="text" id="mcrNome" class="inp d-input" value="${item?.nome||''}" placeholder="Ex: Forno não aquece corretamente">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Filtrar por área / local</label>
-          <select id="mcrLocal" class="inp" onchange="_mcrFiltrarEquip()">${localOpts}</select>
+          <select id="mcrLocal" class="inp d-select" onchange="_mcrFiltrarEquip()">${localOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Criticidade</label>
-          <select id="mcrCrit" class="inp">
+          <select id="mcrCrit" class="inp d-select">
             ${Object.entries(MANUT_CRIT).map(([k,v]) => `<option value="${k}" ${(item?.criticidade||'alta')===k?'selected':''}>${v.label}</option>`).join('')}
           </select>
         </div>
@@ -1398,27 +1395,27 @@ function manutAbrirModalCorretiva(itemId) {
       <div class="field" style="margin:0 0 12px">
         <label>Equipamento / Área afetada</label>
         <div style="position:relative">
-          <input type="text" id="mcrEquipSearch" class="inp" autocomplete="off"
+          <input type="text" id="mcrEquipSearch" class="inp d-input" autocomplete="off"
             value="${equipPreSel ? equipPreSel.nome : ''}"
             placeholder="Buscar equipamento..."
             oninput="_mcrFiltrarEquip()" onfocus="_mcrFiltrarEquip()">
           <input type="hidden" id="mcrEquip" value="${item?.equipamentoId||''}">
-          <div id="mcrEquipList" style="position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1.5px solid var(--purple);border-top:none;border-radius:0 0 var(--r8) var(--r8);max-height:160px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 24px rgba(0,0,0,.12)"></div>
+          <div id="mcrEquipList" style="position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--purple);border-top:none;border-radius:0 0 var(--radius-field) var(--radius-field);max-height:160px;overflow-y:auto;z-index:20;display:none;box-shadow:var(--shadow-popover)"></div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Fornecedor de serviço</label>
-          <select id="mcrForn" class="inp">${supOpts}</select>
+          <select id="mcrForn" class="inp d-select">${supOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Observações / contexto</label>
-          <input type="text" id="mcrObs" class="inp" value="${item?.observacoes||''}" placeholder="Quando percebeu, frequência…">
+          <input type="text" id="mcrObs" class="inp d-input" value="${item?.observacoes||''}" placeholder="Quando percebeu, frequência…">
         </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutCorr').remove()">Cancelar</button>
-        <button style="padding:8px 18px;border-radius:var(--r8);border:none;background:var(--red);color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:6px" onclick="manutSalvarCorretiva('${itemId||''}')">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutCorr').remove()">Cancelar</button>
+        <button style="padding:8px 18px;border-radius:var(--radius-field);border:none;background:var(--red);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:6px" onclick="manutSalvarCorretiva('${itemId||''}')">
           ${lc('alert-triangle',13,'#fff')} ${item ? 'Salvar' : 'Registrar problema'}
         </button>
       </div>
@@ -1510,30 +1507,30 @@ function manutResolverCorretiva(itemId) {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px';
   const hoje = new Date().toISOString().slice(0,10);
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.22)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:24px;width:100%;max-width:420px;box-shadow:var(--shadow-popover)">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px">
         ${lc('check-circle',15,'var(--green)')} Marcar como resolvido
       </div>
       <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">${item.nome}</div>
       <div class="field"><label>Data de resolução *</label>
-        <input type="date" id="mrvData" class="inp" value="${hoje}">
+        <input type="date" id="mrvData" class="inp d-input" value="${hoje}">
       </div>
       <div class="field"><label>O que foi feito *</label>
-        <input type="text" id="mrvDesc" class="inp" placeholder="Descreva a solução aplicada">
+        <input type="text" id="mrvDesc" class="inp d-input" placeholder="Descreva a solução aplicada">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px">
           <label>Resolvido por</label>
-          <input type="text" id="mrvResp" class="inp" placeholder="Nome">
+          <input type="text" id="mrvResp" class="inp d-input" placeholder="Nome">
         </div>
         <div class="field" style="margin:0 0 12px">
           <label>Valor gasto (R$)</label>
-          <input type="number" id="mrvValor" class="inp" placeholder="0,00" min="0" step="0.01">
+          <input type="number" id="mrvValor" class="inp d-input" placeholder="0,00" min="0" step="0.01">
         </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutResolv').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="manutSalvarResolucao('${itemId}')">${lc('check',13,'#fff')} Confirmar</button>
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutResolv').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutSalvarResolucao('${itemId}')">${lc('check',13,'#fff')} Confirmar</button>
       </div>
     </div>`;
   document.body.appendChild(popup);
@@ -1658,45 +1655,45 @@ function manutAbrirRegistrar(itemId, equipPreFiltro) {
   popup.id = 'popupManutReg';
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto';
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:24px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.22)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:24px;width:100%;max-width:460px;box-shadow:var(--shadow-popover)">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:4px">${lc('check-circle',15,'var(--green)')} Registrar execução</div>
       ${item ? `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">${item.nome}</div>` : '<div style="margin-bottom:14px"></div>'}
       ${!item ? `<div class="field"><label>Manutenção realizada *</label>
-        <input type="text" id="mrgNome" class="inp" placeholder="O que foi feito">
+        <input type="text" id="mrgNome" class="inp d-input" placeholder="O que foi feito">
       </div>` : `<input type="hidden" id="mrgNome" value="${item.nome}">`}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px"><label>Data *</label>
-          <input type="date" id="mrgData" class="inp" value="${hoje}">
+          <input type="date" id="mrgData" class="inp d-input" value="${hoje}">
         </div>
         <div class="field" style="margin:0 0 12px"><label>Horário</label>
-          <input type="time" id="mrgHora" class="inp" value="${agora}">
+          <input type="time" id="mrgHora" class="inp d-input" value="${agora}">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px"><label>Fornecedor / Empresa</label>
-          <select id="mrgForn" class="inp">${supOpts}</select>
+          <select id="mrgForn" class="inp d-select">${supOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px"><label>Responsável interno</label>
-          <input type="text" id="mrgResp" class="inp" value="${item?.responsavel||''}" placeholder="Nome">
+          <input type="text" id="mrgResp" class="inp d-input" value="${item?.responsavel||''}" placeholder="Nome">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="margin:0 0 12px"><label>Equipamento</label>
-          <select id="mrgEquip" class="inp">${equipOpts}</select>
+          <select id="mrgEquip" class="inp d-select">${equipOpts}</select>
         </div>
         <div class="field" style="margin:0 0 12px"><label>Valor (R$)</label>
-          <input type="number" id="mrgValor" class="inp" placeholder="0,00" min="0" step="0.01">
+          <input type="number" id="mrgValor" class="inp d-input" placeholder="0,00" min="0" step="0.01">
         </div>
       </div>
       <div class="field"><label>Descrição do serviço</label>
-        <input type="text" id="mrgDesc" class="inp" placeholder="O que foi feito / observações">
+        <input type="text" id="mrgDesc" class="inp d-input" placeholder="O que foi feito / observações">
       </div>
       <div class="field"><label>${_isCert(item||{tipo:'preventiva'}) ? 'Novo vencimento' : 'Próxima execução recomendada'}</label>
-        <input type="date" id="mrgProxima" class="inp" value="${proximaAuto}">
+        <input type="date" id="mrgProxima" class="inp d-input" value="${proximaAuto}">
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutReg').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="manutSalvarRegistro('${itemId||''}',false)">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutReg').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutSalvarRegistro('${itemId||''}',false)">
           ${lc('check-circle',13,'#fff')} Confirmar
         </button>
       </div>
@@ -1716,12 +1713,12 @@ function _manutAbrirRegistrarSimples(item) {
   popup.id = 'popupManutReg';
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px';
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r16);padding:0;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.22);overflow:hidden">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:0;width:100%;max-width:400px;box-shadow:var(--shadow-popover);overflow:hidden">
 
       <!-- Header -->
-      <div style="padding:16px 20px;border-bottom:1.5px solid var(--border)">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
         <div style="display:flex;align-items:center;gap:9px">
-          <div style="width:36px;height:36px;border-radius:var(--r8);background:${cat.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <div style="width:36px;height:36px;border-radius:var(--radius-field);background:${cat.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
             ${lc(cat.icon,16,cat.color)}
           </div>
           <div style="min-width:0">
@@ -1739,16 +1736,16 @@ function _manutAbrirRegistrarSimples(item) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="field" style="margin:0">
             <label>Valor gasto (R$)</label>
-            <input type="number" id="mrgValor" class="inp" placeholder="0,00" min="0" step="0.01" autofocus>
+            <input type="number" id="mrgValor" class="inp d-input" placeholder="0,00" min="0" step="0.01" autofocus>
           </div>
           <div class="field" style="margin:0">
             <label>Próxima execução</label>
-            <input type="date" id="mrgProxima" class="inp" value="${proximaAuto||''}">
+            <input type="date" id="mrgProxima" class="inp d-input" value="${proximaAuto||''}">
           </div>
         </div>
         <div class="field" style="margin:0">
           <label>Observações (opcional)</label>
-          <input type="text" id="mrgDesc" class="inp" placeholder="O que foi feito, intercorrências…">
+          <input type="text" id="mrgDesc" class="inp d-input" placeholder="O que foi feito, intercorrências…">
         </div>
         <div style="font-size:var(--text-xs);color:var(--muted);display:flex;align-items:center;gap:5px">
           ${lc('info',10,'var(--muted)')}
@@ -1757,9 +1754,9 @@ function _manutAbrirRegistrarSimples(item) {
       </div>
 
       <!-- Footer -->
-      <div style="padding:14px 20px;border-top:1.5px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
-        <button class="btn btn-outline" onclick="document.getElementById('popupManutReg').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="manutSalvarRegistro('${item.id}',true)">
+      <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupManutReg').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="manutSalvarRegistro('${item.id}',true)">
           ${lc('check-circle',13,'#fff')} Registrar
         </button>
       </div>
@@ -1910,11 +1907,11 @@ function _manutRenderInventario() {
   content.innerHTML = `
     <!-- KPIs -->
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
-      <div class="kpi"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('package',15,'var(--muted)')}<div class="kpi-v">${totalItens}</div></div><div class="kpi-l">Total de itens</div></div>
-      <div class="kpi" style="border-color:var(--green)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('check-circle',15,'var(--green)')}<div class="kpi-v" style="color:var(--green)">${nBom}</div></div><div class="kpi-l">Em bom estado</div></div>
-      <div class="kpi" style="border-color:var(--yellow)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('alert-triangle',15,'var(--yellow)')}<div class="kpi-v" style="color:var(--yellow)">${nRuim}</div></div><div class="kpi-l">Regular / Ruim</div></div>
-      <div class="kpi" style="border-color:var(--red)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('trash-2',15,'var(--red)')}<div class="kpi-v" style="color:var(--red)">${nSubst}</div></div><div class="kpi-l">Substituir</div></div>
-      ${nDiverg ? `<div class="kpi" style="border-color:var(--orange-dark)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('alert-circle',15,'var(--orange-dark)')}<div class="kpi-v" style="color:var(--orange-dark)">${nDiverg}</div></div><div class="kpi-l">Divergência qtd</div></div>` : ''}
+      <div class="kpi d-stat ds-stat"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('package',15,'var(--muted)')}<div class="kpi-v d-stat-value">${totalItens}</div></div><div class="kpi-l d-stat-title">Total de itens</div></div>
+      <div class="kpi d-stat ds-stat" style="border-color:var(--green)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('check-circle',15,'var(--green)')}<div class="kpi-v d-stat-value" style="color:var(--success-fg)">${nBom}</div></div><div class="kpi-l d-stat-title">Em bom estado</div></div>
+      <div class="kpi d-stat ds-stat" style="border-color:var(--yellow)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('alert-triangle',15,'var(--yellow)')}<div class="kpi-v d-stat-value" style="color:var(--warning-fg)">${nRuim}</div></div><div class="kpi-l d-stat-title">Regular / Ruim</div></div>
+      <div class="kpi d-stat ds-stat" style="border-color:var(--red)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('trash-2',15,'var(--red)')}<div class="kpi-v d-stat-value" style="color:var(--red)">${nSubst}</div></div><div class="kpi-l d-stat-title">Substituir</div></div>
+      ${nDiverg ? `<div class="kpi d-stat ds-stat" style="border-color:var(--orange-dark)"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${lc('alert-circle',15,'var(--orange-dark)')}<div class="kpi-v d-stat-value" style="color:var(--warning-fg)">${nDiverg}</div></div><div class="kpi-l d-stat-title">Divergência qtd</div></div>` : ''}
     </div>
 
     <!-- Tabela por grupo -->
@@ -1922,11 +1919,11 @@ function _manutRenderInventario() {
       const itens = inv.filter(i => i.grupo === g);
       return `
         <div style="margin-bottom:20px">
-          <div style="font-size:var(--text-sm);font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px">
+          <div style="font-size:var(--text-sm);font-weight:700;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px">
             ${lc('layers',12,'currentColor')} ${_INV_GRUPOS[g] || g}
           </div>
-          <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden">
-            <div style="display:grid;grid-template-columns:1fr 80px 80px 110px 120px;padding:8px 14px;background:var(--surface2);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);gap:8px">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
+            <div style="display:grid;grid-template-columns:1fr 80px 80px 110px 120px;padding:8px 14px;background:var(--surface2);font-size:var(--text-xs);font-weight:700;color:var(--muted);gap:8px">
               <span>Item</span><span style="text-align:center">Esperado</span><span style="text-align:center">Contado</span><span style="text-align:center">Qualidade</span><span></span>
             </div>
             ${itens.map((item) => {
@@ -1939,13 +1936,13 @@ function _manutRenderInventario() {
                   ${item.obs ? `<div style="font-size:var(--text-xs);color:var(--muted)">${item.obs}</div>` : ''}
                 </div>
                 <div style="text-align:center;font-size:var(--text-sm);color:var(--muted)">${item.quantidadeEsperada}</div>
-                <div style="text-align:center;font-size:var(--text-sm);font-weight:700;font-family:monospace;color:${div?'var(--orange-dark)':'var(--text)'}">${item.quantidade}</div>
+                <div style="text-align:center;font-size:var(--text-sm);font-weight:700;font-variant-numeric:tabular-nums;color:${div?'var(--orange-dark)':'var(--text)'}">${item.quantidade}</div>
                 <div style="text-align:center">
-                  <span style="padding:3px 8px;border-radius:8px;font-size:var(--text-xs);font-weight:700;color:${q.color};background:${q.bg};white-space:nowrap">${q.label}</span>
+                  <span style="padding:3px 8px;border-radius:var(--radius-sm);font-size:var(--text-xs);font-weight:700;color:${q.color};background:${q.bg};white-space:nowrap">${q.label}</span>
                 </div>
                 <div style="text-align:center">
                   ${precisa ? `<button onclick="manutAbrirModalCorretiva(null)"
-                    style="padding:4px 10px;border-radius:var(--r6);border:none;background:var(--red);color:#fff;font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
+                    style="padding:4px 10px;border-radius:var(--radius-sm);border:none;background:var(--red);color:var(--fg-on-brand);font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
                     ${lc('alert-triangle',10,'#fff')} Corretiva
                   </button>` : ''}
                 </div>
@@ -1980,27 +1977,27 @@ function _invAdicionarItem() {
   popup.id = 'popupInvItem';
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:flex;align-items:center;justify-content:center;padding:16px';
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r14);padding:0;width:100%;max-width:420px;box-shadow:0 16px 60px rgba(0,0,0,.25);overflow:hidden">
-      <div style="padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:0;width:100%;max-width:420px;box-shadow:var(--shadow-popover);overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div style="font-size:var(--text-md);font-weight:800">Novo item de inventário</div>
         <button onclick="document.getElementById('popupInvItem').remove()" style="background:none;border:none;cursor:pointer">${lc('x',16,'var(--muted)')}</button>
       </div>
       <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
-        <div class="field" style="margin:0"><label>Nome do item *</label><input class="inp" id="invNome" placeholder="Ex: Facas de cozinha"></div>
+        <div class="field" style="margin:0"><label>Nome do item *</label><input class="inp d-input" id="invNome" placeholder="Ex: Facas de cozinha"></div>
         <div class="f2" style="margin:0">
           <div class="field" style="margin:0">
             <label>Grupo</label>
-            <select class="inp" id="invGrupo">
+            <select class="inp d-select" id="invGrupo">
               ${Object.entries(_INV_GRUPOS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}
             </select>
           </div>
-          <div class="field" style="margin:0"><label>Qtd esperada</label><input type="number" class="inp" id="invQtdEsp" value="1" min="0"></div>
+          <div class="field" style="margin:0"><label>Qtd esperada</label><input type="number" class="inp d-input" id="invQtdEsp" value="1" min="0"></div>
         </div>
-        <div class="field" style="margin:0"><label>Observação</label><input class="inp" id="invObs" placeholder="Localização, marca, etc."></div>
+        <div class="field" style="margin:0"><label>Observação</label><input class="inp d-input" id="invObs" placeholder="Localização, marca, etc."></div>
       </div>
-      <div style="padding:14px 20px;display:flex;justify-content:flex-end;gap:8px;border-top:1.5px solid var(--border)">
-        <button class="btn btn-outline" onclick="document.getElementById('popupInvItem').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="_invConfirmarAdicionar()">Adicionar</button>
+      <div style="padding:14px 20px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border)">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupInvItem').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_invConfirmarAdicionar()">Adicionar</button>
       </div>
     </div>`;
   document.body.appendChild(popup);

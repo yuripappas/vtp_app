@@ -185,11 +185,11 @@ async function estRenderAbaCMV(forcar = false) {
   }
   const ciclos = _ctgDados.ciclos;
   if (!ciclos.length) {
-    el.innerHTML = `<div class="card" style="padding:40px;text-align:center">
+    el.innerHTML = `<div class="card d-card ds-card" style="padding:40px;text-align:center">
       <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:6px">Nenhum ciclo ainda</div>
       <div style="font-size:var(--text-md);color:var(--text2);max-width:560px;margin:0 auto 16px;line-height:1.5">
         O CMV real precisa de duas contagens: a de abertura (estoque inicial) e a de fechamento (estoque final). Comece pela contagem de abertura na aba Contagem.</div>
-      <button class="btn btn-primary" onclick="_estCpAba='contagens';goModule('estoque')">Ir para Contagem</button></div>`;
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_estCpAba='contagens';goModule('estoque')">Ir para Contagem</button></div>`;
     return;
   }
   if (!_cmvCicloId || !ciclos.some(c => c.id === _cmvCicloId)) _cmvCicloId = ciclos[0].id;
@@ -201,7 +201,7 @@ async function estRenderAbaCMV(forcar = false) {
     try { _cmvCache[ciclo.id] = await estCalcularCMV(ciclo, _ctgDados.contagens); }
     catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui calcular o CMV: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="estRenderAbaCMV(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="estRenderAbaCMV(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -215,10 +215,10 @@ function _cmvRender(r) {
   const pct = (v, base) => base > 0 && v !== null ? (v / base * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '—';
   const meta = (typeof _vdMetaCMV !== 'undefined' ? _vdMetaCMV : 30);
   const card = (titulo, valor, sub, cor = 'var(--text)', destaque = false) => `
-    <div style="background:${destaque ? 'var(--purple-xlight)' : 'var(--card-bg)'};border:1.5px solid ${destaque ? 'var(--purple)' : 'var(--card-border)'};border-radius:var(--r12);padding:14px 18px">
-      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${titulo}</div>
-      <div style="font-size:var(--text-2xl);font-weight:800;color:${cor};margin-top:4px">${valor}</div>
-      <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px;line-height:1.4">${sub}</div>
+    <div class="ds-kpi${destaque ? ' ds-kpi-hl' : ''}">
+      <div class="ds-kpi-l">${titulo}</div>
+      <div class="ds-kpi-v" style="color:${cor}">${valor}</div>
+      <div class="ds-kpi-sub" style="color:var(--muted);font-weight:500;line-height:1.4">${sub}</div>
     </div>`;
   const nd = '<span style="color:var(--muted)">—</span>';
   const cmvPct = r.real !== null && r.fat > 0 ? r.real / r.fat * 100 : null;
@@ -229,41 +229,41 @@ function _cmvRender(r) {
   if (!r.temIni) aviso = 'A contagem de abertura deste ciclo ainda não foi aprovada — sem estoque inicial, não dá pra calcular o CMV real.';
   else if (!r.temFim) aviso = 'Ciclo em aberto — CMV real, estoque final e GAP só aparecem depois da contagem de fechamento aprovada. Por enquanto: estoque inicial, compras, faturamento, CMV teórico e perdas.';
 
-  const th = (t, a = 'right') => `<th style="padding:9px 12px;text-align:${a};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${t}</th>`;
+  const th = (t, a = 'right') => `<th style="padding:9px 12px;text-align:${a};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-      <select class="inp" style="width:auto;font-size:var(--text-md)" onchange="_cmvCicloId=this.value;estRenderAbaCMV()">
+      <select class="inp d-select" style="width:auto;font-size:var(--text-md)" onchange="_cmvCicloId=this.value;estRenderAbaCMV()">
         ${ciclos.map(c => `<option value="${c.id}"${c.id === _cmvCicloId ? ' selected' : ''}>Ciclo ${new Date(c.inicio).toLocaleDateString('pt-BR')} → ${c.fim ? new Date(c.fim).toLocaleDateString('pt-BR') : 'em aberto'}</option>`).join('')}
       </select>
       <span style="font-size:var(--text-sm);color:var(--muted)">${r.pedidos} pedidos · só categorias que entram no CMV</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="estRenderAbaCMV(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="estRenderAbaCMV(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
-    ${aviso ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}<div>${aviso}</div></div>` : ''}
+    ${aviso ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--radius-field);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}<div>${aviso}</div></div>` : ''}
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px">
+    <div class="ds-stats" style="margin-bottom:12px">
       ${card('CMV real %', cmvPct !== null ? pct(r.real, r.fat) : nd, `meta ${meta}% · teórico ${teoPct !== null ? pct(r.teorico, r.fat) : '—'}`, cmvPct === null ? 'var(--text)' : cmvPct > meta ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
       ${card('Faturamento do ciclo', _estR(r.fat), `cw_pedidos · ${periodo}`)}
       ${card('CMV real', r.real !== null ? _estR(r.real) : nd, 'estoque inicial + compras − estoque final')}
       ${card('CMV teórico', _estR(r.teorico), 'vendas × fichas técnicas')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px">
+    <div class="ds-stats" style="margin-bottom:12px">
       ${card('Estoque inicial', r.temIni ? _estR(r.ei) : nd, r.temIni ? `${r.aberturaCount} local(is) contado(s)` : 'contagem de abertura pendente')}
       ${card('Compras', _estR(r.compras), 'recebimentos no ciclo')}
       ${card('Estoque final', r.temFim ? _estR(r.ef) : nd, r.temFim ? 'contagem de fechamento' : 'aguardando fechamento')}
       ${card('Perdas registradas', _estR(r.perdas), `${pct(r.perdas, r.fat)} do faturamento · baixas`, 'var(--danger-fg)')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px">
+    <div class="ds-stats" style="margin-bottom:18px">
       ${card('GAP não explicado', r.gap !== null ? _estR(r.gap) : nd, 'CMV real − teórico − perdas', r.gap === null ? 'var(--text)' : Math.abs(r.gap) > 0.005 ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
       ${card('GAP %', r.gap !== null ? pct(r.gap, r.fat) : nd, 'do faturamento — ficha errada, porcionamento ou perda não registrada')}
     </div>
 
-    ${r.divergencias.length ? `<div class="card" style="margin-bottom:16px">
-      <div style="padding:14px 16px;border-bottom:1.5px solid var(--border)">
+    ${r.divergencias.length ? `<div class="card d-card ds-card" style="margin-bottom:16px">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-lg);font-weight:800">Onde está o GAP</div>
         <div style="font-size:var(--text-sm);color:var(--text2);margin-top:2px">Itens com débito automático: o que saiu de verdade (inicial + entradas − final) contra o que as vendas e as baixas explicam.</div>
       </div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${th('Item', 'left')}${th('Consumo real')}${th('Vendas (ficha)')}${th('Baixas')}${th('Diferença')}${th('Valor')}</tr></thead>
         <tbody>${r.divergencias.slice(0, 30).map(x => `<tr style="border-top:1px solid var(--border)">
           <td style="padding:9px 12px">${_estEsc(x.nome)}<div style="font-size:var(--text-xs);color:var(--muted)">${_estEsc(x.cat || '')}</div></td>
@@ -273,20 +273,20 @@ function _cmvRender(r) {
           <td style="padding:9px 12px;text-align:right;white-space:nowrap;font-weight:700;color:${x.dif > 0 ? 'var(--danger-fg)' : 'var(--warning-fg)'}">${x.dif > 0 ? '+' : '−'}${_estQ(Math.abs(x.dif))} ${_estEsc(x.unid)}</td>
           <td style="padding:9px 12px;text-align:right;white-space:nowrap">${_estR(x.difV)}</td></tr>`).join('')}</tbody>
       </table></div>
-      <div style="padding:10px 16px;font-size:var(--text-xs);color:var(--muted);border-top:1.5px solid var(--border)">Diferença positiva = saiu mais do que as vendas explicam (ficha pesando menos que o real, porção acima, perda não registrada). Negativa = sobrou (ficha pesando mais que o real).</div>
+      <div style="padding:10px 16px;font-size:var(--text-xs);color:var(--muted);border-top:1px solid var(--border)">Diferença positiva = saiu mais do que as vendas explicam (ficha pesando menos que o real, porção acima, perda não registrada). Negativa = sobrou (ficha pesando mais que o real).</div>
     </div>` : ''}
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-bottom:14px">
-      <div class="card" style="margin:0;padding:16px 18px">
+      <div class="card d-card ds-card" style="margin:0;padding:16px 18px">
         <div style="font-size:var(--text-lg);font-weight:800">Top 5 itens consumidos</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin:2px 0 10px">${r.temFim ? 'Consumo real do ciclo (contagem), em R$' : 'Consumo digital até agora (vendas + saídas), em R$'}</div>
         <div style="height:220px"><canvas id="cmvTopChart"></canvas></div>
       </div>
-      <div class="card" style="margin:0;padding:16px 18px">
+      <div class="card d-card ds-card" style="margin:0;padding:16px 18px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div><div style="font-size:var(--text-lg);font-weight:800">Linha do tempo do CMV</div>
             <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Real por ciclo fechado · projetado por semana (vendas × fichas)</div></div>
-          <select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_cmvLtMeses=+this.value;_cmvDesenharLinhaTempo()">
+          <select class="inp d-select" style="width:auto;font-size:var(--text-sm)" onchange="_cmvLtMeses=+this.value;_cmvDesenharLinhaTempo()">
             ${[1, 3, 6, 12].map(m => `<option value="${m}"${m === _cmvLtMeses ? ' selected' : ''}>Últimos ${m} ${m === 1 ? 'mês' : 'meses'}</option>`).join('')}
           </select>
         </div>
@@ -334,9 +334,9 @@ function _cmvVariacaoCustos(inicioISO, fimISO) {
 
 function _cmvTabelaCustos(titulo, lista, cor) {
   const th = (t, a = 'right') => `<th style="padding:9px 12px;text-align:${a};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
-  return `<div class="card" style="margin:0">
+  return `<div class="card d-card ds-card" style="margin:0">
     <div style="padding:14px 16px;font-size:var(--text-lg);font-weight:800">${titulo}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
       <thead><tr style="border-top:1px solid var(--border)">${th('Produto', 'left')}${th('Custo anterior')}${th('Custo atual')}${th('Variação')}</tr></thead>
       <tbody>${lista.length ? lista.map(x => `<tr style="border-top:1px solid var(--border);cursor:pointer" onclick="cmvDetalheInsumo(${x.id})">
         <td style="padding:10px 12px;font-weight:600">${_estEsc(x.nome)}</td>

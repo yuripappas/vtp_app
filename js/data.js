@@ -125,7 +125,7 @@ let _carrinho     = db._get('vtp_carrinho', []); // [{itemId, qty}]
 // ══════════════════════════════════════════════════════════════
 const saveI            = () => db._set('vtp_items',         items);
 const saveS            = () => db._set('vtp_suppliers',     suppliers);
-const saveU            = () => db._set('vtp_users',         users);
+const saveU            = () => _vtpGravarProtegido('usuarios_salvar', { p_users: users }, 'vtp_users', users);
 const saveO            = () => db._set('vtp_ordens',        ordens);
 const saveListas       = () => db._set('vtp_listas',        listas);
 const savePriceHistory = () => db._set('vtp_price_history', priceHistory);
@@ -540,11 +540,34 @@ let PERMS = {
 })();
 // Gestão por aba (07/11/2026): a conversão de 'Gestão' para as três abas foi
 // feita direto no banco (migration 20261107220000), não aqui no carregamento.
-const savePerms = () => db._set('vtp_perms',
-  Object.fromEntries(Object.entries(PERMS).map(([k, v]) => [k, {
+const savePerms = () => {
+  const val = Object.fromEntries(Object.entries(PERMS).map(([k, v]) => [k, {
     label: v.label, icon: v.icon, color: v.color, bg: v.bg, mutavel: v.mutavel, perms: v.perms,
-  }]))
-);
+  }]));
+  return _vtpGravarProtegido('perfis_salvar', { p_perms: val }, 'vtp_perms', val);
+};
+
+// vtp_users e vtp_perms só são gravados no servidor por RPC de gerente (F2 do
+// Supabase Auth — docs/auth-supabase-plano.md). Grava o cache local na hora; se o
+// servidor recusar, avisa e volta a memória/cache para o que está no banco.
+// Devolve Promise<boolean>.
+async function _vtpGravarProtegido(rpc, params, key, value) {
+  db._setLocal(key, value);
+  const sb = window._vtpSb;
+  if (!sb) return false;
+  const { error } = await sb.rpc(rpc, params);
+  if (!error) return true;
+  console.warn(`[vtp] ${rpc}:`, error.message);
+  if (typeof toast === 'function') toast(error.message || 'Não foi possível salvar', 'err');
+  try {
+    const { data } = await sb.from('kv_store').select('value').eq('key', key).maybeSingle();
+    if (data && data.value != null) {
+      db._setLocal(key, data.value);
+      window._vtpSetGlobal?.(key, data.value);
+    }
+  } catch (_) {}
+  return false;
+}
 
 // Retorna permissões do usuário: usa override individual se existir, senão as do perfil
 function getUserPerms(user) {

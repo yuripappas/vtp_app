@@ -14,7 +14,7 @@
 
 let _cwSbClient = null;
 function _cwGetSbClient() {
-  if (!_cwSbClient) _cwSbClient = supabase.createClient(VTP_SUPABASE_URL, VTP_SUPABASE_KEY);
+  if (!_cwSbClient) _cwSbClient = vtpSb(); // cliente único (sessão do Auth)
   return _cwSbClient;
 }
 

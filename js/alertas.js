@@ -67,17 +67,16 @@ function toggleNotifDropdown(anchorEl) {
   wrap.style.cssText = 'position:fixed;inset:0;z-index:700';
   wrap.innerHTML = `
     <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;max-height:420px;
-      display:flex;flex-direction:column;background:var(--surface);border:1.5px solid var(--border);
-      border-radius:var(--radius-xl);box-shadow:0 16px 48px rgba(0,0,0,.16);overflow:hidden">
-      <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:800;font-size:var(--text-sm)">Notificações</div>
+      display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius-box);box-shadow:var(--shadow-popover);overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--color-base-300);font-weight:800;font-size:var(--text-md)">Notificações</div>
       <div style="overflow-y:auto;min-height:0;padding:8px;display:flex;flex-direction:column;gap:6px">
         ${recentes.length === 0
           ? `<div style="padding:24px 12px;text-align:center;color:var(--muted);font-size:var(--text-sm)">Nenhuma notificação</div>`
           : recentes.map(a => `<div style="flex-shrink:0">${_cardAlerta(a)}</div>`).join('')}
       </div>
       <button onclick="document.getElementById('notifDropdownPopup')?.remove();goModule('alertas')"
-        style="padding:11px;border:none;border-top:1px solid var(--border);background:var(--bg-subtle);
-        color:var(--purple);font-weight:700;font-size:var(--text-xs);cursor:pointer;font-family:Inter,sans-serif">
+        class="d-btn d-btn-ghost d-btn-sm" style="border-radius:0;border-top:1px solid var(--color-base-300);color:var(--color-primary);height:auto;padding:11px">
         Ver todos
       </button>
     </div>`;
@@ -105,17 +104,17 @@ function renderAlertas() {
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
         <div style="display:flex;align-items:center;gap:8px">
-          ${naoLidos > 0 ? `<span style="padding:2px 9px;border-radius:10px;background:var(--purple);color:#fff;font-size:var(--text-2xs);font-weight:700">${naoLidos} novo${naoLidos > 1 ? 's' : ''}</span>` : ''}
+          ${naoLidos > 0 ? `<span style="padding:2px 9px;border-radius:var(--radius-field);background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-2xs);font-weight:700">${naoLidos} novo${naoLidos > 1 ? 's' : ''}</span>` : ''}
           <div style="font-size:var(--text-xs);color:var(--muted)">Notificações de movimentações e eventos do sistema</div>
         </div>
         ${meus.length > 0 ? `
         <div style="display:flex;gap:7px;flex-wrap:wrap">
           ${naoLidos > 0 ? `<button onclick="marcarTodosLidos()"
-            style="display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r8);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
+            style="display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
             ${lc('check-check', 12, 'currentColor')} Marcar todos como lidos
           </button>` : ''}
           ${temLidos ? `<button onclick="limparAlertasLidos()"
-            style="display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r8);border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
+            style="display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
             ${lc('trash-2', 12, 'currentColor')} Limpar lidos
           </button>` : ''}
         </div>` : ''}
@@ -182,8 +181,8 @@ function _cardAlerta(a) {
   const ts     = _fmtAlertaTime(a.created_at);
 
   return `
-  <div style="display:flex;border:1.5px solid ${border};border-radius:var(--r10);background:${bg};overflow:hidden">
-    <div style="width:4px;background:${cor};flex-shrink:0"></div>
+  <div style="display:flex;border:1px solid ${a.lida ? 'var(--color-base-300)' : 'color-mix(in oklab, ' + cor + ' 30%, var(--color-base-300))'};border-radius:var(--radius-box);background:${bg};overflow:hidden">
+    <div style="display:none"></div>
     <div style="flex:1;padding:12px 14px">
 
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
@@ -204,20 +203,14 @@ function _cardAlerta(a) {
 
       <div style="display:flex;gap:6px;margin-top:10px;justify-content:flex-end;align-items:center">
         ${a.acao_modulo ? `
-        <button onclick="irParaAlerta('${a.id}','${a.acao_modulo}')"
-          style="padding:4px 13px;border-radius:var(--r6);border:1.5px solid ${cor};background:transparent;color:${cor};
-          font-size:var(--text-xs);font-weight:700;cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center;gap:4px">
+        <button onclick="irParaAlerta('${a.id}','${a.acao_modulo}')" class="d-btn d-btn-xs d-btn-primary">
           ${lc('arrow-right', 10, 'currentColor')} ${a.acao_label || 'Ver'}
         </button>` : ''}
         ${!a.lida ? `
-        <button onclick="marcarLido('${a.id}')"
-          style="padding:4px 10px;border-radius:var(--r6);border:1px solid var(--border);background:var(--surface);
-          color:var(--muted);font-size:var(--text-xs);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
+        <button onclick="marcarLido('${a.id}')" class="d-btn d-btn-xs d-btn-ghost">
           Marcar como lido
         </button>` : ''}
-        <button onclick="removerAlerta('${a.id}')"
-          style="padding:4px 8px;border-radius:var(--r6);border:1px solid var(--border);background:var(--surface);
-          color:var(--muted);cursor:pointer;font-family:Inter,sans-serif;display:inline-flex;align-items:center">
+        <button onclick="removerAlerta('${a.id}')" class="d-btn d-btn-xs d-btn-ghost d-btn-square">
           ${lc('x', 11, 'currentColor')}
         </button>
       </div>

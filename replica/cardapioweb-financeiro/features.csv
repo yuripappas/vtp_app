@@ -1,0 +1,67 @@
+feature,area,priority,original,clone,notes
+Cadastro de contas financeiras (tipo banco saldo inicial e data),configuracoes,must,yes,no,S14; tipos corrente poupança investimento dinheiro outro
+Conta padrão (pré-selecionada nos lançamentos),configuracoes,must,yes,no,S14 selo Padrão
+Saldo atual por conta e saldo total,configuracoes,must,yes,no,S14 rodapé
+Plano de contas em árvore (receita e despesa até 3 níveis),configuracoes,must,yes,no,S15; importar o plano atual da VTP
+Cor por categoria,configuracoes,should,yes,no,S16 paleta de 20; usada em S08 S12
+Ativar ou desativar categoria (só ativas nos lançamentos),configuracoes,must,yes,no,S16
+Centros de custo,configuracoes,should,yes,no,S17
+Fornecedores PF/PJ com grupo Fornecedor/Funcionário,configuracoes,must,yes,no,S18; unificar com Fornecedores do Compras e RH
+Chave PIX razão social telefone e-mail no fornecedor,configuracoes,should,yes,no,S18 edição
+Formas de pagamento do financeiro,configuracoes,must,yes,no,S19a
+Formas de pagamento dos pedidos com conta prazo e taxa % e fixa,configuracoes,must,yes,no,S19b; base da receita automática
+Lista contas a pagar,lancamentos,must,yes,no,S01
+Lista contas a receber,lancamentos,must,yes,no,S02
+Lista todos os lançamentos com saldo,lancamentos,must,yes,no,S03
+Chips de totais (vencidos vencem hoje a vencer pagos total),lancamentos,must,yes,no,S01-S03
+Navegador de período com atalhos,lancamentos,must,yes,no,S01 popover
+Regime Caixa x Competência,lancamentos,must,yes,no,muda a data de referência
+Filtro por contas (multi),lancamentos,must,yes,no,
+Busca por descrição,lancamentos,must,yes,no,
+Filtros avançados (status datas categoria centro fornecedor forma valor origem tipo recorrência caixa),lancamentos,should,yes,no,S01 menu Filtro (15 critérios)
+Criar despesa,lancamentos,must,yes,no,S04
+Criar receita,lancamentos,must,yes,no,S05
+Salvar e lançar outra,lancamentos,should,yes,no,S04 rodapé
+Data de vencimento e de competência separadas,lancamentos,must,yes,no,S04
+Rateio em várias categorias e centros de custo,lancamentos,must,yes,no,S04 + Adicionar categoria; soma deve bater
+Criar fornecedor na hora no autocomplete,lancamentos,should,yes,no,"Adicionar ""X"""
+Baixa com data juros multa desconto e valor total,lancamentos,must,yes,no,S04 toggle Pago
+Taxas na baixa da receita,lancamentos,must,yes,no,S05 edição
+Lançamento parcelado (frequência e nº de parcelas; competência fixa),lancamentos,must,yes,no,F03
+Lançamento recorrente (8 frequências e nº de ocorrências),lancamentos,must,yes,no,F04
+Editar ou excluir série (esta / próximas / todas),lancamentos,should,unknown,no,não visto; necessário para recorrência
+Baixar ou estornar na linha (pago <-> não pago),lancamentos,must,yes,no,botão 👍
+Ações em lote (estornar editar excluir) com total selecionado,lancamentos,should,yes,no,S02 barra de rodapé
+Editar e excluir lançamento,lancamentos,must,yes,no,
+Anexos no lançamento (boleto NF comprovante),lancamentos,should,yes,no,S05 edição
+Auditoria criado em / atualizado em,lancamentos,could,yes,no,S05 rodapé
+Transferência entre contas,lancamentos,must,yes,no,S06
+Importar CSV/TSV (até 3000; cria cadastros faltantes; sinal define tipo),lancamentos,should,yes,no,S07
+Arquivo modelo de importação,lancamentos,could,yes,no,S07 link
+Exportar lançamentos,lancamentos,should,yes,no,Ações ▸ Exportar (formato não visto)
+Receita automática das vendas por forma de pagamento (bruto − taxa = líquido),integracao vendas,must,yes,no,F06; na VTP vem de pedidos e repasses
+Receita automática sem excluir (só editar e baixar),integracao vendas,should,yes,no,
+Conta a pagar gerada a partir do pedido de compra recebido,integracao compras,should,no,no,ganho VTP; não existe no original
+Fluxo de caixa em tabela DRE (árvore de categorias x período),fluxo de caixa,must,yes,no,S08
+Saldo inicial / final do período / saldo total corrido,fluxo de caixa,must,yes,no,S08
+Agrupar por dia semana mês trimestre semestre ano,fluxo de caixa,must,yes,no,S08
+Previsto / Realizado / ambos,fluxo de caixa,must,yes,no,S08
+Análise por categoria x por centro de custo,fluxo de caixa,should,yes,no,S08
+Análise vertical e horizontal,fluxo de caixa,could,yes,no,S08
+Clique na célula abre os lançamentos,fluxo de caixa,must,yes,no,S09
+Exportar fluxo de caixa,fluxo de caixa,should,yes,no,S08 botão Exportar
+Gráfico receitas x despesas + linha de saldo,fluxo de caixa,should,yes,no,S10
+Tabela diária com transferências,fluxo de caixa,should,yes,no,S10
+Calendário mensal com entradas saídas e saldo,fluxo de caixa,should,yes,no,S11
+Análise de pagamentos por categoria (rosca + %),analises,must,yes,no,S12
+Análise de pagamentos por centro de custo,analises,could,yes,no,S12
+Análise de pagamentos por fornecedor,analises,should,yes,no,S12
+Análise de recebimentos por categoria / centro / fornecedor,analises,should,yes,no,S13
+Drill-down nas análises,analises,could,no,no,original não tem; fácil de ganhar
+Alertas de contas vencendo hoje,notificacoes,could,unknown,no,não visto no módulo; o app VTP tem módulo de alertas
+Permissão por usuário no financeiro,acesso,should,unknown,no,não visto; VTP precisa (dado sensível de folha)
+Versão mobile das telas,ux,could,no,no,portal é só desktop; VTP é mobile-first
+Rótulo de vencido (data vermelha) e pago (verde),ux,must,yes,no,
+Conciliação bancária / OFX / Open Finance,integracao bancos,skip,no,no,não existe no original; seria feature nova
+Caixa do PDV do Cardápio Web como fonte,integracao vendas,skip,yes,no,sistema deles; VTP usa as fontes próprias
+Histórico de lançamentos da conta,dados,skip,yes,no,dados da VTP: migrar por exportação e não clonar

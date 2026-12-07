@@ -7,6 +7,7 @@
 // Saída garantida pelo schema (structured outputs, output_config.format).
 
 import Anthropic from 'npm:@anthropic-ai/sdk';
+import { exigirUsuarioApp } from '../_shared/auth-comum.ts';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin':  '*',
@@ -66,6 +67,8 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS_HEADERS });
+  // F8 do Supabase Auth: só usuário do app logado (docs/auth-supabase-plano.md)
+  const negado = await exigirUsuarioApp(req); if (negado) return negado;
   if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
 
   let body: { arquivo?: string; media_type?: string };

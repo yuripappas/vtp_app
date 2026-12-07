@@ -45,8 +45,14 @@ const db = (() => {
   let _sbClient = null;
   const _debouncers = {};
 
+  // Chaves que o kv_store não aceita mais por escrita direta (F2 do Supabase Auth):
+  // vtp_users / vtp_perms vão pelas RPCs usuarios_salvar / perfis_salvar (ver
+  // saveU / savePerms em data.js); vtp_pass_* e vtp_reset_tokens saíram do app.
+  const _KV_PROTEGIDAS = new Set(['vtp_users', 'vtp_perms', 'vtp_reset_tokens']);
+  const _kvProtegida = key => _KV_PROTEGIDAS.has(key) || String(key).startsWith('vtp_pass_');
+
   function _pushToSupabase(key, value) {
-    if (!_sbClient) return;
+    if (!_sbClient || _kvProtegida(key)) return;
     clearTimeout(_debouncers[key]);
     _debouncers[key] = setTimeout(async () => {
       try {
@@ -256,6 +262,13 @@ const db = (() => {
 
   // ── Interface pública ─────────────────────────────────────────
 
-  return { _get, _set, _remove, get, set, healthCheck, usage, exportAll, syncFromSupabase, subscribeRealtime };
+  // Cache local de uma chave protegida depois que a RPC gravou (ou para desfazer
+  // uma edição local recusada pelo servidor), sem tentar o upsert direto.
+  function _setLocal(key, value) {
+    _remoteCache.set(key, value);
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+  }
+
+  return { _get, _set, _setLocal, _remove, get, set, healthCheck, usage, exportAll, syncFromSupabase, subscribeRealtime };
 
 })();

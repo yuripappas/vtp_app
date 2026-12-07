@@ -36,13 +36,12 @@ function renderPreproducao() {
 function _prepKpi(val, label, cor, filtro, icon) {
   const active = (window._prepFiltro || 'all') === filtro;
   return `
-    <div class="kpi" onclick="_setPrepFiltro('${filtro}')"
-      style="cursor:pointer;border-color:${active ? cor : 'var(--border)'};background:${active ? cor + '11' : 'var(--surface)'}">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+    <div class="ds-kpi ds-kpi-btn${active ? ' ds-kpi-hl' : ''}" onclick="_setPrepFiltro('${filtro}')">
+      <div style="display:flex;align-items:center;gap:8px">
         ${lc(icon, 16, active ? cor : 'var(--muted)')}
-        <div class="kpi-v" style="color:${cor};font-size:1.4rem">${val}</div>
+        <div class="ds-kpi-v" style="color:${cor}">${val}</div>
       </div>
-      <div class="kpi-l">${label}</div>
+      <div class="ds-kpi-l">${label}</div>
     </div>`;
 }
 
@@ -59,7 +58,7 @@ function _renderPrepFiltros() {
     { id:'prod', label:'Produzidos',   icon:'check',          cls:'f-green' },
   ];
   el.innerHTML = btns.map(b =>
-    `<button class="filter-btn ${b.cls} ${f===b.id?'active':''}" onclick="_setPrepFiltro('${b.id}')">
+    `<button class="filter-btn d-btn d-btn-sm ds-chip ${b.cls} ${f===b.id?'active':''}" onclick="_setPrepFiltro('${b.id}')">
       ${lc(b.icon, 12, 'currentColor')} ${b.label}
     </button>`
   ).join('');
@@ -115,11 +114,11 @@ function _renderPrepGrid(prod, orFilt) {
     const rendePizzas = item.medPorcao && item.qty > 0 ? Math.floor(item.qty / item.medPorcao) : null;
 
     return `
-      <div style="background:var(--surface);border:1.5px solid var(--border);border-left:3px solid ${stColor};border-radius:var(--r10);overflow:hidden">
+      <div style="background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-field);overflow:hidden">
         <!-- Linha principal -->
-        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap;background:${s==='crit'?'var(--danger-bg)':s==='warn'?'var(--warning-bg)':'var(--success-bg)'}">
           <!-- Status chip -->
-          <span class="chip chip-${s==='crit'?'red':s==='warn'?'yellow':'green'}" style="flex-shrink:0;min-width:64px;justify-content:center">
+          <span class="chip d-badge d-badge-soft d-badge-sm chip-${s==='crit'?'red':s==='warn'?'yellow':'green'}" style="flex-shrink:0;min-width:64px;justify-content:center">
             ${lc(s==='crit'?'alert-circle':s==='warn'?'alert-triangle':'check-circle', 10, 'currentColor')}
             ${s==='crit'?'CRÍTICO':s==='warn'?'BAIXO':'OK'}
           </span>
@@ -132,28 +131,28 @@ function _renderPrepGrid(prod, orFilt) {
 
           <!-- Qtd CW (real) -->
           <div style="text-align:center;min-width:62px">
-            <div style="font-size:1rem;font-weight:800;color:${stColor};font-family:monospace">${fmt(item.qty)}</div>
+            <div style="font-size:var(--text-lg);font-weight:800;color:${stColor};font-variant-numeric:tabular-nums;">${fmt(item.qty)}</div>
             <div style="font-size:var(--text-2xs);color:var(--muted)">${item.unit} · CW atual</div>
           </div>
 
           <!-- Projeção (se há ordens em andamento) -->
           ${qtyEmProd > 0 ? `
           <div style="text-align:center;min-width:62px">
-            <div style="font-size:1rem;font-weight:800;color:var(--purple);font-family:monospace">~${fmt(qtyProj)}</div>
+            <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums;">~${fmt(qtyProj)}</div>
             <div style="font-size:var(--text-2xs);color:var(--purple)">projeção</div>
           </div>` : ''}
 
           <!-- Barra + % -->
           <div style="display:flex;align-items:center;gap:6px;min-width:120px;flex:0 0 160px">
-            <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:${stColor};border-radius:3px"></div>
+            <div style="flex:1;height:6px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
+              <div style="height:100%;width:${pct}%;background:${stColor};border-radius:var(--radius-xs)"></div>
             </div>
             <span style="font-size:var(--text-xs);font-weight:700;color:${stColor};min-width:30px">${pct}%</span>
           </div>
 
           <!-- Ideal -->
           <div style="text-align:center;min-width:56px">
-            <div style="font-size:var(--text-sm);font-weight:700;font-family:monospace;color:var(--muted)">${fmt(item.ideal)}</div>
+            <div style="font-size:var(--text-sm);font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)">${fmt(item.ideal)}</div>
             <div style="font-size:var(--text-2xs);color:var(--muted)">${item.unit} ideal</div>
           </div>
 
@@ -163,7 +162,7 @@ function _renderPrepGrid(prod, orFilt) {
             </div>` : ''}
 
           ${pendOrdens.length ? `
-            <span class="chip" style="background:var(--orange-light);color:var(--orange-dark);border:1px solid #FCD34D;flex-shrink:0">
+            <span class="chip d-badge d-badge-soft d-badge-sm" style="background:var(--orange-light);color:var(--warning-fg);border:1px solid #FCD34D;flex-shrink:0">
               ${lc('clock',10,'currentColor')} ${pendOrdens.length} em prod. ${pendOrdens.length===1 ? '· +'+fmt(pendOrdens[0].qty)+' '+item.unit : ''}
             </span>` : ''}
 
@@ -171,10 +170,10 @@ function _renderPrepGrid(prod, orFilt) {
           <!-- Ações -->
           <div style="display:flex;gap:6px;flex-shrink:0;margin-left:auto">
             ${pendOrdens.length ? `
-              <button class="btn btn-primary btn-sm" onclick="openFinishOrdem(${pendOrdens[0].id})" style="gap:4px">
+              <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openFinishOrdem(${pendOrdens[0].id})" style="gap:4px">
                 ${lc('check',12,'#fff')} Finalizar
               </button>` : ''}
-            <button class="btn btn-outline btn-sm" onclick="openOrdemModal(${item.id})" style="gap:4px">
+            <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="openOrdemModal(${item.id})" style="gap:4px">
               ${lc('plus',12,'currentColor')} Ordem
             </button>
           </div>
@@ -183,11 +182,11 @@ function _renderPrepGrid(prod, orFilt) {
         <!-- Ordens em produção (pendentes) expandidas -->
         ${pendOrdens.length > 1 ? `
           <div style="padding:0 14px 10px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--border)">
-            <div style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding-top:8px;margin-bottom:2px">Ordens em produção</div>
+            <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding-top:8px;margin-bottom:2px">Ordens em produção</div>
             ${pendOrdens.map(o => `
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--orange-light);border:1px solid #FCD34D;border-radius:var(--r8)">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--orange-light);border:1px solid #FCD34D;border-radius:var(--radius-field)">
                 <div style="font-size:var(--text-sm);font-weight:600">${fmt(o.qty)} ${item.unit} · Prog. ${fmtD(o.date)}${o.resp?' · '+o.resp:''}</div>
-                <button class="btn btn-primary btn-sm" onclick="openFinishOrdem(${o.id})">${lc('check',11,'#fff')} Finalizar</button>
+                <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openFinishOrdem(${o.id})">${lc('check',11,'#fff')} Finalizar</button>
               </div>`).join('')}
           </div>` : ''}
 
@@ -213,7 +212,7 @@ function _renderPrepGrid(prod, orFilt) {
             const custo = (r.peso_g / 1000) * preco;
             totalFt += custo;
             return ins
-              ? `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 7px;font-size:.68rem;white-space:nowrap">${ins.name} ${r.peso_g}g <strong style="color:var(--purple)">R$ ${fmt(custo)}</strong></span>`
+              ? `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);padding:2px 7px;font-size:var(--text-2xs);white-space:nowrap">${ins.name} ${r.peso_g}g <strong style="color:var(--purple)">R$ ${fmt(custo)}</strong></span>`
               : '';
           }).filter(Boolean).join('');
           const rendFt   = ft.rendimento_kg || 1;
@@ -229,7 +228,7 @@ function _renderPrepGrid(prod, orFilt) {
               </button>
               <div id="fichabox_${item.id}" style="display:none;padding:4px 14px 12px">
                 <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${linhFt}</div>
-                <div style="font-size:.72rem;color:var(--muted)">Total insumos: <strong style="color:var(--text)">R$ ${fmt(totalFt)}</strong> · rendimento ${rendFt} kg → <strong style="color:var(--purple)">R$ ${fmt(custoKgFt)}/kg</strong></div>
+                <div style="font-size:var(--text-xs);color:var(--muted)">Total insumos: <strong style="color:var(--text)">R$ ${fmt(totalFt)}</strong> · rendimento ${rendFt} kg → <strong style="color:var(--purple)">R$ ${fmt(custoKgFt)}/kg</strong></div>
               </div>
             </div>`;
         })()}
@@ -259,7 +258,7 @@ function _ppVerFicha(itemId) {
     </div>
     <div style="flex:1;overflow-y:auto;padding:20px;font-size:var(--text-sm);line-height:1.7;white-space:pre-wrap;color:var(--text)">${item.ficha.replace(/</g,'&lt;')}</div>
     <div style="padding:12px 20px;border-top:1px solid var(--border);flex-shrink:0;display:flex;justify-content:flex-end">
-      <button class="btn btn-ghost" onclick="this.closest('.overlay').remove()">Fechar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="this.closest('.overlay').remove()">Fechar</button>
     </div>
   </div>`;
   popup.onclick = e => { if (e.target === popup) popup.remove(); };
@@ -333,7 +332,7 @@ function _ppUpdateCusto() {
 
   if (!ft || !ft.ingredientes?.length) {
     el.innerHTML = `
-      <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8);padding:10px 14px;font-size:.75rem;color:var(--muted)">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 14px;font-size:var(--text-xs);color:var(--muted)">
         ${lc('info',13,'currentColor')} <strong>${item.name}</strong> não possui ficha técnica — cadastre os ingredientes para ver o custo calculado.
       </div>`;
     return;
@@ -357,24 +356,24 @@ function _ppUpdateCusto() {
   const custoOrdem  = qty > 0 ? custoKgAtual * qty : null;
 
   el.innerHTML = `
-    <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light,#C4B5FD);border-radius:var(--r8);padding:12px 14px">
+    <div style="background:var(--purple-xlight);border:1px solid var(--purple-light,#C4B5FD);border-radius:var(--radius-field);padding:12px 14px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-        <span style="font-size:.72rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.4px">
+        <span style="font-size:var(--text-xs);font-weight:700;color:var(--purple);">
           ${lc('clipboard',12,'var(--purple)')} Custo da ficha técnica
         </span>
-        <span style="font-size:.72rem;color:var(--muted)">${ft.ingredientes.length} ingredientes · rendimento ${rendimento} kg</span>
+        <span style="font-size:var(--text-xs);color:var(--muted)">${ft.ingredientes.length} ingredientes · rendimento ${rendimento} kg</span>
       </div>
-      <div style="font-size:.72rem;color:var(--text);margin-bottom:8px;display:flex;flex-direction:column;gap:0">
+      <div style="font-size:var(--text-xs);color:var(--text);margin-bottom:8px;display:flex;flex-direction:column;gap:0">
         ${linhas}
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1.5px solid var(--purple-light,#C4B5FD)">
-        <span style="font-size:.75rem;font-weight:700;color:var(--purple)">Custo/kg atual</span>
-        <span style="font-size:.88rem;font-weight:800;color:var(--purple)">R$ ${fmt(custoKgAtual)}/kg</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--purple-light,#C4B5FD)">
+        <span style="font-size:var(--text-xs);font-weight:700;color:var(--purple)">Custo/kg atual</span>
+        <span style="font-size:var(--text-md);font-weight:800;color:var(--purple)">R$ ${fmt(custoKgAtual)}/kg</span>
       </div>
       ${custoOrdem !== null ? `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:8px 12px;background:var(--purple);border-radius:var(--r6);color:#fff">
-        <span style="font-size:.75rem;font-weight:700">Custo total desta ordem (${qty} ${item.unit})</span>
-        <span style="font-size:1rem;font-weight:800">R$ ${fmt(custoOrdem)}</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:8px 12px;background:var(--purple);border-radius:var(--radius-sm);color:var(--fg-on-brand)">
+        <span style="font-size:var(--text-xs);font-weight:700">Custo total desta ordem (${qty} ${item.unit})</span>
+        <span style="font-size:var(--text-lg);font-weight:800">R$ ${fmt(custoOrdem)}</span>
       </div>` : ''}
     </div>`;
 }
@@ -410,25 +409,25 @@ function openFinishOrdem(id) {
 
   document.getElementById('respTitle').textContent = `Finalizar: ${item.name}`;
   document.getElementById('respBody').innerHTML = `
-    <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light);border-radius:var(--r8);padding:10px 14px;font-size:var(--text-sm);margin-bottom:14px">
+    <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-field);padding:10px 14px;font-size:var(--text-sm);margin-bottom:14px">
       <strong>Quantidade planejada:</strong> ${o.qty} ${item.unit}<br>
       <strong>Data:</strong> ${fmtD(o.date)} · ${o.turno || '—'} · ${o.resp || '—'}
     </div>
     <div class="field">
       <label>Quantidade realizada (${item.unit})</label>
-      <input class="inp" type="number" id="fOrdemReal" value="${o.qty}" min="0" step="0.01"
-        placeholder="${o.qty}" style="font-size:1rem;font-weight:700;text-align:center">
+      <input class="inp d-input" type="number" id="fOrdemReal" value="${o.qty}" min="0" step="0.01"
+        placeholder="${o.qty}" style="font-size:var(--text-lg);font-weight:700;text-align:center">
       <span style="font-size:var(--text-xs);color:var(--muted);margin-top:4px">
         Informe o que realmente foi produzido. Pode ser diferente do planejado.
       </span>
     </div>
     <div class="field" style="margin-top:8px">
       <label>Observação (opcional)</label>
-      <input class="inp" id="fOrdemObs" placeholder="ex: rendeu menos por conta da textura da carne..." value="${o.obs || ''}">
+      <input class="inp d-input" id="fOrdemObs" placeholder="ex: rendeu menos por conta da textura da carne..." value="${o.obs || ''}">
     </div>`;
   document.getElementById('respFoot').innerHTML = `
-    <button class="btn btn-outline" onclick="closeModal('ovResponse')">Cancelar</button>
-    <button class="btn btn-primary" onclick="finishOrdem(${id})">Confirmar produção</button>`;
+    <button class="btn d-btn btn-outline" onclick="closeModal('ovResponse')">Cancelar</button>
+    <button class="btn d-btn btn-primary d-btn-primary" onclick="finishOrdem(${id})">Confirmar produção</button>`;
   document.getElementById('ovResponse').classList.add('open');
 }
 
@@ -498,20 +497,20 @@ function renderPDFList() {
   if (!filtered.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
   list.innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:var(--r6);margin-bottom:4px">
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:4px">
       <input type="checkbox" id="chkAllPDF" onchange="toggleAllPDF(this)" checked style="accent-color:var(--purple);width:15px;height:15px">
       <span style="font-size:var(--text-xs);font-weight:700;color:var(--text2)">${filtered.length} ordem(ns) encontrada(s)</span>
     </div>
     ${filtered.map(o => {
       const item = items.find(i => i.id === o.itemId);
-      return `<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer;background:var(--surface)">
+      return `<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer;background:var(--surface)">
         <input type="checkbox" class="pdf-chk" value="${o.id}" checked style="accent-color:var(--purple);width:15px;height:15px;flex-shrink:0">
         <div style="flex:1">
           <div style="font-size:var(--text-sm);font-weight:600">${item?.name || '—'}</div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${fmtD(o.date)} · ${o.qty} ${item?.unit || 'kg'} · ${o.turno || '—'} · ${o.resp || '—'}</div>
-          ${o.finishedAt ? `<div style="font-size:var(--text-2xs);color:var(--green);margin-top:2px;display:flex;align-items:center;gap:4px">${lc('check-circle',9,'currentColor')} Concluído ${fmtDT(o.finishedAt)}</div>` : ''}
+          ${o.finishedAt ? `<div style="font-size:var(--text-2xs);color:var(--success-fg);margin-top:2px;display:flex;align-items:center;gap:4px">${lc('check-circle',9,'currentColor')} Concluído ${fmtDT(o.finishedAt)}</div>` : ''}
         </div>
-        <span class="badge ${o.status === 'produzido' ? 'b-green' : 'b-orange'}">${o.status === 'produzido' ? 'Produzido' : 'Pendente'}</span>
+        <span class="badge d-badge d-badge-soft d-badge-sm ${o.status === 'produzido' ? 'b-green d-badge-success' : 'b-orange d-badge-warning'}">${o.status === 'produzido' ? 'Produzido' : 'Pendente'}</span>
       </label>`;
     }).join('')}`;
 }
@@ -565,7 +564,7 @@ function generatePDF() {
     <div><div class="sum-val">${selOrdens.filter(o => o.status === 'produzido').length}</div><div class="sum-lbl">Produzidos</div></div>
     <div><div class="sum-val">${[...new Set(selOrdens.map(o => o.date))].length}</div><div class="sum-lbl">Dias cobertos</div></div>
   </div>
-  <table>
+  <table class="d-table">
     <thead><tr><th>#</th><th>Processado</th><th>Quantidade</th><th>Data</th><th>Turno</th><th>Responsável</th><th>Conferente</th><th>Status</th><th>Observações</th></tr></thead>
     <tbody>
       ${selOrdens.map((o, i) => {
@@ -578,7 +577,7 @@ function generatePDF() {
           <td>${o.turno || '—'}</td>
           <td>${o.resp  || '—'}</td>
           <td>${o.conf  || '—'}</td>
-          <td><span class="badge ${o.status === 'produzido' ? 'b-prod' : 'b-pend'}">${o.status === 'produzido' ? 'Produzido' : 'Pendente'}</span></td>
+          <td><span class="badge d-badge d-badge-soft d-badge-sm ${o.status === 'produzido' ? 'b-prod' : 'b-pend'}">${o.status === 'produzido' ? 'Produzido' : 'Pendente'}</span></td>
           <td style="font-size:var(--text-xs);color:#4B4569">${o.obs || '—'}</td>
         </tr>`;
       }).join('')}
@@ -632,13 +631,13 @@ function renderFornecedores() {
     const si   = items.filter(i => { const ids=i.supIds?.length?i.supIds:(i.supId?[i.supId]:[]); return ids.includes(s.id); });
     const cond = _supCondicoesLabel(s);
     const pgtos = Array.isArray(s.formasPagamento) ? s.formasPagamento : [];
-    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditSup(${s.id})">
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditSup(${s.id})">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div>
           <div style="font-size:var(--text-md);font-weight:700">${s.name}</div>
           ${s.seller ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${lc("user",14,"currentColor")} ${s.seller}</div>` : ''}
         </div>
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",13,"currentColor")}</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",13,"currentColor")}</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px">
         ${s.phone ? `<div style="font-size:var(--text-sm);color:var(--text2)">${lc("phone",13,"var(--muted)")} ${s.phone}</div>` : ''}
@@ -647,12 +646,12 @@ function renderFornecedores() {
       </div>
       ${cond ? `
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
-          ${pgtos.map(p => `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--green-light);color:var(--green);border:1px solid var(--green)">${p.toUpperCase()}</span>`).join('')}
-          ${s.prazoPagamento != null && s.prazoPagamento !== '' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--purple-xlight);color:var(--purple);border:1px solid var(--purple-light)">${parseInt(s.prazoPagamento)===0?'À vista':parseInt(s.prazoPagamento)+'d p/ pagar'}</span>` : ''}
-          ${(s.taxaEntrega?.tipo==='fixo'&&s.taxaEntrega?.valor>0) ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--yellow-light);color:var(--orange-dark);border:1px solid #FCD34D">Frete R$ ${fmt(s.taxaEntrega.valor)}</span>` : s.taxaEntrega?.tipo==='variavel' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--yellow-light);color:var(--orange-dark);border:1px solid #FCD34D">Frete variável</span>` : `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--green-light);color:var(--green);border:1px solid var(--green)">Frete grátis</span>`}
+          ${pgtos.map(p => `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--green-light);color:var(--success-fg);border:1px solid var(--green)">${p.toUpperCase()}</span>`).join('')}
+          ${s.prazoPagamento != null && s.prazoPagamento !== '' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--purple-xlight);color:var(--purple);border:1px solid var(--purple-light)">${parseInt(s.prazoPagamento)===0?'À vista':parseInt(s.prazoPagamento)+'d p/ pagar'}</span>` : ''}
+          ${(s.taxaEntrega?.tipo==='fixo'&&s.taxaEntrega?.valor>0) ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--yellow-light);color:var(--warning-fg);border:1px solid #FCD34D">Frete R$ ${fmt(s.taxaEntrega.valor)}</span>` : s.taxaEntrega?.tipo==='variavel' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--yellow-light);color:var(--warning-fg);border:1px solid #FCD34D">Frete variável</span>` : `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--green-light);color:var(--success-fg);border:1px solid var(--green)">Frete grátis</span>`}
         </div>` : ''}
       ${si.length
-        ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${si.map(i => `<span class="badge b-purple" style="font-size:var(--text-2xs)">${i.name}</span>`).join('')}</div>`
+        ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${si.map(i => `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">${i.name}</span>`).join('')}</div>`
         : '<div style="font-size:var(--text-xs);color:var(--muted)">Sem insumos vinculados</div>'}
     </div>`;
   }).join('');
@@ -789,14 +788,14 @@ function renderSupCbx(linked, resetOrQuery) {
 
   el.innerHTML = Object.entries(byCat).map(([cat, catItems]) => `
     <div style="margin-bottom:8px">
-      <div style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:4px 8px 4px 0;margin-bottom:3px">${cat}</div>
+      <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:4px 8px 4px 0;margin-bottom:3px">${cat}</div>
       ${catItems.map(i => {
         const isChecked = allLinked.includes(i.id);
-        return `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r6);cursor:pointer;font-size:var(--text-sm);border:1.5px solid ${isChecked ? 'var(--purple-light)' : 'var(--border)'};background:${isChecked ? 'var(--purple-xlight)' : 'var(--surface)'};margin-bottom:3px;transition:all .1s" onmouseover="this.style.borderColor='var(--purple-light)'" onmouseout="if(!this.querySelector('input').checked)this.style.borderColor='var(--border)'">
+        return `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-sm);border:1px solid ${isChecked ? 'var(--purple-light)' : 'var(--border)'};background:${isChecked ? 'var(--purple-xlight)' : 'var(--surface)'};margin-bottom:3px;transition:all .1s" onmouseover="this.style.borderColor='var(--purple-light)'" onmouseout="if(!this.querySelector('input').checked)this.style.borderColor='var(--border)'">
           <input type="checkbox" value="${i.id}" ${isChecked ? 'checked' : ''} style="width:14px;height:14px;accent-color:var(--purple);flex-shrink:0"
             onchange="this.closest('label').style.borderColor=this.checked?'var(--purple-light)':'var(--border)';this.closest('label').style.background=this.checked?'var(--purple-xlight)':'var(--surface)'">
-          <span style="flex:1">${query ? i.name.replace(new RegExp(query,'gi'), m => `<mark style="background:var(--yellow-light);border-radius:2px;padding:0 1px">${m}</mark>`) : i.name}</span>
-          ${i.code ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-family:monospace">#${i.code}</span>` : ''}
+          <span style="flex:1">${query ? i.name.replace(new RegExp(query,'gi'), m => `<mark style="background:var(--yellow-light);border-radius:var(--radius-xs);padding:0 1px">${m}</mark>`) : i.name}</span>
+          ${i.code ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-variant-numeric:tabular-nums;">#${i.code}</span>` : ''}
         </label>`;
       }).join('')}
     </div>`).join('');
@@ -823,7 +822,7 @@ function renderCatTags(selected) {
   wrap.innerHTML = _getSupCats().map(cat => {
     const active = selected.includes(cat);
     return `<span class="sup-cat-tag${active ? ' active' : ''}" data-cat="${cat}"
-      style="padding:3px 10px;border-radius:20px;font-size:var(--text-xs);font-weight:600;cursor:pointer;border:1.5px solid ${active ? 'var(--purple)' : 'var(--border)'};background:${active ? 'var(--purple)' : 'var(--surface)'};color:${active ? '#fff' : 'var(--text2)'};transition:all .15s;user-select:none"
+      style="padding:3px 10px;border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:600;cursor:pointer;border:1px solid ${active ? 'var(--purple)' : 'var(--border)'};background:${active ? 'var(--purple)' : 'var(--surface)'};color:${active ? '#fff' : 'var(--text2)'};transition:all .15s;user-select:none"
       onclick="toggleCatTag(this)">${cat}</span>`;
   }).join('');
 }
@@ -990,14 +989,14 @@ function setOpSection(mod) {
 
   content.innerHTML = `
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;text-align:center;padding:40px 32px">
-      <span style="width:56px;height:56px;border-radius:var(--r12);background:var(--purple-a12);display:flex;align-items:center;justify-content:center">
+      <span style="width:56px;height:56px;border-radius:var(--radius-box);background:var(--accent-subtle);display:flex;align-items:center;justify-content:center">
         ${lc(item.icon, 26, 'var(--purple)')}
       </span>
       <div>
-        <div style="font-size:var(--text-lg);font-weight:700;color:var(--text1);margin-bottom:6px">${item.label}</div>
-        <div style="font-size:var(--text-sm);color:var(--text3);max-width:280px;line-height:1.6">${item.desc}</div>
+        <div style="font-size:var(--text-lg);font-weight:700;color:var(--fg);margin-bottom:6px">${item.label}</div>
+        <div style="font-size:var(--text-sm);color:var(--fg-subtle);max-width:280px;line-height:1.6">${item.desc}</div>
       </div>
-      <button onclick="goModule('${mod}')" class="btn btn-primary" style="gap:8px">
+      <button onclick="goModule('${mod}')" class="btn d-btn btn-primary d-btn-primary" style="gap:8px">
         ${lc('arrow-right', 15, '#fff')} Abrir ${item.label}
       </button>
     </div>

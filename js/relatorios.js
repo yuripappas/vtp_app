@@ -57,22 +57,22 @@ function _relFiltrar(arr, field) {
 // ══════════════════════════════════════════════════════════════
 
 function _relKpiCard(icon, label, val, cor, bg, sub) {
-  return `<div style="background:${bg};border:1.5px solid ${cor}33;border-radius:var(--r10);padding:14px 16px">
-    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+  return `<div class="ds-kpi">
+    <div class="ds-kpi-l" style="display:flex;align-items:center;gap:6px">
       ${lc(icon,12,cor)}
-      <span style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:${cor}">${label}</span>
+      <span>${label}</span>
     </div>
-    <div style="font-size:1.15rem;font-weight:800;color:${cor};font-family:monospace;line-height:1">${val}</div>
-    ${sub?`<div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px;line-height:1.4">${sub}</div>`:''}
+    <div class="ds-kpi-v" style="color:${cor}">${val}</div>
+    ${sub?`<div class="ds-kpi-sub" style="color:var(--muted);font-weight:500;line-height:1.4">${sub}</div>`:''}
   </div>`;
 }
 
 function _relKpiGrid(cards) {
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:24px">${cards.join('')}</div>`;
+  return `<div class="ds-stats" style="margin-bottom:24px">${cards.join('')}</div>`;
 }
 
 function _relSecao(titulo, corpo, opts={}) {
-  return `<div class="card" style="margin-bottom:16px${opts.noMb?';margin-bottom:0':''}">
+  return `<div class="card d-card ds-card" style="margin-bottom:16px${opts.noMb?';margin-bottom:0':''}">
     <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <div class="card-title" style="font-size:var(--text-sm)">${titulo}</div>
       ${opts.right||''}
@@ -92,10 +92,10 @@ function _relBar(label, val, maxVal, cor, fmtFn) {
   const pct = maxVal > 0 ? Math.min(100, Math.round(val/maxVal*100)) : 0;
   return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
     <div style="font-size:var(--text-xs);color:var(--text2);width:120px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${label}">${label}</div>
-    <div style="flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden">
-      <div data-pf style="height:100%;width:${pct}%;background:${cor};border-radius:4px"></div>
+    <div style="flex:1;height:7px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
+      <div data-pf style="height:100%;width:${pct}%;background:${cor};border-radius:var(--radius-xs)"></div>
     </div>
-    <div style="font-size:var(--text-xs);font-family:monospace;font-weight:700;color:var(--text);width:80px;text-align:right;flex-shrink:0">${fmtFn(val)}</div>
+    <div style="font-size:var(--text-xs);font-variant-numeric:tabular-nums;font-weight:700;color:var(--text);width:80px;text-align:right;flex-shrink:0">${fmtFn(val)}</div>
   </div>`;
 }
 
@@ -106,7 +106,7 @@ function _relBars(dados, cor, fmtFn) {
 }
 
 function _relInsightBox(icon, cor, bg, txt) {
-  return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:${bg};border-left:3px solid ${cor};border-radius:0 var(--r8) var(--r8) 0;margin-bottom:6px">
+  return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:${bg};border-radius:var(--radius-field);margin-bottom:6px">
     <span style="flex-shrink:0;margin-top:1px">${lc(icon,14,cor)}</span>
     <span style="font-size:var(--text-sm);color:var(--text);line-height:1.5">${txt}</span>
   </div>`;
@@ -115,8 +115,8 @@ function _relInsightBox(icon, cor, bg, txt) {
 function _relTabela(headers, rows, vazio) {
   if (!rows.length) return _relVazio(vazio||'Sem dados');
   return `<div style="overflow-x:auto">
-    <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
-      <thead><tr>${headers.map(h=>`<th style="text-align:left;padding:7px 10px;border-bottom:2px solid var(--border);color:var(--text2);font-weight:700;font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">${h}</th>`).join('')}</tr></thead>
+    <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
+      <thead><tr>${headers.map(h=>`<th style="text-align:left;padding:7px 10px;border-bottom:2px solid var(--border);color:var(--text2);font-weight:700;font-size:var(--text-xs);white-space:nowrap">${h}</th>`).join('')}</tr></thead>
       <tbody>${rows.map((r,i)=>`<tr style="background:${i%2===0?'transparent':'var(--surface2)'}40">${r.map(c=>`<td style="padding:7px 10px;border-bottom:1px solid var(--border)22;color:var(--text)">${c}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>
   </div>`;
@@ -132,7 +132,7 @@ function _relStatusBadge(status) {
     atrasado:    ['var(--red)',        'var(--red-light)',     'Atrasado'],
   };
   const [cor, bg, label] = map[status] || ['var(--muted)', 'var(--surface2)', status];
-  return `<span style="font-size:var(--text-xs);font-weight:700;padding:2px 8px;border-radius:10px;background:${bg};color:${cor}">${label}</span>`;
+  return `<span style="font-size:var(--text-xs);font-weight:700;padding:2px 8px;border-radius:var(--radius-field);background:${bg};color:${cor}">${label}</span>`;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -228,10 +228,10 @@ function _relMapaComprasSemana() {
     let h = `<div style="min-height:130px;border-right:${idx<6?'1px solid var(--border)':'none'};padding:8px 7px;background:${isDom?'rgba(220,38,38,.02)':isTod?'rgba(107,33,212,.03)':''}">`;
 
     h += `<div style="display:flex;align-items:center;gap:4px;margin-bottom:6px">
-      <span style="font-size:var(--text-2xs);font-weight:700;color:${isDom?'var(--red)':'var(--muted)'};text-transform:uppercase">${DLBL[idx]}</span>
+      <span style="font-size:var(--text-2xs);font-weight:700;color:${isDom?'var(--red)':'var(--muted)'};">${DLBL[idx]}</span>
       <span style="font-size:var(--text-md);font-weight:${isTod?'900':'600'};color:${isTod?'var(--purple)':isDom?'var(--red)':'var(--text)'};
         ${isTod?'background:var(--purple-xlight);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:var(--text-sm);':''}">${dd}</span>
-      ${isTod?`<span style="font-size:var(--text-2xs);background:var(--purple);color:#fff;border-radius:3px;padding:1px 4px;font-weight:700">HOJE</span>`:''}
+      ${isTod?`<span style="font-size:var(--text-2xs);background:var(--purple);color:var(--fg-on-brand);border-radius:var(--radius-xs);padding:1px 4px;font-weight:700">HOJE</span>`:''}
     </div>`;
 
     if (empty) {
@@ -240,23 +240,23 @@ function _relMapaComprasSemana() {
       if (ents.length) {
         const grp = groupBySupNome(ents);
         h += `<div style="margin-bottom:5px">
-          <div style="display:flex;align-items:center;gap:3px;font-size:var(--text-2xs);font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px">
+          <div style="display:flex;align-items:center;gap:3px;font-size:var(--text-2xs);font-weight:700;color:var(--success-fg);margin-bottom:3px">
             ${lc('truck',9,'currentColor')} Entregas
           </div>
           ${grp.slice(0,3).map(([sn]) => `<div style="font-size:var(--text-2xs);color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${sn}">${sn}</div>`).join('')}
           ${grp.length > 3 ? `<div style="font-size:var(--text-2xs);color:var(--muted)">+${grp.length-3} mais</div>` : ''}
-          <div style="font-size:var(--text-xs);font-weight:800;color:var(--green);font-family:monospace;margin-top:3px">R$${fmt(totE)}</div>
+          <div style="font-size:var(--text-xs);font-weight:800;color:var(--success-fg);font-variant-numeric:tabular-nums;margin-top:3px">R$${fmt(totE)}</div>
         </div>`;
       }
       if (pags.length) {
         const grp = groupBySupNome(pags);
         h += `<div style="${ents.length?'border-top:1px dashed var(--border);padding-top:5px;margin-top:2px':''}">
-          <div style="display:flex;align-items:center;gap:3px;font-size:var(--text-2xs);font-weight:700;color:var(--orange-dark);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px">
+          <div style="display:flex;align-items:center;gap:3px;font-size:var(--text-2xs);font-weight:700;color:var(--warning-fg);margin-bottom:3px">
             ${lc('credit-card',9,'currentColor')} Pagamentos
           </div>
           ${grp.slice(0,3).map(([sn]) => `<div style="font-size:var(--text-2xs);color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${sn}">${sn}</div>`).join('')}
           ${grp.length > 3 ? `<div style="font-size:var(--text-2xs);color:var(--muted)">+${grp.length-3} mais</div>` : ''}
-          <div style="font-size:var(--text-xs);font-weight:800;color:var(--orange-dark);font-family:monospace;margin-top:3px">R$${fmt(totP)}</div>
+          <div style="font-size:var(--text-xs);font-weight:800;color:var(--warning-fg);font-variant-numeric:tabular-nums;margin-top:3px">R$${fmt(totP)}</div>
         </div>`;
       }
     }
@@ -265,17 +265,17 @@ function _relMapaComprasSemana() {
     return h;
   };
 
-  return `<div class="card" style="margin-bottom:20px">
+  return `<div class="card d-card ds-card" style="margin-bottom:20px">
     <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div class="card-title">${lc('calendar',13,'var(--purple)')} Mapa de Entregas e Pagamentos</div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        ${totEntSem > 0 ? `<span style="font-size:var(--text-xs);font-weight:700;color:var(--green);display:flex;align-items:center;gap:4px">${lc('truck',11,'currentColor')} R$${fmt(totEntSem)}</span>` : ''}
-        ${totPagSem > 0 ? `<span style="font-size:var(--text-xs);font-weight:700;color:var(--orange-dark);display:flex;align-items:center;gap:4px">${lc('credit-card',11,'currentColor')} R$${fmt(totPagSem)}</span>` : ''}
+        ${totEntSem > 0 ? `<span style="font-size:var(--text-xs);font-weight:700;color:var(--success-fg);display:flex;align-items:center;gap:4px">${lc('truck',11,'currentColor')} R$${fmt(totEntSem)}</span>` : ''}
+        ${totPagSem > 0 ? `<span style="font-size:var(--text-xs);font-weight:700;color:var(--warning-fg);display:flex;align-items:center;gap:4px">${lc('credit-card',11,'currentColor')} R$${fmt(totPagSem)}</span>` : ''}
         <div style="width:1px;height:14px;background:var(--border)"></div>
-        <button onclick="_relComprasNavMapa(-1)" class="btn btn-ghost" style="padding:4px 8px">${lc('chevron-left',13,'currentColor')}</button>
+        <button onclick="_relComprasNavMapa(-1)" class="btn d-btn btn-ghost d-btn-ghost" style="padding:4px 8px">${lc('chevron-left',13,'currentColor')}</button>
         <span style="font-size:var(--text-xs);font-weight:600;min-width:110px;text-align:center">${weekLabel}</span>
-        <button onclick="_relComprasNavMapa(1)" class="btn btn-ghost" style="padding:4px 8px">${lc('chevron-right',13,'currentColor')}</button>
-        <button onclick="window._relMapaLun=null;renderRelatorios()" class="btn btn-ghost" style="padding:4px 10px;font-size:var(--text-xs);color:var(--purple)">Semana atual</button>
+        <button onclick="_relComprasNavMapa(1)" class="btn d-btn btn-ghost d-btn-ghost" style="padding:4px 8px">${lc('chevron-right',13,'currentColor')}</button>
+        <button onclick="window._relMapaLun=null;renderRelatorios()" class="btn d-btn btn-ghost d-btn-ghost" style="padding:4px 10px;font-size:var(--text-xs);color:var(--purple)">Semana atual</button>
       </div>
     </div>
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
@@ -291,38 +291,25 @@ function _relMapaComprasSemana() {
 // ══════════════════════════════════════════════════════════════
 
 function _relPeriodoBar() {
-  const tipos = [
-    { id:'hoje',   label:'Hoje'      },
-    { id:'7d',     label:'7 dias'    },
-    { id:'30d',    label:'30 dias'   },
-    { id:'90d',    label:'90 dias'   },
-    { id:'mes',    label:'Este mês'  },
-    { id:'mesant', label:'Mês ant.'  },
-    { id:'custom', label:'Período'   },
-  ];
-  const per = window._relPer;
-  const isCustom = per.tipo === 'custom';
+  const atual = _relGetPer();
+  _perIniciar('rel', atual.de, atual.ate, { hoje: 'hoje', mes: 'mes' }[window._relPer.tipo]);
 
-  return `<div class="rel-no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;border-bottom:1.5px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:10">
-    <span style="font-size:var(--text-xs);font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">Período:</span>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">
-      ${tipos.map(t => {
-        const active = per.tipo === t.id;
-        return `<button onclick="_relSetPeriodo('${t.id}')" style="padding:4px 10px;border-radius:var(--r8);border:1.5px solid ${active?'var(--purple)':'var(--border)'};background:${active?'var(--purple)':'var(--surface)'};color:${active?'#fff':'var(--text2)'};font-size:var(--text-xs);font-weight:${active?'700':'500'};cursor:pointer;font-family:Inter,sans-serif">${t.label}</button>`;
-      }).join('')}
-    </div>
-    ${isCustom ? `
-      <div style="display:flex;align-items:center;gap:6px">
-        <input type="date" value="${per.de}" onchange="_relCustomDate('de',this.value)" class="inp" style="padding:4px 8px;font-size:var(--text-xs);width:140px">
-        <span style="font-size:var(--text-xs);color:var(--text2)">até</span>
-        <input type="date" value="${per.ate}" onchange="_relCustomDate('ate',this.value)" class="inp" style="padding:4px 8px;font-size:var(--text-xs);width:140px">
-      </div>` : ''}
+  return `<div class="rel-no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:10">
+    <span style="font-size:var(--text-xs);font-weight:700;color:var(--text2);">Período:</span>
+    ${_perRenderBar('rel', '_relPerMudou')}
     <div style="flex:1;text-align:right">
-      <button onclick="_relImprimir()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--r8);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
+      <button onclick="_relImprimir()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-sm);font-weight:600;cursor:pointer;font-family:Inter,sans-serif">
         ${lc('printer',14,'currentColor')} Imprimir / PDF
       </button>
     </div>
   </div>`;
+}
+
+// Filtro padrão de período → estado da tela (sempre como intervalo de datas)
+function _relPerMudou() {
+  const p = _perDias('rel');
+  window._relPer = { tipo: 'custom', de: p.de, ate: p.ate };
+  renderRelatorios();
 }
 
 function _relSetPeriodo(tipo) {
@@ -359,17 +346,15 @@ function renderRelatorios() {
 
   el.innerHTML = `
     <div class="rel-print-header" style="display:none;padding:16px 24px 0;border-bottom:2px solid #000;margin-bottom:16px">
-      <div style="font-size:1.1rem;font-weight:800">Vai Ter Pizza! — Relatório</div>
+      <div style="font-size:var(--text-lg);font-weight:800">Vai Ter Pizza! — Relatório</div>
       <div style="font-size:var(--text-sm);color:#666">${tabs.find(t=>t.id===window._relTab)?.label || ''} · ${per.label}</div>
     </div>
     ${_relPeriodoBar()}
-    <div class="rel-no-print" style="display:flex;border-bottom:1.5px solid var(--border);background:var(--surface);overflow-x:auto">
+    <div class="rel-no-print d-tabs ds-tabbar" style="padding:8px 24px 0">
       ${tabs.map(t => {
         const active = window._relTab === t.id;
         return `<button onclick="window._relTab='${t.id}';renderRelatorios()"
-          style="display:flex;align-items:center;gap:5px;padding:10px 14px;border:none;border-bottom:2.5px solid ${active?'var(--purple)':'transparent'};
-          background:none;color:${active?'var(--purple)':'var(--muted)'};font-size:var(--text-sm);font-weight:${active?'700':'500'};
-          cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap;flex-shrink:0">
+          class="d-tab${active ? ' active' : ''}">
           ${lc(t.icon,12,'currentColor')} ${t.label}
         </button>`;
       }).join('')}
@@ -470,15 +455,15 @@ function _relVisaoGeral(el, per) {
     ${_relSecao(`${lc('bar-chart-2',13,'var(--purple)')} Resumo Financeiro do Período`,
       `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:8px 0">
         <div style="text-align:center">
-          <div style="font-size:1.4rem;font-weight:800;color:var(--purple);font-family:monospace">R$${fmt(totalCompras)}</div>
+          <div style="font-size:var(--text-2xl);font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums;">R$${fmt(totalCompras)}</div>
           <div style="font-size:var(--text-xs);color:var(--text2);margin-top:2px">Total comprado</div>
         </div>
-        <div style="text-align:center;border-left:1.5px solid var(--border);border-right:1.5px solid var(--border)">
-          <div style="font-size:1.4rem;font-weight:800;color:var(--red);font-family:monospace">R$${fmt(totalDesp)}</div>
+        <div style="text-align:center;border-left:1px solid var(--border);border-right:1px solid var(--border)">
+          <div style="font-size:var(--text-2xl);font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;">R$${fmt(totalDesp)}</div>
           <div style="font-size:var(--text-xs);color:var(--text2);margin-top:2px">Desperdiçado</div>
         </div>
         <div style="text-align:center">
-          <div style="font-size:1.4rem;font-weight:800;color:var(--green);font-family:monospace">R$${fmt(totalEcon)}</div>
+          <div style="font-size:var(--text-2xl);font-weight:800;color:var(--success-fg);font-variant-numeric:tabular-nums;">R$${fmt(totalEcon)}</div>
           <div style="font-size:var(--text-xs);color:var(--text2);margin-top:2px">Economia em cotações</div>
         </div>
       </div>`)}`;
@@ -566,7 +551,7 @@ function _relCompras(el, per) {
         ? _relKpiCard('check-circle','Taxa de aprovação',`${taxaAprov}%`,'var(--green)','var(--green-light)',`${aprov}/${totItens} itens aprovados`)
         : _relKpiCard('check-circle','Taxa de aprovação','—','var(--muted)','var(--surface2)','Sem dados'),
       tempoMedio !== null
-        ? _relKpiCard('clock','Ciclo médio (dias)',`${tempoMedio}d`,'var(--yellow)','var(--yellow-light)','Da criação ao recebimento')
+        ? _relKpiCard('clock','Ciclo médio (dias)',`${tempoMedio}d`,'var(--warning-fg)','var(--yellow-light)','Da criação ao recebimento')
         : _relKpiCard('clock','Ciclo médio','—','var(--muted)','var(--surface2)','Sem listas concluídas'),
     ])}
 
@@ -590,12 +575,12 @@ function _relCompras(el, per) {
       _relTabela(
         ['Código','Data criação','Data conclusão','Estimativa','Total final','Economia','Status'],
         listasConc.map(l => [
-          `<span style="font-family:monospace;font-size:var(--text-xs)">${l.codigo}</span>`,
+          `<span style="font-variant-numeric:tabular-nums;font-size:var(--text-xs)">${l.codigo}</span>`,
           _fmtDrel(l.dataCriacao?.slice(0,10)),
           _fmtDrel(l.dataConclusao?.slice(0,10)),
           `R$${fmt(l.valorEstimado||0)}`,
           `<strong>R$${fmt(l.valorFinal||0)}</strong>`,
-          `<span style="color:var(--green)">R$${fmt(Math.max(0,(l.valorEstimado||0)-(l.valorFinal||0)))}</span>`,
+          `<span style="color:var(--success-fg)">R$${fmt(Math.max(0,(l.valorEstimado||0)-(l.valorFinal||0)))}</span>`,
           _relStatusBadge('concluida'),
         ]),
         'Nenhuma lista concluída no período'
@@ -643,7 +628,7 @@ function _relEstoque(el, per) {
     ${_relKpiGrid([
       _relKpiCard('dollar-sign','Valor total do estoque',`R$${fmt(valorTotal)}`,'var(--purple)','var(--purple-xlight)',`${insAtivos.length} insumos ativos`),
       _relKpiCard('alert-circle','Críticos',criticos.length,'var(--red)','var(--red-light)',`Reposição: R$${fmt(valorCrit)}`),
-      _relKpiCard('alert-triangle','Em alerta',alerta.length,'var(--yellow)','var(--yellow-light)','Abaixo do ideal'),
+      _relKpiCard('alert-triangle','Em alerta',alerta.length,'var(--warning-fg)','var(--yellow-light)','Abaixo do ideal'),
       _relKpiCard('check-circle','OK',ok.length,'var(--green)','var(--green-light)','Dentro do ideal'),
       cobMedia !== null
         ? _relKpiCard('layers','Cobertura média',`${cobMedia}×`,'var(--orange-dark)','var(--orange-light)','qty ÷ estoque mínimo')
@@ -674,12 +659,12 @@ function _relEstoque(el, per) {
           return [
             `<strong>${i.name}</strong>`,
             i.cat||'—',
-            `<span style="font-family:monospace">${fmt(i.qty)} ${i.unit}</span>`,
+            `<span style="font-variant-numeric:tabular-nums;">${fmt(i.qty)} ${i.unit}</span>`,
             `${fmt(i.min)} ${i.unit}`,
             `${fmt(i.ideal)} ${i.unit}`,
             `<span style="font-weight:700;color:${scor}">${pct}%</span>`,
             `R$${fmt(i.qty*i.cost)}`,
-            `<span style="font-weight:700;font-size:var(--text-xs);padding:2px 7px;border-radius:8px;background:${s==='crit'?'var(--red-light)':s==='warn'?'var(--yellow-light)':'var(--green-light)'};color:${scor}">${s==='crit'?'CRÍTICO':s==='warn'?'ALERTA':'OK'}</span>`,
+            `<span style="font-weight:700;font-size:var(--text-xs);padding:2px 7px;border-radius:var(--radius-sm);background:${s==='crit'?'var(--red-light)':s==='warn'?'var(--yellow-light)':'var(--green-light)'};color:${scor}">${s==='crit'?'CRÍTICO':s==='warn'?'ALERTA':'OK'}</span>`,
           ];
         }),
         'Nenhum insumo cadastrado'
@@ -751,7 +736,7 @@ function _relDesperdicio(el, per) {
     ${_relKpiGrid([
       _relKpiCard('dollar-sign','Custo total',`R$${fmt(totalCusto)}`,'var(--red)','var(--red-light)',`${filt.length} registro(s)`),
       _relKpiCard('package','Quantidade total',`${fmt(totalQty)}`,'var(--orange-dark)','var(--orange-light)','Unidades variadas (kg/un)'),
-      _relKpiCard('calendar','Média diária',`R$${fmt(mediaDiaria)}`,'var(--yellow)','var(--yellow-light)',`Base: ${dias} dias`),
+      _relKpiCard('calendar','Média diária',`R$${fmt(mediaDiaria)}`,'var(--warning-fg)','var(--yellow-light)',`Base: ${dias} dias`),
       _relKpiCard('user','Responsável top',respArr[0]?.[0]||'—','var(--purple)','var(--purple-xlight)',respArr[0]?`R$${fmt(respArr[0][1])}`:' '),
       _relKpiCard('tag','Tipo top',tipoArr[0]?.[0]||'—','var(--red)','var(--red-light)',tipoArr[0]?`R$${fmt(tipoArr[0][1])}`:' '),
     ])}
@@ -840,7 +825,7 @@ function _relProducao(el, per) {
     ${_relKpiGrid([
       _relKpiCard('chef-hat','Total de ordens',todas.length,'var(--purple)','var(--purple-xlight)',`No período`),
       _relKpiCard('check-circle','Concluídas',conc.length,'var(--green)','var(--green-light)',`${todas.length>0?Math.round(conc.length/todas.length*100):0}% do total`),
-      _relKpiCard('clock','Pendentes',pend.length,'var(--yellow)','var(--yellow-light)','Aguardando execução'),
+      _relKpiCard('clock','Pendentes',pend.length,'var(--warning-fg)','var(--yellow-light)','Aguardando execução'),
       _relKpiCard('x-circle','Canceladas',canc.length,'var(--red)','var(--red-light)',''),
       _relKpiCard('package','Volume produzido',`${fmt(volTotal)}`,'var(--orange-dark)','var(--orange-light)','kg/un (concluídas)'),
       tempoMedio !== null
@@ -936,13 +921,13 @@ function _relOperacional(el, per) {
   const equipArr = Object.entries(equipMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
 
   el.innerHTML = `
-    <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Checklist</div>
+    <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);margin-bottom:10px">Checklist</div>
     ${_relKpiGrid([
       ckPct !== null
         ? _relKpiCard('check-square','Taxa de conclusão',`${ckPct}%`,'var(--green)','var(--green-light)',`${ckConc.length}/${ckFilt.length} sessões`)
         : _relKpiCard('check-square','Sessões','Sem dados','var(--muted)','var(--surface2)','Nenhuma sessão no período'),
       _relKpiCard('check-circle','Concluídas',ckConc.length,'var(--green)','var(--green-light)',''),
-      _relKpiCard('clock','Pendentes/atrasadas',ckPend.length,'var(--yellow)','var(--yellow-light)',''),
+      _relKpiCard('clock','Pendentes/atrasadas',ckPend.length,'var(--warning-fg)','var(--yellow-light)',''),
     ])}
     ${ckRespArr.length > 0 ? _relSecao(`${lc('user',13,'var(--green)')} Compliance por Responsável`,
       _relTabela(
@@ -952,7 +937,7 @@ function _relOperacional(el, per) {
       )
     ) : ''}
 
-    <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 10px">RH — Presença</div>
+    <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);margin:20px 0 10px">RH — Presença</div>
     ${_relKpiGrid([
       _relKpiCard('user-check','Presenças',presConc.length,'var(--green)','var(--green-light)',`${presFilt.length} registros`),
       _relKpiCard('user-x','Faltas/Ausências',presAus.length,'var(--red)','var(--red-light)',presFilt.length>0?`${Math.round(presAus.length/presFilt.length*100)}% do total`:''),
@@ -966,7 +951,7 @@ function _relOperacional(el, per) {
       )
     ) : ''}
 
-    <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 10px">Manutenção</div>
+    <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);margin:20px 0 10px">Manutenção</div>
     ${_relKpiGrid([
       _relKpiCard('wrench','Ocorrências',mLog.length,'var(--purple)','var(--purple-xlight)','No período'),
       _relKpiCard('check-circle','Concluídas',mConc.length,'var(--green)','var(--green-light)',`${mLog.length>0?Math.round(mConc.length/mLog.length*100):0}%`),
@@ -1008,20 +993,20 @@ function _relPrecos(el, per) {
   el.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px">
       <div style="flex:1;min-width:200px">
-        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Insumo</div>
-        <select class="inp" style="width:100%" onchange="window._relPrecosItemId=this.value?parseInt(this.value):null;renderRelatorios()">
+        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:4px">Insumo</div>
+        <select class="inp d-select" style="width:100%" onchange="window._relPrecosItemId=this.value?parseInt(this.value):null;renderRelatorios()">
           <option value="">Selecionar insumo...</option>
           ${itemsComHistorico.map(i=>`<option value="${i.id}" ${itemSel===i.id?'selected':''}>${i.name} · ${i.cat||''}</option>`).join('')}
         </select>
       </div>
       <div>
-        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Janela</div>
+        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:4px">Janela</div>
         <div style="display:flex;gap:5px">
           ${['3','6','12','99'].map(p => {
             const label = p==='99'?'Tudo':`${p}m`;
             const active = window._relPrecosPeriodo === p;
             return `<button onclick="window._relPrecosPeriodo='${p}';renderRelatorios()"
-              style="padding:5px 12px;border-radius:var(--r8);border:1.5px solid ${active?'var(--purple)':'var(--border)'};
+              style="padding:5px 12px;border-radius:var(--radius-field);border:1px solid ${active?'var(--purple)':'var(--border)'};
               background:${active?'var(--purple)':'var(--surface)'};color:${active?'#fff':'var(--muted)'};
               font-size:var(--text-xs);font-weight:600;cursor:pointer">${label}</button>`;
           }).join('')}
@@ -1053,8 +1038,8 @@ function _relPrecos(el, per) {
           return [
             _fmtDrel(p.data),
             p.supName||'—',
-            `<strong style="font-family:monospace">R$${fmt(p.preco)}</strong>`,
-            `<span style="font-family:monospace;font-size:var(--text-xs)">${p.listaCodigo||'—'}</span>`,
+            `<strong style="font-variant-numeric:tabular-nums;">R$${fmt(p.preco)}</strong>`,
+            `<span style="font-variant-numeric:tabular-nums;font-size:var(--text-xs)">${p.listaCodigo||'—'}</span>`,
             diff===null?'—':`<span style="color:${dcor};font-weight:700">${diff>0?'+':''}${diff.toFixed(1)}%</span>`,
           ];
         }),
@@ -1315,7 +1300,7 @@ function _relManutencao(el, per) {
           const tipoLbl  = l.tipo==='corretiva' ? 'Corretiva' : l.tipo==='certificacao' ? 'Cert.' : 'Preventiva';
           return [
             _fmtDrel(l.dataExecucao),
-            `<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:8px;background:${tipoCor}22;color:${tipoCor}">${tipoLbl}</span>`,
+            `<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:var(--radius-sm);background:${tipoCor}22;color:${tipoCor}">${tipoLbl}</span>`,
             l.nome||'—',
             eq?.nome||'—',
             l.responsavel||'—',
@@ -1403,20 +1388,20 @@ function _relAuditoriaLegacy(el, per) {
 
   const activeFilter = filtUser || filtMod || filtAcao;
   const filtersBar = `<div class="rel-no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
-    <select onchange="window._relAudUser=this.value;renderRelatorios()" class="inp" style="font-size:var(--text-sm);padding:5px 10px;height:32px;min-width:150px;width:auto">
+    <select onchange="window._relAudUser=this.value;renderRelatorios()" class="inp d-select" style="font-size:var(--text-sm);padding:5px 10px;height:32px;min-width:150px;width:auto">
       <option value="">Todos os usuários</option>
       ${allUsers.map(u=>`<option value="${u}" ${u===filtUser?'selected':''}>${u}</option>`).join('')}
     </select>
-    <select onchange="window._relAudMod=this.value;renderRelatorios()" class="inp" style="font-size:var(--text-sm);padding:5px 10px;height:32px;min-width:130px;width:auto">
+    <select onchange="window._relAudMod=this.value;renderRelatorios()" class="inp d-select" style="font-size:var(--text-sm);padding:5px 10px;height:32px;min-width:130px;width:auto">
       <option value="">Todos os módulos</option>
       ${allMods.map(m=>`<option value="${m}" ${m===filtMod?'selected':''}>${MOD_LABEL[m]||m}</option>`).join('')}
     </select>
-    <select onchange="window._relAudAcao=this.value;renderRelatorios()" class="inp" style="font-size:var(--text-sm);padding:5px 10px;height:32px;min-width:140px;width:auto">
+    <select onchange="window._relAudAcao=this.value;renderRelatorios()" class="inp d-select" style="font-size:var(--text-sm);padding:5px 10px;height:32px;min-width:140px;width:auto">
       <option value="">Todas as ações</option>
       ${allAcoes.map(a=>`<option value="${a}" ${a===filtAcao?'selected':''}>${ACAO_LABEL[a]||a}</option>`).join('')}
     </select>
     ${activeFilter ? `<button onclick="window._relAudUser='';window._relAudMod='';window._relAudAcao='';renderRelatorios()"
-      style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--r8);border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:var(--text-xs);cursor:pointer">
+      style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:var(--text-xs);cursor:pointer">
       ${lc('x',11,'currentColor')} Limpar filtros
     </button>` : ''}
     <span style="font-size:var(--text-xs);color:var(--muted);margin-left:4px">${filtered.length} registros</span>
@@ -1425,7 +1410,7 @@ function _relAuditoriaLegacy(el, per) {
   const logTable = _relTabela(
     ['Data / Hora','Usuário','Perfil','Módulo','Ação','Detalhe'],
     filtered.slice(0,300).map(e => [
-      `<span style="font-family:monospace;font-size:var(--text-xs);white-space:nowrap">${fmtDH(e.created_at)}</span>`,
+      `<span style="font-variant-numeric:tabular-nums;font-size:var(--text-xs);white-space:nowrap">${fmtDH(e.created_at)}</span>`,
       `<strong style="font-size:var(--text-sm)">${e.user_name||'—'}</strong>`,
       `<span style="font-size:var(--text-xs);color:var(--text2)">${ROLE_LABEL[e.user_role]||e.user_role||'—'}</span>`,
       `<span style="font-size:var(--text-xs)">${MOD_LABEL[e.modulo]||e.modulo||'—'}</span>`,

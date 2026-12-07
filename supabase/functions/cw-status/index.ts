@@ -11,6 +11,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { CW_API_BASE, montarLinha } from '../_shared/cw-pedido.ts';
+import { exigirUsuarioApp } from '../_shared/auth-comum.ts';
 
 const ACOES = new Set(['start_preparation', 'prepared', 'dispatch', 'delivered', 'finalize']);
 const CORS = {
@@ -22,6 +23,8 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // F8 do Supabase Auth: só usuário do app logado (docs/auth-supabase-plano.md)
+  const negado = await exigirUsuarioApp(req); if (negado) return negado;
 
   const { order_id, acao } = await req.json().catch(() => ({}));
   if (!order_id || !ACOES.has(acao)) return json({ ok: false, erro: 'order_id ou acao inválidos' }, 400);

@@ -260,22 +260,22 @@ function vxCicloSelect(fn) {
     ops.push([cpIso(d), `Ciclo ${_vxDdMm(d)} a ${_vxDdMm(f)}${i === 0 ? ' · em andamento' : ''}`]);
   }
   if (!ops.some(o => o[0] === _vcCiclo)) { const r = vxCicloRange(_vcCiclo); ops.push([_vcCiclo, `Ciclo ${_vxDdMm(r.ini)} a ${_vxDdMm(r.fim)}`]); }
-  return `<select class="inp" style="width:auto;font-size:var(--text-sm);font-weight:600" onchange="_vcCiclo=this.value;_vcPedLimite=100;${fn}()">
+  return `<select class="inp d-select" style="width:auto;font-size:var(--text-sm);font-weight:600" onchange="_vcCiclo=this.value;_vcPedLimite=100;${fn}()">
     ${ops.map(([v, t]) => `<option value="${v}"${v === _vcCiclo ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
 }
 
 function vxBotaoAnexar(temExtrato) {
-  return `<label class="btn btn-${temExtrato ? 'outline' : 'primary'} btn-xs" style="cursor:pointer">${lc('upload', 12, 'currentColor')} ${temExtrato ? 'Substituir extrato' : 'Anexar extrato'}
+  return `<label class="btn d-btn btn-${temExtrato ? 'outline' : 'primary'} btn-xs d-btn-xs" style="cursor:pointer">${lc('upload', 12, 'currentColor')} ${temExtrato ? 'Substituir extrato' : 'Anexar extrato'}
     <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="vxImportarExtrato(this.files[0]);this.value=''"></label>`;
 }
 
 function vxAvisoSemExtrato(c) {
   const ajuda = c.modelo === 'ifood' ? 'Portal do Parceiro › Financeiro › Relatório de Conciliação (.xlsx)' : 'Portal 99Food › Financeiro › Faturas › Detalhes da fatura (.xlsx)';
-  return `<label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px dashed var(--border);border-radius:var(--r12);margin-bottom:14px;cursor:pointer;background:var(--surface2)">
+  return `<label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px dashed var(--border);border-radius:var(--radius-box);margin-bottom:14px;cursor:pointer;background:var(--surface2)">
     ${lc('file-spreadsheet', 22, 'var(--purple)')}
     <div style="flex:1"><div style="font-weight:700">Anexe o extrato do ${_vcEsc(c.nome)} deste ciclo</div>
       <div style="font-size:var(--text-sm);color:var(--muted)">${ajuda}. Enquanto não anexar, os valores abaixo são estimados pelas taxas configuradas.</div></div>
-    <span class="btn btn-primary btn-sm">${lc('upload', 13, 'currentColor')} Anexar</span>
+    <span class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm">${lc('upload', 13, 'currentColor')} Anexar</span>
     <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="vxImportarExtrato(this.files[0]);this.value=''"></label>`;
 }
 
@@ -294,7 +294,7 @@ function vxHtmlOficial(cons, c, row) {
   const antecipacao = antPct ? (pago != null ? pago - cons.total : -cons.total * antPct / 100) : 0;
   const pagamento = [...new Set(cons.periodos.map(p => p.pagamento).filter(Boolean))].map(_vcBr).join(', ');
   return blocos + `
-    <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;border-top:1.5px solid var(--text);font-weight:800;font-size:var(--text-lg)">
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;border-top:1px solid var(--text);font-weight:800;font-size:var(--text-lg)">
       <span>Total do ciclo</span><span>${_vcR(cons.total)}</span></div>
     <div style="font-size:var(--text-xs);color:var(--muted)">valor oficial do ${_vcEsc(c.nome)}${pagamento ? ` · pagamento previsto ${pagamento}` : ''}</div>
     ${antPct ? `<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0 0;font-size:var(--text-sm)">
@@ -302,7 +302,7 @@ function vxHtmlOficial(cons, c, row) {
       <span style="color:var(--danger-fg)">${_vcR(antecipacao)}</span></div>` : ''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 0;font-weight:700">
       <span>Caiu na conta</span>
-      <input class="inp" type="text" inputmode="decimal" placeholder="${antPct ? 'informe' : _vcR(cons.total)}" value="${pago != null ? String(pago).replace('.', ',') : ''}"
+      <input class="inp d-input" type="text" inputmode="decimal" placeholder="${antPct ? 'informe' : _vcR(cons.total)}" value="${pago != null ? String(pago).replace('.', ',') : ''}"
         style="width:130px;text-align:right;font-weight:700" onchange="vxSalvarPago(this.value)"></div>`;
 }
 
@@ -338,7 +338,7 @@ function vxConferencia(cons, peds, s) {
   const lista = (titulo, itens, fmt) => itens.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:var(--text-sm);font-weight:700">${titulo} (${itens.length})</summary>
     <div style="max-height:220px;overflow:auto;margin-top:6px">${itens.slice(0, 60).map(fmt).join('')}</div></details>` : '';
   const dt = ts => ts ? new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-  return `<div class="card" style="margin:0;padding:18px 20px">
+  return `<div class="card d-card ds-card" style="margin:0;padding:18px 20px">
     <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:6px">Conferência</div>
     ${linha('Calculado pelas regras do app', _vcR(calc))}
     ${linha('Oficial do extrato', _vcR(cons.total))}

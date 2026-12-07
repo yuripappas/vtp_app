@@ -1,6 +1,9 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { exigirUsuarioApp } from '../_shared/auth-comum.ts';
 
 Deno.serve(async (req) => {
+  // F8 do Supabase Auth: só usuário do app logado (docs/auth-supabase-plano.md)
+  const negado = await exigirUsuarioApp(req); if (negado) return negado;
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   // Token vive em atd_tokens_oauth (renovado automaticamente por ig-token-refresh,
   // via pg_cron) — o secret INSTAGRAM_USER_ACCESS_TOKEN fica só como fallback.

@@ -34,13 +34,13 @@ function renderEmpresa() {
   el.innerHTML = `
     <div style="padding:24px 24px 40px">
       <!-- ── Cargos Internos ─────────────────────────────────── -->
-      <div class="card" style="margin-bottom:20px">
+      <div class="card d-card ds-card" style="margin-bottom:20px">
         <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <div class="card-title">Cargos Internos</div>
             <div class="card-sub">Cargos usados no cadastro de funcionários e na escala de RH</div>
           </div>
-          <button class="btn btn-primary" style="font-size:var(--text-sm)" onclick="_empNovoCargoOpen()">
+          <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm)" onclick="_empNovoCargoOpen()">
             ${lc('plus',14,'#fff')} Novo cargo
           </button>
         </div>
@@ -48,13 +48,13 @@ function renderEmpresa() {
       </div>
 
       <!-- ── Funções de Terceirizados ────────────────────────── -->
-      <div class="card" style="margin-bottom:20px">
+      <div class="card d-card ds-card" style="margin-bottom:20px">
         <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <div class="card-title">Funções de Terceirizados</div>
             <div class="card-sub">Funções usadas no cadastro de terceirizados</div>
           </div>
-          <button class="btn btn-primary" style="font-size:var(--text-sm)" onclick="_empNovaFuncaoOpen()">
+          <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm)" onclick="_empNovaFuncaoOpen()">
             ${lc('plus',14,'#fff')} Nova função
           </button>
         </div>
@@ -62,13 +62,13 @@ function renderEmpresa() {
       </div>
 
       <!-- ── Tipos de Desperdício ────────────────────────────── -->
-      <div class="card" style="margin-bottom:20px">
+      <div class="card d-card ds-card" style="margin-bottom:20px">
         <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <div class="card-title">Tipos de Desperdício</div>
             <div class="card-sub">Categorias disponíveis no registro de desperdício</div>
           </div>
-          <button class="btn btn-primary" style="font-size:var(--text-sm)" onclick="_empNovoTipoDesp()">
+          <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm)" onclick="_empNovoTipoDesp()">
             ${lc('plus',14,'#fff')} Novo tipo
           </button>
         </div>
@@ -76,13 +76,13 @@ function renderEmpresa() {
       </div>
 
       <!-- ── Categorias de Insumo ────────────────────────────── -->
-      <div class="card" style="margin-bottom:20px">
+      <div class="card d-card ds-card" style="margin-bottom:20px">
         <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <div class="card-title">Categorias de Insumo</div>
             <div class="card-sub">Categorias disponíveis no cadastro de insumos do estoque</div>
           </div>
-          <button class="btn btn-primary" style="font-size:var(--text-sm)" onclick="_empNovaCatInsumo()">
+          <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm)" onclick="_empNovaCatInsumo()">
             ${lc('plus',14,'#fff')} Nova categoria
           </button>
         </div>
@@ -90,13 +90,13 @@ function renderEmpresa() {
       </div>
 
       <!-- ── Tipos de Ausência ───────────────────────────────── -->
-      <div class="card" style="margin-bottom:20px">
+      <div class="card d-card ds-card" style="margin-bottom:20px">
         <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <div class="card-title">Tipos de Ausência</div>
             <div class="card-sub">Tipos de ausência disponíveis no módulo de RH</div>
           </div>
-          <button class="btn btn-primary" style="font-size:var(--text-sm)" onclick="_empNovaAusencia()">
+          <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm)" onclick="_empNovaAusencia()">
             ${lc('plus',14,'#fff')} Novo tipo
           </button>
         </div>
@@ -109,27 +109,27 @@ function renderEmpresa() {
       <div class="modal" style="width:380px">
         <div class="modal-header">
           <span id="empCargoModalTitle" class="modal-title">Novo Cargo</span>
-          <button class="btn-ghost" style="padding:4px" onclick="closeModal('modalEmpCargo')">${lc('x',18,'var(--text2)')}</button>
+          <button class="btn-ghost d-btn-ghost" style="padding:4px" onclick="closeModal('modalEmpCargo')">${lc('x',18,'var(--text2)')}</button>
         </div>
         <div class="modal-body" style="padding:20px 20px 8px">
           <input type="hidden" id="empCargoKey">
           <div class="field"><label>Nome do cargo *</label>
-            <input class="inp" id="empCargoLabel" placeholder="ex: Auxiliar de Limpeza" maxlength="40">
+            <input class="inp d-input" id="empCargoLabel" placeholder="ex: Auxiliar de Limpeza" maxlength="40">
           </div>
           <div class="field"><label>Ícone</label>
-            <select class="inp" id="empCargoIcon">
+            <select class="inp d-select" id="empCargoIcon">
               ${_EMP_ICONS.map(i => `<option value="${i}">${i}</option>`).join('')}
             </select>
           </div>
           <div class="field"><label>Cor</label>
-            <select class="inp" id="empCargoCor">
+            <select class="inp d-select" id="empCargoCor">
               ${_EMP_CORES.map((c,i) => `<option value="${i}">${c.label}</option>`).join('')}
             </select>
           </div>
         </div>
         <div class="modal-footer" style="padding:12px 20px 16px;display:flex;gap:8px;justify-content:flex-end">
-          <button class="btn btn-ghost" onclick="closeModal('modalEmpCargo')">Cancelar</button>
-          <button class="btn btn-primary" onclick="_empSalvarCargo()">Salvar</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost" onclick="closeModal('modalEmpCargo')">Cancelar</button>
+          <button class="btn d-btn btn-primary d-btn-primary" onclick="_empSalvarCargo()">Salvar</button>
         </div>
       </div>
     </div>
@@ -139,27 +139,27 @@ function renderEmpresa() {
       <div class="modal" style="width:380px">
         <div class="modal-header">
           <span id="empFuncaoModalTitle" class="modal-title">Nova Função</span>
-          <button class="btn-ghost" style="padding:4px" onclick="closeModal('modalEmpFuncao')">${lc('x',18,'var(--text2)')}</button>
+          <button class="btn-ghost d-btn-ghost" style="padding:4px" onclick="closeModal('modalEmpFuncao')">${lc('x',18,'var(--text2)')}</button>
         </div>
         <div class="modal-body" style="padding:20px 20px 8px">
           <input type="hidden" id="empFuncaoKey">
           <div class="field"><label>Nome da função *</label>
-            <input class="inp" id="empFuncaoLabel" placeholder="ex: Barista" maxlength="40">
+            <input class="inp d-input" id="empFuncaoLabel" placeholder="ex: Barista" maxlength="40">
           </div>
           <div class="field"><label>Ícone</label>
-            <select class="inp" id="empFuncaoIcon">
+            <select class="inp d-select" id="empFuncaoIcon">
               ${_EMP_ICONS.map(i => `<option value="${i}">${i}</option>`).join('')}
             </select>
           </div>
           <div class="field"><label>Cor</label>
-            <select class="inp" id="empFuncaoCor">
+            <select class="inp d-select" id="empFuncaoCor">
               ${_EMP_CORES.map((c,i) => `<option value="${i}">${c.label}</option>`).join('')}
             </select>
           </div>
         </div>
         <div class="modal-footer" style="padding:12px 20px 16px;display:flex;gap:8px;justify-content:flex-end">
-          <button class="btn btn-ghost" onclick="closeModal('modalEmpFuncao')">Cancelar</button>
-          <button class="btn btn-primary" onclick="_empSalvarFuncao()">Salvar</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost" onclick="closeModal('modalEmpFuncao')">Cancelar</button>
+          <button class="btn d-btn btn-primary d-btn-primary" onclick="_empSalvarFuncao()">Salvar</button>
         </div>
       </div>
     </div>
@@ -181,14 +181,14 @@ function _empRenderCargos() {
     : `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${
         keys.map(k => {
           const c = FUNC_CARGOS[k];
-          return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--r8)">
-            <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r8);background:${c.bg};color:${c.color};flex-shrink:0">
+          return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius-field)">
+            <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-field);background:${c.bg};color:${c.color};flex-shrink:0">
               ${lc(c.icon,16,c.color)}
             </span>
             <span style="flex:1;font-size:var(--text-md);font-weight:600;color:var(--text)">${c.label}</span>
             <span style="font-size:var(--text-xs);color:var(--text2);margin-right:4px">${k}</span>
-            <button class="btn-ghost" style="padding:4px;color:var(--text2)" onclick="_empEditCargo('${k}')" title="Editar">${lc('pencil',14,'var(--text2)')}</button>
-            <button class="btn-ghost" style="padding:4px;color:var(--red)" onclick="_empRemoveCargo('${k}')" title="Remover">${lc('trash-2',14,'var(--red)')}</button>
+            <button class="btn-ghost d-btn-ghost" style="padding:4px;color:var(--text2)" onclick="_empEditCargo('${k}')" title="Editar">${lc('pencil',14,'var(--text2)')}</button>
+            <button class="btn-ghost d-btn-ghost" style="padding:4px;color:var(--red)" onclick="_empRemoveCargo('${k}')" title="Remover">${lc('trash-2',14,'var(--red)')}</button>
           </div>`;
         }).join('')
       }</div>`;
@@ -253,14 +253,14 @@ function _empRenderFuncoes() {
     : `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${
         keys.map(k => {
           const f = TERCEIR_FUNCOES[k];
-          return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--r8)">
-            <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r8);background:${f.bg};color:${f.color};flex-shrink:0">
+          return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius-field)">
+            <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-field);background:${f.bg};color:${f.color};flex-shrink:0">
               ${lc(f.icon,16,f.color)}
             </span>
             <span style="flex:1;font-size:var(--text-md);font-weight:600;color:var(--text)">${f.label}</span>
             <span style="font-size:var(--text-xs);color:var(--text2);margin-right:4px">${k}</span>
-            <button class="btn-ghost" style="padding:4px;color:var(--text2)" onclick="_empEditFuncao('${k}')" title="Editar">${lc('pencil',14,'var(--text2)')}</button>
-            <button class="btn-ghost" style="padding:4px;color:var(--red)" onclick="_empRemoveFuncao('${k}')" title="Remover">${lc('trash-2',14,'var(--red)')}</button>
+            <button class="btn-ghost d-btn-ghost" style="padding:4px;color:var(--text2)" onclick="_empEditFuncao('${k}')" title="Editar">${lc('pencil',14,'var(--text2)')}</button>
+            <button class="btn-ghost d-btn-ghost" style="padding:4px;color:var(--red)" onclick="_empRemoveFuncao('${k}')" title="Remover">${lc('trash-2',14,'var(--red)')}</button>
           </div>`;
         }).join('')
       }</div>`;
@@ -323,21 +323,21 @@ function _empRenderTiposDesp() {
     ? '<p style="color:var(--text2);font-size:var(--text-sm);text-align:center;padding:16px 0">Nenhum tipo cadastrado</p>'
     : `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${
         TIPOS_DESPERDICIO.map((t,i) => `
-          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--r8)">
-            <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r8);background:${t.bg};flex-shrink:0">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius-field)">
+            <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-field);background:${t.bg};flex-shrink:0">
               ${lc(t.icon||'package',16,t.color)}
             </span>
             <span style="flex:1;font-size:var(--text-md);font-weight:600;color:var(--text)">${t.label}</span>
             <span style="font-size:var(--text-xs);color:var(--text2);margin-right:4px">${t.id}</span>
-            <button class="btn-ghost" style="padding:4px;color:var(--red)" onclick="_empRemoveTipoDesp(${i})" title="Remover">${lc('trash-2',14,'var(--red)')}</button>
+            <button class="btn-ghost d-btn-ghost" style="padding:4px;color:var(--red)" onclick="_empRemoveTipoDesp(${i})" title="Remover">${lc('trash-2',14,'var(--red)')}</button>
           </div>`).join('')
       }</div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <input class="inp" id="empTipoDespLabel" placeholder="Nome do tipo" style="flex:1;min-width:160px;font-size:var(--text-sm)">
-      <select class="inp" id="empTipoDespCor" style="width:110px;font-size:var(--text-sm)">
+      <input class="inp d-input" id="empTipoDespLabel" placeholder="Nome do tipo" style="flex:1;min-width:160px;font-size:var(--text-sm)">
+      <select class="inp d-select" id="empTipoDespCor" style="width:110px;font-size:var(--text-sm)">
         ${_EMP_DESP_CORES.map((c,i) => `<option value="${i}">${c.label}</option>`).join('')}
       </select>
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_empAddTipoDesp()">
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_empAddTipoDesp()">
         ${lc('plus',14,'#fff')} Adicionar
       </button>
     </div>`;
@@ -381,14 +381,14 @@ function _empRenderCatInsumo() {
   document.getElementById('empCatInsumoList').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${
       CATEGORIAS_INSUMO.map((c,i) => `
-        <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--surface2);border-radius:var(--r8);font-size:var(--text-sm);color:var(--text)">
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--surface2);border-radius:var(--radius-field);font-size:var(--text-sm);color:var(--text)">
           ${c}
-          <button class="btn-ghost" style="padding:2px;color:var(--text2);line-height:1" onclick="_empRemoveCatInsumo(${i})" title="Remover">${lc('x',12,'var(--text2)')}</button>
+          <button class="btn-ghost d-btn-ghost" style="padding:2px;color:var(--text2);line-height:1" onclick="_empRemoveCatInsumo(${i})" title="Remover">${lc('x',12,'var(--text2)')}</button>
         </span>`).join('')
     }</div>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <input class="inp" id="empCatInsumoNew" placeholder="Nova categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_empAddCatInsumo()">
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_empAddCatInsumo()">
+      <input class="inp d-input" id="empCatInsumoNew" placeholder="Nova categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_empAddCatInsumo()">
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_empAddCatInsumo()">
         ${lc('plus',14,'#fff')} Adicionar
       </button>
     </div>`;
@@ -430,14 +430,14 @@ function _empRenderAusencias() {
     ? '<p style="color:var(--text2);font-size:var(--text-sm);text-align:center;padding:16px 0">Nenhum tipo cadastrado</p>'
     : `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${
         TIPOS_AUSENCIA.map((a,i) => `
-          <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--surface2);border-radius:var(--r8);font-size:var(--text-sm);color:var(--text)">
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--surface2);border-radius:var(--radius-field);font-size:var(--text-sm);color:var(--text)">
             ${a.label}
-            <button class="btn-ghost" style="padding:2px;color:var(--text2);line-height:1" onclick="_empRemoveAusencia(${i})" title="Remover">${lc('x',12,'var(--text2)')}</button>
+            <button class="btn-ghost d-btn-ghost" style="padding:2px;color:var(--text2);line-height:1" onclick="_empRemoveAusencia(${i})" title="Remover">${lc('x',12,'var(--text2)')}</button>
           </span>`).join('')
       }</div>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <input class="inp" id="empAusenciaNew" placeholder="Nome do tipo de ausência" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_empAddAusencia()">
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_empAddAusencia()">
+      <input class="inp d-input" id="empAusenciaNew" placeholder="Nome do tipo de ausência" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_empAddAusencia()">
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_empAddAusencia()">
         ${lc('plus',14,'#fff')} Adicionar
       </button>
     </div>`;

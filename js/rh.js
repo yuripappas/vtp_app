@@ -143,14 +143,14 @@ function renderRh() {
   const el = document.getElementById('page-rh');
   el.innerHTML = `
 <div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
-  <div style="display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 24px;background:var(--surface);flex-shrink:0">
+  <div class="d-tabs ds-tabbar" style="padding:8px 24px 0;flex-shrink:0">
     ${[
       ['escala',      'calendar',    'Escala'     ],
       ['geral',       'users',       'Diaristas'  ],
       ['indicadores', 'bar-chart-2', 'Indicadores'],
     ].map(([id, icon, label]) => `
     <button onclick="setRhTab('${id}')" id="rhTab-${id}"
-      style="display:flex;align-items:center;gap:6px;padding:12px 16px;border:none;background:none;cursor:pointer;font-size:var(--text-sm);font-weight:600;white-space:nowrap;color:${_rhTab===id?'var(--purple)':'var(--muted)'};border-bottom:2.5px solid ${_rhTab===id?'var(--purple)':'transparent'};margin-bottom:-1px">
+      class="d-tab${_rhTab===id?' active':''}">
       ${lc(icon,13,'currentColor')} ${label}
     </button>`).join('')}
   </div>
@@ -197,8 +197,8 @@ function _renderRhEscala() {
   const bannerAval = _rhBannerAvalPendente();
   const domAlerts  = _rhGetDomingoAlerts();
   const alertHtml  = domAlerts.length > 0 ? `
-  <div style="background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r12);padding:12px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px">
-    <span style="color:var(--yellow);flex-shrink:0;margin-top:1px">${lc('alert-triangle',16,'currentColor')}</span>
+  <div style="background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-box);padding:12px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px">
+    <span style="color:var(--warning-fg);flex-shrink:0;margin-top:1px">${lc('alert-triangle',16,'currentColor')}</span>
     <div>
       <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">Domingo sem folga — mês atual</div>
       <div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">
@@ -221,7 +221,7 @@ function _renderRhEscala() {
 
     if (periodo) {
       const isFer = periodo.tipo === 'ferias';
-      return `<div style="background:${isFer?'var(--purple-xlight)':'var(--surface2)'};border-radius:var(--r8);padding:4px 6px;text-align:center;cursor:default">
+      return `<div style="background:${isFer?'var(--purple-xlight)':'var(--surface2)'};border-radius:var(--radius-field);padding:4px 6px;text-align:center;cursor:default">
         <div style="font-size:var(--text-2xs);font-weight:700;color:${isFer?'var(--purple)':'var(--muted)'};white-space:nowrap">
           ${lc(isFer?'sun':'file-text',10,'currentColor')} ${isFer?'Férias':'Licença'}
         </div>
@@ -232,12 +232,12 @@ function _renderRhEscala() {
     let shiftBadge;
     if (!turn) {
       shiftBadge = `<span style="background:var(--surface2);color:var(--muted);font-size:var(--text-2xs);padding:2px 7px;
-        border-radius:99px;cursor:pointer;white-space:nowrap;border:1px dashed var(--border)"
+        border-radius:var(--radius-selector);cursor:pointer;white-space:nowrap;border:1px dashed var(--border)"
         onclick="event.stopPropagation();_rhAbrirTurno('${f.id}','${dk}',${dayIdx})">+ turno</span>`;
     } else if (turn.folga) {
       shiftBadge = `<div onclick="event.stopPropagation();_rhAbrirTurno('${f.id}','${dk}',${dayIdx})"
-        style="background:var(--purple);border-radius:var(--r8);padding:4px 10px;text-align:center;cursor:pointer;min-width:60px">
-        <div style="font-size:var(--text-2xs);font-weight:900;color:#fff;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:3px">
+        style="background:var(--purple);border-radius:var(--radius-field);padding:4px 10px;text-align:center;cursor:pointer;min-width:60px">
+        <div style="font-size:var(--text-2xs);font-weight:800;color:var(--fg-on-brand);letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:3px">
           ${lc('moon',9,'#fff')} FOLGA
         </div>
       </div>`;
@@ -248,16 +248,16 @@ function _renderRhEscala() {
       if (timeInfo) {
         const pal = _timePalIdx(timeKey);
         shiftBadge = `<span onclick="event.stopPropagation();_rhAbrirTurno('${f.id}','${dk}',${dayIdx})"
-          style="background:${pal.bg};color:${pal.color};border:1.5px solid ${pal.border};
-          font-size:var(--text-2xs);font-weight:700;padding:3px 10px;border-radius:99px;cursor:pointer;white-space:nowrap;
+          style="background:${pal.bg};color:${pal.color};border:1px solid ${pal.border};
+          font-size:var(--text-2xs);font-weight:700;padding:3px 10px;border-radius:var(--radius-selector);cursor:pointer;white-space:nowrap;
           display:inline-flex;align-items:center;gap:3px">
           ${lc('clock',9,'currentColor')} ${timeInfo.label}
         </span>`;
       } else {
         const raw = (turn.entrada && turn.saida) ? `${turn.entrada}–${turn.saida}` : 'Manual';
         shiftBadge = `<span onclick="event.stopPropagation();_rhAbrirTurno('${f.id}','${dk}',${dayIdx})"
-          style="background:var(--surface2);color:var(--text2);border:1.5px solid var(--border);
-          font-size:var(--text-2xs);font-weight:700;padding:2px 8px;border-radius:99px;cursor:pointer;white-space:nowrap">
+          style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);
+          font-size:var(--text-2xs);font-weight:700;padding:2px 8px;border-radius:var(--radius-selector);cursor:pointer;white-space:nowrap">
           ${raw}
         </span>`;
       }
@@ -273,7 +273,7 @@ function _renderRhEscala() {
         </span>`
       : `<span onclick="event.stopPropagation();_rhCyclePresenca('${f.id}','${dateIso}')"
           style="border:1px dashed var(--border);color:var(--muted);font-size:var(--text-2xs);
-          padding:1px 5px;border-radius:99px;cursor:pointer;white-space:nowrap">
+          padding:1px 5px;border-radius:var(--radius-selector);cursor:pointer;white-space:nowrap">
           Marcar
         </span>`;
 
@@ -285,28 +285,28 @@ function _renderRhEscala() {
 
   el.innerHTML = `
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-  <button class="btn btn-ghost" onclick="_rhNavWeek(-1)" style="padding:7px 11px">${lc('chevron-left',15,'currentColor')}</button>
+  <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_rhNavWeek(-1)" style="padding:7px 11px">${lc('chevron-left',15,'currentColor')}</button>
   <span style="font-weight:700;font-size:var(--text-md);flex:1;text-align:center;white-space:nowrap">${weekLabel}</span>
-  <button class="btn btn-ghost" onclick="_rhNavWeek(1)" style="padding:7px 11px">${lc('chevron-right',15,'currentColor')}</button>
-  <button class="btn btn-ghost" onclick="_rhSemana=_rhIsoWeek();_renderRhEscala()" style="padding:7px 12px;font-size:var(--text-xs);color:var(--purple)">Semana atual</button>
+  <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_rhNavWeek(1)" style="padding:7px 11px">${lc('chevron-right',15,'currentColor')}</button>
+  <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_rhSemana=_rhIsoWeek();_renderRhEscala()" style="padding:7px 12px;font-size:var(--text-xs);color:var(--purple)">Semana atual</button>
   <div style="width:1px;height:24px;background:var(--border)"></div>
-  <button class="btn btn-ghost" onclick="_rhAbrirParticipantes()" style="padding:7px 11px;gap:6px;font-size:var(--text-xs)">
+  <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_rhAbrirParticipantes()" style="padding:7px 11px;gap:6px;font-size:var(--text-xs)">
     ${lc('users',13,'currentColor')} Participantes
   </button>
-  <button class="btn btn-ghost" onclick="_rhAbrirConfig()" style="padding:7px 11px;gap:6px;font-size:var(--text-xs)">
+  <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_rhAbrirConfig()" style="padding:7px 11px;gap:6px;font-size:var(--text-xs)">
     ${lc('settings',13,'currentColor')} Config
   </button>
-  <button class="btn btn-ghost" onclick="_rhImprimirEscala()" style="padding:7px 11px;gap:6px;font-size:var(--text-xs)">
+  <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_rhImprimirEscala()" style="padding:7px 11px;gap:6px;font-size:var(--text-xs)">
     ${lc('printer',13,'currentColor')} Imprimir
   </button>
   <div style="position:relative;display:inline-flex" id="rhEscalaMenuWrap">
-    <button class="btn btn-primary" onclick="_rhModalAutoEscala()" style="padding:7px 13px;gap:6px;font-size:var(--text-xs);border-radius:var(--r8) 0 0 var(--r8);border-right:1px solid rgba(255,255,255,.25)">
+    <button class="btn d-btn btn-primary d-btn-primary" onclick="_rhModalAutoEscala()" style="padding:7px 13px;gap:6px;font-size:var(--text-xs);border-radius:var(--radius-field) 0 0 var(--radius-field);border-right:1px solid rgba(255,255,255,.25)">
       ${lc('zap',13,'currentColor')} Gerar escala
     </button>
-    <button class="btn btn-primary" onclick="event.stopPropagation();_rhToggleEscalaMenu()" style="padding:7px 9px;border-radius:0 var(--r8) var(--r8) 0;border-left:none">
+    <button class="btn d-btn btn-primary d-btn-primary" onclick="event.stopPropagation();_rhToggleEscalaMenu()" style="padding:7px 9px;border-radius:0 var(--radius-field) var(--radius-field) 0;border-left:none">
       ${lc('chevron-down',13,'currentColor')}
     </button>
-    <div id="rhEscalaMenu" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:160px;z-index:200;overflow:hidden">
+    <div id="rhEscalaMenu" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);box-shadow:var(--shadow-md);min-width:160px;z-index:200;overflow:hidden">
       <button onclick="_rhLimparEscala()" style="display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;background:none;border:none;cursor:pointer;font-size:var(--text-sm);color:var(--red);font-family:inherit;font-weight:600" onmouseover="this.style.background='var(--red-light)'" onmouseout="this.style.background='none'">
         ${lc('trash-2',14,'currentColor')} Limpar semana
       </button>
@@ -318,8 +318,8 @@ ${bannerAval}
 ${alertHtml}
 
 ${funcs.length === 0 ? _rhEmptyState('users','Nenhum participante na escala','Clique em "Participantes" para adicionar pessoas à escala') : `
-<div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--r12)">
-  <table style="width:100%;border-collapse:collapse;min-width:740px">
+<div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-box)">
+  <table class="d-table" style="width:100%;border-collapse:collapse;min-width:740px">
     <thead>
       <tr>
         <th style="padding:10px 14px;text-align:left;font-size:var(--text-xs);color:var(--muted);font-weight:700;background:var(--surface2);border-bottom:1px solid var(--border);min-width:160px;position:sticky;left:0;z-index:2">FUNCIONÁRIO</th>
@@ -366,15 +366,15 @@ ${funcs.length === 0 ? _rhEmptyState('users','Nenhum participante na escala','Cl
   </table>
 </div>
 <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;align-items:center">
-  <span style="font-size:var(--text-xs);color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Legenda:</span>
+  <span style="font-size:var(--text-xs);color:var(--muted);font-weight:600;">Legenda:</span>
   ${_timeKeys.map((k,i) => {
     const pal = _RH_TIME_PALETTE[Math.min(i, _RH_TIME_PALETTE.length-1)] || _RH_TIME_PALETTE[3];
     const lbl = rhConfig.times?.[k]?.label || k;
-    return `<span style="background:${pal.bg};color:${pal.color};border:1.5px solid ${pal.border};font-size:var(--text-2xs);font-weight:700;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:3px">${lc('clock',8,'currentColor')} ${lbl}</span>`;
+    return `<span style="background:${pal.bg};color:${pal.color};border:1px solid ${pal.border};font-size:var(--text-2xs);font-weight:700;padding:3px 10px;border-radius:var(--radius-selector);display:inline-flex;align-items:center;gap:3px">${lc('clock',8,'currentColor')} ${lbl}</span>`;
   }).join('')}
-  <span style="background:var(--purple);color:#fff;font-size:var(--text-2xs);font-weight:900;padding:2px 9px;border-radius:var(--r6);display:inline-flex;align-items:center;gap:3px">${lc('moon',8,'#fff')} Folga</span>
-  <span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--green)">${lc('check-circle',12,'currentColor')} Presente</span>
-  <span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--orange-dark)">${lc('clock',12,'currentColor')} Atraso</span>
+  <span style="background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-2xs);font-weight:800;padding:2px 9px;border-radius:var(--radius-sm);display:inline-flex;align-items:center;gap:3px">${lc('moon',8,'#fff')} Folga</span>
+  <span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--success-fg)">${lc('check-circle',12,'currentColor')} Presente</span>
+  <span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--warning-fg)">${lc('clock',12,'currentColor')} Atraso</span>
   <span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--red)">${lc('x-circle',12,'currentColor')} Ausente</span>
 </div>`}`;
 }
@@ -457,24 +457,24 @@ function _rhAbrirTurno(funcId, dayKey, dayIdx) {
     </div>
 
     <div style="display:flex;gap:8px;margin-bottom:16px">
-      <label id="rhLblTrabalho" style="flex:1;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1.5px solid ${!isFolga?'var(--purple)':'var(--border)'};border-radius:var(--r8);cursor:pointer;background:${!isFolga?'var(--purple-xlight)':'transparent'};font-size:var(--text-sm);font-weight:600">
+      <label id="rhLblTrabalho" style="flex:1;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid ${!isFolga?'var(--purple)':'var(--border)'};border-radius:var(--radius-field);cursor:pointer;background:${!isFolga?'var(--purple-xlight)':'transparent'};font-size:var(--text-sm);font-weight:600">
         <input type="radio" name="rhTurnTipo" value="trabalho" ${!isFolga?'checked':''} onchange="_rhTipoChange(this)"> Trabalhando
       </label>
-      <label id="rhLblFolga" style="flex:1;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1.5px solid ${isFolga?'var(--purple)':'var(--border)'};border-radius:var(--r8);cursor:pointer;background:${isFolga?'var(--purple-xlight)':'transparent'};font-size:var(--text-sm);font-weight:600">
+      <label id="rhLblFolga" style="flex:1;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid ${isFolga?'var(--purple)':'var(--border)'};border-radius:var(--radius-field);cursor:pointer;background:${isFolga?'var(--purple-xlight)':'transparent'};font-size:var(--text-sm);font-weight:600">
         <input type="radio" name="rhTurnTipo" value="folga" ${isFolga?'checked':''} onchange="_rhTipoChange(this)"> Folga
       </label>
     </div>
 
     <div id="rhTurnTimeFields" style="display:${isFolga?'none':'block'}">
 
-      <div style="display:flex;gap:0;border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;margin-bottom:14px">
         <button id="rhModeTimeBtn" onclick="_rhTurnModeChange('time')"
           style="flex:1;padding:7px 10px;border:none;cursor:pointer;font-size:var(--text-sm);font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;
           background:${defaultMode==='time'?'var(--purple)':'var(--surface)'};color:${defaultMode==='time'?'#fff':'var(--text2)'}">
           ${lc('users',11,defaultMode==='time'?'#fff':'currentColor')} Time
         </button>
         <button id="rhModeManualBtn" onclick="_rhTurnModeChange('manual')"
-          style="flex:1;padding:7px 10px;border:none;border-left:1.5px solid var(--border);cursor:pointer;font-size:var(--text-sm);font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;
+          style="flex:1;padding:7px 10px;border:none;border-left:1px solid var(--border);cursor:pointer;font-size:var(--text-sm);font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;
           background:${defaultMode==='manual'?'var(--purple)':'var(--surface)'};color:${defaultMode==='manual'?'#fff':'var(--text2)'}">
           ${lc('edit-2',11,defaultMode==='manual'?'#fff':'currentColor')} Manual
         </button>
@@ -482,7 +482,7 @@ function _rhAbrirTurno(funcId, dayKey, dayIdx) {
 
       <div id="rhTurnTimeSelector" style="display:${defaultMode==='time'?'block':'none'};margin-bottom:4px">
         <label class="slbl">Time de trabalho</label>
-        <select id="rhTurnTimeKey" class="inp" onchange="_rhTurnTimeSelected(this)">${timesOpts}</select>
+        <select id="rhTurnTimeKey" class="inp d-select" onchange="_rhTurnTimeSelected(this)">${timesOpts}</select>
         <div id="rhTurnTimeInfo" style="font-size:var(--text-xs);color:var(--muted);margin-top:7px;display:flex;align-items:center;gap:5px">
           ${_rhGetTimeInfoHtml(defaultKey)}
         </div>
@@ -492,19 +492,19 @@ function _rhAbrirTurno(funcId, dayKey, dayIdx) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="field">
             <label class="slbl">Entrada</label>
-            <input id="rhTurnEntrada" type="time" class="inp" value="${turn.entrada||''}">
+            <input id="rhTurnEntrada" type="time" class="inp d-input" value="${turn.entrada||''}">
           </div>
           <div class="field">
             <label class="slbl">Saída</label>
-            <input id="rhTurnSaida" type="time" class="inp" value="${turn.saida||''}">
+            <input id="rhTurnSaida" type="time" class="inp d-input" value="${turn.saida||''}">
           </div>
         </div>
       </div>
     </div>
 
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_rhSalvarTurno('${funcId}','${dayKey}',this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_rhSalvarTurno('${funcId}','${dayKey}',this)">Salvar</button>
     </div>
     ${rec?.turnos?.[funcId]?.[dayKey] ? `
     <button onclick="_rhRemoverTurno('${funcId}','${dayKey}',this)"
@@ -608,10 +608,10 @@ function _rhBuildFuncPopup(funcId, tab) {
       <button onclick="document.getElementById('rhFuncPopupOverlay').remove()" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px">${lc('x',16,'currentColor')}</button>
     </div>
 
-    <div style="display:flex;border-bottom:1px solid var(--border);flex-shrink:0;padding:0 20px">
+    <div class="d-tabs ds-tabbar" style="flex-shrink:0;padding:4px 20px 0">
       ${tabs.map(([t, icon, label]) => `
       <button id="rhFPTab-${t}" onclick="_rhSetFuncPopupTab('${funcId}','${t}')"
-        style="display:flex;align-items:center;gap:5px;padding:10px 12px;border:none;background:none;cursor:pointer;font-size:var(--text-sm);font-weight:600;white-space:nowrap;color:${tab===t?'var(--purple)':'var(--muted)'};border-bottom:2px solid ${tab===t?'var(--purple)':'transparent'};margin-bottom:-1px">
+        class="d-tab${tab===t?' active':''}">
         ${lc(icon,12,'currentColor')} ${label}
       </button>`).join('')}
     </div>
@@ -648,30 +648,30 @@ function _rhFuncPeriodosHtml(funcId) {
 
   return `
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div style="background:var(--surface2);border-radius:var(--r12);padding:16px">
+    <div style="background:var(--surface2);border-radius:var(--radius-box);padding:16px">
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:12px;color:var(--text)">${lc('calendar-plus',14,'var(--purple)')} Adicionar período</div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px">
         <div class="field" style="grid-column:span 1">
           <label class="slbl">Tipo *</label>
-          <select id="fpTipo" class="inp">
+          <select id="fpTipo" class="inp d-select">
             <option value="ferias">Férias</option>
             <option value="licenca">Licença</option>
           </select>
         </div>
         <div class="field">
           <label class="slbl">Data início *</label>
-          <input id="fpInicio" type="date" class="inp">
+          <input id="fpInicio" type="date" class="inp d-input">
         </div>
         <div class="field">
           <label class="slbl">Data fim *</label>
-          <input id="fpFim" type="date" class="inp">
+          <input id="fpFim" type="date" class="inp d-input">
         </div>
       </div>
       <div class="field" style="margin-bottom:10px">
         <label class="slbl">Observação</label>
-        <input id="fpObs" type="text" class="inp" placeholder="Opcional">
+        <input id="fpObs" type="text" class="inp d-input" placeholder="Opcional">
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:9px" onclick="_rhSalvarPeriodo('${funcId}',this)">
+      <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;padding:9px" onclick="_rhSalvarPeriodo('${funcId}',this)">
         ${lc('plus',14,'currentColor')} Salvar período
       </button>
     </div>
@@ -685,7 +685,7 @@ function _rhFuncPeriodosHtml(funcId) {
           const fim   = new Date(p.dataFim+'T12:00:00').toLocaleDateString('pt-BR');
           const dias  = Math.round((new Date(p.dataFim+'T12:00:00') - new Date(p.dataInicio+'T12:00:00')) / 86400000) + 1;
           return `
-          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:12px 14px;display:flex;align-items:center;gap:12px">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);padding:12px 14px;display:flex;align-items:center;gap:12px">
             <span style="color:${isFer?'var(--purple)':'var(--muted)'};line-height:0;flex-shrink:0">${lc(isFer?'sun':'file-text',16,'currentColor')}</span>
             <div style="flex:1">
               <div style="font-size:var(--text-sm);font-weight:700;color:${isFer?'var(--purple)':'var(--text)'}">${isFer?'Férias':'Licença'}</div>
@@ -744,27 +744,27 @@ function _rhFuncHEHtml(funcId) {
 
   return `
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div style="background:var(--surface2);border-radius:var(--r12);padding:16px">
+    <div style="background:var(--surface2);border-radius:var(--radius-box);padding:16px">
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:12px">${lc('clock',14,'var(--purple)')} Registrar horas extras</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div class="field">
           <label class="slbl">Data *</label>
-          <input id="fpHeData" type="date" class="inp" value="${new Date().toISOString().slice(0,10)}">
+          <input id="fpHeData" type="date" class="inp d-input" value="${new Date().toISOString().slice(0,10)}">
         </div>
         <div class="field">
           <label class="slbl">Horas *</label>
-          <input id="fpHeHoras" type="number" step="0.5" min="0.5" max="12" class="inp" placeholder="Ex: 2.5">
+          <input id="fpHeHoras" type="number" step="0.5" min="0.5" max="12" class="inp d-input" placeholder="Ex: 2.5">
         </div>
       </div>
       <div class="field" style="margin-bottom:10px">
         <label class="slbl">Motivo</label>
-        <input id="fpHeMotivo" type="text" class="inp" placeholder="Alta demanda, evento especial...">
+        <input id="fpHeMotivo" type="text" class="inp d-input" placeholder="Alta demanda, evento especial...">
       </div>
       <div class="field" style="margin-bottom:10px">
         <label class="slbl">Autorizado por *</label>
-        <input id="fpHeAutor" type="text" class="inp" placeholder="Nome do responsável">
+        <input id="fpHeAutor" type="text" class="inp d-input" placeholder="Nome do responsável">
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:9px" onclick="_rhSalvarHEFP('${funcId}',this)">
+      <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;padding:9px" onclick="_rhSalvarHEFP('${funcId}',this)">
         ${lc('plus',14,'currentColor')} Registrar
       </button>
     </div>
@@ -772,11 +772,11 @@ function _rhFuncHEHtml(funcId) {
     ${lista.length === 0
       ? `<div style="text-align:center;padding:24px;color:var(--muted);font-size:var(--text-sm)">Nenhuma hora extra registrada</div>`
       : `<div>
-          ${totalH > 0 ? `<div style="font-size:var(--text-sm);font-weight:700;color:var(--orange-dark);margin-bottom:10px">${lc('clock',13,'currentColor')} Total: ${totalH.toFixed(1)}h</div>` : ''}
+          ${totalH > 0 ? `<div style="font-size:var(--text-sm);font-weight:700;color:var(--warning-fg);margin-bottom:10px">${lc('clock',13,'currentColor')} Total: ${totalH.toFixed(1)}h</div>` : ''}
           <div style="display:flex;flex-direction:column;gap:7px">
             ${lista.map(h => `
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:10px 13px;display:flex;align-items:center;gap:10px">
-              <span style="background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm);font-weight:700;padding:3px 10px;border-radius:99px;flex-shrink:0">${parseFloat(h.horas).toFixed(1)}h</span>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 13px;display:flex;align-items:center;gap:10px">
+              <span style="background:var(--orange-light);color:var(--warning-fg);font-size:var(--text-sm);font-weight:700;padding:3px 10px;border-radius:var(--radius-selector);flex-shrink:0">${parseFloat(h.horas).toFixed(1)}h</span>
               <div style="flex:1;min-width:0">
                 <div style="font-size:var(--text-sm);font-weight:600">${new Date(h.data+'T12:00:00').toLocaleDateString('pt-BR')}</div>
                 <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${h.motivo||'—'} · Auth: ${h.autorizadoPor||'—'}</div>
@@ -828,39 +828,39 @@ function _rhFuncMatHtml(funcId) {
 
   return `
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div style="background:var(--surface2);border-radius:var(--r12);padding:16px">
+    <div style="background:var(--surface2);border-radius:var(--radius-box);padding:16px">
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:12px">${lc('package',14,'var(--purple)')} Registrar material</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div class="field">
           <label class="slbl">Tipo *</label>
-          <select id="fpMatTipo" class="inp" onchange="_rhFPMatTipoChange()">
+          <select id="fpMatTipo" class="inp d-select" onchange="_rhFPMatTipoChange()">
             ${Object.entries(_RH_MAT_TIPOS).map(([k,v]) => `<option value="${k}">${v.label}</option>`).join('')}
           </select>
         </div>
         <div class="field" id="fpMatTamanhoField">
           <label class="slbl">Tamanho</label>
-          <input id="fpMatTamanho" type="text" class="inp" placeholder="P / M / G / 42">
+          <input id="fpMatTamanho" type="text" class="inp d-input" placeholder="P / M / G / 42">
         </div>
         <div class="field" id="fpMatSerialField" style="display:none">
           <label class="slbl">Nº de série</label>
-          <input id="fpMatSerial" type="text" class="inp" placeholder="SN-...">
+          <input id="fpMatSerial" type="text" class="inp d-input" placeholder="SN-...">
         </div>
       </div>
       <div class="field" style="margin-bottom:10px">
         <label class="slbl">Descrição *</label>
-        <input id="fpMatDesc" type="text" class="inp" placeholder="Ex: Camiseta VTP, Capacete...">
+        <input id="fpMatDesc" type="text" class="inp d-input" placeholder="Ex: Camiseta VTP, Capacete...">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div class="field">
           <label class="slbl">Data de entrega *</label>
-          <input id="fpMatData" type="date" class="inp" value="${new Date().toISOString().slice(0,10)}">
+          <input id="fpMatData" type="date" class="inp d-input" value="${new Date().toISOString().slice(0,10)}">
         </div>
         <div class="field">
           <label class="slbl">Entregue por *</label>
-          <input id="fpMatEntregador" type="text" class="inp" placeholder="Nome">
+          <input id="fpMatEntregador" type="text" class="inp d-input" placeholder="Nome">
         </div>
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:9px" onclick="_rhSalvarMatFP('${funcId}',this)">
+      <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;padding:9px" onclick="_rhSalvarMatFP('${funcId}',this)">
         ${lc('plus',14,'currentColor')} Registrar
       </button>
     </div>
@@ -871,7 +871,7 @@ function _rhFuncMatHtml(funcId) {
           ${itens.map(m => {
             const tipo = _RH_MAT_TIPOS[m.tipo] || _RH_MAT_TIPOS['outro'];
             return `
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:10px 13px;display:flex;align-items:center;gap:10px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 13px;display:flex;align-items:center;gap:10px">
               <span style="color:var(--purple);line-height:0;flex-shrink:0">${lc(tipo.icon,15,'currentColor')}</span>
               <div style="flex:1;min-width:0">
                 <div style="font-size:var(--text-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.descricao}</div>
@@ -972,16 +972,16 @@ function _rhBannerAvalPendente() {
   const p = _rhGetAvaliacaoPendente();
   if (!p) return '';
   return `
-  <div style="background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r12);
+  <div style="background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-box);
     padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
-    <span style="color:var(--yellow);line-height:0;flex-shrink:0">${lc('bell',16,'currentColor')}</span>
+    <span style="color:var(--warning-fg);line-height:0;flex-shrink:0">${lc('bell',16,'currentColor')}</span>
     <div style="flex:1;min-width:0">
       <div style="font-size:var(--text-sm);font-weight:700">Avaliação pendente — ${p.label}</div>
       <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">
         ${p.pendentes.length} funcionário${p.pendentes.length!==1?'s':''} ainda não avaliado${p.pendentes.length!==1?'s':''}
       </div>
     </div>
-    <button onclick="setRhTab('indicadores')" class="btn btn-primary"
+    <button onclick="setRhTab('indicadores')" class="btn d-btn btn-primary d-btn-primary"
       style="padding:7px 14px;font-size:var(--text-sm);gap:5px;flex-shrink:0;white-space:nowrap">
       ${lc('clipboard-check',13,'currentColor')} Avaliar equipe
     </button>
@@ -996,14 +996,14 @@ function _renderRhIndicadores() {
   const el    = document.getElementById('rhContent');
   if (!el) return;
   const funcs = funcionarios.filter(f => f.active !== false);
-  const per   = parseInt(_rhIndPer) || 30;
+  // Período: filtro padrão (Hoje · Ontem · Ciclo · Mês · Personalizado).
+  // Abre como antes: últimos 30 dias até hoje (aparece como Personalizado).
+  const ini30 = new Date(); ini30.setDate(ini30.getDate() - (parseInt(_rhIndPer) || 30));
+  _perIniciar('rhind', _perIsoLocal(ini30), _perIsoLocal(new Date()), null);
+  const { de: cutoffStr, ate: fimStr } = _perDias('rhind');
 
-  const cutoff    = new Date();
-  cutoff.setDate(cutoff.getDate() - per);
-  const cutoffStr = cutoff.toISOString().slice(0,10);
-
-  const presF = rhPresencas.filter(p => p.data >= cutoffStr);
-  const heF   = rhHorasExtras.filter(h => h.data >= cutoffStr);
+  const presF = rhPresencas.filter(p => p.data >= cutoffStr && p.data <= fimStr);
+  const heF   = rhHorasExtras.filter(h => h.data >= cutoffStr && h.data <= fimStr);
 
   const diasComReg = [...new Set(presF.map(p => p.data))].length;
 
@@ -1034,7 +1034,7 @@ function _renderRhIndicadores() {
       const ckSessoes = sessoes.filter(s => {
         if (s.responsavel !== fid && s.responsavel !== f.nome) return false;
         const sd = s.data || s.created_at?.slice(0,10) || '';
-        return sd >= cutoffStr;
+        return sd >= cutoffStr && sd <= fimStr;
       });
       if (ckSessoes.length) {
         const scores = ckSessoes
@@ -1047,26 +1047,17 @@ function _renderRhIndicadores() {
     return { f, nPres, nAus, nAtr, total, pRate, heTotal, nMat, nPer, mediaAval, avalSemanaAtual, ckScore, ultimaAval };
   });
 
-  const periodos = [{v:'7',l:'7 dias'},{v:'30',l:'30 dias'},{v:'90',l:'3 meses'}];
-
   el.innerHTML = `
 ${_rhBannerAvalPendente()}
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
-  <span style="font-size:var(--text-sm);font-weight:600;color:var(--muted)">Período:</span>
-  <div style="display:flex;gap:4px">
-    ${periodos.map(p => `
-    <button onclick="_rhIndPer='${p.v}';_renderRhIndicadores()"
-      style="padding:5px 13px;border-radius:99px;border:1.5px solid ${_rhIndPer===p.v?'var(--purple)':'var(--border)'};background:${_rhIndPer===p.v?'var(--purple-xlight)':'transparent'};color:${_rhIndPer===p.v?'var(--purple)':'var(--muted)'};font-size:var(--text-xs);font-weight:600;cursor:pointer">
-      ${p.l}
-    </button>`).join('')}
-  </div>
+  ${_perRenderBar('rhind', '_renderRhIndicadores')}
   <div style="flex:1"></div>
   <span style="font-size:var(--text-xs);color:var(--muted)">${diasComReg} dia${diasComReg!==1?'s':''} com registros</span>
 </div>
 
 ${funcs.length === 0 ? _rhEmptyState('bar-chart-2','Nenhum funcionário cadastrado','Cadastre funcionários em Cadastros → Funcionários') : `
-<div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--r12)">
-  <table style="width:100%;border-collapse:collapse;min-width:620px">
+<div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-box)">
+  <table class="d-table" style="width:100%;border-collapse:collapse;min-width:620px">
     <thead>
       <tr style="background:var(--surface2)">
         <th style="padding:10px 14px;text-align:left;font-size:var(--text-xs);color:var(--muted);font-weight:700;border-bottom:1px solid var(--border)">FUNCIONÁRIO</th>
@@ -1124,7 +1115,7 @@ ${funcs.length === 0 ? _rhEmptyState('bar-chart-2','Nenhum funcionário cadastra
                 ? `<span style="font-size:var(--text-sm);font-weight:800;color:${avalColor}">${_rhNotaLabel(Math.round(mediaAval))}</span>`
                 : `<span style="color:var(--muted);font-size:var(--text-xs)">—</span>`}
               <button onclick="_rhAbrirAvaliacaoSemanal('${f.id}')"
-                style="font-size:var(--text-2xs);padding:2px 6px;border-radius:4px;border:1px solid ${avalSemanaAtual?'var(--green)':'var(--border)'};
+                style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);border:1px solid ${avalSemanaAtual?'var(--green)':'var(--border)'};
                 background:${avalSemanaAtual?'var(--green-light)':'var(--surface2)'};color:${avalSemanaAtual?'var(--green)':'var(--muted)'};cursor:pointer;white-space:nowrap">
                 ${avalSemanaAtual?'✓ Avaliado':'+ Avaliar'}
               </button>
@@ -1132,17 +1123,17 @@ ${funcs.length === 0 ? _rhEmptyState('bar-chart-2','Nenhum funcionário cadastra
           </td>
           <td style="padding:10px;text-align:center">
             ${heTotal > 0
-              ? `<span style="font-size:var(--text-sm);font-weight:700;color:var(--orange-dark)">${heTotal.toFixed(1)}h</span>`
+              ? `<span style="font-size:var(--text-sm);font-weight:700;color:var(--warning-fg)">${heTotal.toFixed(1)}h</span>`
               : `<span style="color:var(--muted);font-size:var(--text-xs)">—</span>`}
           </td>
           <td style="padding:10px;text-align:center">
             ${pRate === null
               ? `<span style="font-size:var(--text-xs);color:var(--muted)">Sem dados</span>`
               : statusOk
-                ? `<span style="background:var(--green-light);color:var(--green);font-size:var(--text-xs);font-weight:700;padding:3px 9px;border-radius:99px">Em dia</span>`
+                ? `<span style="background:var(--green-light);color:var(--success-fg);font-size:var(--text-xs);font-weight:700;padding:3px 9px;border-radius:var(--radius-selector)">Em dia</span>`
                 : statusBad
-                  ? `<span style="background:var(--red-light);color:var(--red);font-size:var(--text-xs);font-weight:700;padding:3px 9px;border-radius:99px">Atenção</span>`
-                  : `<span style="background:var(--yellow-light);color:var(--yellow);font-size:var(--text-xs);font-weight:700;padding:3px 9px;border-radius:99px">Regular</span>`}
+                  ? `<span style="background:var(--red-light);color:var(--red);font-size:var(--text-xs);font-weight:700;padding:3px 9px;border-radius:var(--radius-selector)">Atenção</span>`
+                  : `<span style="background:var(--yellow-light);color:var(--warning-fg);font-size:var(--text-xs);font-weight:700;padding:3px 9px;border-radius:var(--radius-selector)">Regular</span>`}
           </td>
         </tr>`;
       }).join('')}
@@ -1150,7 +1141,7 @@ ${funcs.length === 0 ? _rhEmptyState('bar-chart-2','Nenhum funcionário cadastra
   </table>
 </div>
 
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px">
+<div class="ds-stats" style="margin-top:16px">
   ${[
     { label:'Funcionários ativos', value: funcs.length,                                                     icon:'users',    color:'var(--purple)'      },
     { label:'Dias registrados',    value: diasComReg,                                                        icon:'calendar', color:'var(--green)'       },
@@ -1158,11 +1149,11 @@ ${funcs.length === 0 ? _rhEmptyState('bar-chart-2','Nenhum funcionário cadastra
     { label:'Materiais entregues', value: rhMateriais.length,                                                icon:'package',  color:'var(--purple)'      },
     { label:'Períodos de ausência',value: rhPeriodos.length,                                                 icon:'calendar-off', color:'var(--muted)'  },
   ].map(k => `
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r12);padding:14px 16px;display:flex;align-items:center;gap:12px">
-    <span style="color:${k.color};line-height:0">${lc(k.icon,18,'currentColor')}</span>
-    <div>
-      <div style="font-size:1.1rem;font-weight:800;color:${k.color}">${k.value}</div>
-      <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${k.label}</div>
+  <div class="ds-kpi">
+    <span class="ds-kpi-ic">${lc(k.icon,18,'currentColor')}</span>
+    <div style="display:contents">
+      <div class="ds-kpi-v">${k.value}</div>
+      <div class="ds-kpi-l">${k.label}</div>
     </div>
   </div>`).join('')}
 </div>`}`;
@@ -1188,15 +1179,15 @@ function _renderRhGeral() {
 
   el.innerHTML = `
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-  <input id="rhDiaristaSearch" class="inp" placeholder="Buscar por nome..."
+  <input id="rhDiaristaSearch" class="inp d-input" placeholder="Buscar por nome..."
     style="flex:1;min-width:160px" oninput="_rhDiaristaFiltro=this.value;_rhRenderDiaristaLista()"
     value="${_rhDiaristaFiltro.replace(/"/g,'&quot;')}">
-  <select id="rhDiaristaFiltroEsp" class="inp" style="width:180px;flex-shrink:0"
+  <select id="rhDiaristaFiltroEsp" class="inp d-select" style="width:180px;flex-shrink:0"
     onchange="_rhDiaristaFiltroEsp=this.value;_rhRenderDiaristaLista()">
     <option value="">Todas especialidades</option>
     ${esps.map(e => `<option value="${e}" ${_rhDiaristaFiltroEsp===e?'selected':''}>${e}</option>`).join('')}
   </select>
-  <button class="btn btn-primary" style="gap:6px;padding:8px 14px;font-size:var(--text-sm);flex-shrink:0"
+  <button class="btn d-btn btn-primary d-btn-primary" style="gap:6px;padding:8px 14px;font-size:var(--text-sm);flex-shrink:0"
     onclick="_rhAbrirDiarista(null)">
     ${lc('plus',13,'currentColor')} Novo diarista
   </button>
@@ -1227,7 +1218,7 @@ function _rhRenderDiaristaLista() {
   }
 
   el.innerHTML = `
-<div style="border:1px solid var(--border);border-radius:var(--r12);overflow:hidden">
+<div style="border:1px solid var(--border);border-radius:var(--radius-box);overflow:hidden">
   <div style="display:grid;grid-template-columns:1fr 140px 110px 80px 100px 36px;gap:8px;
     padding:8px 14px;background:var(--surface2);border-bottom:1px solid var(--border)">
     <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted)">NOME</span>
@@ -1257,7 +1248,7 @@ function _rhRenderDiaristaLista() {
       <span style="font-size:var(--text-xs);font-weight:700;text-align:center;color:${media!==null?_rhNotaColor(Math.round(media)):'var(--border)'}">
         ${media !== null ? _rhNotaLabel(Math.round(media)) : '—'}
       </span>
-      <span>${dec ? `<span style="padding:2px 8px;border-radius:6px;font-size:var(--text-2xs);font-weight:700;
+      <span>${dec ? `<span style="padding:2px 8px;border-radius:var(--radius-sm);font-size:var(--text-2xs);font-weight:700;
         background:${dec.bg};color:${dec.color};display:inline-flex;align-items:center;gap:3px;white-space:nowrap">
         ${lc(dec.icon,9,'currentColor')} ${dec.label}</span>` : ''}</span>
       <span style="color:var(--muted);line-height:0">${lc('chevron-right',14,'currentColor')}</span>
@@ -1298,11 +1289,11 @@ function _rhAbrirDiarista(id) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div class="field" style="grid-column:1/-1">
           <label class="slbl">Nome completo *</label>
-          <input id="dNome" class="inp" value="${d?.nome||''}" placeholder="Nome do diarista">
+          <input id="dNome" class="inp d-input" value="${d?.nome||''}" placeholder="Nome do diarista">
         </div>
         <div class="field">
           <label class="slbl">Telefone</label>
-          <input id="dTel" class="inp" value="${d?.telefone||''}" placeholder="(82) 9 9999-9999">
+          <input id="dTel" class="inp d-input" value="${d?.telefone||''}" placeholder="(82) 9 9999-9999">
         </div>
         <div class="field">
           <label class="slbl">Especialidade</label>
@@ -1310,37 +1301,37 @@ function _rhAbrirDiarista(id) {
             const esp  = d?.especialidade || '';
             const list = rhConfig.especialidadesDiarista || [];
             const known = list.includes(esp);
-            return `<select id="dEsp" class="inp" onchange="_rhEspChange(this)">
+            return `<select id="dEsp" class="inp d-select" onchange="_rhEspChange(this)">
               <option value="">Selecionar...</option>
               ${list.map(e => `<option value="${e}"${esp===e?' selected':''}>${e}</option>`).join('')}
               ${esp && !known ? `<option value="${esp}" selected>${esp}</option>` : ''}
               <option value="__add__">+ Adicionar especialidade</option>
             </select>
-            <input id="dEspNova" class="inp" placeholder="Nova especialidade..." style="display:none;margin-top:6px">`;
+            <input id="dEspNova" class="inp d-input" placeholder="Nova especialidade..." style="display:none;margin-top:6px">`;
           })()}
         </div>
       </div>
 
       <!-- Avaliação qualitativa -->
       <div>
-        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Nova avaliação</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Nova avaliação</div>
         <div style="display:flex;flex-direction:column;gap:6px">
           ${_RH_AVAL_TOPICOS.map(t => _rhTriBtn('daval_', t, '')).join('')}
         </div>
         <div class="field" style="margin-top:8px">
           <label class="slbl">Observação desta avaliação</label>
-          <input id="dAvalObs" class="inp" placeholder="Pontos fortes, situações específicas...">
+          <input id="dAvalObs" class="inp d-input" placeholder="Pontos fortes, situações específicas...">
         </div>
       </div>
 
       <!-- Decisão -->
       <div>
-        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Decisão</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Decisão</div>
         <div style="display:flex;gap:8px;margin-bottom:10px">
           ${Object.entries(_RH_DECISAO).map(([k,v]) => `
           <label id="dDecBtn_${k}" onclick="_rhDecisaoClick('${k}')"
             style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 8px;
-            border:1.5px solid ${d?.decisao===k?v.color:'var(--border)'};border-radius:var(--r8);cursor:pointer;
+            border:1px solid ${d?.decisao===k?v.color:'var(--border)'};border-radius:var(--radius-field);cursor:pointer;
             background:${d?.decisao===k?v.bg:'transparent'};font-size:var(--text-xs);font-weight:700;color:${d?.decisao===k?v.color:'var(--muted)'};
             transition:all .15s;text-align:center;flex-direction:column;gap:3px">
             ${lc(v.icon,13,'currentColor')}
@@ -1350,20 +1341,20 @@ function _rhAbrirDiarista(id) {
         <input type="hidden" id="dDecisao" value="${d?.decisao||''}">
         <div class="field">
           <label class="slbl">Observação da decisão</label>
-          <input id="dObsDecisao" class="inp" value="${d?.obsDecisao||''}" placeholder="Motivo da decisão, quando chamar novamente...">
+          <input id="dObsDecisao" class="inp d-input" value="${d?.obsDecisao||''}" placeholder="Motivo da decisão, quando chamar novamente...">
         </div>
       </div>
 
       ${d?.avaliacoes?.length ? `
       <div>
-        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Histórico de avaliações</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Histórico de avaliações</div>
         <div style="display:flex;flex-direction:column;gap:6px">
           ${[...d.avaliacoes].reverse().slice(0,5).map(av => {
             const media = _rhMediaNotas(av.notas);
             const mediaTxt = media !== null ? _rhNotaLabel(Math.round(media)) : '—';
             const mediaClr = media !== null ? _rhNotaColor(Math.round(media)) : 'var(--muted)';
             const dt = av.data ? new Date(av.data+'T12:00:00').toLocaleDateString('pt-BR') : '—';
-            return `<div style="background:var(--surface2);border-radius:var(--r8);padding:9px 12px">
+            return `<div style="background:var(--surface2);border-radius:var(--radius-field);padding:9px 12px">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
                 <span style="font-size:var(--text-xs);font-weight:700;color:${mediaClr}">${lc('award',11,'currentColor')} ${mediaTxt}</span>
                 <span style="font-size:var(--text-xs);color:var(--muted)">${dt}</span>
@@ -1373,7 +1364,7 @@ function _rhAbrirDiarista(id) {
                   const nota = av.notas?.[t.id];
                   if (nota === undefined || nota === null) return '';
                   const clr = _rhNotaColor(nota);
-                  return `<span style="font-size:var(--text-2xs);background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:${clr};font-weight:700">${t.label}: ${_rhNotaLabel(nota)}</span>`;
+                  return `<span style="font-size:var(--text-2xs);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xs);padding:2px 7px;color:${clr};font-weight:700">${t.label}: ${_rhNotaLabel(nota)}</span>`;
                 }).join('')}
               </div>
               ${av.obs ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:5px">${av.obs}</div>` : ''}
@@ -1385,11 +1376,11 @@ function _rhAbrirDiarista(id) {
     </div>
 
     <div style="display:flex;gap:8px;padding:16px 22px;border-top:1px solid var(--border);flex-shrink:0">
-      ${d ? `<button class="btn btn-ghost" style="color:var(--red);border-color:var(--red-light)"
+      ${d ? `<button class="btn d-btn btn-ghost d-btn-ghost" style="color:var(--red);border-color:var(--red-light)"
         onclick="_rhExcluirDiarista('${d.id}',this)">Excluir</button>` : ''}
       <div style="flex:1"></div>
-      <button class="btn btn-ghost" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" onclick="_rhSalvarDiarista(this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_rhSalvarDiarista(this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
@@ -1409,14 +1400,14 @@ function _rhTriBtn(prefix, topic, currentVal) {
   const inputId = `${prefix}${topic.id}`;
   const cur     = (currentVal !== undefined && currentVal !== null && currentVal !== '') ? String(currentVal) : '';
   return `
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;background:var(--surface2);border-radius:var(--r8)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;background:var(--surface2);border-radius:var(--radius-field)">
     <span style="font-size:var(--text-sm);font-weight:600;flex:1;min-width:0">${topic.label}</span>
     <div style="display:flex;gap:4px;flex-shrink:0">
       ${_RH_TRI.map(o => {
         const active = cur === String(o.val);
         return `<button id="${inputId}_${o.val}" onclick="_rhTriClick('${inputId}',${o.val})"
-          style="padding:3px 10px;border-radius:99px;font-size:var(--text-xs);font-weight:700;cursor:pointer;white-space:nowrap;
-          border:1.5px solid ${active?o.color:'var(--border)'};background:${active?o.bg:'transparent'};
+          style="padding:3px 10px;border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:700;cursor:pointer;white-space:nowrap;
+          border:1px solid ${active?o.color:'var(--border)'};background:${active?o.bg:'transparent'};
           color:${active?o.color:'var(--muted)'};transition:all .12s">${o.label}</button>`;
       }).join('')}
       <input type="hidden" id="${inputId}" value="${cur}">
@@ -1557,13 +1548,13 @@ function _rhAbrirAvaliacaoSemanal(funcId) {
       </div>
       <div class="field">
         <label class="slbl">Observações</label>
-        <textarea id="avsObs" class="inp" rows="3" placeholder="Pontos de melhoria, destaques positivos..."
+        <textarea id="avsObs" class="inp d-textarea" rows="3" placeholder="Pontos de melhoria, destaques positivos..."
           style="resize:vertical">${jaAvaliado?.obs||''}</textarea>
       </div>
     </div>
     <div style="display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--border);flex-shrink:0">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_rhSalvarAvaliacaoSemanal('${funcId}','${semanaAtual}',this)">
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_rhSalvarAvaliacaoSemanal('${funcId}','${semanaAtual}',this)">
         ${lc('check',13,'currentColor')} Salvar avaliação
       </button>
     </div>
@@ -1600,14 +1591,14 @@ function _rhSalvarAvaliacaoSemanal(funcId, semana, btn) {
 
 function _rhBuildTimeRow(key, time, isNew) {
   return `<div data-tr data-key="${key}" data-new="${isNew}" style="display:grid;grid-template-columns:1fr 84px 84px 62px 30px;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--border)">
-    <input data-field="label" class="inp" value="${(time.label||'').replace(/"/g,'&quot;')}" placeholder="Nome do time"
+    <input data-field="label" class="inp d-input" value="${(time.label||'').replace(/"/g,'&quot;')}" placeholder="Nome do time"
       oninput="_rhSyncCargoSelects()" style="font-size:var(--text-sm);padding:5px 8px">
-    <input data-field="entrada" type="time" class="inp" value="${time.entrada||''}" style="font-size:var(--text-sm);padding:5px;text-align:center">
-    <input data-field="saida"   type="time" class="inp" value="${time.saida||''}"   style="font-size:var(--text-sm);padding:5px;text-align:center">
-    <input data-field="intervalo" type="number" class="inp" value="${time.intervalo||0}" min="0" max="120" step="5"
+    <input data-field="entrada" type="time" class="inp d-input" value="${time.entrada||''}" style="font-size:var(--text-sm);padding:5px;text-align:center">
+    <input data-field="saida"   type="time" class="inp d-input" value="${time.saida||''}"   style="font-size:var(--text-sm);padding:5px;text-align:center">
+    <input data-field="intervalo" type="number" class="inp d-input" value="${time.intervalo||0}" min="0" max="120" step="5"
       style="font-size:var(--text-sm);padding:5px;text-align:center">
     <button onclick="_rhRemoveTimeRow(this)" title="Remover time"
-      style="background:none;border:none;cursor:pointer;color:var(--red);padding:2px;display:flex;align-items:center;justify-content:center;border-radius:var(--r8);flex-shrink:0">${lc('trash-2',13,'currentColor')}</button>
+      style="background:none;border:none;cursor:pointer;color:var(--red);padding:2px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-field);flex-shrink:0">${lc('trash-2',13,'currentColor')}</button>
   </div>`;
 }
 
@@ -1677,7 +1668,7 @@ function _rhAbrirParticipantes() {
       : lista.map(f => {
           const cargo  = FUNC_CARGOS[f.cargo] || { label: f.cargo || '—' };
           const linked = f.userId
-            ? `<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--purple);background:var(--purple-xlight);border-radius:4px;padding:1px 5px;flex-shrink:0">${lc('link',9,'currentColor')} conta vinculada</span>`
+            ? `<span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--purple);background:var(--purple-xlight);border-radius:var(--radius-xs);padding:1px 5px;flex-shrink:0">${lc('link',9,'currentColor')} conta vinculada</span>`
             : '';
           return `<div class="cfg-row">
             <div style="width:32px;height:32px;border-radius:50%;background:var(--purple-xlight);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:var(--text-sm);color:var(--purple);flex-shrink:0">
@@ -1688,9 +1679,9 @@ function _rhAbrirParticipantes() {
               <div class="cfg-row-sub">${cargo.label}</div>
             </div>
             <div class="cfg-row-actions">
-              <button class="btn btn-ghost btn-xs" onclick="_rhEditarParticipante('${f.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+              <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_rhEditarParticipante('${f.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
               <button onclick="_rhRemoverParticipante('${f.id}')" title="Remover"
-                style="background:none;border:none;cursor:pointer;padding:5px;border-radius:5px;line-height:0;color:var(--muted)"
+                style="background:none;border:none;cursor:pointer;padding:5px;border-radius:var(--radius-xs);line-height:0;color:var(--muted)"
                 onmouseover="this.style.background='var(--red-light)';this.style.color='var(--red)'"
                 onmouseout="this.style.background='none';this.style.color='var(--muted)'">${lc('trash-2',14,'currentColor')}</button>
             </div>
@@ -1714,19 +1705,19 @@ function _rhAbrirParticipantes() {
       <div style="flex:1;overflow-y:auto;padding:16px 22px">
         <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:16px" id="rhPartLista"></div>
 
-        <div style="border:1.5px dashed var(--border);border-radius:var(--r8);padding:14px;background:var(--surface2)" id="rhPartAddForm">
-          <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Adicionar participante</div>
+        <div style="border:1.5px dashed var(--border);border-radius:var(--radius-field);padding:14px;background:var(--surface2)" id="rhPartAddForm">
+          <div style="font-size:var(--text-xs);font-weight:700;color:var(--text2);margin-bottom:10px">Adicionar participante</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <select class="inp" id="rhPartUser" style="flex:2;min-width:160px;font-size:var(--text-sm)"
+            <select class="inp d-select" id="rhPartUser" style="flex:2;min-width:160px;font-size:var(--text-sm)"
               onchange="(function(v){if(!v)return;const u=users.find(x=>String(x.id)===v);if(!u)return;const key=(u.funcao&&FUNC_CARGOS[u.funcao])?u.funcao:(FUNC_CARGOS[u.role]?u.role:Object.keys(FUNC_CARGOS)[0]);const cs=document.getElementById('rhPartCargo');if(cs&&key)cs.value=key;})(this.value)"></select>
-            <select class="inp" id="rhPartCargo" style="flex:1;min-width:120px;font-size:var(--text-sm)">${cargoOpts}</select>
-            <button class="btn btn-primary btn-sm" onclick="_rhAdicionarParticipante()">${lc('plus',12,'#fff')} Adicionar</button>
+            <select class="inp d-select" id="rhPartCargo" style="flex:1;min-width:120px;font-size:var(--text-sm)">${cargoOpts}</select>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_rhAdicionarParticipante()">${lc('plus',12,'#fff')} Adicionar</button>
           </div>
         </div>
       </div>
 
       <div style="padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;flex-shrink:0">
-        <button class="btn btn-ghost" onclick="document.getElementById('rhParticipantesOverlay')?.remove()">Fechar</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="document.getElementById('rhParticipantesOverlay')?.remove()">Fechar</button>
       </div>
     </div>`;
 
@@ -1777,19 +1768,19 @@ function _rhEditarParticipante(id) {
   const linkedUser = f.userId ? users.find(u => String(u.id) === String(f.userId)) : null;
   const nomeField  = linkedUser
     ? `<div class="field"><label class="slbl">Nome</label>
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:var(--r8);font-size:var(--text-sm)">
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:var(--radius-field);font-size:var(--text-sm)">
           <span style="flex:1">${linkedUser.name}</span>
-          <span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--purple);background:var(--purple-xlight);border-radius:4px;padding:1px 5px">${lc('link',9,'currentColor')} conta vinculada</span>
+          <span style="display:inline-flex;align-items:center;gap:3px;font-size:var(--text-2xs);color:var(--purple);background:var(--purple-xlight);border-radius:var(--radius-xs);padding:1px 5px">${lc('link',9,'currentColor')} conta vinculada</span>
         </div></div>`
-    : `<div class="field"><label class="slbl">Nome *</label><input id="rhEditNome" class="inp" value="${f.nome.replace(/"/g,'&quot;')}"></div>`;
+    : `<div class="field"><label class="slbl">Nome *</label><input id="rhEditNome" class="inp d-input" value="${f.nome.replace(/"/g,'&quot;')}"></div>`;
   const ov2 = document.createElement('div'); ov2.className = 'overlay open';
   ov2.innerHTML = `<div class="modal" style="width:340px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar participante</div>
     ${nomeField}
-    <div class="field"><label class="slbl">Cargo</label><select id="rhEditCargo" class="inp" style="font-size:var(--text-sm)">${cargoOpts}</select></div>
+    <div class="field"><label class="slbl">Cargo</label><select id="rhEditCargo" class="inp d-select" style="font-size:var(--text-sm)">${cargoOpts}</select></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_rhSalvarParticipante('${id}',this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_rhSalvarParticipante('${id}',this)">Salvar</button>
     </div>
   </div>`;
   ov2.onclick = e => { if (e.target===ov2) ov2.remove(); };
@@ -1841,15 +1832,15 @@ function _rhAbrirConfig() {
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
           <div class="field">
             <label class="slbl">Abertura da loja</label>
-            <input id="cfgAbertura" type="time" class="inp" value="${rhConfig.abertura}">
+            <input id="cfgAbertura" type="time" class="inp d-input" value="${rhConfig.abertura}">
           </div>
           <div class="field">
             <label class="slbl">Fechamento</label>
-            <input id="cfgFechamento" type="time" class="inp" value="${rhConfig.fechamento}">
+            <input id="cfgFechamento" type="time" class="inp d-input" value="${rhConfig.fechamento}">
           </div>
           <div class="field">
             <label class="slbl">Folgas / semana</label>
-            <select id="cfgFolgas" class="inp">
+            <select id="cfgFolgas" class="inp d-select">
               ${[1,2].map(n=>`<option value="${n}" ${rhConfig.folgasPorSemana===n?'selected':''}>${n} dia${n>1?'s':''}</option>`).join('')}
             </select>
           </div>
@@ -1864,11 +1855,11 @@ function _rhAbrirConfig() {
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);letter-spacing:.06em">TIMES DE TRABALHO</div>
-          <button onclick="_rhAddTimeRow()" class="btn btn-ghost" style="padding:4px 10px;gap:5px;font-size:var(--text-xs)">
+          <button onclick="_rhAddTimeRow()" class="btn d-btn btn-ghost d-btn-ghost" style="padding:4px 10px;gap:5px;font-size:var(--text-xs)">
             ${lc('plus',13,'currentColor')} Adicionar time
           </button>
         </div>
-        <div style="border:1px solid var(--border);border-radius:var(--r12);overflow:hidden">
+        <div style="border:1px solid var(--border);border-radius:var(--radius-box);overflow:hidden">
           <div style="display:grid;grid-template-columns:1fr 84px 84px 62px 30px;gap:6px;padding:7px 10px;background:var(--surface2);border-bottom:1px solid var(--border)">
             <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted)">TIME</span>
             <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-align:center">ENTRADA</span>
@@ -1902,7 +1893,7 @@ function _rhAbrirConfig() {
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             ${_RH_DLBL.map((lbl, i) => `
             <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;
-              border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer;font-size:var(--text-sm);font-weight:600">
+              border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer;font-size:var(--text-sm);font-weight:600">
               <input type="checkbox" name="cfgDiaPref" value="${i}"
                 ${(rhConfig.regrasEscala?.diasPreferenciaFolga??[0,1,2,3]).includes(i)?'checked':''}
                 style="accent-color:var(--purple)"> ${lbl}
@@ -1915,7 +1906,7 @@ function _rhAbrirConfig() {
       <!-- Cobertura nos picos -->
       <div>
         <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:10px">COBERTURA MÍNIMA NOS PICOS (SÁB/DOM)</div>
-        <div style="border:1px solid var(--border);border-radius:var(--r12);overflow:hidden">
+        <div style="border:1px solid var(--border);border-radius:var(--radius-box);overflow:hidden">
           ${Object.keys(FUNC_CARGOS).map((cargo, i, arr) => {
             const cfg   = FUNC_CARGOS[cargo];
             const atual = rhConfig.coberturaPico?.minimos?.[cargo] ?? 0;
@@ -1924,7 +1915,7 @@ function _rhAbrirConfig() {
               <span style="color:${cfg.color};line-height:0;flex-shrink:0">${lc(cfg.icon,13,'currentColor')}</span>
               <span style="font-size:var(--text-sm);font-weight:600;flex:1">${cfg.label}</span>
               <div style="display:flex;align-items:center;gap:6px">
-                <input id="cfgPico_${cargo}" type="number" class="inp" value="${atual}" min="0" max="10"
+                <input id="cfgPico_${cargo}" type="number" class="inp d-input" value="${atual}" min="0" max="10"
                   style="width:54px;text-align:center;padding:4px 6px;font-size:var(--text-sm)">
                 <span style="font-size:var(--text-xs);color:var(--muted)">mín.</span>
               </div>
@@ -1937,14 +1928,14 @@ function _rhAbrirConfig() {
       <!-- Cargo → Time -->
       <div>
         <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:10px">CARGO → TIME PADRÃO</div>
-        <div style="border:1px solid var(--border);border-radius:var(--r12);overflow:hidden">
+        <div style="border:1px solid var(--border);border-radius:var(--radius-box);overflow:hidden">
           ${cargosEntries.map(([key, cfg], i) => `
           <div style="display:flex;align-items:center;gap:12px;padding:7px 14px;${i<cargosEntries.length-1?'border-bottom:1px solid var(--border)':''}">
             <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
               <span style="color:${cfg.color};line-height:0;flex-shrink:0">${lc(cfg.icon,13,'currentColor')}</span>
               <span style="font-size:var(--text-sm);font-weight:600">${cfg.label}</span>
             </div>
-            <select id="cfgC_${key}" class="inp" style="font-size:var(--text-sm);padding:4px 8px;width:160px;flex-shrink:0">
+            <select id="cfgC_${key}" class="inp d-select" style="font-size:var(--text-sm);padding:4px 8px;width:160px;flex-shrink:0">
               ${timesEntries.map(([tk,tt])=>`<option value="${tk}" ${(rhConfig.cargoParaTime?.[key]||timesEntries[0]?.[0])===tk?'selected':''}>${tt.label}</option>`).join('')}
             </select>
           </div>`).join('')}
@@ -1954,8 +1945,8 @@ function _rhAbrirConfig() {
     </div>
 
     <div style="display:flex;gap:8px;padding:16px 22px;border-top:1px solid var(--border);flex-shrink:0">
-      <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('rhConfigOverlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_rhSalvarConfig(this)">Salvar configurações</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="document.getElementById('rhConfigOverlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_rhSalvarConfig(this)">Salvar configurações</button>
     </div>
   </div>`;
   popup.onclick = e => { if (e.target === popup) popup.remove(); };
@@ -2078,7 +2069,7 @@ function _rhModalAutoEscala() {
       <button onclick="document.getElementById('rhAutoOverlay').remove()" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px">${lc('x',16,'currentColor')}</button>
     </div>
 
-    <div style="background:var(--surface2);border-radius:var(--r8);padding:12px 14px;margin-bottom:18px;font-size:var(--text-sm);color:var(--text2)">
+    <div style="background:var(--surface2);border-radius:var(--radius-field);padding:12px 14px;margin-bottom:18px;font-size:var(--text-sm);color:var(--text2)">
       <div style="font-weight:700;color:var(--text);margin-bottom:4px">Semana ${w}/${y} · ${_rhFmtDate(dates[0])} – ${_rhFmtDate(dates[6])}</div>
       <div>${funcs.length} funcionário${funcs.length!==1?'s':''} · ${rhConfig.folgasPorSemana} folga${rhConfig.folgasPorSemana!==1?'s':''}/semana · Abertura ${rhConfig.abertura} – Fechamento ${rhConfig.fechamento}</div>
     </div>
@@ -2086,14 +2077,14 @@ function _rhModalAutoEscala() {
     <div style="margin-bottom:18px">
       <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">MODO DE GERAÇÃO</div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border:1.5px solid var(--purple);border-radius:var(--r8);cursor:pointer;background:var(--purple-xlight)">
+        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border:1px solid var(--purple);border-radius:var(--radius-field);cursor:pointer;background:var(--purple-xlight)">
           <input type="radio" name="autoModo" value="vazio" checked style="margin-top:2px">
           <div>
             <div style="font-size:var(--text-sm);font-weight:700">Preencher células vazias</div>
             <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Mantém turnos já definidos e preenche apenas o que está sem horário</div>
           </div>
         </label>
-        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer">
+        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer">
           <input type="radio" name="autoModo" value="substituir" style="margin-top:2px">
           <div>
             <div style="font-size:var(--text-sm);font-weight:700">Substituir toda a semana</div>
@@ -2103,13 +2094,13 @@ function _rhModalAutoEscala() {
       </div>
     </div>
 
-    <div style="background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r8);padding:10px 13px;margin-bottom:18px;font-size:var(--text-xs);color:var(--text2)">
+    <div style="background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-field);padding:10px 13px;margin-bottom:18px;font-size:var(--text-xs);color:var(--text2)">
       ${lc('info',12,'var(--yellow)')} Funcionários em férias ou licença nessa semana serão ignorados automaticamente.
     </div>
 
     <div style="display:flex;gap:8px">
-      <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('rhAutoOverlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1;gap:6px" onclick="_rhGerarEscalaAuto(this)">
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="document.getElementById('rhAutoOverlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1;gap:6px" onclick="_rhGerarEscalaAuto(this)">
         ${lc('zap',14,'currentColor')} Gerar escala
       </button>
     </div>
@@ -2278,21 +2269,21 @@ function _rhImprimirEscala() {
 
       if (_rhInPeriodo(f.id, dateIso)) {
         const p = _rhGetPeriodo(f.id, dateIso);
-        return `<td style="text-align:center;font-size:10px;color:#7c3aed;background:#f3e8ff;padding:5px 3px">${p?.tipo==='ferias'?'Férias':'Licença'}</td>`;
+        return `<td style="text-align:center;font-size:var(--text-2xs);color:#7c3aed;background:#f3e8ff;padding:5px 3px">${p?.tipo==='ferias'?'Férias':'Licença'}</td>`;
       }
       const turn = rec?.turnos?.[f.id]?.[dk] || rec?.turnos?.[String(f.id)]?.[dk];
       const bg   = isDom ? '#fff1f2' : '';
-      if (!turn) return `<td style="text-align:center;font-size:10px;color:#9ca3af;background:${bg};padding:5px 3px">—</td>`;
-      if (turn.folga) return `<td style="text-align:center;font-size:10px;color:#6b7280;background:${bg||'#f9fafb'};padding:5px 3px">Folga</td>`;
-      return `<td style="text-align:center;font-size:10px;background:${bg};padding:5px 3px">
+      if (!turn) return `<td style="text-align:center;font-size:var(--text-2xs);color:#9ca3af;background:${bg};padding:5px 3px">—</td>`;
+      if (turn.folga) return `<td style="text-align:center;font-size:var(--text-2xs);color:#6b7280;background:${bg||'#f9fafb'};padding:5px 3px">Folga</td>`;
+      return `<td style="text-align:center;font-size:var(--text-2xs);background:${bg};padding:5px 3px">
         <strong>${turn.entrada||'?'}–${turn.saida||'?'}</strong>
-        ${intervStr?`<br><span style="color:#9ca3af;font-size:9px">${intervStr}</span>`:''}
+        ${intervStr?`<br><span style="color:#9ca3af;font-size:var(--text-2xs)">${intervStr}</span>`:''}
       </td>`;
     }).join('');
 
     return `<tr>
-      <td style="padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap;border-right:1px solid #e5e7eb">${f.nome}</td>
-      <td style="padding:6px 10px;font-size:10px;color:#6b7280;white-space:nowrap;border-right:1px solid #e5e7eb">${cargo.label}</td>
+      <td style="padding:6px 10px;font-size:var(--text-xs);font-weight:600;white-space:nowrap;border-right:1px solid #e5e7eb">${f.nome}</td>
+      <td style="padding:6px 10px;font-size:var(--text-2xs);color:#6b7280;white-space:nowrap;border-right:1px solid #e5e7eb">${cargo.label}</td>
       ${cells}
     </tr>`;
   }).join('');
@@ -2327,7 +2318,7 @@ function _rhImprimirEscala() {
 <body>
 <h1>Escala de Trabalho — Vai Ter Pizza</h1>
 <p class="sub">Semana ${w}/${y} · ${_rhFmtDate(dates[0])} a ${_rhFmtDate(dates[6])} · ${funcs.length} funcionário${funcs.length!==1?'s':''}</p>
-<table>
+<table class="d-table">
   <thead>
     <tr>
       <th class="nome" style="min-width:130px">FUNCIONÁRIO</th>

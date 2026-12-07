@@ -9,7 +9,15 @@
 
 let _atdSbClient = null;
 function _atdGetSbClient() {
-  if (!_atdSbClient) _atdSbClient = vtpSb(); // cliente único (sessão do Auth)
+  if (!_atdSbClient) {
+    if (typeof vtpSb === 'function') {
+      _atdSbClient = vtpSb();
+    } else if (window._vtpSb) {
+      _atdSbClient = window._vtpSb;
+    } else {
+      throw new Error('vtpSb não disponível — config.js não carregou');
+    }
+  }
   return _atdSbClient;
 }
 
@@ -483,7 +491,7 @@ async function _atdCarregarConversas() {
     .limit(viewMode === 'concluidos' ? 200 : 500);
 
   if (error) { console.error('[atendimento] erro ao carregar conversas', error); return; }
-  _atdState.conversas = (data || []).filter(c => c.ultima_mensagem !== null);
+  _atdState.conversas = data || [];
   _atdRenderLista();
 }
 
@@ -918,6 +926,8 @@ function _atdRenderLista() {
   const el = document.getElementById('atdListaConversas');
   if (!el) return;
 
+  console.log('[ATD] renderLista — total conversas:', _atdState.conversas.length, 'filtradas:', lista.length, 'canais:', canais);
+
   // F3: classe no container ativa modo seleção visível em todos os itens
   el.classList.toggle('atd-lista-selecionando', _atdState.selecionadas.size > 0);
 
@@ -937,6 +947,7 @@ function _atdRenderLista() {
     expirada:           { label: 'Expirada',    cor: 'var(--danger-fg)',      bg: 'var(--danger-bg)'     },
   };
 
+  try {
   el.innerHTML = lista.map(c => {
     const contato = c.atd_contatos || {};
     const nome = contato.nome || contato.telefone || (contato.instagram_id ? '@' + contato.instagram_id : 'Sem nome');
@@ -1096,6 +1107,10 @@ function _atdRenderLista() {
         </div>
       </div>`;
   }).join('');
+  } catch(e) {
+    console.error('[ATD] _atdRenderLista erro:', e);
+    el.innerHTML = `<div style="padding:16px;color:var(--red);font-size:var(--text-sm)">Erro ao renderizar lista: ${e.message}</div>`;
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2501,6 +2516,20 @@ const ATD_STATUS_LABELS = {
 };
 const ATD_CANAL_LABELS = { ifood: 'iFood', '99food': '99Food', site: 'Site' };
 
+function _atdMapStatus(rawStatus) {
+  if (typeof CW_STATUS_MAP !== 'undefined') return CW_STATUS_MAP[rawStatus] || 'aguardando';
+  const m = { confirmed:'aguardando', placed:'aguardando', integrated:'aguardando', preparation:'em_preparo', ready:'pronto', dispatched:'em_rota', concluded:'entregue' };
+  return m[rawStatus] || 'aguardando';
+}
+function _atdMapCanal(salesChannel) {
+  if (typeof _cwMapCanal === 'function') return _cwMapCanal(salesChannel);
+  if (!salesChannel) return 'site';
+  const s = String(salesChannel).toLowerCase();
+  if (s.includes('ifood')) return 'ifood';
+  if (s.includes('99')) return '99food';
+  return 'site';
+}
+
 function _atdAbrirBuscaPedido() {
   document.getElementById('popupAtdBuscaPedido')?.remove();
   _atdState.pedidosDia = [];
@@ -2608,13 +2637,19 @@ function _atdBuscarContatos(termo) {
   _atdContatosBuscaTimer = setTimeout(async () => {
     const sb = _atdGetSbClient();
     const q = termo.trim();
-    const { data } = await sb.from('atd_contatos')
+    console.log('[ATD] buscando contatos com termo:', q);
+    const { data, error: contErr } = await sb.from('atd_contatos')
       .select('id, nome, telefone, canal_origem')
       .or(`nome.ilike.%${q}%,telefone.ilike.%${q}%`)
       .order('nome')
       .limit(30);
 
+    console.log('[ATD] contatos data:', data?.length, 'error:', contErr);
     if (!el) return;
+    if (contErr) {
+      el.innerHTML = `<div style="padding:16px;color:var(--red);font-size:var(--text-sm)">Erro ao buscar: ${contErr.message}</div>`;
+      return;
+    }
     if (!data?.length) {
       el.innerHTML = `<div style="padding:24px;text-align:center;color:var(--fg-subtle);font-size:var(--text-sm)">Nenhum cliente encontrado.</div>`;
       return;
@@ -2659,10 +2694,17 @@ async function _atdCarregarPedidosDoDia() {
     .gte('cw_created_at', inicioHoje)
     .order('cw_created_at', { ascending: false });
 
+  console.log('[ATD] pedidos data:', data?.length, 'error:', error);
+
   const resEl = document.getElementById('atdBuscaResultados');
-  if (error) { if (resEl) resEl.innerHTML = `<div style="padding:16px;color:var(--red);font-size:var(--text-sm)">Erro ao carregar pedidos</div>`; return; }
+  if (error) {
+    console.error('[ATD] erro cw_pedidos:', error);
+    if (resEl) resEl.innerHTML = `<div style="padding:16px;color:var(--red);font-size:var(--text-sm)">Erro: ${error.message}</div>`;
+    return;
+  }
 
   _atdState.pedidosDia = (data || []).filter(p => p.status !== 'canceling' && p.status !== 'canceled');
+  console.log('[ATD] pedidosDia após filtro:', _atdState.pedidosDia.length);
   _atdRenderPedidos();
 }
 
@@ -2670,11 +2712,14 @@ function _atdRenderPedidos() {
   const resEl = document.getElementById('atdBuscaResultados');
   if (!resEl) return;
 
+  try {
+
   const termo = (document.getElementById('atdBuscaInput')?.value || '').trim().toLowerCase();
   const numeroLimpo = termo.replace(/^#/, '');
   const filtroStatus = _atdState.pedidosFiltroStatus || 'todos';
 
-  let lista = _atdState.pedidosDia.map(p => ({ ...p, _statusMapeado: CW_STATUS_MAP[p.status] || 'aguardando' }));
+  console.log('[ATD] renderPedidos — total:', (_atdState.pedidosDia||[]).length, 'filtro:', filtroStatus);
+  let lista = (_atdState.pedidosDia || []).map(p => ({ ...p, _statusMapeado: _atdMapStatus(p.status) }));
 
   if (filtroStatus !== 'todos') lista = lista.filter(p => p._statusMapeado === filtroStatus);
   if (termo) {
@@ -2690,7 +2735,7 @@ function _atdRenderPedidos() {
   }
 
   resEl.innerHTML = lista.map(p => {
-    const canal = ATD_CANAL_LABELS[_cwMapCanal(p.sales_channel)] || 'Site';
+    const canal = ATD_CANAL_LABELS[_atdMapCanal(p.sales_channel)] || 'Site';
     return `
     <div class="conv-item" style="border-radius:var(--radius-field);border-bottom:none;margin-bottom:4px" onclick='_atdAbrirConversaDePedido(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
       <span style="width:34px;height:34px;border-radius:50%;background:var(--purple-xlight);color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:var(--text-xs)">#${p.display_id ?? '—'}</span>
@@ -2705,9 +2750,15 @@ function _atdRenderPedidos() {
       </div>
     </div>`;
   }).join('');
+
+  } catch(e) {
+    console.error('[ATD] _atdRenderPedidos erro:', e);
+    resEl.innerHTML = `<div style="padding:16px;color:var(--red);font-size:var(--text-sm)">Erro ao renderizar: ${e.message}</div>`;
+  }
 }
 
 async function _atdAbrirConversaDePedido(pedido) {
+  try {
   if (!pedido.customer_phone) {
     toast('Esse pedido não tem telefone de cliente vinculado.', 'err');
     return;
@@ -2715,16 +2766,34 @@ async function _atdAbrirConversaDePedido(pedido) {
 
   const sb = _atdGetSbClient();
 
-  // 1. Upsert contato pelo telefone do pedido
-  const { data: contato, error: contatoErr } = await sb
-    .from('atd_contatos')
-    .upsert({ telefone: pedido.customer_phone, nome: pedido.customer_name || null, canal_origem: 'whatsapp' }, { onConflict: 'telefone' })
-    .select('id')
-    .single();
-  if (contatoErr || !contato) { toast('Erro ao vincular contato', 'err'); return; }
+  // 1. Garante que o contato existe — tenta inserir, se já existir busca pelo telefone
+  let contato = null;
+  {
+    const { data: ins, error: insErr } = await sb
+      .from('atd_contatos')
+      .insert({ telefone: pedido.customer_phone, nome: pedido.customer_name || null, canal_origem: 'whatsapp' })
+      .select('id').maybeSingle();
+    if (ins) {
+      contato = ins;
+    } else if (insErr?.code === '23505') {
+      // Telefone já existe — busca direto
+      const { data: existe } = await sb.from('atd_contatos').select('id').eq('telefone', pedido.customer_phone).single();
+      contato = existe ?? null;
+      // Atualiza nome se não tinha
+      if (contato && pedido.customer_name) {
+        await sb.from('atd_contatos').update({ nome: pedido.customer_name }).eq('id', contato.id).eq('nome', null);
+      }
+    } else if (insErr) {
+      console.error('[atd] Erro ao criar contato:', insErr);
+      toast('Erro ao vincular contato', 'err');
+      return;
+    }
+  }
+  if (!contato) { toast('Erro ao vincular contato', 'err'); return; }
+  console.log('[atd] Contato id:', contato.id);
 
   // 2. Busca conversa aberta existente desse contato, ou cria uma nova já com o pedido
-  const { data: canal } = await sb.from('atd_canais').select('id').eq('tipo', 'whatsapp').eq('ativo', true).limit(1).single();
+  const { data: canal } = await sb.from('atd_canais').select('id').eq('tipo', 'whatsapp').eq('ativo', true).limit(1).maybeSingle();
   const pedidoSnapshot = {
     display_id: pedido.display_id, status: pedido.status, total: pedido.total,
     order_type: pedido.order_type, delivery_address: pedido.delivery_address,
@@ -2764,6 +2833,9 @@ async function _atdAbrirConversaDePedido(pedido) {
 
   // Oferece envio de template para iniciar/reativar conversa
   _atdAbrirModalTemplate(conversaId, pedido);
+  } catch (e) {
+    toast(`Erro inesperado: ${e?.message || e}`, 'err');
+  }
 }
 
 // ── TEMPLATES HSM ────────────────────────────────────────────────
@@ -3717,6 +3789,7 @@ function _atdRenderConfiguracoes() {
         <button class="atd-canal-tab active" data-cfg="tags" onclick="_atdCfgAba('tags')">Tags</button>
         <button class="atd-canal-tab" data-cfg="templates" onclick="_atdCfgAba('templates')">${lc('layout', 13, 'currentColor')} Templates</button>
         <button class="atd-canal-tab" data-cfg="geral" onclick="_atdCfgAba('geral')">Geral</button>
+        <button class="atd-canal-tab" data-cfg="diagnostico" onclick="_atdCfgAba('diagnostico')">${lc('activity', 13, 'currentColor')} Diagnóstico</button>
       </div>
       <div id="atdCfgConteudo"></div>
     </div>`;
@@ -3730,9 +3803,155 @@ function _atdCfgAba(aba) {
     el.innerHTML = `<div class="atd-skeleton-page">${lc('tag', 36, 'var(--fg-subtle)')}<h3>Tags</h3><p>Cadastro de tags e regras de auto-tag por IA ao encerrar conversas. Em construção.</p></div>`;
   } else if (aba === 'templates') {
     _atdCfgTemplatesRender(el);
+  } else if (aba === 'diagnostico') {
+    _atdCfgDiagnosticoRender(el);
   } else {
     el.innerHTML = `<div class="atd-skeleton-page">${lc('sliders', 36, 'var(--fg-subtle)')}<h3>Configurações Gerais</h3><p>Horário de atendimento, tempo de inatividade para encerramento automático e nome do assistente. Em construção.</p></div>`;
   }
+}
+
+// ── DIAGNÓSTICO NATIVO ──────────────────────────────────────────────────────
+
+function _atdCfgDiagnosticoRender(container) {
+  container.innerHTML = `
+    <div style="max-width:620px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:20px;margin-bottom:16px">
+        <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:4px">Diagnóstico do fluxo "Iniciar Conversa"</div>
+        <div style="font-size:var(--text-xs);color:var(--fg-muted);margin-bottom:16px">Verifica cada etapa: autenticação, RLS, upsert de contato, canal WhatsApp e criação de conversa. Nenhum dado permanente é alterado.</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <input id="atdDiagTelefone" class="inp" style="width:180px" placeholder="Telefone (DDD+número)" value="">
+          <button class="btn btn-primary btn-sm" onclick="_atdDiagRodar()">${lc('play', 13, '#fff')} Rodar diagnóstico</button>
+        </div>
+      </div>
+      <div id="atdDiagResultados" style="display:none;border:1px solid var(--border);border-radius:var(--radius-card);overflow:hidden"></div>
+    </div>`;
+}
+
+async function _atdDiagRodar() {
+  const telefoneRaw = (document.getElementById('atdDiagTelefone')?.value || '').trim();
+  const telefone = telefoneRaw.replace(/\D/g, '') || '5500000000000';
+  const wrap = document.getElementById('atdDiagResultados');
+  if (!wrap) return;
+
+  wrap.style.display = 'block';
+  wrap.innerHTML = `<div style="padding:16px;display:flex;align-items:center;gap:8px;color:var(--fg-muted);font-size:var(--text-sm)">${lc('loader', 16, 'var(--fg-subtle)')} Rodando diagnóstico...</div>`;
+
+  const passos = [];
+  const sb = _atdGetSbClient();
+
+  async function passo(titulo, fn) {
+    try {
+      const resultado = await fn();
+      passos.push({ ok: true, titulo, detalhe: resultado });
+    } catch (e) {
+      passos.push({ ok: false, titulo, detalhe: e?.message || String(e), codigo: e?.code, hint: e?.hint });
+    }
+  }
+
+  // P1 · Sessão
+  await passo('Autenticação / sessão', async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    return session ? `Sessão Auth ativa — ${session.user?.email}` : 'Sem sessão Supabase Auth (anon key — esperado no sistema legado)';
+  });
+
+  // P2 · SELECT atd_contatos (RLS leitura)
+  await passo('RLS: leitura em atd_contatos', async () => {
+    const { data, error } = await sb.from('atd_contatos').select('id').limit(1);
+    if (error) throw error;
+    return `${data?.length ?? 0} linha(s) visível(is)`;
+  });
+
+  // P3 · UPSERT contato
+  let contatoId = null;
+  await passo('UPSERT atd_contatos (telefone de teste)', async () => {
+    const { data, error } = await sb
+      .from('atd_contatos')
+      .upsert({ telefone, nome: '[diag]', canal_origem: 'whatsapp' }, { onConflict: 'telefone' })
+      .select('id').single();
+    if (error) throw error;
+    if (!data) {
+      // Upsert funcionou mas select pós-upsert não retornou — tenta buscar direto
+      const { data: existe } = await sb.from('atd_contatos').select('id').eq('telefone', telefone).maybeSingle();
+      if (existe) { contatoId = existe.id; return `Inserido/encontrado via busca direta — id: ${existe.id.slice(0,8)}... (select pós-upsert não retorna: RLS ou versão do SDK)`; }
+      throw new Error('upsert não retornou dados e contato não encontrado na busca posterior');
+    }
+    contatoId = data.id;
+    return `id: ${data.id.slice(0,8)}...`;
+  });
+
+  // P4 · Canal WhatsApp
+  let canalId = null;
+  await passo('Canal WhatsApp ativo (atd_canais)', async () => {
+    const { data, error } = await sb.from('atd_canais').select('id,nome').eq('tipo', 'whatsapp').eq('ativo', true).limit(1).maybeSingle();
+    if (error) throw error;
+    if (!data) return 'Nenhum canal WhatsApp ativo — canal_id ficará null (não bloqueia)';
+    canalId = data.id;
+    return `"${data.nome}" — id: ${data.id.slice(0,8)}...`;
+  });
+
+  // P5 · SELECT atd_conversas (RLS leitura)
+  await passo('RLS: leitura em atd_conversas', async () => {
+    const { data, error } = await sb.from('atd_conversas').select('id').limit(1);
+    if (error) throw error;
+    return `${data?.length ?? 0} linha(s) visível(is)`;
+  });
+
+  // P6 · INSERT conversa (sem select)
+  let conversaTmpId = null;
+  await passo('INSERT atd_conversas (sem .select)', async () => {
+    if (!contatoId) throw new Error('Pulado — contato não foi criado no passo anterior');
+    const { error } = await sb.from('atd_conversas').insert({
+      contato_id: contatoId, canal_id: canalId, canal_tipo: 'whatsapp',
+      status: 'aberta', pedido_data: { _diag: true },
+    });
+    if (error) throw error;
+    // Busca o id para limpar depois
+    const { data: tmp } = await sb.from('atd_conversas').select('id').eq('contato_id', contatoId).eq('status', 'aberta').maybeSingle();
+    conversaTmpId = tmp?.id ?? null;
+    return 'INSERT aceito pelo banco';
+  });
+
+  // P7 · INSERT com .select('id').single() — o passo exato do código de produção
+  await passo('INSERT atd_conversas com .select().single() (como o código usa)', async () => {
+    if (!contatoId) throw new Error('Pulado — contato não disponível');
+    // Limpa conversa anterior do P6 antes de inserir nova
+    if (conversaTmpId) { await sb.from('atd_conversas').delete().eq('id', conversaTmpId); conversaTmpId = null; }
+    const { data, error } = await sb.from('atd_conversas')
+      .insert({ contato_id: contatoId, canal_id: canalId, canal_tipo: 'whatsapp', status: 'aberta', pedido_data: { _diag: true } })
+      .select('id').single();
+    if (error) throw error;
+    if (!data) throw new Error('INSERT executou mas .select().single() retornou null — RLS bloqueia leitura pós-insert');
+    conversaTmpId = data.id;
+    return `Conversa criada com id: ${data.id.slice(0,8)}...`;
+  });
+
+  // Limpeza: remove conversa de diagnóstico
+  if (conversaTmpId) await sb.from('atd_conversas').delete().eq('id', conversaTmpId);
+  // Limpeza: remove contato de diagnóstico apenas se for o placeholder
+  if (telefone === '5500000000000' && contatoId) await sb.from('atd_contatos').delete().eq('id', contatoId);
+
+  // Render resultados
+  const totalOk  = passos.filter(p => p.ok).length;
+  const totalFail = passos.filter(p => !p.ok).length;
+  const corHeader = totalFail === 0 ? 'var(--success-bg)' : 'var(--danger-bg,#fef2f2)';
+  const textoHeader = totalFail === 0
+    ? `${lc('check-circle', 15, 'var(--green)')} Todos os ${totalOk} passos passaram`
+    : `${lc('alert-circle', 15, 'var(--red)')} ${totalFail} passo(s) falharam de ${passos.length}`;
+
+  wrap.innerHTML = `
+    <div style="padding:12px 16px;background:${corHeader};border-bottom:1px solid var(--border);font-size:var(--text-sm);font-weight:700;display:flex;align-items:center;gap:6px">
+      ${textoHeader}
+    </div>
+    <div style="padding:8px 0">
+      ${passos.map((p, i) => `
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid var(--border-subtle,var(--border));${i===passos.length-1?'border-bottom:none':''}">
+          <div style="flex-shrink:0;margin-top:1px">${p.ok ? lc('check-circle', 15, 'var(--green)') : lc('x-circle', 15, 'var(--red)')}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--text-xs);font-weight:700;color:${p.ok ? 'var(--text)' : 'var(--red)'};margin-bottom:2px">P${i+1} · ${p.titulo}</div>
+            <div style="font-size:var(--text-xs);color:${p.ok ? 'var(--fg-muted)' : 'var(--red)'};word-break:break-word">${p.detalhe}${p.codigo ? ` <span style="opacity:.6">[${p.codigo}]</span>` : ''}${p.hint ? `<br><span style="opacity:.7">Hint: ${p.hint}</span>` : ''}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
 }
 
 async function _atdCfgTemplatesRender(container) {

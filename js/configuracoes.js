@@ -196,53 +196,53 @@ function _renderCfgSecEmpresa(el) {
 
   el.innerHTML = `
     <div style="margin-bottom:28px">
-      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Logo / Foto da empresa</div>
+      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:10px">Logo / Foto da empresa</div>
       <div class="cfg-logo-wrap">
         <div class="cfg-logo-preview" id="cfgLogoPreview">${logoHtml}</div>
         <div>
           <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:3px">Logotipo ou foto</div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:10px">Aparece no topo da barra lateral. Máx. 512 KB.</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <label for="cfgLogoInput" class="btn btn-outline btn-sm" style="cursor:pointer">
+            <label for="cfgLogoInput" class="btn d-btn btn-outline btn-sm d-btn-sm" style="cursor:pointer">
               ${lc('upload', 12, 'currentColor')} Enviar imagem
             </label>
             <input type="file" id="cfgLogoInput" accept="image/*" style="display:none" onchange="cfgHandleLogoUpload(this)">
-            ${cfg.logoBase64 ? `<button class="btn btn-ghost btn-sm" onclick="cfgRemoverLogo()">Remover</button>` : ''}
+            ${cfg.logoBase64 ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="cfgRemoverLogo()">Remover</button>` : ''}
           </div>
         </div>
       </div>
     </div>
 
     <div style="margin-bottom:8px">
-      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px">Dados</div>
+      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:12px">Dados</div>
       <div class="f2" style="margin-bottom:12px">
         <div class="field" style="margin:0">
           <label>Nome da empresa</label>
-          <input class="inp" id="cfgEmpresa" value="${cfg.empresa||''}" placeholder="ex: Vai Ter Pizza!">
+          <input class="inp d-input" id="cfgEmpresa" value="${cfg.empresa||''}" placeholder="ex: Vai Ter Pizza!">
         </div>
         <div class="field" style="margin:0">
           <label>Responsável</label>
-          <input class="inp" id="cfgResponsavel" value="${cfg.responsavel||''}" placeholder="Nome do gestor">
+          <input class="inp d-input" id="cfgResponsavel" value="${cfg.responsavel||''}" placeholder="Nome do gestor">
         </div>
         <div class="field" style="margin:0">
           <label>CNPJ</label>
-          <input class="inp" id="cfgCnpj" value="${cfg.cnpj||''}" placeholder="ex: 00.000.000/0001-00" maxlength="18">
+          <input class="inp d-input" id="cfgCnpj" value="${cfg.cnpj||''}" placeholder="ex: 00.000.000/0001-00" maxlength="18">
         </div>
         <div class="field" style="margin:0">
           <label>WhatsApp (com DDD)</label>
-          <input class="inp" id="cfgWhatsapp" value="${cfg.whatsapp||''}" placeholder="ex: 82999999999" maxlength="11">
+          <input class="inp d-input" id="cfgWhatsapp" value="${cfg.whatsapp||''}" placeholder="ex: 82999999999" maxlength="11">
         </div>
         <div class="field" style="margin:0">
           <label>CEP</label>
-          <input class="inp" id="cfgCep" value="${cfg.cep||''}" placeholder="ex: 57025-355" maxlength="9">
+          <input class="inp d-input" id="cfgCep" value="${cfg.cep||''}" placeholder="ex: 57025-355" maxlength="9">
         </div>
         <div class="field" style="margin:0">
           <label>Endereço</label>
-          <input class="inp" id="cfgEndereco" value="${cfg.endereco||''}" placeholder="Rua, número, bairro, cidade/UF">
+          <input class="inp d-input" id="cfgEndereco" value="${cfg.endereco||''}" placeholder="Rua, número, bairro, cidade/UF">
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end">
-        <button class="btn btn-primary btn-sm" onclick="saveConfiguracoes()">${lc('save',12,'#fff')} Salvar</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="saveConfiguracoes()">${lc('save',12,'#fff')} Salvar</button>
       </div>
     </div>`;
 }
@@ -252,13 +252,13 @@ function _renderCfgSecEmpresa(el) {
 function _renderCfgSecRh(el) {
   const iconOpts = _CFG_EMP_ICONS.map(i => `<option value="${i}">${i}</option>`).join('');
   const _secTitle = (t, fn) => `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-    <span style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em">${t}</span>
-    ${fn ? `<button class="btn btn-ghost" style="font-size:var(--text-xs);color:var(--muted)" onclick="${fn}()">Restaurar</button>` : ''}
+    <span style="font-size:var(--text-xs);font-weight:800;color:var(--text2);">${t}</span>
+    ${fn ? `<button class="btn d-btn btn-ghost d-btn-ghost" style="font-size:var(--text-xs);color:var(--muted)" onclick="${fn}()">Restaurar</button>` : ''}
   </div>`;
-  const _addBar = fields => `<div style="background:var(--surface2);padding:10px 12px;display:flex;gap:6px;align-items:center;border-bottom:1.5px solid var(--border)">${fields}</div>`;
+  const _addBar = fields => `<div style="background:var(--surface2);padding:10px 12px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--border)">${fields}</div>`;
   const _block = (titleHtml, addBarHtml, listId) => `<div style="margin-bottom:22px">
     ${titleHtml}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${addBarHtml}
       <div id="${listId}"></div>
     </div>
@@ -268,16 +268,16 @@ function _renderCfgSecRh(el) {
     <div class="settings-section-title">${lc('users',16,'var(--purple)')} Equipe</div>
     <div class="settings-section-sub">Cargos, funções de prestadores e tipos de ausência</div>
     ${_block(_secTitle('Cargos dos funcionários','_cfgResetCargos'), _addBar(`
-      <input class="inp" id="cfgNewCargoNome" placeholder="Nome do cargo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCargo()">
-      <select class="inp" id="cfgNewCargoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddCargo()">${lc('plus',13,'#fff')} Add</button>`), 'cfgCargosList')}
+      <input class="inp d-input" id="cfgNewCargoNome" placeholder="Nome do cargo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCargo()">
+      <select class="inp d-select" id="cfgNewCargoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddCargo()">${lc('plus',13,'#fff')} Add</button>`), 'cfgCargosList')}
     ${_block(_secTitle('Funções de Prestadores de Serviço','_cfgResetFuncoes'), _addBar(`
-      <input class="inp" id="cfgNewFuncaoNome" placeholder="Nome da função" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddFuncao()">
-      <select class="inp" id="cfgNewFuncaoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddFuncao()">${lc('plus',13,'#fff')} Add</button>`), 'cfgFuncoesList')}
+      <input class="inp d-input" id="cfgNewFuncaoNome" placeholder="Nome da função" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddFuncao()">
+      <select class="inp d-select" id="cfgNewFuncaoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddFuncao()">${lc('plus',13,'#fff')} Add</button>`), 'cfgFuncoesList')}
     ${_block(_secTitle('Ausências / Afastamentos', null), _addBar(`
-      <input class="inp" id="cfgNewAusencia" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddAusencia()">
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddAusencia()">${lc('plus',13,'#fff')} Add</button>`), 'cfgAusenciaList')}`;
+      <input class="inp d-input" id="cfgNewAusencia" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddAusencia()">
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddAusencia()">${lc('plus',13,'#fff')} Add</button>`), 'cfgAusenciaList')}`;
   _cfgRenderCargos(); _cfgRenderFuncoes(); _cfgRenderAusencias();
 }
 
@@ -286,13 +286,13 @@ function _renderCfgSecRh(el) {
 function _renderCfgSecEstoque(el) {
   const cfg = getConfig();
   const _secTitle = (t, fn) => `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-    <span style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em">${t}</span>
-    ${fn ? `<button class="btn btn-ghost" style="font-size:var(--text-xs);color:var(--muted)" onclick="${fn}()">Restaurar</button>` : ''}
+    <span style="font-size:var(--text-xs);font-weight:800;color:var(--text2);">${t}</span>
+    ${fn ? `<button class="btn d-btn btn-ghost d-btn-ghost" style="font-size:var(--text-xs);color:var(--muted)" onclick="${fn}()">Restaurar</button>` : ''}
   </div>`;
-  const _addBar = fields => `<div style="background:var(--surface2);padding:10px 12px;display:flex;gap:6px;align-items:center;border-bottom:1.5px solid var(--border)">${fields}</div>`;
+  const _addBar = fields => `<div style="background:var(--surface2);padding:10px 12px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--border)">${fields}</div>`;
   const _block = (titleHtml, addBarHtml, listId) => `<div style="margin-bottom:22px">
     ${titleHtml}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${addBarHtml}
       <div id="${listId}"></div>
     </div>
@@ -304,17 +304,17 @@ function _renderCfgSecEstoque(el) {
 
     <div style="margin-bottom:22px">
       ${_secTitle('Alerta Crítico de Estoque', null)}
-      <div style="border:1.5px solid var(--border);border-radius:var(--r8);padding:14px 16px">
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:14px 16px">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:180px;font-size:var(--text-sm);color:var(--text2);line-height:1.6">
             Itens abaixo de <strong id="cfgPctCritDisplay">${cfg.pctCrit||40}%</strong> do mínimo entram em status <span style="color:var(--red);font-weight:700">CRÍTICO</span>.
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            <input class="inp" type="number" id="cfgPctCrit" value="${cfg.pctCrit||40}" min="1" max="100"
+            <input class="inp d-input" type="number" id="cfgPctCrit" value="${cfg.pctCrit||40}" min="1" max="100"
               style="width:64px;text-align:center;font-size:var(--text-md);font-weight:700"
               oninput="const d=document.getElementById('cfgPctCritDisplay');if(d)d.textContent=(this.value||40)+'%'">
             <span style="font-size:var(--text-sm);color:var(--text2)">% do mínimo</span>
-            <button class="btn btn-primary btn-sm" onclick="saveConfiguracoes()">Salvar</button>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="saveConfiguracoes()">Salvar</button>
           </div>
         </div>
       </div>
@@ -322,7 +322,7 @@ function _renderCfgSecEstoque(el) {
 
     <div style="margin-bottom:22px">
       ${_secTitle('Contagem de Estoque — Tolerância de Divergência', null)}
-      <div style="border:1.5px solid var(--border);border-radius:var(--r8);padding:14px 16px">
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:14px 16px">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:180px;font-size:var(--text-sm);color:var(--text2);line-height:1.6">
             Para itens com <strong>débito automático no CW</strong>, divergências abaixo de
@@ -331,11 +331,11 @@ function _renderCfgSecEstoque(el) {
             Acima disso, geram alerta de <span style="color:var(--red);font-weight:600">anomalia</span>.
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            <input class="inp" type="number" id="cfgTolDiv" value="${cfg.toleranciaDiverg ?? 10}" min="1" max="50"
+            <input class="inp d-input" type="number" id="cfgTolDiv" value="${cfg.toleranciaDiverg ?? 10}" min="1" max="50"
               style="width:64px;text-align:center;font-size:var(--text-md);font-weight:700"
               oninput="const d=document.getElementById('cfgTolDivDisplay');if(d)d.textContent=(this.value||10)+'%'">
             <span style="font-size:var(--text-sm);color:var(--text2)">% de tolerância</span>
-            <button class="btn btn-primary btn-sm" onclick="saveConfiguracoes()">Salvar</button>
+            <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="saveConfiguracoes()">Salvar</button>
           </div>
         </div>
       </div>
@@ -346,12 +346,12 @@ function _renderCfgSecEstoque(el) {
       <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:10px">
         Renomeie categorias que vieram do Cardápio Web ou ajuste qualquer nome. Todos os insumos e processados da categoria são atualizados automaticamente.
       </div>
-      <div id="cfgCatRenameList" style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden"></div>
+      <div id="cfgCatRenameList" style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden"></div>
     </div>
 
     ${_block(_secTitle('Categorias de Insumo', null), _addBar(`
-      <input class="inp" id="cfgNewCatInsumo" placeholder="Nova categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCatInsumo()">
-      <button class="btn btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddCatInsumo()">${lc('plus',13,'#fff')} Add</button>`), 'cfgCatInsumoList')}
+      <input class="inp d-input" id="cfgNewCatInsumo" placeholder="Nova categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCatInsumo()">
+      <button class="btn d-btn btn-primary d-btn-primary" style="font-size:var(--text-sm);white-space:nowrap" onclick="_cfgAddCatInsumo()">${lc('plus',13,'#fff')} Add</button>`), 'cfgCatInsumoList')}
     ${_cfgContagemPermsHtml()}`;
   _cfgRenderCatInsumo();
   _cfgRenderCatRename();
@@ -380,7 +380,7 @@ function _cfgRenderCatRename() {
         <div style="font-size:var(--text-2xs);color:var(--muted)">${count} ${count === 1 ? 'item' : 'itens'}</div>
       </div>
       <button onclick="_cfgAbrirRenomearCat('${cat.replace(/'/g,"\\'")}', ${idx})"
-        style="display:flex;align-items:center;gap:5px;padding:6px 12px;border:1.5px solid var(--border);border-radius:var(--r6);background:var(--surface);font-size:var(--text-xs);font-weight:600;cursor:pointer;color:var(--text2);white-space:nowrap;min-height:36px">
+        style="display:flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-size:var(--text-xs);font-weight:600;cursor:pointer;color:var(--text2);white-space:nowrap;min-height:36px">
         ${lc('edit-2',12,'currentColor')} Renomear
       </button>
     </div>`;
@@ -396,7 +396,7 @@ function _cfgAbrirRenomearCat(catAtual, idx) {
 
   el.innerHTML = `
     <div style="flex:1;min-width:0">
-      <input class="inp" id="cfgCatNovoNome_${idx}"
+      <input class="inp d-input" id="cfgCatNovoNome_${idx}"
         value="${catAtual}"
         placeholder="Novo nome da categoria"
         style="font-size:var(--text-sm);font-weight:600;width:100%"
@@ -405,11 +405,11 @@ function _cfgAbrirRenomearCat(catAtual, idx) {
     </div>
     <div style="display:flex;gap:6px;flex-shrink:0">
       <button onclick="_cfgSalvarRenomearCat('${catAtual.replace(/'/g,"\\'")}', ${idx})"
-        style="padding:6px 12px;border:none;border-radius:var(--r6);background:var(--purple);color:#fff;font-size:var(--text-xs);font-weight:700;cursor:pointer;min-height:36px">
+        style="padding:6px 12px;border:none;border-radius:var(--radius-sm);background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-xs);font-weight:700;cursor:pointer;min-height:36px">
         Salvar
       </button>
       <button onclick="_cfgRenderCatRename()"
-        style="padding:6px 12px;border:1.5px solid var(--border);border-radius:var(--r6);background:var(--surface);color:var(--muted);font-size:var(--text-xs);font-weight:600;cursor:pointer;min-height:36px">
+        style="padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--muted);font-size:var(--text-xs);font-weight:600;cursor:pointer;min-height:36px">
         Cancelar
       </button>
     </div>`;
@@ -463,17 +463,17 @@ function _renderCfgSecModulos(el) {
   const tabsHtml = _CFG_MODULOS_TABS.map(t => {
     const active = _cfgGrupoTab === t.id;
     return `<button id="cfgGrupoTab-${t.id}" onclick="_cfgSetGrupoTab('${t.id}')"
-      style="display:flex;align-items:center;gap:6px;padding:10px 14px;border:none;border-bottom:2.5px solid ${active?'var(--purple)':'transparent'};background:none;color:${active?'var(--purple)':'var(--text2)'};font-size:var(--text-sm);font-weight:${active?'700':'500'};cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0">
+      class="d-tab${active ? ' active' : ''}">
       ${lc(t.icon,13,'currentColor')} ${t.label}
     </button>`;
   }).join('');
 
   el.innerHTML = `
-    <div style="display:flex;overflow-x:auto;border-bottom:1.5px solid var(--border);margin-bottom:20px">
+    <div class="d-tabs ds-tabbar" style="margin-bottom:16px">
       ${tabsHtml}
     </div>
     <div style="display:flex;justify-content:flex-end;margin-bottom:10px;margin-top:-4px">
-      <button id="cfgGrupoContent-toggleAll" class="btn btn-ghost btn-xs" style="color:var(--muted)"
+      <button id="cfgGrupoContent-toggleAll" class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="color:var(--muted)"
         onclick="toggleAllCfgBlocks('cfgGrupoContent')">Colapsar tudo</button>
     </div>
     <div id="cfgGrupoContent"></div>`;
@@ -493,7 +493,7 @@ function _renderCfgSecUsuarios(el) {
 function _renderCfgSecIntegracoes(el) {
   const cfg = getConfig();
   el.innerHTML = `
-    <div style="border:1.5px solid var(--border);border-radius:var(--r12);padding:18px 20px;margin-bottom:16px">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-box);padding:18px 20px;margin-bottom:16px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
         ${lc('monitor',16,'var(--purple)')}
         <div>
@@ -503,10 +503,10 @@ function _renderCfgSecIntegracoes(el) {
       </div>
       <div class="field" style="margin:0 0 12px">
         <label>Token API</label>
-        <input class="inp" id="cfgCodLoja" value="${cfg.codLoja||''}" placeholder="Cole aqui o token gerado em Configurações → Integrações → API de Integração">
+        <input class="inp d-input" id="cfgCodLoja" value="${cfg.codLoja||''}" placeholder="Cole aqui o token gerado em Configurações → Integrações → API de Integração">
       </div>
       <div style="display:flex;justify-content:flex-end">
-        <button class="btn btn-primary btn-sm" onclick="saveConfiguracoes()">${lc('save',12,'#fff')} Salvar</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="saveConfiguracoes()">${lc('save',12,'#fff')} Salvar</button>
       </div>
     </div>`;
 }
@@ -580,13 +580,13 @@ function _cfgRenderGrupoContent() {
           <span class="cfg-section-block-title">${title}</span>
         </button>
         <div class="cfg-section-block-actions">
-          ${resetFn ? `<button class="btn btn-ghost btn-xs" onclick="${resetFn}()" style="color:var(--muted)">Restaurar</button>` : ''}
-          <button class="btn btn-outline btn-sm" onclick="_cfgToggleAddRow('${addRowId}')">${lc('plus',12,'currentColor')} Adicionar</button>
+          ${resetFn ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="${resetFn}()" style="color:var(--muted)">Restaurar</button>` : ''}
+          <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_cfgToggleAddRow('${addRowId}')">${lc('plus',12,'currentColor')} Adicionar</button>
         </div>
       </div>
       <div class="cfg-section-block-body">
         <div id="cfgAddRow-${addRowId}" style="display:none;margin-bottom:6px">
-          <div style="display:flex;gap:6px;align-items:center;padding:10px 14px;background:var(--purple-xlight);border:1.5px solid var(--purple);border-radius:var(--r8)">
+          <div style="display:flex;gap:6px;align-items:center;padding:10px 14px;background:var(--purple-xlight);border:1px solid var(--purple);border-radius:var(--radius-field)">
             ${addRowHtml}
           </div>
         </div>
@@ -597,21 +597,21 @@ function _cfgRenderGrupoContent() {
   if (_cfgGrupoTab === 'equipe' || _cfgGrupoTab === 'empresa') {
     el.innerHTML =
       _sb('Cargos dos Funcionários', '_cfgResetCargos', 'cargos',
-        `<input class="inp" id="cfgNewCargoNome" placeholder="Nome do cargo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCargo()">
-         <select class="inp" id="cfgNewCargoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddCargo()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('cargos')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewCargoNome" placeholder="Nome do cargo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCargo()">
+         <select class="inp d-select" id="cfgNewCargoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddCargo()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('cargos')">Cancelar</button>`,
         'cfgCargosList') +
       _sb('Funções de Prestadores', '_cfgResetFuncoes', 'funcoes',
-        `<input class="inp" id="cfgNewFuncaoNome" placeholder="Nome da função" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddFuncao()">
-         <select class="inp" id="cfgNewFuncaoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddFuncao()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('funcoes')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewFuncaoNome" placeholder="Nome da função" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddFuncao()">
+         <select class="inp d-select" id="cfgNewFuncaoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddFuncao()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('funcoes')">Cancelar</button>`,
         'cfgFuncoesList') +
       _sb('Ausências / Afastamentos', null, 'ausencias',
-        `<input class="inp" id="cfgNewAusencia" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddAusencia()">
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddAusencia()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('ausencias')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewAusencia" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddAusencia()">
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddAusencia()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('ausencias')">Cancelar</button>`,
         'cfgAusenciaList');
     _cfgRenderCargos(); _cfgRenderFuncoes(); _cfgRenderAusencias();
 
@@ -619,15 +619,15 @@ function _cfgRenderGrupoContent() {
     const cfg = getConfig();
     el.innerHTML =
       _sb('Locais da empresa', '_cfgResetInvLocais', 'invLoc',
-        `<input class="inp" id="cfgNewInvLoc" placeholder="Nome do local (ex: Gráfica)" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddInvLoc()">
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddInvLoc()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('invLoc')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewInvLoc" placeholder="Nome do local (ex: Gráfica)" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddInvLoc()">
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddInvLoc()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('invLoc')">Cancelar</button>`,
         'cfgInvLocaisList') +
       _sb('Tipos de saída', '_cfgResetTiposDesp', 'tiposDesp',
-        `<input class="inp" id="cfgNewDespNome" placeholder="Nome do tipo (ex: Cortesia)" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddTipoDesp()">
-         <select class="inp" id="cfgNewDespIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddTipoDesp()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('tiposDesp')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewDespNome" placeholder="Nome do tipo (ex: Cortesia)" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddTipoDesp()">
+         <select class="inp d-select" id="cfgNewDespIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddTipoDesp()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('tiposDesp')">Cancelar</button>`,
         'cfgTiposDespList') +
       `<div class="cfg-section-block">
         <div class="cfg-section-block-header">
@@ -637,78 +637,78 @@ function _cfgRenderGrupoContent() {
           </button>
         </div>
         <div class="cfg-section-block-body">
-          <div class="card" style="padding:14px 16px">
+          <div class="card d-card ds-card" style="padding:14px 16px">
             <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
               <div style="flex:1;min-width:180px;font-size:var(--text-sm);color:var(--text2);line-height:1.6">
                 Itens abaixo de <strong id="cfgPctCritDisplay">${cfg.pctCrit||40}%</strong> do mínimo entram em status <span style="color:var(--red);font-weight:700">CRÍTICO</span>.
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-                <input class="inp" type="number" id="cfgPctCrit" value="${cfg.pctCrit||40}" min="1" max="100"
+                <input class="inp d-input" type="number" id="cfgPctCrit" value="${cfg.pctCrit||40}" min="1" max="100"
                   style="width:64px;text-align:center;font-size:var(--text-md);font-weight:700"
                   oninput="const d=document.getElementById('cfgPctCritDisplay');if(d)d.textContent=(this.value||40)+'%'">
                 <span style="font-size:var(--text-sm);color:var(--text2)">% do mínimo</span>
-                <button class="btn btn-primary btn-sm" onclick="saveConfiguracoes()">Salvar</button>
+                <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="saveConfiguracoes()">Salvar</button>
               </div>
             </div>
           </div>
         </div>
       </div>` +
       _sb('Categorias de Insumo', null, 'catInsumo',
-        `<input class="inp" id="cfgNewCatInsumo" placeholder="Nova categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCatInsumo()">
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddCatInsumo()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('catInsumo')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewCatInsumo" placeholder="Nova categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCatInsumo()">
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddCatInsumo()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('catInsumo')">Cancelar</button>`,
         'cfgCatInsumoList');
     _cfgRenderCatInsumo(); _cfgRenderInvLocais(); _cfgRenderTiposDesp();
 
   } else if (_cfgGrupoTab === 'compras') {
     el.innerHTML =
       _sb('Tipos de Lista de Compras', null, 'tiposLista',
-        `<input class="inp" id="cfgNewTipoListaLabel" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddTipoLista()">
-         <select class="inp" id="cfgNewTipoListaIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddTipoLista()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('tiposLista')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewTipoListaLabel" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddTipoLista()">
+         <select class="inp d-select" id="cfgNewTipoListaIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddTipoLista()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('tiposLista')">Cancelar</button>`,
         'cfgTiposListaList');
     _cfgRenderTiposLista();
 
   } else if (_cfgGrupoTab === 'inventario') {
     el.innerHTML =
-      `<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--r8);border-left:3px solid var(--border);margin-bottom:12px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
+      `<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--radius-field);border-left:3px solid var(--border);margin-bottom:12px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
         ${lc('info',12,'var(--text2)')} Os locais da empresa (usados pelo Inventário e pelo Estoque) ficam na aba
-        <button class="btn btn-ghost btn-xs" style="color:var(--purple);font-weight:700;padding:0 2px" onclick="_cfgSetGrupoTab('estoque')">Estoque</button>.
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="color:var(--purple);font-weight:700;padding:0 2px" onclick="_cfgSetGrupoTab('estoque')">Estoque</button>.
       </div>` +
       _sb('Tipos de Ativo', '_cfgResetInvCats', 'invCat',
-        `<input class="inp" id="cfgNewInvCatLabel" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddInvCat()">
-         <select class="inp" id="cfgNewInvCatIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddInvCat()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('invCat')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewInvCatLabel" placeholder="Nome do tipo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddInvCat()">
+         <select class="inp d-select" id="cfgNewInvCatIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddInvCat()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('invCat')">Cancelar</button>`,
         'cfgInvCatsList');
     _cfgRenderInvCats();
 
   } else if (_cfgGrupoTab === 'manutencao') {
     el.innerHTML =
       _sb('Categorias de Manutenção', '_cfgResetManutCats', 'manutCat',
-        `<input class="inp" id="cfgNewManutCatLabel" placeholder="Nome da categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddManutCat()">
-         <select class="inp" id="cfgNewManutCatIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddManutCat()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('manutCat')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewManutCatLabel" placeholder="Nome da categoria" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddManutCat()">
+         <select class="inp d-select" id="cfgNewManutCatIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddManutCat()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('manutCat')">Cancelar</button>`,
         'cfgManutCatsList') +
       _sb('Grupos / Setores', '_cfgResetManutGrupos', 'manutGrupo',
-        `<input class="inp" id="cfgNewManutGrupoLabel" placeholder="Nome do grupo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddManutGrupo()">
-         <select class="inp" id="cfgNewManutGrupoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddManutGrupo()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('manutGrupo')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewManutGrupoLabel" placeholder="Nome do grupo" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddManutGrupo()">
+         <select class="inp d-select" id="cfgNewManutGrupoIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddManutGrupo()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('manutGrupo')">Cancelar</button>`,
         'cfgManutGruposList');
     _cfgRenderManutCats(); _cfgRenderManutGrupos();
 
   } else if (_cfgGrupoTab === 'checklist') {
     el.innerHTML =
-      `<div style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--r8);border-left:3px solid var(--border);margin-bottom:12px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
+      `<div style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--radius-field);border-left:3px solid var(--border);margin-bottom:12px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
         ${lc('info',12,'var(--text2)')} Os turnos são referenciados pelos checklists. Renomear o rótulo não afeta dados existentes.
       </div>` +
       _sb('Turnos', '_cfgResetCkTurnos', 'ckTurno',
-        `<input class="inp" id="cfgNewCkTurnoLabel" placeholder="Rótulo do turno" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCkTurno()">
-         <button class="btn btn-primary btn-sm" onclick="_cfgAddCkTurno()">${lc('check',12,'#fff')} Salvar</button>
-         <button class="btn btn-ghost btn-sm" onclick="_cfgToggleAddRow('ckTurno')">Cancelar</button>`,
+        `<input class="inp d-input" id="cfgNewCkTurnoLabel" placeholder="Rótulo do turno" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddCkTurno()">
+         <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddCkTurno()">${lc('check',12,'#fff')} Salvar</button>
+         <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('ckTurno')">Cancelar</button>`,
         'cfgCkTurnosList');
     _cfgRenderCkTurnos();
   }
@@ -718,13 +718,13 @@ function _cfgRenderGrupoContent() {
 
 const _cfgDelBtn = (onclick, title) =>
   `<button onclick="${onclick}" title="${title||'Remover'}"
-    style="background:none;border:none;cursor:pointer;padding:5px;border-radius:5px;line-height:0;color:var(--muted);flex-shrink:0"
+    style="background:none;border:none;cursor:pointer;padding:5px;border-radius:var(--radius-xs);line-height:0;color:var(--muted);flex-shrink:0"
     onmouseover="this.style.background='var(--red-light)';this.style.color='var(--red)'"
     onmouseout="this.style.background='none';this.style.color='var(--muted)'">${lc('trash-2',14,'currentColor')}</button>`;
 
 const _cfgIconDot = (icon, color, bg, size) => {
   const s = size || 28;
-  return `<div style="width:${s}px;height:${s}px;border-radius:7px;background:${bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">${lc(icon||'package',Math.round(s*.5),color||'var(--muted)')}</div>`;
+  return `<div style="width:${s}px;height:${s}px;border-radius:var(--radius-sm);background:${bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">${lc(icon||'package',Math.round(s*.5),color||'var(--muted)')}</div>`;
 };
 
 function _cfgRenderCargos() {
@@ -737,7 +737,7 @@ function _cfgRenderCargos() {
       ${_cfgIconDot(v.icon||'user', 'var(--purple)', 'var(--purple-xlight)')}
       <span class="cfg-row-label">${v.label}</span>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgEditarCargo('${k}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditarCargo('${k}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverCargo('${k}')`, 'Remover cargo')}
       </div>
     </div>`).join('');
@@ -750,11 +750,11 @@ function _cfgEditarCargo(key) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar cargo</div>
-    <div class="field"><label class="slbl">Nome *</label><input id="ceNome" class="inp" value="${v.label}"></div>
-    <div class="field"><label class="slbl">Ícone</label><select id="ceIcon" class="inp" style="font-size:var(--text-sm)">${iconOpts}</select></div>
+    <div class="field"><label class="slbl">Nome *</label><input id="ceNome" class="inp d-input" value="${v.label}"></div>
+    <div class="field"><label class="slbl">Ícone</label><select id="ceIcon" class="inp d-select" style="font-size:var(--text-sm)">${iconOpts}</select></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarCargo('${key}',this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarCargo('${key}',this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -783,11 +783,11 @@ function _cfgAbrirEditItem(titulo, dictName, saveName, key, renderName) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">${titulo}</div>
-    <div class="field"><label class="slbl">Nome *</label><input id="ceItemNome" class="inp" value="${v.label.replace(/"/g,'&quot;')}"></div>
-    <div class="field"><label class="slbl">Ícone</label><select id="ceItemIcon" class="inp" style="font-size:var(--text-sm)">${iconOpts}</select></div>
+    <div class="field"><label class="slbl">Nome *</label><input id="ceItemNome" class="inp d-input" value="${v.label.replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label class="slbl">Ícone</label><select id="ceItemIcon" class="inp d-select" style="font-size:var(--text-sm)">${iconOpts}</select></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarEditItem(this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarEditItem(this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -818,11 +818,11 @@ function _cfgEditarTipoDesp(id) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar tipo de desperdício</div>
-    <div class="field"><label class="slbl">Nome *</label><input id="ceTipoNome" class="inp" value="${t.label.replace(/"/g,'&quot;')}"></div>
-    <div class="field"><label class="slbl">Ícone</label><select id="ceTipoIcon" class="inp" style="font-size:var(--text-sm)">${iconOpts}</select></div>
+    <div class="field"><label class="slbl">Nome *</label><input id="ceTipoNome" class="inp d-input" value="${t.label.replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label class="slbl">Ícone</label><select id="ceTipoIcon" class="inp d-select" style="font-size:var(--text-sm)">${iconOpts}</select></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarTipoDesp('${id}',this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarTipoDesp('${id}',this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -851,10 +851,10 @@ function _cfgEditarAusencia(id) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar tipo de ausência</div>
-    <div class="field"><label class="slbl">Nome *</label><input id="ceAusNome" class="inp" value="${a.label.replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label class="slbl">Nome *</label><input id="ceAusNome" class="inp d-input" value="${a.label.replace(/"/g,'&quot;')}"></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarAusencia('${id}',this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarAusencia('${id}',this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -884,7 +884,7 @@ function _cfgRenderFuncoes() {
       ${_cfgIconDot(v.icon||'user', 'var(--purple)', 'var(--purple-xlight)')}
       <span class="cfg-row-label">${v.label}</span>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgAbrirEditItem('Editar função','TERCEIR_FUNCOES','saveTerceirFuncoes','${k}','_cfgRenderFuncoes')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgAbrirEditItem('Editar função','TERCEIR_FUNCOES','saveTerceirFuncoes','${k}','_cfgRenderFuncoes')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverFuncao('${k}')`, 'Remover função')}
       </div>
     </div>`).join('');
@@ -901,7 +901,7 @@ function _cfgRenderTiposDesp() {
       ${_cfgIconDot(t.icon||'trash-2', 'var(--purple)', 'var(--purple-xlight)')}
       <span class="cfg-row-label">${t.label}</span>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgEditarTipoDesp('${t.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditarTipoDesp('${t.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverTipoDesp('${t.id}')`, 'Remover tipo')}
       </div>
     </div>`).join('');
@@ -936,11 +936,11 @@ function _cfgContagemPermsHtml() {
     </div>`;
 
   return `<div style="margin-bottom:22px;margin-top:22px">
-    <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Permissões de Contagem</div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:8px">Permissões de Contagem</div>
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${_row('semanal', 'Contagem de Estoque', 'Quem pode realizar a contagem de estoque por categoria')}
       <div style="padding:10px 16px;border-top:1px solid var(--border);background:var(--surface2);display:flex;justify-content:flex-end">
-        <button class="btn btn-primary btn-sm" onclick="saveContagemPerms()">Salvar permissões</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="saveContagemPerms()">Salvar permissões</button>
       </div>
     </div>
   </div>`;
@@ -957,11 +957,11 @@ function _cfgRenderCatInsumo() {
   el.innerHTML = lista.map((cat, idx) => {
     if (_cfgCatInsumoEditIdx === idx) {
       return `<div class="cfg-row" style="border-color:var(--purple);background:var(--purple-xlight)">
-        <input class="inp" id="cfgCatInsumoEditInp" value="${cat.replace(/"/g,'&quot;')}" style="flex:1;font-size:var(--text-sm);height:32px"
+        <input class="inp d-input" id="cfgCatInsumoEditInp" value="${cat.replace(/"/g,'&quot;')}" style="flex:1;font-size:var(--text-sm);height:32px"
           onkeydown="if(event.key==='Enter')_cfgSaveCatInsumo(${idx});if(event.key==='Escape')_cfgCancelCatInsumo()">
         <div class="cfg-row-actions">
-          <button class="btn btn-primary btn-xs" onclick="_cfgSaveCatInsumo(${idx})">${lc('check',11,'#fff')}</button>
-          <button class="btn btn-ghost btn-xs" onclick="_cfgCancelCatInsumo()">${lc('x',11,'currentColor')}</button>
+          <button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="_cfgSaveCatInsumo(${idx})">${lc('check',11,'#fff')}</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgCancelCatInsumo()">${lc('x',11,'currentColor')}</button>
         </div>
       </div>`;
     }
@@ -975,7 +975,7 @@ function _cfgRenderCatInsumo() {
         ${noCmv ? 'Entra no CMV' : 'Outra despesa'}
       </label>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgEditCatInsumo(${idx})" title="Renomear">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditCatInsumo(${idx})" title="Renomear">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverCatInsumo(${idx})`, 'Remover categoria')}
       </div>
     </div>`;
@@ -1032,7 +1032,7 @@ function _cfgRenderAusencias() {
       <div style="width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0"></div>
       <span class="cfg-row-label">${a.label}</span>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgEditarAusencia('${a.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditarAusencia('${a.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverAusencia('${a.id}')`, 'Remover ausência')}
       </div>
     </div>`).join('');
@@ -1262,10 +1262,10 @@ function _cfgRenderDictSec(listId, dict, removeFn, badgeSec, getEditOnclick) {
       ${_cfgIconDot(v.icon||'package', 'var(--purple)', 'var(--purple-xlight)')}
       <div style="flex:1;min-width:0">
         <span class="cfg-row-label">${v.label}</span>
-        ${v._builtin ? `<span style="display:inline-block;margin-left:6px;font-size:var(--text-2xs);background:var(--border);color:var(--text2);border-radius:4px;padding:1px 6px">Sistema</span>` : ''}
+        ${v._builtin ? `<span style="display:inline-block;margin-left:6px;font-size:var(--text-2xs);background:var(--border);color:var(--text2);border-radius:var(--radius-xs);padding:1px 6px">Sistema</span>` : ''}
       </div>
       <div class="cfg-row-actions">
-        ${getEditOnclick ? `<button class="btn btn-ghost btn-xs" onclick="${getEditOnclick(k)}" title="Editar">${lc('edit-2',12,'currentColor')}</button>` : ''}
+        ${getEditOnclick ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="${getEditOnclick(k)}" title="Editar">${lc('edit-2',12,'currentColor')}</button>` : ''}
         ${_cfgDelBtn(`${removeFn}('${k}')`, 'Remover')}
       </div>
     </div>`
@@ -1330,14 +1330,14 @@ function _cfgRenderInvLocais() {
   if (!lista.length) { el.innerHTML = `<div style="padding:20px;text-align:center;font-size:var(--text-sm);color:var(--muted);font-style:italic">Nenhum local cadastrado.</div>`; return; }
   const semLocal = _cfgItensSemLocal().length;
   el.innerHTML = `
-    <div style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--r8);border-left:3px solid var(--border);margin-bottom:8px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
+    <div style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--radius-field);border-left:3px solid var(--border);margin-bottom:8px;font-size:var(--text-xs);color:var(--text2);line-height:1.5">
       ${lc('info',12,'var(--text2)')}
       <span>Os mesmos locais servem ao <strong>Inventário</strong> (ativos) e ao <strong>Estoque</strong> (insumos). Desligue "Guarda insumos" nos locais que não entram na contagem de estoque, como o Escritório.</span>
     </div>
-    ${semLocal ? `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--orange-light);border-radius:var(--r8);margin-bottom:8px;font-size:var(--text-sm);color:var(--orange-dark)">
+    ${semLocal ? `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--orange-light);border-radius:var(--radius-field);margin-bottom:8px;font-size:var(--text-sm);color:var(--warning-fg)">
       ${lc('alert-triangle',14,'currentColor')}
       <span style="flex:1"><strong>${semLocal}</strong> insumo(s)/processado(s) ainda sem local — eles não vão aparecer em nenhuma contagem.</span>
-      <button class="btn btn-outline btn-sm" onclick="_cfgAbrirDistribuirLocais()">Distribuir por categoria</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_cfgAbrirDistribuirLocais()">Distribuir por categoria</button>
     </div>` : ''}
     ${lista.map((loc, idx) => {
       const guarda = estLocalGuardaInsumos(loc);
@@ -1354,7 +1354,7 @@ function _cfgRenderInvLocais() {
           Guarda insumos
         </label>
         <div class="cfg-row-actions">
-          <button class="btn btn-ghost btn-xs" onclick="_cfgEditarInvLoc(${idx})" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditarInvLoc(${idx})" title="Editar">${lc('edit-2',12,'currentColor')}</button>
           ${_cfgDelBtn(`_cfgRemoverInvLoc(${idx})`, 'Remover local')}
         </div>
       </div>`;
@@ -1391,17 +1391,17 @@ function _cfgAbrirDistribuirLocais() {
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:4px">Distribuir itens por local</div>
     <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:16px">Só os itens que ainda não têm local recebem o escolhido como entrada e saída. Depois dá pra ajustar item a item no cadastro.</div>
     <div class="field"><label class="slbl">Local</label>
-      <select id="distLocal" class="inp">${locais.map(l => `<option value="${l.id}">${l.label}</option>`).join('')}</select></div>
+      <select id="distLocal" class="inp d-select">${locais.map(l => `<option value="${l.id}">${l.label}</option>`).join('')}</select></div>
     <div class="field"><label class="slbl">Categorias</label>
-      <div style="display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;padding:8px;border:1.5px solid var(--border);border-radius:var(--r8);background:var(--surface2)">
+      <div style="display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;padding:8px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface2)">
         ${cats.map(c => `<label style="text-transform:none;letter-spacing:normal;font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px;font-size:var(--text-sm);cursor:pointer;padding:3px 2px">
           <input type="checkbox" class="distCat" value="${c.replace(/"/g,'&quot;')}" style="accent-color:var(--purple);width:14px;height:14px">
           <span style="flex:1">${c}</span><span style="font-size:var(--text-xs);color:var(--muted)">${porCat[c]}</span>
         </label>`).join('')}
       </div></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgAplicarDistribuirLocais()">Aplicar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgAplicarDistribuirLocais()">Aplicar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
@@ -1459,10 +1459,10 @@ function _cfgEditarInvLoc(idx) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar localização</div>
-    <div class="field"><label class="slbl">Nome *</label><input id="ceLocNome" class="inp" value="${loc.label.replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label class="slbl">Nome *</label><input id="ceLocNome" class="inp d-input" value="${loc.label.replace(/"/g,'&quot;')}"></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarInvLoc(${idx},this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarInvLoc(${idx},this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -1624,10 +1624,10 @@ function _cfgRenderCkTurnos() {
       <div class="cfg-row-icon" style="background:var(--purple-xlight);color:var(--purple)">${lc('clock',14,'currentColor')}</div>
       <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px">
         <span class="cfg-row-label">${t.label}</span>
-        <span style="font-size:var(--text-2xs);background:var(--border);color:var(--text2);border-radius:4px;padding:1px 6px">${t.id}</span>
+        <span style="font-size:var(--text-2xs);background:var(--border);color:var(--text2);border-radius:var(--radius-xs);padding:1px 6px">${t.id}</span>
       </div>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgRenameCkTurno(${idx})" title="Renomear">${lc('pen',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgRenameCkTurno(${idx})" title="Renomear">${lc('pen',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverCkTurno(${idx})`, 'Remover turno')}
       </div>
     </div>`
@@ -1722,7 +1722,7 @@ function _cfgRenderTiposLista() {
         <div class="cfg-row-sub">${k}</div>
       </div>
       <div class="cfg-row-actions">
-        <button class="btn btn-ghost btn-xs" onclick="_cfgEditarTipoLista('${k}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditarTipoLista('${k}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverTipoLista('${k}')`, 'Remover tipo de lista')}
       </div>
     </div>`
@@ -1736,12 +1736,12 @@ function _cfgEditarTipoLista(key) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
     <div style="font-size:var(--text-md);font-weight:700;margin-bottom:4px">Editar tipo de lista</div>
-    <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:16px">Chave: <code style="background:var(--surface2);padding:1px 5px;border-radius:4px">${key}</code></div>
-    <div class="field"><label class="slbl">Rótulo *</label><input id="ceTlNome" class="inp" value="${v.label.replace(/"/g,'&quot;')}"></div>
-    <div class="field"><label class="slbl">Ícone</label><select id="ceTlIcon" class="inp" style="font-size:var(--text-sm)">${iconOpts}</select></div>
+    <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:16px">Chave: <code style="background:var(--surface2);padding:1px 5px;border-radius:var(--radius-xs)">${key}</code></div>
+    <div class="field"><label class="slbl">Rótulo *</label><input id="ceTlNome" class="inp d-input" value="${v.label.replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label class="slbl">Ícone</label><select id="ceTlIcon" class="inp d-select" style="font-size:var(--text-sm)">${iconOpts}</select></div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarTipoLista('${key}',this)">Salvar</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarTipoLista('${key}',this)">Salvar</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -1806,7 +1806,7 @@ function _renderCfgCadastros() {
   ];
 
   el.innerHTML = `
-    <div style="display:flex;gap:0;border-bottom:1.5px solid var(--border);padding:0 24px;background:var(--surface);overflow-x:auto">
+    <div style="display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 24px;background:var(--surface);overflow-x:auto">
       ${tabs.map(t => `
         <button id="cfg-cad-tab-${t.id}" onclick="_renderCfgCadInline('${t.id}')"
           style="padding:10px 16px;border:none;border-bottom:2.5px solid transparent;
@@ -1869,7 +1869,7 @@ function _cfgRenderInvList(container) {
   const html = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <div style="font-size:var(--text-sm);color:var(--muted)">${equip.length} item${equip.length!==1?'s':''} no inventário</div>
-      <button class="btn btn-primary btn-sm" onclick="invAbrirModalItem(null)">${lc('plus',13,'currentColor')} Novo Item</button>
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="invAbrirModalItem(null)">${lc('plus',13,'currentColor')} Novo Item</button>
     </div>
     ${!equip.length ? `<div class="empty"><div class="empty-icon">${lc('package',16,'var(--muted)')}</div><div style="font-weight:700;margin-bottom:4px">Inventário vazio</div><div>Cadastre os equipamentos e utensílios da pizzaria</div></div>` :
       `<div style="display:flex;flex-direction:column;gap:3px">
@@ -1878,16 +1878,16 @@ function _cfgRenderInvList(container) {
           const statusColors = { bom:'var(--green)', atencao:'var(--yellow)', ruim:'var(--red)' };
           const statusLabels = { bom:'Bom', atencao:'Atenção', ruim:'Ruim' };
           const st = e.invStatus || 'bom';
-          return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer" onclick="invAbrirModalItem('${e.id}')">
-            <div style="width:32px;height:32px;border-radius:var(--r8);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer" onclick="invAbrirModalItem('${e.id}')">
+            <div style="width:32px;height:32px;border-radius:var(--radius-field);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
               ${lc(cat.icon||'package',15,cat.color||'var(--muted)')}
             </div>
             <div style="flex:1;min-width:0">
               <div style="font-size:var(--text-sm);font-weight:700">${e.nome}</div>
               <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${cat.label||'Geral'}${e.modelo?' · '+e.modelo:''}</div>
             </div>
-            <span style="font-size:var(--text-xs);font-weight:700;padding:2px 7px;border-radius:var(--r8);background:${statusColors[st]+'22'};color:${statusColors[st]}">${statusLabels[st]}</span>
-            <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();invAbrirModalItem('${e.id}')">${lc('edit-2',12,'currentColor')}</button>
+            <span style="font-size:var(--text-xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-field);background:${statusColors[st]+'22'};color:${statusColors[st]}">${statusLabels[st]}</span>
+            <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();invAbrirModalItem('${e.id}')">${lc('edit-2',12,'currentColor')}</button>
           </div>`;
         }).join('')}
       </div>`
@@ -1923,6 +1923,7 @@ const _CFG_ALL_PERMS = [
   'Pré-produção','Desperdício','Previsão','Compras','Aprovação de compras','Fornecedores','Relatórios',
   'Checklist Meu','Checklist','Manutenção','Inventário','RH','Performance','Vendas','CMV','Alertas',
   'Gestão: Plano de Ação','Gestão: Raio X','Gestão: Processos',
+  'Financeiro: Lançamentos','Financeiro: Fluxo de caixa','Financeiro: Análises','Financeiro: Configurações',
   'Gerenciar usuários','Configurações',
 ];
 
@@ -1961,6 +1962,13 @@ const _CFG_PERMS_TREE = [
       { id:'Gestão: Raio X',        label:'Raio X'        },
       { id:'Gestão: Processos',     label:'Processos'     },
     ]},
+  { id:'_financeiro',        label:'Financeiro',          icon:'dollar-sign',
+    sub:[
+      { id:'Financeiro: Lançamentos',    label:'Lançamentos'    },
+      { id:'Financeiro: Fluxo de caixa', label:'Fluxo de caixa' },
+      { id:'Financeiro: Análises',       label:'Análises'       },
+      { id:'Financeiro: Configurações',  label:'Configurações'  },
+    ]},
   { id:'Manutenção',         label:'Manutenção',          icon:'wrench'          },
   { id:'Inventário',         label:'Inventário',          icon:'layers'          },
   { id:'RH',                 label:'RH',                  icon:'users'           },
@@ -1980,11 +1988,11 @@ let   _cfgMid  = 0; // instância única por modal — evita conflito de IDs
 function _cfgMakeTgl(m, sid, on, grp) {
   const gAttr = grp ? ` data-grp="${m}|${grp}"` : '';
   return `<div id="pt-${m}-${sid}" onclick="_cfgTglItem(${m},'${sid}')"${gAttr}
-    style="position:relative;width:42px;height:24px;border-radius:12px;flex-shrink:0;
+    style="position:relative;width:42px;height:24px;border-radius:var(--radius-field);flex-shrink:0;
     background:${on?'var(--purple)':'#CBD5E1'};cursor:pointer;transition:background .18s;user-select:none">
     <div id="pd-${m}-${sid}" style="position:absolute;top:3px;left:${on?'21px':'3px'};
-      width:18px;height:18px;background:#fff;border-radius:50%;pointer-events:none;
-      transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+      width:18px;height:18px;background:var(--bg-elevated);border-radius:50%;pointer-events:none;
+      transition:left .18s;box-shadow:var(--shadow-sm)"></div>
     <input type="checkbox" id="pc-${m}-${sid}" ${on?'checked':''} style="display:none">
   </div>`;
 }
@@ -1992,11 +2000,11 @@ function _cfgMakeTgl(m, sid, on, grp) {
 // Toggle de grupo (sem checkbox — visual derivado dos filhos)
 function _cfgMakeGrpTgl(m, g, allOn) {
   return `<div id="pgt-${m}-${g}" onclick="_cfgTglGroup(${m},'${g}')"
-    style="position:relative;width:42px;height:24px;border-radius:12px;flex-shrink:0;
+    style="position:relative;width:42px;height:24px;border-radius:var(--radius-field);flex-shrink:0;
     background:${allOn?'var(--purple)':'#CBD5E1'};cursor:pointer;transition:background .18s;user-select:none">
     <div id="pgd-${m}-${g}" style="position:absolute;top:3px;left:${allOn?'21px':'3px'};
-      width:18px;height:18px;background:#fff;border-radius:50%;pointer-events:none;
-      transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+      width:18px;height:18px;background:var(--bg-elevated);border-radius:50%;pointer-events:none;
+      transition:left .18s;box-shadow:var(--shadow-sm)"></div>
   </div>`;
 }
 
@@ -2069,10 +2077,10 @@ function _cfgRenderPermTree(currentPerms, m) {
       const anyOn  = node.sub.some(s => currentPerms.includes(s.id));
       const allOn  = node.sub.every(s => currentPerms.includes(s.id));
       return `
-      <div style="background:var(--surface2);border-radius:var(--r8);overflow:hidden;margin-bottom:4px">
+      <div style="background:var(--surface2);border-radius:var(--radius-field);overflow:hidden;margin-bottom:4px">
         <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;
           ${anyOn ? 'border-bottom:1px solid var(--border)' : ''}">
-          <div style="width:28px;height:28px;border-radius:7px;background:var(--purple-xlight);
+          <div style="width:28px;height:28px;border-radius:var(--radius-sm);background:var(--purple-xlight);
             display:flex;align-items:center;justify-content:center;flex-shrink:0">
             ${lc(node.icon||'circle',14,'var(--purple)')}
           </div>
@@ -2097,8 +2105,8 @@ function _cfgRenderPermTree(currentPerms, m) {
     const on  = currentPerms.includes(node.id);
     return `
     <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);
-      border-radius:var(--r8);margin-bottom:4px">
-      <div style="width:28px;height:28px;border-radius:7px;background:var(--purple-xlight);
+      border-radius:var(--radius-field);margin-bottom:4px">
+      <div style="width:28px;height:28px;border-radius:var(--radius-sm);background:var(--purple-xlight);
         display:flex;align-items:center;justify-content:center;flex-shrink:0">
         ${lc(node.icon||'circle',14,'var(--purple)')}
       </div>
@@ -2116,7 +2124,7 @@ function _renderCfgUsuarios() {
     const isLocked = !p.mutavel;
     const cnt      = p.perms.length;
     const inUse    = users.some(u => u.role === role);
-    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:14px 16px">
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:14px 16px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
         <div style="width:34px;height:34px;border-radius:50%;background:${p.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
           ${lc(p.icon||'user',17,p.color||'var(--muted)')}
@@ -2124,25 +2132,25 @@ function _renderCfgUsuarios() {
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
             <span style="font-size:var(--text-md);font-weight:700">${p.label}</span>
-            ${isLocked ? `<span style="font-size:var(--text-2xs);background:var(--purple-xlight);color:var(--purple);padding:1px 6px;border-radius:4px;font-weight:700">Padrão</span>` : ''}
+            ${isLocked ? `<span style="font-size:var(--text-2xs);background:var(--purple-xlight);color:var(--purple);padding:1px 6px;border-radius:var(--radius-xs);font-weight:700">Padrão</span>` : ''}
           </div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${cnt} permissão${cnt!==1?'ões':''}</div>
         </div>
         <div style="display:flex;gap:2px">
           ${!isLocked ? `<button title="Renomear" onclick="_cfgRenomearPerfil('${role}')"
-            style="background:none;border:none;cursor:pointer;padding:5px;border-radius:5px;color:var(--muted)"
+            style="background:none;border:none;cursor:pointer;padding:5px;border-radius:var(--radius-xs);color:var(--muted)"
             onmouseover="this.style.color='var(--purple)'" onmouseout="this.style.color='var(--muted)'">${lc('pen',12,'currentColor')}</button>` : ''}
           <button title="Editar permissões" onclick="_cfgEditarPerfil('${role}')"
-            style="background:none;border:none;cursor:pointer;padding:5px;border-radius:5px;color:var(--muted)"
+            style="background:none;border:none;cursor:pointer;padding:5px;border-radius:var(--radius-xs);color:var(--muted)"
             onmouseover="this.style.color='var(--purple)'" onmouseout="this.style.color='var(--muted)'">${lc('sliders',12,'currentColor')}</button>
           ${!isLocked && !inUse ? `<button title="Excluir perfil" onclick="_cfgExcluirPerfil('${role}')"
-            style="background:none;border:none;cursor:pointer;padding:5px;border-radius:5px;color:var(--muted)"
+            style="background:none;border:none;cursor:pointer;padding:5px;border-radius:var(--radius-xs);color:var(--muted)"
             onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">${lc('trash-2',12,'currentColor')}</button>` : ''}
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:4px">
-        ${p.perms.slice(0,5).map(perm => `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:4px;background:${p.bg||'var(--surface2)'};color:${p.color||'var(--muted)'};font-weight:600;white-space:nowrap">${perm}</span>`).join('')}
-        ${cnt > 5 ? `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:4px;background:var(--surface2);color:var(--muted)">+${cnt-5}</span>` : ''}
+        ${p.perms.slice(0,5).map(perm => `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);background:${p.bg||'var(--surface2)'};color:${p.color||'var(--muted)'};font-weight:600;white-space:nowrap">${perm}</span>`).join('')}
+        ${cnt > 5 ? `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);background:var(--surface2);color:var(--muted)">+${cnt-5}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -2159,16 +2167,16 @@ function _renderCfgUsuarios() {
     const cargo = typeof FUNC_CARGOS !== 'undefined' ? (FUNC_CARGOS[u.cargo] || null) : null;
     const st    = STATUS_EMP[u.empStatus] || STATUS_EMP.ativo;
     const hasCustomPerms = Array.isArray(u.perms);
-    return `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8)">
+    return `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field)">
       <div style="width:36px;height:36px;border-radius:50%;background:${p.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:var(--text-md);font-weight:700;color:${p.color||'var(--muted)'};flex-shrink:0">
         ${u.name.charAt(0).toUpperCase()}
       </div>
       <div style="flex:1;min-width:0">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span style="font-size:var(--text-sm);font-weight:700">${u.name}</span>
-          <span style="padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:${p.bg||'var(--surface2)'};color:${p.color||'var(--muted)'}">${p.label||u.role}</span>
-          <span style="padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color}">${st.label}</span>
-          ${hasCustomPerms ? `<span style="font-size:var(--text-2xs);background:var(--yellow-light);color:var(--yellow);padding:1px 5px;border-radius:4px;font-weight:700">Perms. individuais</span>` : ''}
+          <span style="padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:${p.bg||'var(--surface2)'};color:${p.color||'var(--muted)'}">${p.label||u.role}</span>
+          <span style="padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color}">${st.label}</span>
+          ${hasCustomPerms ? `<span style="font-size:var(--text-2xs);background:var(--yellow-light);color:var(--warning-fg);padding:1px 5px;border-radius:var(--radius-xs);font-weight:700">Perms. individuais</span>` : ''}
         </div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap">
           <span>${u.email}</span>
@@ -2176,7 +2184,7 @@ function _renderCfgUsuarios() {
           ${u.telefone ? `<span>${u.telefone}</span>` : ''}
         </div>
       </div>
-      <button class="btn btn-outline btn-xs" onclick="_cfgAbrirModalUsuario(${u.id})">${lc('edit-2',12,'currentColor')}</button>
+      <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_cfgAbrirModalUsuario(${u.id})">${lc('edit-2',12,'currentColor')}</button>
     </div>`;
   };
 
@@ -2189,7 +2197,7 @@ function _renderCfgUsuarios() {
 
   const inativosSection = !inativos.length ? '' : `
     <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px">
-      <button onclick="_cfgToggleInativos()" style="display:flex;align-items:center;gap:7px;width:100%;padding:8px 12px;background:none;border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer;font-size:var(--text-sm);color:var(--text2);font-family:inherit;font-weight:600" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='none'">
+      <button onclick="_cfgToggleInativos()" style="display:flex;align-items:center;gap:7px;width:100%;padding:8px 12px;background:none;border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer;font-size:var(--text-sm);color:var(--text2);font-family:inherit;font-weight:600" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='none'">
         <span id="cfgInativosChevron" style="display:inline-flex;transition:transform .2s;transform:${_cfgMostrarInativos?'rotate(180deg)':'rotate(0deg)'}">${lc('chevron-down',14,'currentColor')}</span>
         ${inativos.length} funcionário${inativos.length!==1?'s':''} inativo${inativos.length!==1?'s':''}
         <span style="margin-left:auto;font-size:var(--text-xs);color:var(--muted);font-weight:400">${_cfgMostrarInativos?'ocultar':'mostrar'}</span>
@@ -2204,8 +2212,8 @@ function _renderCfgUsuarios() {
   el.innerHTML = `
     <div style="margin-bottom:24px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em">Perfis de Acesso</div>
-        <button class="btn btn-ghost btn-xs" onclick="_cfgNovoPerfil()" style="display:flex;align-items:center;gap:4px">${lc('plus',11,'currentColor')} Novo perfil</button>
+        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);">Perfis de Acesso</div>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgNovoPerfil()" style="display:flex;align-items:center;gap:4px">${lc('plus',11,'currentColor')} Novo perfil</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">
         ${profilesHtml}
@@ -2213,10 +2221,10 @@ function _renderCfgUsuarios() {
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
       <div>
-        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em">Usuários e Funcionários</div>
+        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);">Usuários e Funcionários</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${ativos.length} ativo${ativos.length!==1?'s':''}${inativos.length ? ` · ${inativos.length} inativo${inativos.length!==1?'s':''}` : ''}</div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="_cfgAbrirModalUsuario(null)" style="display:flex;align-items:center;gap:5px">${lc('user-plus',13,'#fff')} Novo Usuário</button>
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAbrirModalUsuario(null)" style="display:flex;align-items:center;gap:5px">${lc('user-plus',13,'#fff')} Novo Usuário</button>
     </div>
     ${usersHtml}`;
 }
@@ -2229,7 +2237,7 @@ function _cfgEditarPerfil(role) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `
     <div class="modal" style="width:440px;padding:0" onclick="event.stopPropagation()">
-      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1.5px solid var(--border);background:var(--surface2)">
+      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);background:var(--surface2)">
         <div style="width:36px;height:36px;border-radius:50%;background:${p.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
           ${lc(p.icon||'user',18,p.color||'var(--muted)')}
         </div>
@@ -2242,9 +2250,9 @@ function _cfgEditarPerfil(role) {
       <div style="padding:12px 14px;max-height:460px;overflow-y:auto">
         ${treeHtml}
       </div>
-      <div style="display:flex;gap:8px;padding:14px 18px;border-top:1.5px solid var(--border)">
-        <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-        <button class="btn btn-primary" style="flex:1" onclick="_cfgSalvarPerfil('${role}',this,${m})">Salvar</button>
+      <div style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--border)">
+        <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgSalvarPerfil('${role}',this,${m})">Salvar</button>
       </div>
     </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -2307,21 +2315,21 @@ function _cfgNovoPerfil() {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `
     <div class="modal" style="width:440px;padding:0" onclick="event.stopPropagation()">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border)">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:700">Novo Perfil de Acesso</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Defina o nome e as permissões do perfil</div>
       </div>
       <div style="max-height:500px;overflow-y:auto;padding:14px 16px">
         <div class="field" style="margin-bottom:14px">
           <label class="slbl">Nome do perfil *</label>
-          <input class="inp" id="npNome-${m}" placeholder="ex: Supervisor de Vendas">
+          <input class="inp d-input" id="npNome-${m}" placeholder="ex: Supervisor de Vendas">
         </div>
-        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Permissões</div>
+        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:8px">Permissões</div>
         ${treeHtml}
       </div>
-      <div style="display:flex;gap:8px;padding:14px 18px;border-top:1.5px solid var(--border)">
-        <button class="btn btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
-        <button class="btn btn-primary" style="flex:1" onclick="_cfgCriarPerfil(${m},this)">Criar perfil</button>
+      <div style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--border)">
+        <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_cfgCriarPerfil(${m},this)">Criar perfil</button>
       </div>
     </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -2391,7 +2399,7 @@ function _cfgAbrirModalUsuario(id) {
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `
     <div class="modal" style="width:520px;padding:0" onclick="event.stopPropagation()">
-      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1.5px solid var(--border);background:var(--surface2)">
+      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);background:var(--surface2)">
         <div style="width:36px;height:36px;border-radius:50%;background:${avatarBg};display:flex;align-items:center;justify-content:center;font-size:var(--text-md);font-weight:700;color:${avatarColor};flex-shrink:0">
           ${u ? u.name.charAt(0).toUpperCase() : lc('user-plus',18,'var(--muted)')}
         </div>
@@ -2404,50 +2412,50 @@ function _cfgAbrirModalUsuario(id) {
 
       <div style="max-height:560px;overflow-y:auto;padding:16px 18px">
 
-        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Dados Pessoais</div>
+        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:10px">Dados Pessoais</div>
 
         <div class="f2">
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Nome completo *</label><input class="inp" id="uNome-${m}" value="${(u?.name||'').replace(/"/g,'&quot;')}" placeholder="ex: Ana Silva"></div>
-          <div class="field" style="margin-bottom:10px"><label class="slbl">E-mail *</label><input class="inp" type="email" id="uEmail-${m}" value="${u?.email||''}" placeholder="ana@vaiterpizza.com"></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Nome completo *</label><input class="inp d-input" id="uNome-${m}" value="${(u?.name||'').replace(/"/g,'&quot;')}" placeholder="ex: Ana Silva"></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">E-mail *</label><input class="inp d-input" type="email" id="uEmail-${m}" value="${u?.email||''}" placeholder="ana@vaiterpizza.com"></div>
         </div>
         <div class="f2">
-          <div class="field" style="margin-bottom:10px"><label class="slbl">CPF</label><input class="inp" id="uCpf-${m}" value="${u?.cpf||''}" placeholder="000.000.000-00"></div>
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Telefone</label><input class="inp" id="uTelefone-${m}" value="${u?.telefone||''}" placeholder="(00) 00000-0000"></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">CPF</label><input class="inp d-input" id="uCpf-${m}" value="${u?.cpf||''}" placeholder="000.000.000-00"></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Telefone</label><input class="inp d-input" id="uTelefone-${m}" value="${u?.telefone||''}" placeholder="(00) 00000-0000"></div>
         </div>
         <div class="f2">
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Cargo</label><select class="inp" id="uCargo-${m}">${cargoOpts}</select></div>
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Turno</label><select class="inp" id="uTurno-${m}">${turnoOpts}</select></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Cargo</label><select class="inp d-select" id="uCargo-${m}">${cargoOpts}</select></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Turno</label><select class="inp d-select" id="uTurno-${m}">${turnoOpts}</select></div>
         </div>
         <div class="f2">
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Salário (R$)</label><input class="inp" type="number" id="uSalario-${m}" value="${u?.salario||''}" placeholder="0,00" step="0.01" min="0"></div>
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Admissão</label><input class="inp" type="date" id="uAdmissao-${m}" value="${u?.admissao||''}"></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Salário (R$)</label><input class="inp d-input" type="number" id="uSalario-${m}" value="${u?.salario||''}" placeholder="0,00" step="0.01" min="0"></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Admissão</label><input class="inp d-input" type="date" id="uAdmissao-${m}" value="${u?.admissao||''}"></div>
         </div>
         <div class="f2">
-          <div class="field" style="margin-bottom:10px"><label class="slbl">Status</label><select class="inp" id="uEmpStatus-${m}">${statusOpts}</select></div>
+          <div class="field" style="margin-bottom:10px"><label class="slbl">Status</label><select class="inp d-select" id="uEmpStatus-${m}">${statusOpts}</select></div>
           <div></div>
         </div>
         <div class="field" style="margin-bottom:0"><label class="slbl">Observações</label>
-          <textarea class="inp" id="uObs-${m}" rows="2" style="resize:vertical" placeholder="Notas internas...">${u?.obs||''}</textarea>
+          <textarea class="inp d-textarea" id="uObs-${m}" rows="2" style="resize:vertical" placeholder="Notas internas...">${u?.obs||''}</textarea>
         </div>
 
         <div style="height:1px;background:var(--border);margin:14px 0"></div>
-        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Acesso ao Sistema</div>
+        <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:10px">Acesso ao Sistema</div>
 
         <div class="f2">
-          <div class="field" style="margin-bottom:0"><label class="slbl">${isNew?'Senha *':'Nova senha'}</label>
-            <input class="inp" type="password" id="uPass-${m}" placeholder="${isNew?'mínimo 6 caracteres':'deixe em branco para não alterar'}"></div>
+          <div class="field" style="margin-bottom:0"><label class="slbl">${isNew?'Senha provisória *':'Nova senha provisória'}</label>
+            <input class="inp d-input" type="password" id="uPass-${m}" placeholder="${isNew?'mínimo 6 caracteres':'em branco = não altera'}" title="A pessoa cria a própria senha no próximo acesso"></div>
           <div class="field" style="margin-bottom:0"><label class="slbl">Confirmar senha</label>
-            <input class="inp" type="password" id="uPass2-${m}" placeholder="repita a senha"></div>
+            <input class="inp d-input" type="password" id="uPass2-${m}" placeholder="repita a senha"></div>
         </div>
 
         <div style="height:1px;background:var(--border);margin:14px 0"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em">Permissões</div>
+          <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);">Permissões</div>
           <div style="display:flex;align-items:center;gap:6px">
-            <select class="inp" id="uPerfil-${m}" style="font-size:var(--text-sm);padding:5px 8px;width:auto">
+            <select class="inp d-select" id="uPerfil-${m}" style="font-size:var(--text-sm);padding:5px 8px;width:auto">
               ${profileOpts}
             </select>
-            <button class="btn btn-ghost btn-xs" onclick="_cfgAplicarPerfilUsuario(${m})" title="Carregar permissões do perfil selecionado" style="display:flex;align-items:center;gap:4px">
+            <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgAplicarPerfilUsuario(${m})" title="Carregar permissões do perfil selecionado" style="display:flex;align-items:center;gap:4px">
               ${lc('refresh-cw',11,'currentColor')} Usar perfil
             </button>
           </div>
@@ -2459,12 +2467,12 @@ function _cfgAbrirModalUsuario(id) {
 
       </div>
 
-      <div style="display:flex;gap:8px;padding:14px 18px;border-top:1.5px solid var(--border);align-items:center">
-        ${!isNew && id !== 1 ? `<button style="background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:var(--r8);color:var(--red);font-size:var(--text-sm);display:flex;align-items:center;gap:5px;margin-right:auto"
+      <div style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--border);align-items:center">
+        ${!isNew && id !== 1 ? `<button style="background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:var(--radius-field);color:var(--red);font-size:var(--text-sm);display:flex;align-items:center;gap:5px;margin-right:auto"
           onmouseover="this.style.background='var(--red-light)'" onmouseout="this.style.background='none'"
           onclick="_cfgExcluirUsuario(${id},this)">${lc('trash-2',12,'currentColor')} Excluir</button>` : `<div style="flex:1"></div>`}
-        <button class="btn btn-ghost" onclick="this.closest('.overlay').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="_cfgSalvarUsuario(${JSON.stringify(id)},${m},this)">Salvar</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="this.closest('.overlay').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_cfgSalvarUsuario(${JSON.stringify(id)},${m},this)">Salvar</button>
       </div>
     </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
@@ -2481,7 +2489,7 @@ function _cfgAplicarPerfilUsuario(m) {
   toast(`Permissões de "${PERMS[role].label}" carregadas`, 'ok');
 }
 
-function _cfgSalvarUsuario(id, m, btn) {
+async function _cfgSalvarUsuario(id, m, btn) {
   const nome  = document.getElementById('uNome-'+m)?.value.trim();
   const email = document.getElementById('uEmail-'+m)?.value.trim().toLowerCase();
   const pass  = document.getElementById('uPass-'+m)?.value;
@@ -2524,26 +2532,31 @@ function _cfgSalvarUsuario(id, m, btn) {
   };
 
   const isActive = empFields.empStatus !== 'inativo';
+  // Salva a lista pela RPC (só gerente — F2 do Supabase Auth); depois define a
+  // senha provisória e acerta e-mail/bloqueio da conta no Auth (usuarios-admin).
+  if (btn) btn.disabled = true;
+  const uid = id != null ? id : nextUid++;
   if (id != null) {
     const idx = users.findIndex(u => u.id === id);
     if (idx >= 0) users[idx] = { ...users[idx], name: nome, email, role, perms: finalPerms, ...empFields, active: isActive };
-    if (pass) saveUserPassword(id, pass);
-    toast(`"${nome}" atualizado!`, 'ok');
   } else {
-    const newId = nextUid++;
-    users.push({ id: newId, name: nome, email, role, active: true, perms: finalPerms, ...empFields });
-    saveUserPassword(newId, pass);
+    users.push({ id: uid, name: nome, email, role, active: true, perms: finalPerms, ...empFields });
+  }
+  if (!(await saveU())) { if (btn) btn.disabled = false; return; }
+
+  if (pass && !(await saveUserPassword(uid, pass))) {
+    toast(`"${nome}" salvo, mas a senha não foi definida. Tente de novo.`, 'err');
+  } else if (id == null) {
     // Envia email de boas-vindas
     fetch('https://yuridisrupy.app.n8n.cloud/webhook/vtp-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'welcome', to: email, name: nome, email, tempPassword: pass })
     }).catch(() => {});
-    toast(`"${nome}" criado!`, 'ok');
   }
-
-  saveU();
-  btn.closest('.overlay').remove();
+  if (id != null) await _vtpSincronizarConta(id);
+  toast(id != null ? `"${nome}" atualizado!` : `"${nome}" criado! No primeiro acesso a pessoa cria a própria senha.`, 'ok');
+  btn.closest('.overlay')?.remove();
   _renderCfgUsuarios();
 }
 
@@ -2554,10 +2567,11 @@ function _cfgExcluirUsuario(id, btn) {
     title: `Excluir "${u.name}"`,
     message: 'Esta ação não pode ser desfeita.',
     confirmLabel: 'Excluir',
-    onConfirm: () => {
+    onConfirm: async () => {
       users = users.filter(x => x.id !== id);
-      saveU();
-      btn.closest('.overlay').remove();
+      if (!(await saveU())) return;
+      await _vtpSincronizarConta(id); // bloqueia o acesso no Supabase Auth
+      btn.closest('.overlay')?.remove();
       _renderCfgUsuarios();
       toast(`"${u.name}" excluído`);
     }
@@ -2583,14 +2597,14 @@ function _cfgRenderFornList(container) {
   if (!el) return;
   el.innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-      <input class="inp" id="cfgFornSearch" placeholder="Buscar por nome, insumo ou serviço..."
+      <input class="inp d-input" id="cfgFornSearch" placeholder="Buscar por nome, insumo ou serviço..."
         style="flex:1;min-width:160px" oninput="_refreshCfgFornList()">
-      <select class="inp" id="cfgFornTipo" style="width:150px;padding:7px 10px" onchange="_refreshCfgFornList()">
+      <select class="inp d-select" id="cfgFornTipo" style="width:150px;padding:7px 10px" onchange="_refreshCfgFornList()">
         <option value="">Todos</option>
         <option value="insumos">Insumos</option>
         <option value="servicos">Serviços</option>
       </select>
-      <button class="btn btn-primary btn-sm" onclick="openTipoFornPicker()">${lc('plus',13,'currentColor')} Novo Fornecedor</button>
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openTipoFornPicker()">${lc('plus',13,'currentColor')} Novo Fornecedor</button>
     </div>
     <div id="cfgFornListBody" style="display:flex;flex-direction:column;gap:3px"></div>`;
   _refreshCfgFornList();
@@ -2649,23 +2663,23 @@ function _refreshCfgFornList() {
     const tipoColor = x.tipo === 'insumos' ? 'var(--green)'        : 'var(--orange-dark)';
     const tipoIcon  = x.tipo === 'insumos' ? 'package'             : 'wrench';
     const tipoLabel = x.tipo === 'insumos' ? 'Insumos'             : 'Serviços';
-    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer" onclick="${x.onclick}">
-      <div style="width:32px;height:32px;border-radius:var(--r8);background:${tipoBg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer" onclick="${x.onclick}">
+      <div style="width:32px;height:32px;border-radius:var(--radius-field);background:${tipoBg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
         ${lc(tipoIcon,15,tipoColor)}
       </div>
       <div style="flex:1;min-width:0">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span style="font-size:var(--text-sm);font-weight:700">${x.nome}</span>
-          <span style="padding:1px 6px;border-radius:6px;font-size:var(--text-2xs);font-weight:700;background:${tipoBg};color:${tipoColor}">${tipoLabel}</span>
-          <span style="padding:1px 6px;border-radius:6px;font-size:var(--text-2xs);font-weight:700;background:${conf.bg};color:${conf.color}">${conf.label}</span>
+          <span style="padding:1px 6px;border-radius:var(--radius-sm);font-size:var(--text-2xs);font-weight:700;background:${tipoBg};color:${tipoColor}">${tipoLabel}</span>
+          <span style="padding:1px 6px;border-radius:var(--radius-sm);font-size:var(--text-2xs);font-weight:700;background:${conf.bg};color:${conf.color}">${conf.label}</span>
         </div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px;display:flex;gap:10px;flex-wrap:wrap">
           ${x.sub  ? `<span>${x.sub}</span>` : ''}
           ${x.extra ? `<span>${x.extra}</span>` : ''}
-          ${x.media ? `<span style="color:var(--yellow)">★ ${x.media} (${x.notasCount})</span>` : ''}
+          ${x.media ? `<span style="color:var(--warning-fg)">★ ${x.media} (${x.notasCount})</span>` : ''}
         </div>
       </div>
-      <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();${x.onclick}">${lc('edit-2',12,'currentColor')}</button>
+      <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();${x.onclick}">${lc('edit-2',12,'currentColor')}</button>
     </div>`;
   }).join('');
 }
@@ -2705,7 +2719,7 @@ function _renderCfgFuncionarios() {
           const st    = STATUS_FUNC[f.status] || STATUS_FUNC.ativo;
           const dias  = f.admissao ? Math.floor((Date.now() - new Date(f.admissao)) / 86400000) : null;
           return `
-          <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer"
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer"
             onclick="openEditFuncionario('${f.id}')">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
               <div style="display:flex;align-items:center;gap:10px">
@@ -2717,7 +2731,7 @@ function _renderCfgFuncionarios() {
                   <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${cargo.label}</div>
                 </div>
               </div>
-              <span style="padding:2px 8px;border-radius:10px;font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color};white-space:nowrap">${st.label}</span>
+              <span style="padding:2px 8px;border-radius:var(--radius-field);font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color};white-space:nowrap">${st.label}</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px">
               ${f.phone  ? `<div style="font-size:var(--text-xs);color:var(--text2)">${lc('phone',11,'var(--muted)')} ${f.phone}</div>` : ''}
@@ -2726,7 +2740,7 @@ function _renderCfgFuncionarios() {
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
               ${dias !== null ? `<div style="font-size:var(--text-xs);color:var(--muted)">${lc('calendar',9,'currentColor')} ${dias} dias na empresa</div>` : '<div></div>'}
-              <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditFuncionario('${f.id}')">${lc('edit-2',12,'currentColor')}</button>
+              <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditFuncionario('${f.id}')">${lc('edit-2',12,'currentColor')}</button>
             </div>
           </div>`;
         }).join('')}
@@ -2738,16 +2752,16 @@ function _renderCfgFuncionarios() {
     <div style="font-size:var(--text-base);font-weight:800;margin-bottom:3px">Funcionários</div>
     <div style="font-size:var(--text-xs);color:var(--muted)">Equipe interna da pizzaria · ${funcionarios.length} cadastrado${funcionarios.length!==1?'s':''}</div>
   </div>
-  <button class="btn btn-primary btn-sm" onclick="openFuncionarioModal()">${lc('plus',13,'currentColor')} Novo Funcionário</button>
+  <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openFuncionarioModal()">${lc('plus',13,'currentColor')} Novo Funcionário</button>
 </div>
 <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-  <input class="inp" id="cfgSrchFuncs" placeholder="Buscar..." style="max-width:200px;padding:7px 12px"
+  <input class="inp d-input" id="cfgSrchFuncs" placeholder="Buscar..." style="max-width:200px;padding:7px 12px"
     value="${q}" oninput="_renderCfgFuncionarios()">
-  <select class="inp" id="cfgFilFuncsCargo" style="max-width:180px;padding:7px 12px" onchange="_renderCfgFuncionarios()">
+  <select class="inp d-select" id="cfgFilFuncsCargo" style="max-width:180px;padding:7px 12px" onchange="_renderCfgFuncionarios()">
     <option value="">Todos os cargos</option>
     ${Object.entries(FUNC_CARGOS).map(([k,v]) => `<option value="${k}" ${cargoFil===k?'selected':''}>${v.label}</option>`).join('')}
   </select>
-  <select class="inp" id="cfgFilFuncsStatus" style="max-width:150px;padding:7px 12px" onchange="_renderCfgFuncionarios()">
+  <select class="inp d-select" id="cfgFilFuncsStatus" style="max-width:150px;padding:7px 12px" onchange="_renderCfgFuncionarios()">
     <option value="">Todos os status</option>
     ${Object.entries(STATUS_FUNC).map(([k,v]) => `<option value="${k}" ${stFil===k?'selected':''}>${v.label}</option>`).join('')}
   </select>
@@ -2797,19 +2811,19 @@ function _renderCfgSecEtiquetagem(el) {
   el.innerHTML = `
     <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
       <button onclick="_cfgEtqTab='metodos';_renderCfgSecEtiquetagem(document.getElementById('cfgSectionContent'))"
-        class="btn btn-sm ${_cfgEtqTab==='metodos'?'btn-primary':'btn-ghost'}">
+        class="btn d-btn btn-sm d-btn-sm ${_cfgEtqTab==='metodos'?'btn-primary d-btn-primary':'btn-ghost d-btn-ghost'}">
         ${lc('thermometer',12,'currentColor')} Métodos de Conservação
       </button>
       <button onclick="_cfgEtqTab='validades';_renderCfgSecEtiquetagem(document.getElementById('cfgSectionContent'))"
-        class="btn btn-sm ${_cfgEtqTab==='validades'?'btn-primary':'btn-ghost'}">
+        class="btn d-btn btn-sm d-btn-sm ${_cfgEtqTab==='validades'?'btn-primary d-btn-primary':'btn-ghost d-btn-ghost'}">
         ${lc('clock',12,'currentColor')} Validades por Produto
       </button>
       <button onclick="_cfgEtqTab='categorias';_renderCfgSecEtiquetagem(document.getElementById('cfgSectionContent'))"
-        class="btn btn-sm ${_cfgEtqTab==='categorias'?'btn-primary':'btn-ghost'}">
+        class="btn d-btn btn-sm d-btn-sm ${_cfgEtqTab==='categorias'?'btn-primary d-btn-primary':'btn-ghost d-btn-ghost'}">
         ${lc('filter',12,'currentColor')} Categorias Visíveis
       </button>
       <button onclick="_cfgEtqTab='pontos';_renderCfgSecEtiquetagem(document.getElementById('cfgSectionContent'))"
-        class="btn btn-sm ${_cfgEtqTab==='pontos'?'btn-primary':'btn-ghost'}">
+        class="btn d-btn btn-sm d-btn-sm ${_cfgEtqTab==='pontos'?'btn-primary d-btn-primary':'btn-ghost d-btn-ghost'}">
         ${lc('cpu',12,'currentColor')} Pontos de Impressão
       </button>
     </div>
@@ -2837,17 +2851,17 @@ function _cfgEtqCategorias(el) {
 
   el.innerHTML = `
     <div style="max-width:none">
-      <div style="font-size:.84rem;font-weight:700;color:var(--text);margin-bottom:4px">Categorias visíveis na Etiquetagem</div>
-      <div style="font-size:.72rem;color:var(--muted);margin-bottom:14px">
+      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);margin-bottom:4px">Categorias visíveis na Etiquetagem</div>
+      <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:14px">
         Selecione quais categorias de insumos e processados aparecem no wizard de impressão de etiquetas.
         Categorias desmarcadas ficam ocultas para o operador.
       </div>
-      <div style="border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden;margin-bottom:14px">
-        <div style="padding:10px 14px;background:var(--surface2);border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-          <span style="font-size:.78rem;font-weight:700;color:var(--text2)">${todasCats.length} categorias encontradas</span>
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;margin-bottom:14px">
+        <div style="padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:var(--text-xs);font-weight:700;color:var(--text2)">${todasCats.length} categorias encontradas</span>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-ghost btn-xs" onclick="_cfgEtqCatToggleAll(true)">Todas</button>
-            <button class="btn btn-ghost btn-xs" onclick="_cfgEtqCatToggleAll(false)">Nenhuma</button>
+            <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEtqCatToggleAll(true)">Todas</button>
+            <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEtqCatToggleAll(false)">Nenhuma</button>
           </div>
         </div>
         ${todasCats.map(cat => {
@@ -2862,14 +2876,14 @@ function _cfgEtqCategorias(el) {
               style="width:16px;height:16px;accent-color:var(--purple);flex-shrink:0"
               onchange="this.closest('label').style.background=this.checked?'var(--purple-xlight)':'var(--surface)'">
             <div style="flex:1">
-              <div style="font-size:.82rem;font-weight:600;color:var(--text)">${cat}</div>
-              <div style="font-size:.67rem;color:var(--muted)">${count} ${count===1?'item':'itens'}</div>
+              <div style="font-size:var(--text-sm);font-weight:600;color:var(--text)">${cat}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted)">${count} ${count===1?'item':'itens'}</div>
             </div>
-            ${checked ? `<span style="font-size:.65rem;font-weight:700;color:var(--purple);background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:20px;padding:1px 8px">Visível</span>` : `<span style="font-size:.65rem;color:var(--muted)">Oculta</span>`}
+            ${checked ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--purple);background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-selector);padding:1px 8px">Visível</span>` : `<span style="font-size:var(--text-2xs);color:var(--muted)">Oculta</span>`}
           </label>`;
         }).join('')}
       </div>
-      <button class="btn btn-primary" onclick="_cfgEtqSalvarCategorias()">
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_cfgEtqSalvarCategorias()">
         ${lc('save',13,'#fff')} Salvar categorias visíveis
       </button>
     </div>`;
@@ -2897,10 +2911,10 @@ function _cfgEtqMetodos(el) {
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
       <div>
-        <div style="font-size:.84rem;font-weight:700;color:var(--text)">Métodos de conservação</div>
-        <div style="font-size:.72rem;color:var(--muted);margin-top:2px">Cada método pode ter um sub-status (ex: Resfriado · Amostra)</div>
+        <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">Métodos de conservação</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Cada método pode ter um sub-status (ex: Resfriado · Amostra)</div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="_etqOpenMetodoModal(null)">
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_etqOpenMetodoModal(null)">
         ${lc('plus', 13, '#fff')} Novo método
       </button>
     </div>
@@ -2909,23 +2923,23 @@ function _cfgEtqMetodos(el) {
         const label  = m.status ? `${m.nome} · ${m.status}` : m.nome;
         const vCount = _etqValidades ? _etqValidades.filter(v => v.metodo_id === m.id).length : 0;
         return `
-          <div style="padding:14px;border-radius:var(--r10);border:1.5px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:12px">
+          <div style="padding:14px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:12px">
             <div style="width:40px;height:40px;border-radius:50%;background:${m.cor}22;display:flex;align-items:center;justify-content:center;flex-shrink:0">
               ${lc(m.icone || 'thermometer', 20, m.cor)}
             </div>
             <div style="flex:1;min-width:0">
-              <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</div>
-              <div style="font-size:.67rem;color:var(--muted);margin-top:2px">${vCount} produto${vCount !== 1 ? 's' : ''} configurado${vCount !== 1 ? 's' : ''}</div>
+              <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${vCount} produto${vCount !== 1 ? 's' : ''} configurado${vCount !== 1 ? 's' : ''}</div>
             </div>
             <button onclick="_cfgEtqOpenMetodo('${m.id}')"
-              style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:4px;flex-shrink:0">
+              style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:var(--radius-xs);flex-shrink:0">
               ${lc('edit-2', 14, 'currentColor')}
             </button>
           </div>
         `;
       }).join('')}
     </div>
-    ${_etqMetodos.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.82rem">Nenhum método cadastrado</div>` : ''}
+    ${_etqMetodos.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:var(--text-sm)">Nenhum método cadastrado</div>` : ''}
   `;
 }
 
@@ -2953,12 +2967,12 @@ function _cfgEtqValidades(el) {
   if (!el.querySelector('#cfgEtqValidList')) {
     el.innerHTML = `
       <div style="margin-bottom:14px">
-        <div style="font-size:.84rem;font-weight:700;color:var(--text);margin-bottom:4px">Validades por produto</div>
-        <div style="font-size:.72rem;color:var(--muted);margin-bottom:10px">
+        <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);margin-bottom:4px">Validades por produto</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:10px">
           Configure quantos dias cada produto dura em cada método de conservação.
           Esses valores são usados automaticamente no wizard de impressão.
         </div>
-        <input class="inp" id="cfgEtqBuscaInp" placeholder="Buscar produto..." value="${_cfgEtqBusca}"
+        <input class="inp d-input" id="cfgEtqBuscaInp" placeholder="Buscar produto..." value="${_cfgEtqBusca}"
           oninput="_cfgEtqBusca=this.value;_cfgEtqValidListUpdate()"
           style="max-width:380px">
       </div>
@@ -2981,13 +2995,13 @@ function _cfgEtqValidListUpdate() {
       const validsItem = _etqValidades ? _etqValidades.filter(v => v.item_id == item.id) : [];
       const isProd = item.isProd ? 'Produção Interna' : 'Insumo';
       return `
-        <div style="border:1.5px solid var(--border);border-radius:var(--r10);background:var(--surface);overflow:hidden">
-          <div style="padding:11px 14px;background:var(--surface2);border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:10px">
+        <div style="border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface);overflow:hidden">
+          <div style="padding:11px 14px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
             <div style="flex:1;min-width:0">
-              <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item.name}</div>
-              <div style="font-size:.67rem;color:var(--muted)">${item.cat || '—'} · ${isProd}</div>
+              <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item.name}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted)">${item.cat || '—'} · ${isProd}</div>
             </div>
-            <button class="btn btn-outline btn-xs" onclick="_cfgEtqOpenVal('${item.id}', null)">
+            <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_cfgEtqOpenVal('${item.id}', null)">
               ${lc('plus', 11, 'currentColor')} Adicionar
             </button>
           </div>
@@ -3000,9 +3014,9 @@ function _cfgEtqValidListUpdate() {
                 return `
                   <button onclick="_cfgEtqOpenVal('${item.id}','${v.metodo_id}')"
                     title="Clique para editar"
-                    style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;
-                      border:1.5px solid ${met.cor}44;background:${met.cor}11;
-                      cursor:pointer;font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;color:var(--text)">
+                    style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--radius-selector);
+                      border:1px solid ${met.cor}44;background:${met.cor}11;
+                      cursor:pointer;font-family:Inter,sans-serif;font-size:var(--text-xs);font-weight:600;color:var(--text)">
                     ${lc(met.icone || 'thermometer', 10, met.cor)}
                     ${label}
                     <strong style="color:${met.cor}">${v.validade_dias}d</strong>
@@ -3010,13 +3024,13 @@ function _cfgEtqValidListUpdate() {
               }).join('')}
             </div>
           ` : `
-            <div style="padding:9px 14px;font-size:.72rem;color:var(--muted)">
+            <div style="padding:9px 14px;font-size:var(--text-xs);color:var(--muted)">
               Nenhuma conservação configurada — clique em Adicionar
             </div>
           `}
         </div>`;
     }).join('')}
-    ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.82rem">Nenhum produto encontrado</div>` : ''}
+    ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:var(--text-sm)">Nenhum produto encontrado</div>` : ''}
   `;
 }
 
@@ -3031,17 +3045,17 @@ function _cfgEtqOpenVal(itemId, metodoId) {
 function _cfgEtqPontos(el) {
   el.innerHTML = `
     <div style="max-width:none">
-      <div style="font-size:.84rem;font-weight:700;color:var(--text);margin-bottom:4px">Pontos de Impressão</div>
-      <div style="font-size:.72rem;color:var(--muted);margin-bottom:16px">
+      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);margin-bottom:4px">Pontos de Impressão</div>
+      <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:16px">
         Cada ponto é um dispositivo (hoje: um Raspberry Pi) conectado via USB a uma impressora
         Zebra ZD220 na cozinha.
       </div>
 
-      <div style="background:var(--success-bg,#D1FAE5);border:1.5px solid var(--success-border,#A7F3D0);border-radius:var(--r10);padding:16px;display:flex;gap:12px;align-items:flex-start">
+      <div style="background:var(--success-bg,#D1FAE5);border:1px solid var(--success-border,#A7F3D0);border-radius:var(--radius-field);padding:16px;display:flex;gap:12px;align-items:flex-start">
         ${lc('check-circle', 16, 'var(--success-fg,#065F46)')}
         <div>
-          <div style="font-size:.8rem;font-weight:700;color:var(--success-fg,#065F46);margin-bottom:4px">Impressão ativa</div>
-          <div style="font-size:.74rem;color:var(--success-fg,#065F46);line-height:1.6">
+          <div style="font-size:var(--text-sm);font-weight:700;color:var(--success-fg,#065F46);margin-bottom:4px">Impressão ativa</div>
+          <div style="font-size:var(--text-xs);color:var(--success-fg,#065F46);line-height:1.6">
             Toda etiqueta gerada no wizard de Etiquetagem entra numa fila de impressão. O dispositivo
             ligado à Zebra fica escutando essa fila em tempo real e imprime automaticamente — de
             qualquer lugar que o pedido tenha sido feito, não precisa estar na mesma rede.

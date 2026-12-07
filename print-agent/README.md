@@ -162,8 +162,24 @@ aparece na fila e é impressa automaticamente.
 ## Variáveis de ambiente
 
 - `PRINTER_NAME` (obrigatória) — nome exato da fila CUPS.
-- `SUPABASE_URL` / `SUPABASE_KEY` (opcionais) — por padrão usa as mesmas
-  credenciais públicas (anon key) já usadas pelo frontend em `js/config.js`.
+- `VTP_DISPOSITIVO_EMAIL` / `VTP_DISPOSITIVO_SENHA` (obrigatórias) — conta de
+  **dispositivo** do Supabase Auth (ver `scripts/auth-criar-dispositivo-impressao.sql`).
+  Desde a migração do login (F5), a anon key sozinha não lê nem atualiza a fila;
+  a conta de dispositivo só enxerga `etiq_print_jobs`. **Nunca** use a service role
+  aqui: ela dá acesso total ao banco e o aparelho fica na loja.
+- `SUPABASE_URL` / `SUPABASE_KEY` (opcionais) — por padrão a URL e a anon key
+  públicas de `js/config.js`.
+
+As variáveis podem ficar num arquivo `print-agent/.env` (já ignorado pelo git):
+
+```
+PRINTER_NAME=Zebra_ZD220
+VTP_DISPOSITIVO_EMAIL=impressora@vaiterpizza.com.br
+VTP_DISPOSITIVO_SENHA=<senha longa da conta de dispositivo>
+```
+
+Proteja o arquivo: `chmod 600 print-agent/.env`. Aparelho perdido: desative em
+`auth_dispositivos` e troque a senha da conta no painel do Supabase.
 
 ## Como funciona
 
