@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
       const updTemplate: Record<string, unknown> = { atualizado_em: new Date().toISOString() };
       if (body.atendente_id) updTemplate.atendente_id = body.atendente_id;
       if (convTemplate?.status === 'concluida' || convTemplate?.status === 'expirada') {
-        updTemplate.status = 'em_atendimento';
+        updTemplate.status = 'aberta';
         updTemplate.concluida_em = null;
         updTemplate.concluida_por_id = null;
       }
