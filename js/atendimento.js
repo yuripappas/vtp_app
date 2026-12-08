@@ -99,10 +99,6 @@ window._atdSetPaginaAtiva = (v) => { _atdPaginaAtiva = v; };
 window._vtpGetTab_omnichannel = () => _atdPaginaAtiva;
 window._vtpSetTab_omnichannel = (v) => { _atdPaginaAtiva = v; };
 
-function _atdInitIfoodWidget() {
-  // Widget desativado temporariamente — causava erro assíncrono (remove_service_worker)
-  // que fechava o módulo ~2s após abrir. Reativar após fix do widget iFood.
-}
 
 function renderOmnichannel() {
   // Injeta os estilos uma única vez
@@ -196,8 +192,7 @@ function renderOmnichannel() {
     document.head.appendChild(s);
   }
 
-  // Inicializa widget iFood (botão flutuante) uma única vez por sessão
-  _atdInitIfoodWidget();
+
 
   // Marca o sub-item correto no painel lateral e renderiza a página
   _setSubPanelActive(_atdPaginaAtiva);
