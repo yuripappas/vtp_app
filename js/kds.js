@@ -396,7 +396,9 @@ function _kdsConferirModal() {
   // modais da Finalização: cada um vale enquanto a pizza estiver no estado em que foi aberto
   const fin = { 'fin-ok': ['finalizacao'], 'fin-refazer': ['finalizacao', 'pronto'], 'fin-destino': ['finalizacao', 'pronto'] }[m.tipo];
   const valido = fin ? fin.includes(z?.status) && !z?.destino
-    : m.tipo === 'iniciar' ? z?.status === 'aguardando' : z?.status === 'em_preparo' && meu;
+    : m.tipo === 'iniciar' ? z?.status === 'aguardando'
+    : m.tipo === 'gestor-pizza' ? z?.status === 'em_preparo' && !meu
+    : z?.status === 'em_preparo' && meu;
   if (valido) return;
   _kdsFecharModal();
   if (m.tipo === 'iniciar' && z?.status === 'em_preparo') {
@@ -662,7 +664,8 @@ function _kdsTocarPizza(id) {
     _kdsAbrirModal({ tipo: 'iniciar', pizzaId: id });
   } else if (z.status === 'em_preparo') {
     if (z.iniciado_por === _kds.sessao?.operador_id) _kdsAbrirModal({ tipo: 'montagem', pizzaId: id });
-    else _kdsAviso(`Essa pizza já está com ${_kds.operadores.find(o => o.id === z.iniciado_por)?.nome || 'outro pizzaiolo'}`, 'err');
+    else if (_kdsGestor()) _kdsAbrirModal({ tipo: 'gestor-pizza', pizzaId: id });
+    else _kdsAviso(`Essa pizza já está com ${_kds.operadores.find(o => o.id === z.iniciado_por)?.nome || 'outro pizzaiolo'} — peça a um gestor para assumir`, 'err');
   }
 }
 
@@ -704,6 +707,51 @@ async function _kdsDevolver(id) {
   const { data, error } = await _kdsDb().rpc('kds_devolver_fila', { p_pizza: id, p_operador: _kds.sessao.operador_id });
   _kdsFecharModal();
   if (error || !data) _kdsAviso('Não foi possível devolver a pizza', 'err');
+  _kdsCarregar();
+}
+
+// Gestor resolve pizza que ficou aberta com outra pessoa: assume (e finaliza a
+// montagem) ou devolve para a fila. Nada pode ficar em aberto na operação.
+KDS_MODAIS['gestor-pizza'] = (m, z, cw) => {
+  if (!z || !cw) return '';
+  const quem = _kds.operadores.find(o => o.id === z.iniciado_por)?.nome || 'outra pessoa';
+  const fechado = !cw.interno && !_kdsCancelado(cw) && !KDS_CW_ATIVOS.includes(cw.status);
+  return `<div class="kds-dlg kds-dlg-sm">
+    <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
+    <div class="kds-dlg-ico kds-bg-preparo">${KDS_SVG.relogio.replace(/width="30" height="30"/, 'width="58" height="58"')}</div>
+    <p class="kds-dlg-txt">O item <b>${_kdsPad(z.seq)}</b> do pedido nº <b>${_kdsEsc(cw.display_id)}</b> está em montagem com <b>${_kdsEsc(quem)}</b> há <b>${_kdsDuracao(_kdsSeg(z.iniciado_em))}</b>.</p>
+    ${fechado ? '<p class="kds-dlg-nota">Este pedido já saiu da cozinha no Cardápio Web.</p>' : ''}
+    <div class="kds-dlg-btns" style="flex-direction:column">
+      <button class="kds-btn kds-btn-sim kds-btn-bloco" id="kdsSim" onclick="_kdsGestorPizza('${z.id}','assumir')">Assumir e finalizar a montagem</button>
+      <button class="kds-btn kds-btn-nao kds-btn-bloco" onclick="_kdsGestorPizza('${z.id}','devolver')">Devolver para a fila</button>
+    </div>
+  </div>`;
+};
+
+function _kdsDuracao(seg) {
+  const min = Math.floor(seg / 60), h = Math.floor(min / 60), d = Math.floor(h / 24);
+  return d ? `${d} dia${d > 1 ? 's' : ''}` : h ? `${h}h${String(min % 60).padStart(2, '0')}` : `${min} min`;
+}
+
+async function _kdsGestorPizza(id, acao) {
+  if (!_kdsGestor()) return _kdsAviso('Só gestores podem mexer na pizza de outra pessoa', 'err');
+  const z = _kds.pizzas.get(id);
+  const de = _kds.operadores.find(o => o.id === z?.iniciado_por)?.nome || '?';
+  const { data, error } = await _kdsDb().rpc('kds_gestor_pizza', { p_pizza: id, p_operador: _kds.sessao.operador_id, p_acao: acao });
+  if (error || !data?.ok) {
+    _kdsFecharModal();
+    _kdsAviso(data?.motivo === 'ja_montando' ? 'Finalize a pizza que você está montando antes de assumir outra'
+      : error ? 'Não foi possível — verifique a internet' : 'Esta pizza não está mais em montagem', 'err');
+    _kdsCarregar(); return;
+  }
+  try { logAudit('kds_gestor_pizza', `${acao === 'assumir' ? 'Assumiu' : 'Devolveu à fila'} pizza ${_kdsPad(z?.seq)} do pedido #${_kds.pedidos.get(z?.pedido_id)?.numero || ''} (estava com ${de})`, 'kds'); } catch (e) {}
+  if (acao === 'assumir') {
+    Object.assign(z, { iniciado_por: _kds.sessao.operador_id });
+    if (_kds.tela === 'pizzaiolo') _kdsAbrirModal({ tipo: 'montagem', pizzaId: id });
+    else { _kdsFecharModal(); _kdsAviso('Pizza assumida — finalize a montagem na tela do Pizzaiolo'); }
+  } else {
+    _kdsFecharModal(); _kdsAviso('Pizza devolvida para a fila');
+  }
   _kdsCarregar();
 }
 

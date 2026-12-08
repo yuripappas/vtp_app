@@ -216,7 +216,7 @@ function _kdsTocarPizzaFin(id) {
   if (_kdsCancelado(cw) && ['finalizacao', 'pronto'].includes(z.status)) return _kdsAbrirModal({ tipo: 'fin-destino', pizzaId: id });
   if (z.status === 'finalizacao') return _kdsAbrirModal({ tipo: 'fin-ok', pizzaId: id });
   if (z.status === 'pronto') return _kdsAbrirModal({ tipo: 'fin-refazer', pizzaId: id });
-  if (z.status === 'em_preparo') return _kdsAviso('Esta pizza ainda está na montagem');
+  if (z.status === 'em_preparo') return _kdsGestor() ? _kdsAbrirModal({ tipo: 'gestor-pizza', pizzaId: id }) : _kdsAviso('Esta pizza ainda está na montagem');
   _kdsAviso('Esta pizza ainda não foi iniciada pelo pizzaiolo');
 }
 
