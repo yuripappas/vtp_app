@@ -100,36 +100,8 @@ window._vtpGetTab_omnichannel = () => _atdPaginaAtiva;
 window._vtpSetTab_omnichannel = (v) => { _atdPaginaAtiva = v; };
 
 function _atdInitIfoodWidget() {
-  if (window._atdIfoodWidgetLoaded) return;
-  window._atdIfoodWidgetLoaded = true;
-
-  if (!document.querySelector('script[src*="widgets.ifood.com.br"]')) {
-    const s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://widgets.ifood.com.br/widget.js';
-    s.onload = () => {
-      try {
-        window.iFoodWidget?.init({
-          widgetId: '017265b4-d996-4271-ad33-cbe928ac4f70',
-          merchantIds: ['b4ea9cad-91d4-435c-9d1c-738353d19586'],
-          authCode: 'HRTP-PJJH',
-        });
-      } catch (e) {
-        console.warn('[vtp] iFood widget init error (ignorado):', e);
-      }
-    };
-    document.body.appendChild(s);
-  } else if (window.iFoodWidget) {
-    try {
-      window.iFoodWidget.init({
-        widgetId: '017265b4-d996-4271-ad33-cbe928ac4f70',
-        merchantIds: ['b4ea9cad-91d4-435c-9d1c-738353d19586'],
-        authCode: 'HRTP-PJJH',
-      });
-    } catch (e) {
-      console.warn('[vtp] iFood widget init error (ignorado):', e);
-    }
-  }
+  // Widget desativado temporariamente — causava erro assíncrono (remove_service_worker)
+  // que fechava o módulo ~2s após abrir. Reativar após fix do widget iFood.
 }
 
 function renderOmnichannel() {
