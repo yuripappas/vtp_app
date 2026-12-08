@@ -490,7 +490,22 @@ async function _atdCarregarConversas() {
     .order('atualizado_em', { ascending: false })
     .limit(viewMode === 'concluidos' ? 200 : 500);
 
-  if (error) { console.error('[atendimento] erro ao carregar conversas', error); return; }
+  if (error) {
+    console.error('[atendimento] erro ao carregar conversas', error);
+    if (error.code === '42703' || (error.message || '').includes('column')) {
+      const { data: data2, error: err2 } = await sb
+        .from('atd_conversas')
+        .select('id, status, atendente_id, canal_tipo, pedido_data, atualizado_em, mensagens_nao_lidas, ultima_mensagem, ultima_msg_atendente_em, ultima_msg_cliente_em, concluida_em, bot_ativo, precisa_humano, humano_solicitado_em, atd_contatos(nome, telefone, instagram_id, avatar_url)')
+        .in('status', statusFiltro)
+        .order('atualizado_em', { ascending: false })
+        .limit(viewMode === 'concluidos' ? 200 : 500);
+      if (err2) { console.error('[atendimento] erro ao carregar conversas (fallback)', err2); return; }
+      _atdState.conversas = data2 || [];
+      _atdRenderLista();
+      return;
+    }
+    return;
+  }
   _atdState.conversas = data || [];
   _atdRenderLista();
 }
@@ -732,8 +747,26 @@ async function _atdExecutarBuscaAvancada() {
   // avaliação mínima (coluna avaliacao INT na atd_conversas, 1-5)
   if (avaliacao > 0) q = q.gte('avaliacao', avaliacao);
 
-  const { data, error } = await q;
-  if (error) { toast('Erro na busca', 'err'); return; }
+  let { data, error } = await q;
+  if (error) {
+    if (error.code === '42703' || (error.message || '').includes('column')) {
+      const sb2 = _atdGetSbClient();
+      let q2 = sb2.from('atd_conversas')
+        .select('id, status, atendente_id, canal_tipo, pedido_data, atualizado_em, mensagens_nao_lidas, ultima_mensagem, ultima_msg_atendente_em, ultima_msg_cliente_em, concluida_em, atd_contatos(nome, telefone, instagram_id, avatar_url)')
+        .order('atualizado_em', { ascending: false }).limit(300);
+      if (di) q2 = q2.gte('atualizado_em', di);
+      if (df) q2 = q2.lte('atualizado_em', df + 'T23:59:59');
+      if (pedido) q2 = q2.contains('pedido_data', { display_id: pedido });
+      if (wpp && !ig) q2 = q2.eq('canal_tipo', 'whatsapp');
+      if (ig && !wpp) q2 = q2.eq('canal_tipo', 'instagram');
+      if (statusResp === 'nao_respondidas') q2 = q2.filter('ultima_mensagem->>origem', 'eq', 'cliente');
+      if (statusResp === 'respondidas')     q2 = q2.filter('ultima_mensagem->>origem', 'eq', 'atendente');
+      if (avaliacao > 0) q2 = q2.gte('avaliacao', avaliacao);
+      const r2 = await q2;
+      if (r2.error) { toast('Erro na busca', 'err'); return; }
+      data = r2.data;
+    } else { toast('Erro na busca', 'err'); return; }
+  }
 
   let resultado = data || [];
   if (nome) {
