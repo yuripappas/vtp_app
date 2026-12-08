@@ -50,10 +50,10 @@ function cmvSetBase(b) {
   else estRenderAbaCMV();
 }
 function cmvBaseHtml() {
-  const b = (id, t, dica) => { const on = _cmvBase === id; return `<button onclick="cmvSetBase('${id}')" title="${dica}" style="padding:7px 14px;border:none;cursor:pointer;font-family:inherit;font-size:var(--text-sm);font-weight:700;border-radius:var(--r8);
+  const b = (id, t, dica) => { const on = _cmvBase === id; return `<button onclick="cmvSetBase('${id}')" title="${dica}" style="padding:7px 14px;border:none;cursor:pointer;font-family:inherit;font-size:var(--text-sm);font-weight:700;border-radius:var(--radius-field);
     background:${on ? 'var(--purple)' : 'transparent'};color:${on ? '#fff' : 'var(--text2)'}">${t}</button>`; };
   return `<div style="display:inline-flex;align-items:center;gap:8px"><span style="font-size:var(--text-sm);color:var(--text2);font-weight:600">Base</span>
-    <div style="display:inline-flex;gap:3px;background:var(--surface2);border-radius:var(--r10);padding:3px">
+    <div style="display:inline-flex;gap:3px;background:var(--surface2);border-radius:var(--radius-field);padding:3px">
       ${b('geral', 'CMV Geral', 'Insumos comprados + processados contados, convertidos pela ficha')}${b('compras', 'CMV Compras', 'Só os insumos comprados; processados fora do cálculo')}</div></div>`;
 }
 
@@ -279,11 +279,11 @@ async function estRenderAbaCMV(forcar = false) {
   }
   const ciclos = _ctgDados.ciclos;
   if (!ciclos.length) {
-    el.innerHTML = `<div class="card" style="padding:40px;text-align:center">
+    el.innerHTML = `<div class="card d-card ds-card" style="padding:40px;text-align:center">
       <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:6px">Nenhum ciclo ainda</div>
       <div style="font-size:var(--text-md);color:var(--text2);max-width:560px;margin:0 auto 16px;line-height:1.5">
         O CMV real precisa de duas contagens: a de abertura (estoque inicial) e a de fechamento (estoque final). Comece pela contagem de abertura na aba Contagem.</div>
-      <button class="btn btn-primary" onclick="_estCpAba='contagens';goModule('estoque')">Ir para Contagem</button></div>`;
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_estCpAba='contagens';goModule('estoque')">Ir para Contagem</button></div>`;
     return;
   }
   if (!_cmvCicloId || !ciclos.some(c => c.id === _cmvCicloId)) _cmvCicloId = ciclos[0].id;
@@ -295,7 +295,7 @@ async function estRenderAbaCMV(forcar = false) {
     try { _cmvCache[ciclo.id] = await estCalcularCMV(ciclo, _ctgDados.contagens); }
     catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui calcular o CMV: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="estRenderAbaCMV(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="estRenderAbaCMV(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -319,10 +319,10 @@ function _cmvRender(r) {
   const pct = (v, base) => base > 0 && v !== null ? (v / base * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '—';
   const meta = (typeof _vdMetaCMV !== 'undefined' ? _vdMetaCMV : 30);
   const card = (titulo, valor, sub, cor = 'var(--text)', destaque = false, nota = '') => `
-    <div style="background:${destaque ? 'var(--purple-xlight)' : 'var(--card-bg)'};border:1.5px solid ${destaque ? 'var(--purple)' : 'var(--card-border)'};border-radius:var(--r12);padding:14px 18px">
-      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${titulo}</div>
-      <div style="font-size:var(--text-2xl);font-weight:800;color:${cor};margin-top:4px">${valor}</div>
-      ${nota ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-top:6px;line-height:1.4">${nota}</div>` : ''}
+    <div class="ds-kpi${destaque ? ' ds-kpi-hl' : ''}">
+      <div class="ds-kpi-l">${titulo}</div>
+      <div class="ds-kpi-v" style="color:${cor}">${valor}</div>
+      ${nota ? `<div class="ds-kpi-sub" style="color:var(--fg-muted);font-weight:500;line-height:1.4">${nota}</div>` : ''}
     </div>`;
   const nd = '<span style="color:var(--muted)">—</span>';
   const cmvPct = r.real !== null && r.fat > 0 ? r.real / r.fat * 100 : null;
@@ -336,32 +336,32 @@ function _cmvRender(r) {
   if (!r.temIni) aviso = 'A contagem de abertura deste ciclo ainda não foi aprovada — sem estoque inicial, não dá pra calcular o CMV real.';
   else if (!r.temFim) aviso = 'Ciclo em aberto — CMV real, estoque final e GAP só aparecem depois da contagem de fechamento aprovada. Por enquanto: estoque inicial, compras, faturamento, CMV teórico e perdas.';
 
-  const th = (t, a = 'right') => `<th style="padding:9px 12px;text-align:${a};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${t}</th>`;
+  const th = (t, a = 'right') => `<th style="padding:9px 12px;text-align:${a};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-      <select class="inp" style="width:auto;font-size:var(--text-md)" onchange="_cmvCicloId=this.value;estRenderAbaCMV()">
+      <select class="inp d-select" style="width:auto;font-size:var(--text-md)" onchange="_cmvCicloId=this.value;estRenderAbaCMV()">
         ${ciclos.map(c => `<option value="${c.id}"${c.id === _cmvCicloId ? ' selected' : ''}>Ciclo ${new Date(c.inicio).toLocaleDateString('pt-BR')} → ${c.fim ? new Date(c.fim).toLocaleDateString('pt-BR') : 'em aberto'}</option>`).join('')}
       </select>
       ${cmvBaseHtml()}
       <span style="font-size:var(--text-sm);color:var(--muted)">${r.pedidos} pedidos</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="estRenderAbaCMV(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="estRenderAbaCMV(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
-    ${aviso ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}<div>${aviso}</div></div>` : ''}
+    ${aviso ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--radius-field);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}<div>${aviso}</div></div>` : ''}
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px">
+    <div class="ds-stats" style="margin-bottom:12px">
       ${card('CMV real %', cmvPct !== null ? pct(r.real, r.fat) : nd, `meta ${meta}% · teórico ${teoPct !== null ? pct(r.teorico, r.fat) : '—'}${r.outra?.real != null ? ` · ${_cmvBase === 'geral' ? 'Compras' : 'Geral'}: ${pct(r.outra.real, r.fat)}` : ''}`, cmvPct === null ? 'var(--text)' : cmvPct > meta ? 'var(--danger-fg)' : 'var(--success-fg)', true, notaProj)}
       ${card('Faturamento do ciclo', _estR(r.fat), `cw_pedidos · ${periodo}`)}
       ${card('CMV real', r.real !== null ? _estR(r.real) : nd, 'estoque inicial + compras − estoque final')}
       ${card('CMV projetado', r.proj !== null ? _estR(r.proj) : nd, 'vendas × fichas técnicas (mesmo da aba CMV projetado)')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px">
+    <div class="ds-stats" style="margin-bottom:12px">
       ${card('Estoque inicial', r.temIni ? _estR(r.ei) : nd, r.temIni ? `${r.aberturaCount} local(is) contado(s) · ${_cmvBase === 'geral' ? 'com processados' : 'só insumos comprados'}` : 'contagem de abertura pendente')}
       ${card('Compras', _estR(r.compras), 'recebimentos no ciclo')}
       ${card('Estoque final', r.temFim ? _estR(r.ef) : nd, r.temFim ? `contagem de fechamento · ${_cmvBase === 'geral' ? 'com processados' : 'só insumos comprados'}` : 'aguardando fechamento')}
       ${card('Perdas registradas', _estR(r.perdas), `${pct(r.perdas, r.fat)} do faturamento · baixas`, 'var(--danger-fg)')}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px">
+    <div class="ds-stats" style="margin-bottom:18px">
       ${card('GAP não explicado', r.gapProj !== null ? _estR(r.gapProj) : nd, 'CMV real − projetado − perdas', r.gapProj === null ? 'var(--text)' : Math.abs(r.gapProj) > 0.005 ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
       ${card('GAP %', r.gapProj !== null ? pct(r.gapProj, r.fat) : nd, 'do faturamento — ficha errada, porcionamento ou perda não registrada')}
     </div>
@@ -370,15 +370,15 @@ function _cmvRender(r) {
       const lista = _cmvTabTodos ? r.divergencias : r.divergencias.slice(0, CMV_TAB_LINHAS);
       const q = (v, u) => `${_estQ(v)} <span style="color:var(--muted);font-size:var(--text-xs)">${_estEsc(u)}</span>`;
       const td = (v, extra = '') => `<td style="padding:9px 12px;text-align:right;white-space:nowrap${extra}">${v}</td>`;
-      return `<div class="card" style="margin-bottom:16px">
-      <div style="padding:14px 16px;border-bottom:1.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px">
+      return `<div class="card d-card ds-card" style="margin-bottom:16px">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px">
         <div style="font-size:var(--text-lg);font-weight:800">Itens do ciclo</div>
         <span style="font-size:var(--text-sm);color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center">
           <span><b style="color:var(--success-fg)">+ sobra</b> · <b style="color:var(--danger-fg)">− falta</b></span>
           <span>${lc('git-branch', 12, 'var(--purple)')} teórico estimado pela produção do processado</span>
           <span>${r.divergencias.length} itens</span></span>
       </div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${th('Item', 'left')}${th('Estoque inicial')}${th('Compras')}${th('Estoque final')}${th('Consumo real')}${th('Teórico')}${th('Diferença')}${th('Diferença %')}${th('Valor diferença')}</tr></thead>
         <tbody>${lista.map(x => `<tr style="border-top:1px solid var(--border)">
           <td style="padding:9px 12px;min-width:220px">${_estEsc(x.nome)}<div style="font-size:var(--text-xs);color:var(--muted)">${_estEsc(x.cat || '')}</div></td>
@@ -389,20 +389,20 @@ function _cmvRender(r) {
               + td(x.difPct === null ? '—' : `${x.difPct > 0 ? '+' : x.difPct < 0 ? '−' : ''}${Math.abs(x.difPct).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`, `;font-weight:700;color:${x.difPct === null ? 'var(--muted)' : cor}`)
               + td(`${x.difV > 0.005 ? '+' : x.difV < -0.005 ? '−' : ''}${_estR(Math.abs(x.difV))}`, `;font-weight:700;color:${cor}`); })()}</tr>`).join('')}</tbody>
       </table></div>
-      ${r.divergencias.length > CMV_TAB_LINHAS ? `<button class="btn btn-ghost btn-sm" style="width:100%;border-radius:0;border-top:1px solid var(--border);color:var(--purple)" onclick="_cmvTabTodos=!_cmvTabTodos;_cmvRender(_cmvCache[_cmvCicloId])">${_cmvTabTodos ? 'Mostrar menos' : `Mostrar todos (${r.divergencias.length})`}</button>` : ''}
+      ${r.divergencias.length > CMV_TAB_LINHAS ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="width:100%;border-radius:0;border-top:1px solid var(--border);color:var(--purple)" onclick="_cmvTabTodos=!_cmvTabTodos;_cmvRender(_cmvCache[_cmvCicloId])">${_cmvTabTodos ? 'Mostrar menos' : `Mostrar todos (${r.divergencias.length})`}</button>` : ''}
     </div>`; })() : ''}
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-bottom:14px">
-      <div class="card" style="margin:0;padding:16px 18px">
+      <div class="card d-card ds-card" style="margin:0;padding:16px 18px">
         <div style="font-size:var(--text-lg);font-weight:800">Top 5 itens consumidos</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin:2px 0 10px">${r.temFim ? 'Consumo real do ciclo (contagem), em R$' : 'Consumo digital até agora (vendas + saídas), em R$'}</div>
         <div style="height:220px"><canvas id="cmvTopChart"></canvas></div>
       </div>
-      <div class="card" style="margin:0;padding:16px 18px">
+      <div class="card d-card ds-card" style="margin:0;padding:16px 18px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div><div style="font-size:var(--text-lg);font-weight:800">Linha do tempo do CMV</div>
             <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Real × projetado de cada ciclo fechado, marcado na data de conclusão</div></div>
-          <select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_cmvLtMeses=+this.value;_cmvDesenharLinhaTempo()">
+          <select class="inp d-select" style="width:auto;font-size:var(--text-sm)" onchange="_cmvLtMeses=+this.value;_cmvDesenharLinhaTempo()">
             ${[1, 3, 6, 12].map(m => `<option value="${m}"${m === _cmvLtMeses ? ' selected' : ''}>Últimos ${m} ${m === 1 ? 'mês' : 'meses'}</option>`).join('')}
           </select>
         </div>
@@ -450,9 +450,9 @@ function _cmvVariacaoCustos(inicioISO, fimISO) {
 
 function _cmvTabelaCustos(titulo, lista, cor) {
   const th = (t, a = 'right') => `<th style="padding:9px 12px;text-align:${a};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
-  return `<div class="card" style="margin:0">
+  return `<div class="card d-card ds-card" style="margin:0">
     <div style="padding:14px 16px;font-size:var(--text-lg);font-weight:800">${titulo}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
       <thead><tr style="border-top:1px solid var(--border)">${th('Produto', 'left')}${th('Custo anterior')}${th('Custo atual')}${th('Variação')}</tr></thead>
       <tbody>${lista.length ? lista.map(x => `<tr style="border-top:1px solid var(--border);cursor:pointer" onclick="cmvDetalheInsumo(${x.id})">
         <td style="padding:10px 12px;font-weight:600">${_estEsc(x.nome)}</td>

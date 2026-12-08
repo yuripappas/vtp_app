@@ -284,12 +284,12 @@ function _ckPedirTexto({ titulo, mensagem = '', placeholder = '', confirmar = 'C
         </div>
         <div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px">
           ${mensagem ? `<div style="font-size:var(--text-sm);color:var(--text2);line-height:1.5">${_ckEsc(mensagem)}</div>` : ''}
-          <textarea id="ckTextoVal" class="inp" rows="3" placeholder="${_ckEsc(placeholder)}"
+          <textarea id="ckTextoVal" class="inp d-textarea" rows="3" placeholder="${_ckEsc(placeholder)}"
             style="width:100%;resize:vertical;min-height:84px;font-family:Inter,sans-serif;box-sizing:border-box"></textarea>
         </div>
         <div class="ck-modal-foot">
-          <button class="btn btn-outline" data-ck-fechar>Cancelar</button>
-          <button class="btn btn-primary" id="ckTextoOk">${_ckEsc(confirmar)}</button>
+          <button class="btn d-btn btn-outline" data-ck-fechar>Cancelar</button>
+          <button class="btn d-btn btn-primary d-btn-primary" id="ckTextoOk">${_ckEsc(confirmar)}</button>
         </div>
       </div>`;
     const fim = val => { popup.remove(); resolve(val); };
@@ -489,12 +489,12 @@ function renderChecklist() {
   if (!el) return;
 
   const tab = (id, icon, label, extra = '') => `
-    <button onclick="setCkTab('${id}')" id="ckTab-${id}" class="tab-btn ${_ckTab===id?'active':''}" aria-label="${label}">
+    <button onclick="setCkTab('${id}')" id="ckTab-${id}" class="tab-btn d-tab ${_ckTab===id?'active':''}" aria-label="${label}">
       ${lc(icon,13,'currentColor')} <span class="ck-tab-lbl">${label}</span>${extra}
     </button>`;
 
   el.innerHTML = `
-    <div class="tab-bar ck-tabbar ${isGestor?'ck-tabbar-multi':''}" style="position:sticky;top:0;z-index:10;justify-content:space-between">
+    <div class="tab-bar d-tabs d-tabs-border ds-tabbar ck-tabbar ${isGestor?'ck-tabbar-multi':''}" style="position:sticky;top:0;z-index:10;justify-content:space-between">
       <div style="display:flex">
         ${tab('meu','check-square','Meu Checklist')}
         ${isGestor ? `
@@ -504,7 +504,7 @@ function renderChecklist() {
       </div>
       ${isGestor ? `
       <div style="padding:8px 0;flex-shrink:0">
-        <button onclick="abrirModalNovaInstancia()" class="btn btn-primary btn-sm" style="gap:6px" aria-label="Atribuir checklist">
+        <button onclick="abrirModalNovaInstancia()" class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" style="gap:6px" aria-label="Atribuir checklist">
           ${lc('plus',13,'currentColor')} <span class="ck-tab-lbl">Atribuir checklist</span>
         </button>
       </div>` : ''}
@@ -555,8 +555,8 @@ function _renderCkMeu() {
 
   const blocoAtrasadas = atrasadas.length === 0 ? '' : `
     <details class="ck-atrasadas" style="margin-top:20px">
-      <summary style="font-size:var(--text-xs);font-weight:700;color:var(--red);text-transform:uppercase;
-        letter-spacing:.05em;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0">
+      <summary style="font-size:var(--text-xs);font-weight:700;color:var(--red);
+        cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0">
         ${lc('alert-circle',12,'currentColor')} ${atrasadas.length} checklist${atrasadas.length>1?'s':''} não concluído${atrasadas.length>1?'s':''} (últimos ${CK_DIAS_ATRASO_VISIVEIS} dias)
       </summary>
       <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
@@ -565,14 +565,14 @@ function _renderCkMeu() {
           const total = t.itens.length, feitos = _ckFeitos(s, t);
           return `
           <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--red-light);
-            border-radius:var(--r8);border:1px solid var(--red)">
+            border-radius:var(--radius-field);border:1px solid var(--red)">
             ${lc('lock',14,'var(--red)')}
             <div style="flex:1;min-width:0">
               <div style="font-size:var(--text-sm);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_ckEsc(t.nome)}</div>
               <div style="font-size:var(--text-2xs);color:var(--muted)">${_ckDataLbl(s.data,{weekday:'short',day:'numeric',month:'short'})} · ${feitos}/${total} itens</div>
             </div>
             ${_ckIsGestor()
-              ? `<button class="btn btn-outline btn-xs" onclick="verDetalheInstancia('${s.id}')">Ver</button>`
+              ? `<button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="verDetalheInstancia('${s.id}')">Ver</button>`
               : `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--red);white-space:nowrap">Bloqueado</span>`}
           </div>`;
         }).join('')}
@@ -582,8 +582,8 @@ function _renderCkMeu() {
 
   const blocoRecentes = recentes.length === 0 ? '' : `
     <details style="margin-top:12px" ${instancias.length===0?'open':''}>
-      <summary style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;
-        letter-spacing:.05em;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0">
+      <summary style="font-size:var(--text-xs);font-weight:700;color:var(--muted);
+        cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0">
         ${lc('check-circle',12,'var(--muted)')} Últimos concluídos
       </summary>
       <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
@@ -592,13 +592,13 @@ function _renderCkMeu() {
           const hr = s.concluidoEm ? new Date(s.concluidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
           return `
           <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--green-light);
-            border-radius:var(--r8);border:1px solid var(--green)">
+            border-radius:var(--radius-field);border:1px solid var(--green)">
             ${lc('check-circle',14,'var(--green)')}
             <div style="flex:1;min-width:0">
               <div style="font-size:var(--text-sm);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_ckEsc(t.nome)}</div>
               <div style="font-size:var(--text-2xs);color:var(--muted)">${_ckDataLbl(s.data,{weekday:'short',day:'numeric',month:'short'})}${hr?' · '+hr:''}</div>
             </div>
-            <span style="font-size:var(--text-2xs);font-weight:700;color:var(--green);white-space:nowrap">Concluído ✓</span>
+            <span style="font-size:var(--text-2xs);font-weight:700;color:var(--success-fg);white-space:nowrap">Concluído ✓</span>
           </div>`;
         }).join('')}
       </div>
@@ -607,12 +607,12 @@ function _renderCkMeu() {
   el.innerHTML = `
     <div style="max-width:720px;margin:0 auto">
       <div style="text-align:center;padding:16px 0 20px">
-        <div style="font-size:1.4rem;font-weight:800;margin-bottom:4px">${saud}, ${_ckEsc(u?.name?.split(' ')[0] || 'você')}!</div>
+        <div style="font-size:var(--text-2xl);font-weight:800;margin-bottom:4px">${saud}, ${_ckEsc(u?.name?.split(' ')[0] || 'você')}!</div>
         <div style="font-size:var(--text-sm);color:var(--muted)">${_ckDataLbl(hoje)}</div>
       </div>
 
       ${instancias.length === 0 ? `
-      <div style="text-align:center;padding:36px 20px 24px;background:var(--surface2);border-radius:var(--r12);border:1.5px dashed var(--border)">
+      <div style="text-align:center;padding:36px 20px 24px;background:var(--surface2);border-radius:var(--radius-box);border:1.5px dashed var(--border)">
         ${lc('check-square',32,'var(--muted)')}
         <div style="font-size:var(--text-md);font-weight:700;margin-top:12px;margin-bottom:4px">Nenhum checklist para hoje</div>
         <div style="font-size:var(--text-sm);color:var(--muted)">Aguarde seu supervisor atribuir as tarefas do dia</div>
@@ -647,37 +647,37 @@ function _cardInstanciaFuncionario(inst) {
   if (!window._ckInstrucoes) window._ckInstrucoes = {};
 
   return `
-  <div style="margin-bottom:16px;border-radius:var(--r12);overflow:hidden;border:1.5px solid ${cor}">
+  <div style="margin-bottom:16px;border-radius:var(--radius-box);overflow:hidden;border:1px solid ${cor}">
     <div style="padding:16px;background:${cor}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
         <div style="flex:1;min-width:0">
-          <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.3">${_ckEsc(tmpl.nome)}</div>
+          <div style="font-size:var(--text-lg);font-weight:800;color:var(--fg-on-brand);line-height:1.3">${_ckEsc(tmpl.nome)}</div>
           <div style="font-size:var(--text-xs);color:rgba(255,255,255,.85);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
             ${inst.turno ? `<span>${_ckEsc(_ckTurnoLabel(inst.turno))}</span>` : ''}
             ${prazo ? `<span style="display:inline-flex;align-items:center;gap:3px;font-weight:700">${lc('clock',11,'#fff')} Próximo prazo: ${prazo}</span>` : ''}
           </div>
         </div>
         ${concluido ? `
-          <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.25);color:#fff;
-            padding:6px 13px;border-radius:20px;font-size:var(--text-sm);font-weight:700;white-space:nowrap;flex-shrink:0">
+          <div style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.25);color:var(--fg-on-brand);
+            padding:6px 13px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:700;white-space:nowrap;flex-shrink:0">
             ${lc('check-circle',14,'#fff')} Concluído
           </div>
         ` : `
           <div style="text-align:right;flex-shrink:0">
-            <div style="font-size:1.7rem;font-weight:800;color:#fff;line-height:1">${pct}%</div>
+            <div style="font-size:var(--text-3xl);font-weight:800;color:var(--fg-on-brand);line-height:1">${pct}%</div>
             <div style="font-size:var(--text-xs);color:rgba(255,255,255,.8)">${feitos}/${total} itens</div>
           </div>
         `}
       </div>
-      <div style="height:5px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;margin-top:12px">
-        <div style="height:100%;width:${pct}%;background:#fff;border-radius:3px;transition:width .4s"></div>
+      <div style="height:5px;background:rgba(255,255,255,.25);border-radius:var(--radius-xs);overflow:hidden;margin-top:12px">
+        <div style="height:100%;width:${pct}%;background:var(--bg-elevated);border-radius:var(--radius-xs);transition:width .4s"></div>
       </div>
       ${!concluido ? `
       <div style="margin-top:10px;display:flex;justify-content:flex-end">
         <button onclick="event.stopPropagation();_ckAbrirModoGuiado('${inst.id}')"
           style="display:inline-flex;align-items:center;gap:5px;padding:8px 14px;min-height:36px;
-            border-radius:var(--radius-pill);border:1.5px solid rgba(255,255,255,.5);
-            background:rgba(255,255,255,.15);color:#fff;font-size:var(--text-xs);
+            border-radius:var(--radius-selector);border:1px solid rgba(255,255,255,.5);
+            background:rgba(255,255,255,.15);color:var(--fg-on-brand);font-size:var(--text-xs);
             font-weight:700;cursor:pointer;font-family:var(--font-sans)">
           ${lc('play', 12, 'currentColor')} Modo Guiado
         </button>
@@ -690,7 +690,7 @@ function _cardInstanciaFuncionario(inst) {
 
     ${concluido ? `
     <div style="padding:12px 16px;background:var(--green-light);border-top:1px solid var(--green)">
-      <div style="font-size:var(--text-sm);font-weight:700;color:var(--green);text-align:center;
+      <div style="font-size:var(--text-sm);font-weight:700;color:var(--success-fg);text-align:center;
         display:flex;align-items:center;justify-content:center;gap:6px">
         ${lc('check-circle',14,'var(--green)')} Checklist assinado às ${inst.concluidoEm ? new Date(inst.concluidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '—'}
       </div>
@@ -714,7 +714,7 @@ function _ckItemLinha(inst, tmpl, item) {
     if (!feito && janela.estado === 'encerrado')
       horaHtml = `<span style="font-size:var(--text-xs);color:var(--red);display:flex;align-items:center;gap:3px;font-weight:700">${lc('lock',10,'var(--red)')} ${lbl} · encerrado</span>`;
     else if (!feito && janela.estado === 'aguardando')
-      horaHtml = `<span style="font-size:var(--text-xs);color:var(--orange-dark);display:flex;align-items:center;gap:3px;font-weight:700">${lc('clock',10,'currentColor')} ${lbl} · abre às ${janela.j.ini}</span>`;
+      horaHtml = `<span style="font-size:var(--text-xs);color:var(--warning-fg);display:flex;align-items:center;gap:3px;font-weight:700">${lc('clock',10,'currentColor')} ${lbl} · abre às ${janela.j.ini}</span>`;
     else
       horaHtml = `<span style="font-size:var(--text-xs);color:var(--muted);display:flex;align-items:center;gap:3px">${lc('clock',10,'currentColor')} ${lbl}</span>`;
   }
@@ -726,7 +726,7 @@ function _ckItemLinha(inst, tmpl, item) {
       ${clicavel ? `role="checkbox" aria-checked="${feito}" tabindex="0"
         onclick="marcarItemCkClick('${inst.id}',${item.id})"
         onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();marcarItemCkClick('${inst.id}',${item.id})}"` : ''}>
-      <div style="width:26px;height:26px;min-width:26px;border-radius:7px;
+      <div style="width:26px;height:26px;min-width:26px;border-radius:var(--radius-sm);
         border:2.5px solid ${feito ? 'var(--green)' : itemCor};
         background:${feito ? 'var(--green)' : 'var(--surface)'};
         display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0">
@@ -738,10 +738,10 @@ function _ckItemLinha(inst, tmpl, item) {
         <div style="display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap">
           ${horaHtml}
           ${item.obrigatorio ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--red)">obrigatório</span>` : ''}
-          ${item.exigeEvidencia && tipo === 'check' ? `<span style="font-size:var(--text-2xs);font-weight:600;color:var(--orange-dark);display:flex;align-items:center;gap:3px">${lc('camera',10,'currentColor')} evidência</span>` : ''}
+          ${item.exigeEvidencia && tipo === 'check' ? `<span style="font-size:var(--text-2xs);font-weight:600;color:var(--warning-fg);display:flex;align-items:center;gap:3px">${lc('camera',10,'currentColor')} evidência</span>` : ''}
           ${tipo !== 'check' ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--purple)">${tipo==='numero'?'123 Número':'Aa Texto'}</span>` : ''}
         </div>
-        ${feito && resp.evidencia ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);margin-top:4px;display:flex;align-items:flex-start;gap:4px">${lc('camera',11,'currentColor')} <span>${_ckEsc(resp.evidencia)}</span></div>` : ''}
+        ${feito && resp.evidencia ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);margin-top:4px;display:flex;align-items:flex-start;gap:4px">${lc('camera',11,'currentColor')} <span>${_ckEsc(resp.evidencia)}</span></div>` : ''}
       </div>
       ${hasInstr ? `
       <button onclick="event.stopPropagation();_ckAbrirInstrucoes(${item.id})" aria-label="Ver instruções"
@@ -756,9 +756,9 @@ function _ckItemLinha(inst, tmpl, item) {
         value="${_ckEsc(resp?.valor||'')}" aria-label="${_ckEsc(item.texto)}"
         placeholder="${tipo==='numero'?'Valor numérico...':'Descreva o resultado...'}"
         onkeydown="if(event.key==='Enter')_ckSalvarValorItem('${inst.id}',${item.id})"
-        style="flex:1;min-width:0;padding:9px 10px;border:1.5px solid ${feito?'var(--green)':'var(--border)'};border-radius:var(--r6);font-size:var(--text-sm);font-family:Inter,sans-serif" step="any">
+        style="flex:1;min-width:0;padding:9px 10px;border:1px solid ${feito?'var(--green)':'var(--border)'};border-radius:var(--radius-sm);font-size:var(--text-sm);font-family:Inter,sans-serif" step="any">
       <button onclick="event.stopPropagation();_ckSalvarValorItem('${inst.id}',${item.id})"
-        style="padding:9px 14px;min-height:40px;border:none;border-radius:var(--r6);background:${feito?'var(--green)':'var(--purple)'};color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap">
+        style="padding:9px 14px;min-height:40px;border:none;border-radius:var(--radius-sm);background:${feito?'var(--green)':'var(--purple)'};color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap">
         ${feito?lc('check',12,'currentColor'):'Salvar'}
       </button>
     </div>` : ''}
@@ -859,8 +859,8 @@ function _renderCkEquipe() {
   const conta = k => vis.filter(v => v.key === k).length;
   const kpis = [
     { label:'Total',        val:sFs.length,           cor:'var(--purple)', bg:'var(--purple-xlight)' },
-    { label:'Concluídos',   val:conta('concluido'),   cor:'var(--green)',  bg:'var(--green-light)' },
-    { label:'Em andamento', val:conta('andamento'),   cor:'var(--yellow)', bg:'var(--yellow-light)' },
+    { label:'Concluídos',   val:conta('concluido'),   cor:'var(--success-fg)',  bg:'var(--green-light)' },
+    { label:'Em andamento', val:conta('andamento'),   cor:'var(--warning-fg)', bg:'var(--yellow-light)' },
     f.data < hoje
       ? { label:'Não concluídos', val:conta('atrasado'), cor:'var(--red)', bg:'var(--red-light)' }
       : { label:'Não iniciados',  val:conta('pendente'), cor:'var(--muted)', bg:'var(--surface2)' },
@@ -883,12 +883,12 @@ function _renderCkEquipe() {
       <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end">
         <div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:3px;font-weight:600">Data</div>
-          <input type="date" value="${f.data}" class="inp" style="max-width:170px"
+          <input type="date" value="${f.data}" class="inp d-input" style="max-width:170px"
             onchange="window._ckEquipeFiltro.data=this.value||'${hoje}';_renderCkEquipe()">
         </div>
         <div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:3px;font-weight:600">Funcionário</div>
-          <select class="inp" style="max-width:220px" onchange="window._ckEquipeFiltro.userId=this.value;_renderCkEquipe()">
+          <select class="inp d-select" style="max-width:220px" onchange="window._ckEquipeFiltro.userId=this.value;_renderCkEquipe()">
             <option value="">Todos</option>
             ${funcUsers.map(u => `<option value="${u.id}" ${f.userId==u.id?'selected':''}>${_ckEsc(u.name)}</option>`).join('')}
           </select>
@@ -900,16 +900,16 @@ function _renderCkEquipe() {
         </label>` : ''}
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px">
+      <div class="ds-stats" style="margin-bottom:20px">
         ${kpis.map(k => `
-          <div style="background:${k.bg};border:1.5px solid var(--border);border-radius:var(--r10);padding:11px 14px;text-align:center">
-            <div style="font-size:1.4rem;font-weight:800;color:${k.cor}">${k.val}</div>
-            <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;letter-spacing:.4px">${k.label}</div>
+          <div class="ds-kpi">
+            <div class="ds-kpi-v" style="color:${k.cor}">${k.val}</div>
+            <div class="ds-kpi-l">${k.label}</div>
           </div>`).join('')}
       </div>
 
       ${linhas.length === 0 ? `
-        <div style="text-align:center;padding:32px;background:var(--surface2);border-radius:var(--r12);border:1.5px dashed var(--border)">
+        <div style="text-align:center;padding:32px;background:var(--surface2);border-radius:var(--radius-box);border:1.5px dashed var(--border)">
           ${lc('clipboard-list',28,'var(--muted)')}
           <div style="font-size:var(--text-sm);color:var(--muted);margin-top:10px">Nenhum checklist atribuído ${diaLbl}</div>
         </div>` : `
@@ -919,9 +919,9 @@ function _renderCkEquipe() {
           const uConc = uVis.filter(v => v.key === 'concluido').length;
           const uAbert= us.length - uConc;
           return `
-          <div class="card" style="overflow:hidden">
+          <div class="card d-card ds-card" style="overflow:hidden">
             <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap">
-              <div style="width:36px;height:36px;border-radius:50%;background:var(--purple);color:#fff;font-size:var(--text-md);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-md);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                 ${_ckEsc(u.name.charAt(0).toUpperCase())}
               </div>
               <div style="flex:1;min-width:0">
@@ -929,9 +929,9 @@ function _renderCkEquipe() {
                 <div style="font-size:var(--text-xs);color:var(--muted)">${_ckEsc(u.funcao||u.role)} · ${us.length} checklist(s) ${diaLbl}</div>
               </div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0">
-                ${uConc > 0 ? `<span style="background:var(--green-light);color:var(--green);border:1px solid var(--green);border-radius:20px;padding:2px 8px;font-size:var(--text-xs);font-weight:700">${uConc} concluído(s)</span>` : ''}
-                ${uAbert > 0 ? `<span style="background:${f.data<hoje?'var(--red-light)':'var(--yellow-light)'};color:${f.data<hoje?'var(--red)':'var(--yellow)'};border:1px solid currentColor;border-radius:20px;padding:2px 8px;font-size:var(--text-xs);font-weight:700">${uAbert} em aberto</span>` : ''}
-                <button class="btn btn-outline btn-xs" onclick="abrirModalNovaInstanciaUser(${u.id})">+ Atribuir</button>
+                ${uConc > 0 ? `<span style="background:var(--green-light);color:var(--success-fg);border:1px solid var(--green);border-radius:var(--radius-selector);padding:2px 8px;font-size:var(--text-xs);font-weight:700">${uConc} concluído(s)</span>` : ''}
+                ${uAbert > 0 ? `<span style="background:${f.data<hoje?'var(--red-light)':'var(--yellow-light)'};color:${f.data<hoje?'var(--red)':'var(--yellow)'};border:1px solid currentColor;border-radius:var(--radius-selector);padding:2px 8px;font-size:var(--text-xs);font-weight:700">${uAbert} em aberto</span>` : ''}
+                <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="abrirModalNovaInstanciaUser(${u.id})">+ Atribuir</button>
               </div>
             </div>
             ${us.length === 0 ? `
@@ -950,11 +950,11 @@ function _renderCkEquipe() {
                   <div style="font-size:var(--text-2xs);color:var(--muted)">${feitos}/${total} itens${s.turno?' · '+_ckEsc(_ckTurnoLabel(s.turno)):''} · <span style="color:${v.cor};font-weight:700">${v.label}</span></div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-                  <div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden">
-                    <div style="height:100%;width:${pct}%;background:${v.cor};border-radius:3px"></div>
+                  <div style="width:60px;height:5px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
+                    <div style="height:100%;width:${pct}%;background:${v.cor};border-radius:var(--radius-xs)"></div>
                   </div>
                   <span style="font-size:var(--text-xs);font-weight:700;color:${v.cor}">${pct}%</span>
-                  <button class="btn btn-outline btn-xs" onclick="verDetalheInstancia('${s.id}')">Ver</button>
+                  <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="verDetalheInstancia('${s.id}')">Ver</button>
                 </div>
               </div>`;
             }).join('')}
@@ -989,19 +989,19 @@ function _renderCkTemplates() {
           <h3 style="font-size:var(--text-base);font-weight:800;margin-bottom:2px">Templates de Checklist</h3>
           <div style="font-size:var(--text-xs);color:var(--muted)">Crie e edite os checklists por função e turno</div>
         </div>
-        <button onclick="abrirModalNovoTemplate()" class="btn btn-outline btn-sm" style="gap:6px">
+        <button onclick="abrirModalNovoTemplate()" class="btn d-btn btn-outline btn-sm d-btn-sm" style="gap:6px">
           ${lc('plus',13,'currentColor')} Novo template
         </button>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
         ${tmpls.map(t => `
-          <div class="card" role="button" tabindex="0" style="overflow:hidden;cursor:pointer;${t.ativo===false?'opacity:.6':''}"
+          <div class="card d-card ds-card" role="button" tabindex="0" style="overflow:hidden;cursor:pointer;${t.ativo===false?'opacity:.6':''}"
             onclick="abrirModalEditarTemplate(${t.id})" onkeydown="if(event.key==='Enter')abrirModalEditarTemplate(${t.id})">
             <div style="padding:14px 16px;background:${t.bg||'var(--surface2)'};border-bottom:1px solid var(--border)">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
                 <div style="font-size:var(--text-md);font-weight:800;color:${t.cor||'var(--text)'}">${_ckEsc(t.nome)}</div>
-                <span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;flex-shrink:0;
+                <span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);flex-shrink:0;
                   background:${t.ativo!==false?'var(--green-light)':'var(--surface)'};
                   color:${t.ativo!==false?'var(--green)':'var(--muted)'};
                   border:1px solid ${t.ativo!==false?'var(--green)':'var(--border)'}">
@@ -1117,14 +1117,14 @@ function _modalAtribuir(preUserId) {
       <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
         <div class="field" style="margin:0">
           <label>Funcionário *</label>
-          <select id="ckAtribUser" class="inp">
+          <select id="ckAtribUser" class="inp d-select">
             <option value="">Selecionar funcionário...</option>
             ${users.filter(u=>u.active!==false).map(u => `<option value="${u.id}" ${preUserId==u.id?'selected':''}>${_ckEsc(u.name)} (${_ckEsc(u.role)})</option>`).join('')}
           </select>
         </div>
         <div class="field" style="margin:0">
           <label>Template *</label>
-          <select id="ckAtribTmpl" class="inp" onchange="const t=_ckTmpl(parseInt(this.value));if(t?.recorrencia?.turno)document.getElementById('ckAtribTurno').value=t.recorrencia.turno">
+          <select id="ckAtribTmpl" class="inp d-select" onchange="const t=_ckTmpl(parseInt(this.value));if(t?.recorrencia?.turno)document.getElementById('ckAtribTurno').value=t.recorrencia.turno">
             <option value="">Selecionar template...</option>
             ${tmpls.map(t => `<option value="${t.id}">${_ckEsc(t.nome)}</option>`).join('')}
           </select>
@@ -1132,19 +1132,19 @@ function _modalAtribuir(preUserId) {
         <div class="f2 ck-f2">
           <div class="field" style="margin:0">
             <label>Data</label>
-            <input type="date" id="ckAtribData" class="inp" value="${data0}">
+            <input type="date" id="ckAtribData" class="inp d-input" value="${data0}">
           </div>
           <div class="field" style="margin:0">
             <label>Turno</label>
-            <select id="ckAtribTurno" class="inp">
+            <select id="ckAtribTurno" class="inp d-select">
               ${_ckTurnos().map(t=>`<option value="${t.id}">${_ckEsc(t.label)}</option>`).join('')}
             </select>
           </div>
         </div>
       </div>
       <div class="ck-modal-foot">
-        <button class="btn btn-outline" onclick="document.getElementById('popupCkAtribuir').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarAtribuicaoCk()">Atribuir</button>
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupCkAtribuir').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarAtribuicaoCk()">Atribuir</button>
       </div>
     </div>`;
   document.body.appendChild(popup);
@@ -1233,7 +1233,7 @@ function verDetalheInstancia(instId) {
         <button onclick="document.getElementById('popupCkDetalhe').remove()" aria-label="Fechar" style="background:none;border:none;cursor:pointer">${lc('x',18,'var(--muted)')}</button>
       </div>
       ${inst._justificativaAtraso ? `
-      <div style="margin:14px 20px 0;padding:8px 12px;border-radius:var(--r8);background:var(--orange-light);font-size:var(--text-xs);color:var(--orange-dark)">
+      <div style="margin:14px 20px 0;padding:8px 12px;border-radius:var(--radius-field);background:var(--orange-light);font-size:var(--text-xs);color:var(--warning-fg)">
         ${lc('alert-circle',11,'currentColor')} Registrado fora do prazo: ${_ckEsc(inst._justificativaAtraso)}
       </div>` : ''}
       <div style="padding:16px 20px;display:flex;flex-direction:column;gap:6px">
@@ -1242,8 +1242,8 @@ function verDetalheInstancia(instId) {
           const feito = !!resp;
           const jl    = _ckJanelaLabel(_ckJanela(item));
           return `
-          <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:var(--r8);background:${feito?'var(--green-light)':'var(--surface2)'}">
-            <div style="width:20px;height:20px;border-radius:5px;border:2px solid ${feito?'var(--green)':'var(--border)'};background:${feito?'var(--green)':'var(--surface)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:var(--radius-field);background:${feito?'var(--green-light)':'var(--surface2)'}">
+            <div style="width:20px;height:20px;border-radius:var(--radius-xs);border:2px solid ${feito?'var(--green)':'var(--border)'};background:${feito?'var(--green)':'var(--surface)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">
               ${feito?`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:''}
             </div>
             <div style="flex:1;min-width:0">
@@ -1251,11 +1251,11 @@ function verDetalheInstancia(instId) {
               <div style="display:flex;gap:8px;margin-top:2px;flex-wrap:wrap">
                 ${jl?`<span style="font-size:var(--text-2xs);color:var(--muted)">${jl}</span>`:''}
                 ${item.obrigatorio?`<span style="font-size:var(--text-2xs);color:var(--red);font-weight:700">obrigatório</span>`:''}
-                ${feito && resp.hora ? `<span style="font-size:var(--text-2xs);color:var(--green)">✓ ${new Date(resp.hora).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>` : ''}
+                ${feito && resp.hora ? `<span style="font-size:var(--text-2xs);color:var(--success-fg)">✓ ${new Date(resp.hora).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>` : ''}
               </div>
               ${resp?.valor ? `<div style="font-size:var(--text-xs);color:var(--purple);margin-top:4px;font-weight:600">${lc('edit-3',10,'currentColor')} ${_ckEsc(resp.valor)}</div>` : ''}
-              ${resp?.evidencia ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);margin-top:4px;display:flex;align-items:flex-start;gap:4px">${lc('camera',10,'currentColor')} <span>${_ckEsc(resp.evidencia)}</span></div>` : ''}
-              ${resp?.justificativa ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);margin-top:4px;display:flex;align-items:flex-start;gap:4px">${lc('clock',10,'currentColor')} <span>Fora do horário: ${_ckEsc(resp.justificativa)}</span></div>` : ''}
+              ${resp?.evidencia ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);margin-top:4px;display:flex;align-items:flex-start;gap:4px">${lc('camera',10,'currentColor')} <span>${_ckEsc(resp.evidencia)}</span></div>` : ''}
+              ${resp?.justificativa ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);margin-top:4px;display:flex;align-items:flex-start;gap:4px">${lc('clock',10,'currentColor')} <span>Fora do horário: ${_ckEsc(resp.justificativa)}</span></div>` : ''}
             </div>
           </div>`;
         }).join('')}
@@ -1264,27 +1264,27 @@ function verDetalheInstancia(instId) {
       <div style="padding:14px 20px;border-top:1px solid var(--border)">
         <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px">
           ${lc('star',13,'var(--yellow)')} Avaliação de qualidade
-          ${inst.avaliacao ? `<span style="font-size:var(--text-xs);color:var(--green);font-weight:500">— já avaliado</span>` : ''}
+          ${inst.avaliacao ? `<span style="font-size:var(--text-xs);color:var(--success-fg);font-weight:500">— já avaliado</span>` : ''}
         </div>
         <div style="display:flex;gap:3px;margin-bottom:8px" role="radiogroup" aria-label="Nota">
           ${[1,2,3,4,5].map(n => `
             <button type="button" onclick="_ckSelecionarEstrela(${n},'${instId}')" id="ckStar-${instId}-${n}" aria-label="${n} estrela${n>1?'s':''}"
-              style="font-size:1.6rem;cursor:pointer;line-height:1;background:none;border:none;padding:0 2px;color:${(inst.avaliacao?.estrelas||0)>=n?'var(--yellow)':'var(--border)'}">★</button>
+              style="font-size:var(--text-2xl);cursor:pointer;line-height:1;background:none;border:none;padding:0 2px;color:${(inst.avaliacao?.estrelas||0)>=n?'var(--yellow)':'var(--border)'}">★</button>
           `).join('')}
         </div>
-        <textarea id="ckAvalFeedback-${instId}" class="inp"
+        <textarea id="ckAvalFeedback-${instId}" class="inp d-textarea"
           style="width:100%;resize:vertical;min-height:58px;font-size:var(--text-sm);font-family:Inter,sans-serif;box-sizing:border-box;margin-bottom:8px"
           placeholder="Feedback para o funcionário (opcional)...">${_ckEsc(inst.avaliacao?.feedback||'')}</textarea>
-        <button class="btn btn-primary btn-sm" onclick="avaliarInstanciaCk('${instId}')">
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="avaliarInstanciaCk('${instId}')">
           ${inst.avaliacao ? 'Atualizar avaliação' : 'Salvar avaliação'}
         </button>
       </div>` : ''}
       <div class="ck-modal-foot" style="justify-content:space-between;background:var(--surface2)">
         <div style="font-size:var(--text-sm);color:var(--muted)">
           ${feitos}/${total} itens
-          ${inst.concluidoEm ? ` · <span style="font-weight:700;color:var(--green)">${lc('check-circle',12,'currentColor')} Finalizado às ${new Date(inst.concluidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>` : ''}
+          ${inst.concluidoEm ? ` · <span style="font-weight:700;color:var(--success-fg)">${lc('check-circle',12,'currentColor')} Finalizado às ${new Date(inst.concluidoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>` : ''}
         </div>
-        ${isGestor ? `<button class="btn btn-red btn-sm" onclick="excluirInstanciaCk('${instId}')">${lc('trash-2',13,'currentColor')} Excluir atribuição</button>` : ''}
+        ${isGestor ? `<button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" onclick="excluirInstanciaCk('${instId}')">${lc('trash-2',13,'currentColor')} Excluir atribuição</button>` : ''}
       </div>
     </div>`;
   document.body.appendChild(popup);
@@ -1332,7 +1332,7 @@ function _modalTemplate(id, base) {
         <div class="ck-f2" style="grid-template-columns:2fr 1fr">
           <div class="field" style="margin:0">
             <label>Nome do checklist *</label>
-            <input type="text" id="tmplNome" class="inp" value="${_ckEsc(tmpl?.nome||'')}" placeholder="Ex: Pizzaiolo — Abertura">
+            <input type="text" id="tmplNome" class="inp d-input" value="${_ckEsc(tmpl?.nome||'')}" placeholder="Ex: Pizzaiolo — Abertura">
           </div>
           <div class="field" style="margin:0">
             <label>Cor</label>
@@ -1348,7 +1348,7 @@ function _modalTemplate(id, base) {
           </div>
         </div>
 
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);padding:12px 14px">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:12px 14px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:0">
             <input type="checkbox" id="tmplRecAtiva" ${tmpl?.recorrencia?.ativa?'checked':''}
               onchange="document.getElementById('tmplRecCfg').style.display=this.checked?'flex':'none'"
@@ -1361,7 +1361,7 @@ function _modalTemplate(id, base) {
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 ${[{n:0,l:'Dom'},{n:1,l:'Seg'},{n:2,l:'Ter'},{n:3,l:'Qua'},{n:4,l:'Qui'},{n:5,l:'Sex'},{n:6,l:'Sáb'}].map(d => {
                   const sel = (tmpl?.recorrencia?.dias||[]).includes(d.n);
-                  return `<label style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:var(--text-xs);font-weight:600;transition:all .15s;border:1.5px solid ${sel?'var(--purple)':'var(--border)'};background:${sel?'var(--purple-xlight)':'var(--surface)'};color:${sel?'var(--purple)':'var(--muted)'}">
+                  return `<label style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:var(--radius-selector);cursor:pointer;font-size:var(--text-xs);font-weight:600;transition:all .15s;border:1px solid ${sel?'var(--purple)':'var(--border)'};background:${sel?'var(--purple-xlight)':'var(--surface)'};color:${sel?'var(--purple)':'var(--muted)'}">
                     <input type="checkbox" value="${d.n}" class="tmpl-rec-dia" ${sel?'checked':''}
                       style="position:absolute;opacity:0;width:0;height:0" onchange="_ckChipStyle(this)"> ${d.l}
                   </label>`;
@@ -1371,13 +1371,13 @@ function _modalTemplate(id, base) {
             <div class="ck-f2">
               <div class="field" style="margin:0">
                 <label>Turno padrão</label>
-                <select id="tmplRecTurno" class="inp">
+                <select id="tmplRecTurno" class="inp d-select">
                   ${_ckTurnos().map(t=>`<option value="${t.id}" ${(tmpl?.recorrencia?.turno||'diario')===t.id?'selected':''}>${_ckEsc(t.label)}</option>`).join('')}
                 </select>
               </div>
               <div class="field" style="margin:0">
                 <label>Funcionários</label>
-                <div style="max-height:150px;overflow-y:auto;border:1.5px solid var(--border);border-radius:var(--r6);padding:6px 8px;background:var(--surface)">
+                <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 8px;background:var(--surface)">
                   ${users.filter(u=>u.active!==false).map(u => `
                   <label style="display:flex;align-items:center;gap:6px;padding:4px 0;cursor:pointer;font-size:var(--text-sm)">
                     <input type="checkbox" value="${u.id}" class="tmpl-rec-user" ${(tmpl?.recorrencia?.usuarios||[]).includes(u.id)?'checked':''} style="accent-color:var(--purple)">
@@ -1397,19 +1397,19 @@ function _modalTemplate(id, base) {
           <div id="tmplItens" style="display:flex;flex-direction:column;gap:8px">
             ${itens.map(item => _rowItemTemplate(item)).join('')}
           </div>
-          <button onclick="adicionarItemTemplate()" class="btn btn-outline btn-sm" style="margin-top:10px;width:100%;justify-content:center">
+          <button onclick="adicionarItemTemplate()" class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:10px;width:100%;justify-content:center">
             ${lc('plus',13,'currentColor')} Adicionar item
           </button>
         </div>
       </div>
       <div class="ck-modal-foot ck-sticky-bottom" style="justify-content:space-between">
         <div style="display:flex;gap:8px">
-          ${id ? `<button class="btn btn-red btn-sm" onclick="excluirTemplate(${id})">${lc('trash-2',13,'currentColor')} Excluir</button>
-                  <button class="btn btn-outline btn-sm" onclick="duplicarTemplate(${id})">${lc('copy',13,'currentColor')} Duplicar</button>` : ''}
+          ${id ? `<button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" onclick="excluirTemplate(${id})">${lc('trash-2',13,'currentColor')} Excluir</button>
+                  <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="duplicarTemplate(${id})">${lc('copy',13,'currentColor')} Duplicar</button>` : ''}
         </div>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-outline" onclick="document.getElementById('popupCkTemplate').remove()">Cancelar</button>
-          <button class="btn btn-primary" onclick="salvarTemplate(${id||'null'})">Salvar</button>
+          <button class="btn d-btn btn-outline" onclick="document.getElementById('popupCkTemplate').remove()">Cancelar</button>
+          <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarTemplate(${id||'null'})">Salvar</button>
         </div>
       </div>
     </div>`;
@@ -1470,11 +1470,11 @@ function _rowItemTemplate(item) {
     <div id="tmplItemExtra-${id}" style="display:${hasExtra?'flex':'none'};flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--border);margin-top:8px">
       <textarea data-item-id="${id}" data-field="instrucoes"
         placeholder="Instruções detalhadas para o funcionário (opcional)..."
-        style="width:100%;padding:7px 9px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-sm);resize:vertical;min-height:52px;font-family:Inter,sans-serif;box-sizing:border-box">${_ckEsc(item.instrucoes||'')}</textarea>
+        style="width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm);resize:vertical;min-height:52px;font-family:Inter,sans-serif;box-sizing:border-box">${_ckEsc(item.instrucoes||'')}</textarea>
       <input type="text" data-item-id="${id}" data-field="videoUrl"
         placeholder="URL do vídeo de instrução (YouTube, Vimeo...)"
         value="${_ckEsc(item.videoUrl||'')}"
-        style="padding:7px 9px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-sm)">
+        style="padding:7px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm)">
       <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);cursor:pointer">
         <input type="checkbox" ${item.exigeEvidencia?'checked':''} data-item-id="${id}" data-field="exigeEvidencia" style="accent-color:var(--orange-dark)">
         Exige evidência ao concluir (descrição obrigatória do que foi verificado)
@@ -1655,7 +1655,7 @@ function _ckAbrirInstrucoes(itemId) {
       <div style="padding:18px">
         ${data.instrucoes ? `<p style="font-size:var(--text-md);line-height:1.65;color:var(--text);white-space:pre-wrap;margin:0">${_ckEsc(data.instrucoes)}</p>` : ''}
         ${embedUrl ? `
-        <div style="position:relative;padding-bottom:56.25%;height:0;border-radius:var(--r8);overflow:hidden;margin-top:${data.instrucoes?'14px':'0'}">
+        <div style="position:relative;padding-bottom:56.25%;height:0;border-radius:var(--radius-field);overflow:hidden;margin-top:${data.instrucoes?'14px':'0'}">
           <iframe src="${embedUrl}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allowfullscreen></iframe>
         </div>` : (link ? `<a href="${_ckEsc(link)}" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;margin-top:10px;font-size:var(--text-sm);color:var(--purple);word-break:break-all">${lc('external-link',12,'currentColor')} ${_ckEsc(link)}</a>` : '')}
       </div>
@@ -1700,14 +1700,12 @@ function _renderCkDashboard() {
   const hoje = _ckHoje();
   const base = _ckDataObj(hoje);
 
-  let dInicio;
-  if (per === 'semana')   { dInicio = new Date(base); dInicio.setDate(base.getDate() - 7); }
-  else if (per === 'mes') { dInicio = new Date(base.getFullYear(), base.getMonth(), 1); }
-  else                    { dInicio = new Date(base); dInicio.setDate(base.getDate() - 30); }
-  const dStr = _ckData(dInicio);
+  // Filtro padrão de período (Hoje · Ontem · Ciclo · Mês · Personalizado); abre em "Mês", como antes
+  _perIniciar('ckdash', null, null, 'mes');
+  const { de: dStr, ate: dFim } = _perDias('ckdash');
 
   // Checklists de hoje ainda abertos não contam contra ninguém — o turno não acabou
-  const sf = _getCkSessoes().filter(s => s.data >= dStr && _ckTmpl(s.templateId)
+  const sf = _getCkSessoes().filter(s => s.data >= dStr && s.data <= dFim && _ckTmpl(s.templateId)
     && (s.data < hoje || s.status === 'concluido'));
   const total  = sf.length;
   const conc   = sf.filter(s => s.status === 'concluido').length;
@@ -1727,25 +1725,20 @@ function _renderCkDashboard() {
   const faixa  = p => p >= 80 ? ['var(--green)','var(--green-light)'] : p >= 50 ? ['var(--yellow)','var(--yellow-light)'] : ['var(--red)','var(--red-light)'];
   const [pctCor, pctBg] = faixa(pctGeral);
   const kpi = (icon, cor, bg, val, label) => `
-    <div style="background:${bg};border:1.5px solid var(--border);border-radius:var(--r10);padding:12px 14px;text-align:center">
-      <div style="margin-bottom:4px">${lc(icon,18,cor)}</div>
-      <div style="font-size:1.3rem;font-weight:800;color:${cor}">${val}</div>
-      <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px">${label}</div>
+    <div class="ds-kpi">
+      <div class="ds-kpi-ic">${lc(icon,18,cor)}</div>
+      <div class="ds-kpi-v" style="color:${cor}">${val}</div>
+      <div class="ds-kpi-l">${label}</div>
     </div>`;
 
   el.innerHTML = `
     <div>
       <div style="display:flex;gap:6px;margin-bottom:20px;align-items:center;flex-wrap:wrap">
         <span style="font-size:var(--text-sm);font-weight:600;color:var(--muted)">Período:</span>
-        ${[{k:'semana',l:'Últimos 7 dias'},{k:'mes',l:'Este mês'},{k:'30dias',l:'Últimos 30 dias'}].map(p => `
-          <button onclick="window._ckDashPer='${p.k}';_renderCkDashboard()" aria-pressed="${per===p.k}"
-            style="padding:6px 12px;border-radius:20px;border:1.5px solid ${per===p.k?'var(--purple)':'var(--border)'};
-            background:${per===p.k?'var(--purple)':'var(--surface)'};color:${per===p.k?'#fff':'var(--muted)'};
-            font-size:var(--text-xs);font-weight:${per===p.k?'700':'500'};cursor:pointer">${p.l}</button>
-        `).join('')}
+        ${_perRenderBar('ckdash', '_renderCkDashboard')}
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px">
+      <div class="ds-stats" style="margin-bottom:8px">
         ${kpi('clipboard-list','var(--purple)','var(--purple-xlight)', total, 'Checklists')}
         ${kpi('check-circle','var(--green)','var(--green-light)', conc, 'Concluídos')}
         ${kpi('trending-up', pctCor, pctBg, pctGeral + '%', 'Taxa conclusão')}
@@ -1759,7 +1752,7 @@ function _renderCkDashboard() {
       </div>
 
       ${stats.length === 0 ? `
-        <div style="text-align:center;padding:32px;background:var(--surface2);border-radius:var(--r12);border:1.5px dashed var(--border)">
+        <div style="text-align:center;padding:32px;background:var(--surface2);border-radius:var(--radius-box);border:1.5px dashed var(--border)">
           ${lc('bar-chart-2',28,'var(--muted)')}
           <div style="font-size:var(--text-sm);color:var(--muted);margin-top:10px">Nenhum dado no período selecionado</div>
         </div>
@@ -1771,9 +1764,9 @@ function _renderCkDashboard() {
             const stars     = s.media !== null ? Math.round(s.media) : 0;
             const [cp]      = faixa(s.pct);
             return `
-            <div class="card" style="padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-              <div style="font-size:1rem;font-weight:800;color:${posColor};width:22px;text-align:center;flex-shrink:0">${idx+1}</div>
-              <div style="width:36px;height:36px;border-radius:50%;background:var(--purple);color:#fff;font-size:var(--text-sm);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <div class="card d-card ds-card" style="padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div style="font-size:var(--text-lg);font-weight:800;color:${posColor};width:22px;text-align:center;flex-shrink:0">${idx+1}</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                 ${_ckEsc(s.u.name.charAt(0).toUpperCase())}
               </div>
               <div style="flex:1;min-width:0">
@@ -1790,7 +1783,7 @@ function _renderCkDashboard() {
                   <div style="font-size:var(--text-2xs);color:var(--muted)">conclusão</div>
                 </div>
                 <div style="text-align:center">
-                  <div style="font-size:var(--text-md);font-weight:800;color:var(--yellow)">${s.media !== null ? s.media.toFixed(1) : '—'}</div>
+                  <div style="font-size:var(--text-md);font-weight:800;color:var(--warning-fg)">${s.media !== null ? s.media.toFixed(1) : '—'}</div>
                   <div style="font-size:var(--text-2xs);color:var(--muted)">qualidade</div>
                 </div>
                 <div style="display:flex;gap:1px" aria-label="${stars} de 5 estrelas">
@@ -1848,7 +1841,7 @@ function _ckRenderGuiado() {
     const link     = _ckUrlSegura(item.videoUrl);
     instrHtml = `
       <div style="background:var(--info-bg);border:1px solid var(--info-border);
-        border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin-top:var(--space-3)">
+        border-radius:var(--radius-field);padding:var(--space-3) var(--space-4);margin-top:var(--space-3)">
         ${item.instrucoes ? `
           <div style="display:flex;gap:var(--space-2);align-items:flex-start;margin-bottom:${embedUrl||link?'var(--space-3)':'0'}">
             ${lc('book-open',14,'var(--info-fg)')}
@@ -1866,7 +1859,7 @@ function _ckRenderGuiado() {
   }
 
   const avisoFora = !fora ? '' : `
-    <div style="margin-top:var(--space-3);padding:10px 12px;border-radius:var(--radius-md);display:flex;gap:8px;align-items:flex-start;
+    <div style="margin-top:var(--space-3);padding:10px 12px;border-radius:var(--radius-field);display:flex;gap:8px;align-items:flex-start;
       background:${jan.estado==='encerrado'?'var(--danger-bg)':'var(--orange-light)'};
       color:${jan.estado==='encerrado'?'var(--danger-fg)':'var(--orange-dark)'};font-size:var(--text-sm);font-weight:600">
       ${lc(jan.estado==='encerrado'?'lock':'clock',14,'currentColor')}
@@ -1893,7 +1886,7 @@ function _ckRenderGuiado() {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)">
           <div style="min-width:0">
             <div style="font-size:var(--text-xs);font-weight:700;color:${cor};
-              text-transform:uppercase;letter-spacing:var(--tracking-caps);
+              letter-spacing:var(--tracking-caps);
               white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
               ${_ckEsc(tmpl.nome)}
             </div>
@@ -1920,22 +1913,22 @@ function _ckRenderGuiado() {
             ${lbl ? `
               <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);
                 color:var(--fg-subtle);background:var(--bg-subtle);padding:3px 8px;
-                border-radius:var(--radius-pill)">
+                border-radius:var(--radius-selector)">
                 ${lc('clock',11,'currentColor')} ${lbl}
               </span>` : ''}
             ${item.obrigatorio ? `
               <span style="font-size:var(--text-xs);font-weight:700;color:var(--danger-fg);
-                background:var(--danger-bg);padding:3px 8px;border-radius:var(--radius-pill)">
+                background:var(--danger-bg);padding:3px 8px;border-radius:var(--radius-selector)">
                 obrigatório
               </span>` : ''}
             ${item.exigeEvidencia && (item.tipo||'check') === 'check' ? `
-              <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:700;color:var(--orange-dark);
-                background:var(--orange-light);padding:3px 8px;border-radius:var(--radius-pill)">
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:700;color:var(--warning-fg);
+                background:var(--orange-light);padding:3px 8px;border-radius:var(--radius-selector)">
                 ${lc('camera',11,'currentColor')} exige evidência
               </span>` : ''}
             ${feito ? `
-              <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:700;color:var(--green);
-                background:var(--green-light);padding:3px 8px;border-radius:var(--radius-pill)">
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:700;color:var(--success-fg);
+                background:var(--green-light);padding:3px 8px;border-radius:var(--radius-selector)">
                 ${lc('check',11,'currentColor')} já feito
               </span>` : ''}
           </div>
@@ -1950,7 +1943,7 @@ function _ckRenderGuiado() {
           value="${_ckEsc((inst.respostas||{})[item.id]?.valor||'')}" aria-label="${_ckEsc(item.texto)}"
           placeholder="${item.tipo==='numero'?'Informe o valor numérico...':'Descreva o resultado...'}"
           onkeydown="if(event.key==='Enter')_ckGuiadoMarcarFeito()"
-          style="width:100%;padding:12px;border:2px solid var(--border);border-radius:var(--r8);
+          style="width:100%;padding:12px;border:2px solid var(--border);border-radius:var(--radius-field);
           font-size:var(--text-md);font-family:Inter,sans-serif;box-sizing:border-box" step="any">
       </div>` : ''}
       <div class="ck-guided-actions">
@@ -2051,9 +2044,9 @@ function _ckGuiadoMostrarConclusao() {
           ${feitos} de ${total} itens realizados
         </div>
         <button onclick="_ckFecharGuiado()"
-          style="margin-top:var(--space-6);padding:10px 28px;border-radius:var(--radius-pill);
+          style="margin-top:var(--space-6);padding:10px 28px;border-radius:var(--radius-selector);
             border:2px solid rgba(255,255,255,.5);background:transparent;
-            color:#fff;font-size:var(--text-sm);font-weight:700;
+            color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;
             cursor:pointer;font-family:var(--font-sans);position:relative">
           Fechar
         </button>
@@ -2073,13 +2066,13 @@ function _ckGuiadoMostrarConclusao() {
         ${pendentes.map(i => {
           const e = _ckEstadoJanela(i, inst.data);
           const motivo = e.estado === 'aguardando' ? `abre às ${e.j.ini}` : e.estado === 'encerrado' ? 'horário encerrado' : 'pulado';
-          return `<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:var(--r8);background:var(--bg-subtle);font-size:var(--text-sm)">
+          return `<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:var(--radius-field);background:var(--bg-subtle);font-size:var(--text-sm)">
             ${lc('circle',12,'var(--muted)')}<span style="flex:1;min-width:0">${_ckEsc(i.texto)}</span>
             <span style="font-size:var(--text-2xs);color:var(--muted);white-space:nowrap">${motivo}${i.obrigatorio?' · obrig.':''}</span>
           </div>`;
         }).join('')}
       </div>
-      <button class="btn btn-primary" onclick="_ckFecharGuiado()" style="margin-top:var(--space-4);min-width:160px;justify-content:center">Fechar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_ckFecharGuiado()" style="margin-top:var(--space-4);min-width:160px;justify-content:center">Fechar</button>
     </div>`;
 }
 

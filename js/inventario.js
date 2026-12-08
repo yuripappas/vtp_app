@@ -99,11 +99,10 @@ function renderInventario() {
   if (!el) return;
   try {
     el.innerHTML = `
-      <div style="border-bottom:1.5px solid var(--border);display:flex;gap:0;padding:0 24px;background:var(--surface);overflow-x:auto">
+      <div class="d-tabs ds-tabbar" style="padding:8px 24px 0">
         ${[['visao_geral','Visão Geral'],['contagem','Contagem'],['historico','Histórico']].map(([id,label]) =>
           `<button id="invTab_${id}" onclick="setInvTab('${id}')"
-            style="padding:12px 18px;border:none;border-bottom:2.5px solid transparent;background:none;
-            color:var(--muted);font-size:var(--text-sm);font-weight:500;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap">
+            class="d-tab">
             ${label}</button>`).join('')}
       </div>
       <div id="invContent" style="padding-bottom:40px"></div>`;
@@ -112,8 +111,8 @@ function renderInventario() {
     console.error('renderInventario:', e);
     el.innerHTML = `<div style="padding:32px 24px">
       <div style="color:var(--red);font-size:var(--text-sm);font-weight:700;margin-bottom:8px">Erro ao carregar Inventário</div>
-      <div style="color:var(--muted);font-size:var(--text-sm);font-family:monospace">${e.message}</div>
-      <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="renderInventario()">Tentar novamente</button>
+      <div style="color:var(--muted);font-size:var(--text-sm);font-variant-numeric:tabular-nums;">${e.message}</div>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="renderInventario()">Tentar novamente</button>
     </div>`;
   }
 }
@@ -160,38 +159,38 @@ function _renderInvVisaoGeral() {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${emAnd
-          ? `<button class="btn btn-outline btn-sm" onclick="setInvTab('contagem')" style="color:var(--purple);border-color:var(--purple)">${lc('play',13,'currentColor')} Retomar Contagem</button>`
-          : `<button class="btn btn-outline btn-sm" onclick="setInvTab('contagem')">${lc('clipboard-list',13,'currentColor')} Iniciar Contagem</button>`}
-        <button class="btn btn-primary btn-sm" onclick="invAbrirModalItem(null)">${lc('plus',13,'currentColor')} Novo Item</button>
+          ? `<button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="setInvTab('contagem')" style="color:var(--purple);border-color:var(--purple)">${lc('play',13,'currentColor')} Retomar Contagem</button>`
+          : `<button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="setInvTab('contagem')">${lc('clipboard-list',13,'currentColor')} Iniciar Contagem</button>`}
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="invAbrirModalItem(null)">${lc('plus',13,'currentColor')} Novo Item</button>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px">
-      <div style="background:var(--green-light);border:1.5px solid var(--green)22;border-radius:var(--r10);padding:14px 16px">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">${lc('check-circle',12,'var(--green)')}<span style="font-size:var(--text-xs);color:var(--green);font-weight:700">Bom estado</span></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--green)">${bom}</div>
+    <div class="ds-stats" style="margin-bottom:20px">
+      <div class="ds-kpi">
+        <div class="ds-kpi-l" style="display:flex;align-items:center;gap:6px">${lc('check-circle',12,'var(--green)')}<span>Bom estado</span></div>
+        <div class="ds-kpi-v" style="color:var(--success-fg)">${bom}</div>
       </div>
-      <div style="background:var(--yellow-light);border:1.5px solid var(--yellow)22;border-radius:var(--r10);padding:14px 16px">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">${lc('alert-triangle',12,'var(--yellow)')}<span style="font-size:var(--text-xs);color:var(--yellow);font-weight:700">Atenção</span></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--yellow)">${atencao}</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-l" style="display:flex;align-items:center;gap:6px">${lc('alert-triangle',12,'var(--yellow)')}<span>Atenção</span></div>
+        <div class="ds-kpi-v" style="color:var(--warning-fg)">${atencao}</div>
       </div>
-      <div style="background:var(--red-light);border:1.5px solid var(--red)22;border-radius:var(--r10);padding:14px 16px">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">${lc('alert-octagon',12,'var(--red)')}<span style="font-size:var(--text-xs);color:var(--red);font-weight:700">Ruim</span></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--red)">${ruim}</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-l" style="display:flex;align-items:center;gap:6px">${lc('alert-octagon',12,'var(--red)')}<span>Ruim</span></div>
+        <div class="ds-kpi-v" style="color:var(--red)">${ruim}</div>
       </div>
-      <div style="background:var(--purple-xlight);border:1.5px solid var(--purple)22;border-radius:var(--r10);padding:14px 16px">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">${lc('package',12,'var(--purple)')}<span style="font-size:var(--text-xs);color:var(--purple);font-weight:700">Total</span></div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--purple)">${total}</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-l" style="display:flex;align-items:center;gap:6px">${lc('package',12,'var(--purple)')}<span>Total</span></div>
+        <div class="ds-kpi-v" style="color:var(--purple)">${total}</div>
       </div>
     </div>
 
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <input class="inp" id="invSearch" placeholder="Buscar item..." style="flex:1;min-width:140px" oninput="_renderInvLista()">
-      <select class="inp" id="invFiltCat" style="flex:1;min-width:120px;padding:7px 10px" onchange="_renderInvLista()">
+      <input class="inp d-input" id="invSearch" placeholder="Buscar item..." style="flex:1;min-width:140px" oninput="_renderInvLista()">
+      <select class="inp d-select" id="invFiltCat" style="flex:1;min-width:120px;padding:7px 10px" onchange="_renderInvLista()">
         <option value="">Todas categorias</option>
         ${Object.entries(inventarioCats).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
       </select>
-      <select class="inp" id="invFiltStatus" style="flex:1;min-width:100px;padding:7px 10px" onchange="_renderInvLista()">
+      <select class="inp d-select" id="invFiltStatus" style="flex:1;min-width:100px;padding:7px 10px" onchange="_renderInvLista()">
         <option value="">Todos status</option>
         <option value="bom">Bom</option>
         <option value="atencao">Atenção</option>
@@ -234,7 +233,7 @@ function _renderInvLista() {
     const cat = inventarioCats[catKey] || { label:catKey, icon:'package', color:'var(--muted)', bg:'var(--surface2)' };
     return `<div style="margin-bottom:14px">
       <div style="display:flex;align-items:center;gap:7px;padding:5px 2px;margin-bottom:5px;border-bottom:1px solid var(--border)">
-        <div style="width:20px;height:20px;border-radius:5px;background:${cat.bg};display:flex;align-items:center;justify-content:center">${lc(cat.icon,10,cat.color)}</div>
+        <div style="width:20px;height:20px;border-radius:var(--radius-xs);background:${cat.bg};display:flex;align-items:center;justify-content:center">${lc(cat.icon,10,cat.color)}</div>
         <span style="font-size:var(--text-xs);font-weight:700;color:var(--text2)">${cat.label}</span>
         <span style="font-size:var(--text-xs);color:var(--muted)">${catItems.length}</span>
       </div>
@@ -249,15 +248,15 @@ function _invItemRow(i) {
   const loc    = inventarioLocs.find(l => l.id === (i.invLocalizacao||''))?.label || i.localizacao || '';
   const border = i.invStatus==='ruim' ? 'var(--red)44' : i.invStatus==='atencao' ? 'var(--yellow)55' : 'var(--border)';
 
-  return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1.5px solid ${border};border-radius:var(--r8);cursor:pointer" onclick="invAbrirModalItem('${i.id}')">
+  return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid ${border};border-radius:var(--radius-field);cursor:pointer" onclick="invAbrirModalItem('${i.id}')">
     <div style="width:8px;height:8px;border-radius:50%;background:${st.color};flex-shrink:0"></div>
     <div style="flex:1;min-width:0">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <span style="font-size:var(--text-sm);font-weight:700">${i.nome}</span>
-        ${i.invCodigo ? `<span style="padding:1px 6px;border-radius:5px;font-size:var(--text-2xs);font-weight:700;background:var(--surface2);color:var(--muted);font-family:monospace">${i.invCodigo}</span>` : ''}
-        ${isQtd?`<span style="padding:1px 5px;border-radius:5px;font-size:var(--text-2xs);font-weight:700;background:var(--surface2);color:var(--muted)">${i.invQtdAtual||0}/${i.invQtdIdeal||0} un</span>`:''}
-        <span style="padding:1px 6px;border-radius:6px;font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color}">${st.label}</span>
-        ${i.invTemPreventiva?`<span style="padding:1px 5px;border-radius:5px;font-size:var(--text-2xs);font-weight:700;background:var(--purple-xlight);color:var(--purple)">Preventiva</span>`:''}
+        ${i.invCodigo ? `<span style="padding:1px 6px;border-radius:var(--radius-xs);font-size:var(--text-2xs);font-weight:700;background:var(--surface2);color:var(--muted);font-variant-numeric:tabular-nums;">${i.invCodigo}</span>` : ''}
+        ${isQtd?`<span style="padding:1px 5px;border-radius:var(--radius-xs);font-size:var(--text-2xs);font-weight:700;background:var(--surface2);color:var(--muted)">${i.invQtdAtual||0}/${i.invQtdIdeal||0} un</span>`:''}
+        <span style="padding:1px 6px;border-radius:var(--radius-sm);font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color}">${st.label}</span>
+        ${i.invTemPreventiva?`<span style="padding:1px 5px;border-radius:var(--radius-xs);font-size:var(--text-2xs);font-weight:700;background:var(--purple-xlight);color:var(--purple)">Preventiva</span>`:''}
       </div>
       <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px;display:flex;gap:8px;flex-wrap:wrap">
         ${loc?`<span>${loc}</span>`:''}
@@ -265,7 +264,7 @@ function _invItemRow(i) {
         ${i.invTemPreventiva&&i.invProxPreventiva?`<span style="color:var(--purple)">Próxima: ${fmtD(i.invProxPreventiva)}</span>`:''}
       </div>
     </div>
-    <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();invAbrirModalItem('${i.id}')">${lc('edit-2',12,'currentColor')}</button>
+    <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();invAbrirModalItem('${i.id}')">${lc('edit-2',12,'currentColor')}</button>
   </div>`;
 }
 
@@ -426,8 +425,8 @@ function _invModalBaixaItem(itemId) {
   popup.id = 'popupInvBaixa';
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:700;display:flex;align-items:center;justify-content:center;padding:16px';
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--r14);padding:0;width:100%;max-width:400px;box-shadow:0 16px 60px rgba(0,0,0,.25);overflow:hidden">
-      <div style="padding:16px 20px;border-bottom:1.5px solid var(--border)">
+    <div style="background:var(--surface);border-radius:var(--radius-box);padding:0;width:100%;max-width:400px;box-shadow:var(--shadow-popover);overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:800;margin-bottom:2px;display:flex;align-items:center;gap:8px">
           ${lc('trash-2',15,'var(--red)')} Dar baixa no item
         </div>
@@ -436,7 +435,7 @@ function _invModalBaixaItem(itemId) {
       <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
         <div class="field" style="margin:0">
           <label>Destino do item *</label>
-          <select class="inp" id="invBaixaDest">
+          <select class="inp d-select" id="invBaixaDest">
             <option value="">Selecione o destino…</option>
             <option value="vendido">Vendido</option>
             <option value="descartado">Descartado / Lixo</option>
@@ -448,15 +447,15 @@ function _invModalBaixaItem(itemId) {
         </div>
         <div class="field" style="margin:0">
           <label>Observação</label>
-          <input class="inp" id="invBaixaObs" placeholder="Detalhes adicionais (opcional)">
+          <input class="inp d-input" id="invBaixaObs" placeholder="Detalhes adicionais (opcional)">
         </div>
-        <div style="padding:10px 12px;background:var(--red-light);border-radius:var(--r8);font-size:var(--text-xs);color:var(--red);font-weight:600;display:flex;align-items:center;gap:6px">
+        <div style="padding:10px 12px;background:var(--red-light);border-radius:var(--radius-field);font-size:var(--text-xs);color:var(--red);font-weight:600;display:flex;align-items:center;gap:6px">
           ${lc('alert-circle',12,'currentColor')} O código ${i.invCodigo || 'deste item'} não será reutilizado após a baixa.
         </div>
       </div>
-      <div style="padding:14px 20px;display:flex;justify-content:flex-end;gap:8px;border-top:1.5px solid var(--border)">
-        <button class="btn btn-outline" onclick="document.getElementById('popupInvBaixa').remove()">Cancelar</button>
-        <button style="padding:8px 16px;border-radius:var(--r8);border:none;background:var(--red);color:#fff;font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif" onclick="_invConfirmarBaixa('${itemId}')">
+      <div style="padding:14px 20px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border)">
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupInvBaixa').remove()">Cancelar</button>
+        <button style="padding:8px 16px;border-radius:var(--radius-field);border:none;background:var(--red);color:var(--fg-on-brand);font-size:var(--text-sm);font-weight:700;cursor:pointer;font-family:Inter,sans-serif" onclick="_invConfirmarBaixa('${itemId}')">
           Confirmar baixa
         </button>
       </div>
@@ -516,13 +515,13 @@ function _renderInvContagem() {
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:12px">Modo de contagem</div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px">
         <div id="modoGuiadoCard" onclick="_selecionarModoContagem('guiado')"
-          style="flex:1;min-width:180px;padding:18px;border:2px solid var(--border);border-radius:var(--r12);background:var(--surface);cursor:pointer;transition:border-color .15s">
+          style="flex:1;min-width:180px;padding:18px;border:2px solid var(--border);border-radius:var(--radius-box);background:var(--surface);cursor:pointer;transition:border-color .15s">
           <div style="margin-bottom:8px">${lc('play-circle',26,'var(--purple)')}</div>
           <div style="font-size:var(--text-md);font-weight:700;margin-bottom:3px">Modo Guiado</div>
           <div style="font-size:var(--text-xs);color:var(--muted)">Item por item, passo a passo.</div>
         </div>
         <div id="modoListaCard" onclick="_selecionarModoContagem('lista')"
-          style="flex:1;min-width:180px;padding:18px;border:2px solid var(--border);border-radius:var(--r12);background:var(--surface);cursor:pointer;transition:border-color .15s">
+          style="flex:1;min-width:180px;padding:18px;border:2px solid var(--border);border-radius:var(--radius-box);background:var(--surface);cursor:pointer;transition:border-color .15s">
           <div style="margin-bottom:8px">${lc('list',26,'var(--purple)')}</div>
           <div style="font-size:var(--text-md);font-weight:700;margin-bottom:3px">Modo Lista</div>
           <div style="font-size:var(--text-xs);color:var(--muted)">Todos os itens de uma vez.</div>
@@ -531,13 +530,13 @@ function _renderInvContagem() {
 
       <div class="field">
         <label>Filtrar por local (opcional)</label>
-        <select class="inp" id="invContLocal">
+        <select class="inp d-select" id="invContLocal">
           <option value="">Todos os locais</option>
           ${inventarioLocs.map(l=>`<option value="${l.id}">${l.label}</option>`).join('')}
         </select>
       </div>
 
-      <button class="btn btn-primary" id="btnIniciarContagem" onclick="iniciarContagem()"
+      <button class="btn d-btn btn-primary d-btn-primary" id="btnIniciarContagem" onclick="iniciarContagem()"
         style="width:100%;justify-content:center;margin-top:16px;opacity:.5;pointer-events:none">
         Selecione um modo acima
       </button>
@@ -622,13 +621,13 @@ function _renderContagemGuiada(cont) {
       <span style="font-size:var(--text-xs);color:var(--muted)">${_contagemIdx + 1} de ${total} · ${concluidos} respondidos</span>
       <span style="font-size:var(--text-xs);font-weight:700;color:var(--purple)">${pct}% concluído</span>
     </div>
-    <div style="height:5px;background:var(--surface2);border-radius:10px;margin-bottom:20px;overflow:hidden">
-      <div style="height:100%;width:${pct}%;background:var(--purple);border-radius:10px;transition:width .3s"></div>
+    <div style="height:5px;background:var(--surface2);border-radius:var(--radius-field);margin-bottom:20px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;background:var(--purple);border-radius:var(--radius-field);transition:width .3s"></div>
     </div>
 
-    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:20px;margin-bottom:20px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:20px;margin-bottom:20px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-        <div style="width:38px;height:38px;border-radius:var(--r10);background:${cat.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <div style="width:38px;height:38px;border-radius:var(--radius-field);background:${cat.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
           ${lc(cat.icon,18,cat.color)}
         </div>
         <div>
@@ -643,7 +642,7 @@ function _renderContagemGuiada(cont) {
           ${entry.qtdAnterior !== null ? `<span style="color:var(--muted);font-weight:400"> — último registro: ${entry.qtdAnterior} un</span>` : ''}
           <span style="color:var(--muted);font-weight:400"> (ideal: ${entry.qtdIdeal})</span>
         </label>
-        <input class="inp" type="number" id="gcQtd" value="${entry.quantidade??''}" min="0"
+        <input class="inp d-input" type="number" id="gcQtd" value="${entry.quantidade??''}" min="0"
           placeholder="Quantas tem agora?" oninput="_gcSalvarQtd(this.value)">
       </div>
       <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:14px">Preencha para atualizar o estoque após a contagem</div>` : ''}
@@ -653,7 +652,7 @@ function _renderContagemGuiada(cont) {
         ${Object.entries(INV_CONT_STATUS).map(([s, st]) => {
           const active = _gcStatusAtual === s;
           return `<button id="gcSt_${s}" onclick="_gcSetStatus('${s}')"
-            style="flex:1;min-width:70px;padding:9px 4px;border:2px solid ${active?st.color:'var(--border)'};border-radius:var(--r8);
+            style="flex:1;min-width:70px;padding:9px 4px;border:2px solid ${active?st.color:'var(--border)'};border-radius:var(--radius-field);
             background:${active?st.bg:'var(--surface2)'};color:${active?st.color:'var(--muted)'};
             font-size:var(--text-xs);font-weight:${active?'700':'500'};cursor:pointer;font-family:Inter,sans-serif">${st.label}</button>`;
         }).join('')}
@@ -661,17 +660,17 @@ function _renderContagemGuiada(cont) {
 
       <div class="field" style="margin-bottom:0">
         <label>Observação (opcional)</label>
-        <input class="inp" id="gcObs" value="${entry.obs||''}" placeholder="Ex: Ranhura, pede troca"
+        <input class="inp d-input" id="gcObs" value="${entry.obs||''}" placeholder="Ex: Ranhura, pede troca"
           oninput="_gcSalvarObs(this.value)">
       </div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <button class="btn btn-outline" onclick="_gcNavegar(-1)" ${_contagemIdx===0?'disabled':''}>← Anterior</button>
+      <button class="btn d-btn btn-outline" onclick="_gcNavegar(-1)" ${_contagemIdx===0?'disabled':''}>← Anterior</button>
       <button onclick="_pularItem()" style="font-size:var(--text-xs);color:var(--muted);background:none;border:none;cursor:pointer">Pular</button>
       ${_contagemIdx < total - 1
-        ? `<button class="btn btn-primary" onclick="_gcNavegar(1)">Próximo →</button>`
-        : `<button class="btn btn-primary" onclick="_finalizarContagem()" style="background:var(--green)">${lc('check',13,'currentColor')} Finalizar</button>`}
+        ? `<button class="btn d-btn btn-primary d-btn-primary" onclick="_gcNavegar(1)">Próximo →</button>`
+        : `<button class="btn d-btn btn-primary d-btn-primary" onclick="_finalizarContagem()" style="background:var(--green)">${lc('check',13,'currentColor')} Finalizar</button>`}
     </div>
     <div style="text-align:center;margin-top:14px">
       <button onclick="_cancelarContagem()" style="font-size:var(--text-xs);color:var(--muted);background:none;border:none;cursor:pointer">Cancelar contagem</button>
@@ -728,8 +727,8 @@ function _renderContagemLista(cont) {
         <div style="font-size:var(--text-xs);color:var(--muted)">${_invContagemAtiva.responsavel} · ${fmtD(_invContagemAtiva.data)}${locLabel?' · '+locLabel:''}</div>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-outline btn-sm" onclick="_cancelarContagem()">Cancelar</button>
-        <button class="btn btn-primary btn-sm" onclick="_finalizarContagem()">${lc('check',13,'currentColor')} Finalizar (${concluidos}/${total})</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_cancelarContagem()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_finalizarContagem()">${lc('check',13,'currentColor')} Finalizar (${concluidos}/${total})</button>
       </div>
     </div>
 
@@ -738,8 +737,8 @@ function _renderContagemLista(cont) {
         const inv  = items.find(x => x.id === entry.itemId);
         const cat  = inventarioCats[inv?.grupo||'equipamento'] || {};
         const bord = entry.status === 'nao_encontrado' ? 'var(--muted)' : entry.status === 'ruim' ? 'var(--red)44' : entry.status === 'atencao' ? 'var(--yellow)44' : entry.status === 'bom' ? 'var(--green)44' : 'var(--border)';
-        return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:var(--surface);border:1.5px solid ${bord};border-radius:var(--r8)">
-          <div style="width:28px;height:28px;border-radius:var(--r6);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
+        return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid ${bord};border-radius:var(--radius-field)">
+          <div style="width:28px;height:28px;border-radius:var(--radius-sm);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
             ${lc(cat.icon||'package',12,cat.color||'var(--muted)')}
           </div>
           <div style="flex:1;min-width:0">
@@ -748,17 +747,17 @@ function _renderContagemLista(cont) {
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
               ${entry.tipo==='quantidade'?`<input type="number" value="${entry.quantidade??''}" min="0"
                 placeholder="Qtd atual"
-                style="width:100px;padding:4px 8px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-xs);font-family:Inter,sans-serif;background:var(--surface2)"
+                style="width:100px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-xs);font-family:Inter,sans-serif;background:var(--surface2)"
                 oninput="_listaSetQtd(${idx},this.value)">`:''}
               ${Object.entries(INV_CONT_STATUS).map(([s, st]) => {
                 const active = entry.status === s;
                 return `<button onclick="_listaSetStatus(${idx},'${s}')"
-                  style="padding:3px 8px;border:1.5px solid ${active?st.color:'var(--border)'};border-radius:var(--r6);
+                  style="padding:3px 8px;border:1px solid ${active?st.color:'var(--border)'};border-radius:var(--radius-sm);
                   background:${active?st.bg:'var(--surface2)'};color:${active?st.color:'var(--muted)'};
                   font-size:var(--text-2xs);font-weight:${active?'700':'500'};cursor:pointer;font-family:Inter,sans-serif">${st.label}</button>`;
               }).join('')}
               <input placeholder="Obs..." value="${entry.obs||''}"
-                style="flex:1;min-width:80px;padding:4px 8px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-xs);font-family:Inter,sans-serif;background:var(--surface2)"
+                style="flex:1;min-width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-xs);font-family:Inter,sans-serif;background:var(--surface2)"
                 oninput="_listaSetObs(${idx},this.value)">
             </div>
           </div>
@@ -876,11 +875,11 @@ function _renderInvHistorico() {
 
     ${!sessoes.length
       ? `<div class="empty"><div class="empty-icon">${lc('clipboard',16,'var(--muted)')}</div><div style="font-weight:700;margin-bottom:4px">Nenhuma contagem realizada</div><div>As contagens mensais aparecerão aqui</div></div>`
-      : `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden">
-          <div style="display:grid;grid-template-columns:110px 1fr 60px 80px repeat(3,70px);padding:8px 14px;background:var(--surface2);font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);gap:8px;align-items:center">
+      : `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
+          <div style="display:grid;grid-template-columns:110px 1fr 60px 80px repeat(3,70px);padding:8px 14px;background:var(--surface2);font-size:var(--text-2xs);font-weight:700;color:var(--muted);gap:8px;align-items:center">
             <span>Data</span><span>Responsável / Local</span><span style="text-align:center">Itens</span><span style="text-align:center">Modo</span>
             <span style="text-align:center;color:var(--red)">Ruim</span>
-            <span style="text-align:center;color:var(--orange-dark)">Atenção</span>
+            <span style="text-align:center;color:var(--warning-fg)">Atenção</span>
             <span style="text-align:center;color:var(--muted)">N/E</span>
           </div>
           ${sessoes.map((s, idx) => {
@@ -903,7 +902,7 @@ function _renderInvHistorico() {
               </div>
               <div style="text-align:center;font-size:var(--text-sm);color:var(--muted)">${s.itens.length}</div>
               <div style="text-align:center">
-                <span style="font-size:var(--text-2xs);padding:1px 6px;border-radius:6px;background:var(--surface2);color:var(--muted)">${s.modo==='guiado'?'Guiado':'Lista'}</span>
+                <span style="font-size:var(--text-2xs);padding:1px 6px;border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted)">${s.modo==='guiado'?'Guiado':'Lista'}</span>
               </div>
               <div style="text-align:center;font-size:var(--text-sm);font-weight:700;color:${ruins?'var(--red)':'var(--muted)'}">${ruins||'—'}</div>
               <div style="text-align:center;font-size:var(--text-sm);font-weight:700;color:${atencao?'var(--orange-dark)':'var(--muted)'}">${atencao||'—'}</div>
@@ -928,12 +927,12 @@ function _invDetalheContagem(s) {
   const atencao = s.itens.filter(x => x.status==='atencao');
   const sumidos = s.itens.filter(x => x.status==='nao_encontrado');
   if (!ruins.length && !atencao.length && !sumidos.length) {
-    return `<div style="font-size:var(--text-sm);color:var(--green);display:flex;align-items:center;gap:5px;font-weight:600">${lc('check-circle',12,'currentColor')} Tudo em bom estado</div>`;
+    return `<div style="font-size:var(--text-sm);color:var(--success-fg);display:flex;align-items:center;gap:5px;font-weight:600">${lc('check-circle',12,'currentColor')} Tudo em bom estado</div>`;
   }
-  const chip = (nome, bg, color) => `<span style="padding:2px 8px;border-radius:6px;font-size:var(--text-xs);font-weight:600;background:${bg};color:${color}">${nome}</span>`;
+  const chip = (nome, bg, color) => `<span style="padding:2px 8px;border-radius:var(--radius-sm);font-size:var(--text-xs);font-weight:600;background:${bg};color:${color}">${nome}</span>`;
   return [
     ruins.length   ? `<div style="margin-bottom:6px"><span style="font-size:var(--text-xs);font-weight:700;color:var(--red);margin-right:6px">Ruim:</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap">${ruins.map(x=>chip(x.nome,'var(--red-light)','var(--red)')).join('')}</span></div>` : '',
-    atencao.length ? `<div style="margin-bottom:6px"><span style="font-size:var(--text-xs);font-weight:700;color:var(--orange-dark);margin-right:6px">Atenção:</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap">${atencao.map(x=>chip(x.nome,'var(--yellow-light)','var(--orange-dark)')).join('')}</span></div>` : '',
+    atencao.length ? `<div style="margin-bottom:6px"><span style="font-size:var(--text-xs);font-weight:700;color:var(--warning-fg);margin-right:6px">Atenção:</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap">${atencao.map(x=>chip(x.nome,'var(--yellow-light)','var(--orange-dark)')).join('')}</span></div>` : '',
     sumidos.length ? `<div><span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-right:6px">Não encontrado:</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap">${sumidos.map(x=>chip(x.nome,'var(--surface2)','var(--muted)')).join('')}</span></div>` : '',
   ].filter(Boolean).join('');
 }

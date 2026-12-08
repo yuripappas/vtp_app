@@ -1,0 +1,59 @@
+/* Relatórios — 9 visões com período comum, impressão e auditoria */
+(() => {
+  const TABS = [
+    { id: 'visao', label: 'Visão geral', icon: 'layout-dashboard' }, { id: 'compras', label: 'Compras', icon: 'shopping-bag' }, { id: 'estoque', label: 'Estoque', icon: 'package' },
+    { id: 'desperdicio', label: 'Desperdício', icon: 'trash-2' }, { id: 'producao', label: 'Produção', icon: 'chef-hat' }, { id: 'manutencao', label: 'Manutenção', icon: 'wrench' },
+    { id: 'operacional', label: 'Operacional', icon: 'activity' }, { id: 'precos', label: 'Variação de preços', icon: 'trending-up' }, { id: 'auditoria', label: 'Auditoria', icon: 'history' },
+  ];
+  const v = { per: '30d', aud: { user: '', mod: '' } };
+  const PERS = [{ id: 'hoje', label: 'Hoje' }, { id: '7d', label: '7 dias' }, { id: '30d', label: '30 dias' }, { id: '90d', label: '90 dias' }, { id: 'mes', label: 'Este mês' }, { id: 'ant', label: 'Mês anterior' }, { id: 'pers', label: 'Personalizado' }];
+  const card = (t, icn, body) => `<div class="card p-card"><div class="card-body"><h3 class="p-card-title">${ic(icn, 18)} ${t}</h3>${body}</div></div>`;
+  const tabela = (head, rows, right = []) => `<div class="p-scroll-x"><table class="table table-sm"><thead><tr>${head.map((h, i) => `<th class="${right.includes(i) ? 'p-right' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${right.includes(i) ? 'p-right p-num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const barras = (itens, tone = 'primary') => { const m = Math.max(...itens.map(i => i[1])); return itens.map(([l, x, fmt]) => `<div><div class="p-row p-between p-sm"><span>${l}</span><b class="p-num">${fmt || x}</b></div><progress class="progress progress-${tone}" value="${x}" max="${m}"></progress></div>`).join(''); };
+
+  const R = {
+    visao: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Compras no período', 'R$ 41.280', '↗ 6% vs. mês ant.', 'shopping-bag')}${UI.stat('Custo de desperdício', 'R$ 1.184', '2,9% das compras', 'trash-2', 'error')}${UI.stat('Economia em cotações', 'R$ 2.310', 'vs. última compra', 'trending-down', 'success')}${UI.stat('Compliance checklist', '81%', 'concluídos no prazo', 'check-square', 'accent')}</div>
+      <div class="p-grid p-g3">${card('Insumos críticos', 'alert-triangle', `<div class="p-row"><span class="badge badge-error">2 zerados</span><span class="badge badge-warning">4 abaixo do mínimo</span></div>${tabela(['Insumo', 'Saldo', 'Mínimo'], [['Catupiry', '0 kg', '4 kg'], ['Água 500ml', '0 un', '12 un'], ['Mussarela', '4,2 kg', '10 kg']], [1, 2])}`)}
+        ${card('Manutenção', 'wrench', `<div class="p-grid p-g2" style="gap:8px">${[['Corretivas abertas', 2, 'error'], ['Preventivas atrasadas', 1, 'warning'], ['Licenças vencidas', 1, 'error'], ['Custo manutenção', 'R$ 955', 'info']].map(([l, x, t]) => `<div class="p-card" style="padding:10px;border-left:4px solid var(--color-${t})"><span class="p-xs p-muted">${l}</span><div class="p-b">${x}</div></div>`).join('')}</div>`)}
+        ${card('Equipe', 'users', barras([['Checklist concluído', 81, '81%'], ['Presença', 96, '96%'], ['Horas extras', 18, '18 h']], 'accent'))}</div>`,
+    compras: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Compras no período', 'R$ 41.280', '38 compras', 'shopping-bag')}${UI.stat('Ciclo médio', '2,4 dias', 'da criação ao recebimento', 'clock', 'info')}${UI.stat('Economia gerada', 'R$ 2.310', 'em cotações', 'trending-down', 'success')}</div>
+      <div class="p-grid p-g2">${card('Por fornecedor', 'truck', barras([['Atacadão Distribuidora', 14820, 'R$ 14.820'], ['Laticínios Serra Azul', 11240, 'R$ 11.240'], ['Frigorífico Real', 8610, 'R$ 8.610'], ['Hortifruti Bom Preço', 3920, 'R$ 3.920'], ['Outros', 2690, 'R$ 2.690']]))}
+        ${card('Por categoria', 'layers', barras([['Laticínios', 13980, 'R$ 13.980'], ['Carnes', 9120, 'R$ 9.120'], ['Secos', 8410, 'R$ 8.410'], ['Embalagem', 4210, 'R$ 4.210'], ['Bebidas', 3870, 'R$ 3.870']], 'secondary'))}</div>
+      ${card('Etapa de compra', 'git-branch', tabela(['Lista', 'Comprador', 'Data criação', 'Data conclusão', 'Ciclo (dias)', 'Economia'], [['Secos da semana', 'Ana Ferreira', '20/10', '22/10', 2, 'R$ 184,20'], ['Carnes e frios', 'Ana Ferreira', '19/10', '23/10', 4, 'R$ 412,00'], ['Laticínios', 'Pedro Lima', '13/10', '14/10', 1, 'R$ 96,50']], [4, 5]))}`,
+    estoque: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Cobertura média', '6,2 dias', 'de estoque', 'package')}${UI.stat('Dentro do ideal', '71%', 'dos itens', 'check-circle', 'success')}${UI.stat('Em alerta', 9, 'abaixo do ideal', 'alert-triangle', 'warning')}</div>
+      ${card('Cobertura por insumo', 'package', tabela(['Insumo', 'Saldo', 'Média diária', 'Cobertura', 'Situação'], [['Farinha 00', '75 kg', '29 kg', '2,6 dias', '<span class="badge badge-warning badge-sm">Abaixo do ideal</span>'], ['Mussarela', '4,2 kg', '19 kg', '0,2 dia', '<span class="badge badge-error badge-sm">Crítico</span>'], ['Caixa pizza G', '180 un', '43 un', '4,2 dias', '<span class="badge badge-success badge-sm badge-soft">Dentro do ideal</span>'], ['Molho de tomate', '18 kg', '9,6 kg', '1,9 dia', '<span class="badge badge-warning badge-sm">Abaixo do ideal</span>']], [1, 2, 3]))}`,
+    desperdicio: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Custo desperdiçado no período', 'R$ 1.184', '↘ 12% vs. mês ant.', 'trash-2', 'error')}${UI.stat('Registros', 46, 'saídas de desperdício', 'list', 'neutral')}${UI.stat('Maior causa', 'Montagem incorreta', '31% do custo', 'alert-triangle', 'warning')}</div>
+      <div class="p-grid p-g2">${card('Por tipo', 'pie-chart', barras([['Montagem incorreta', 367, 'R$ 367'], ['Vencimento/validade', 298, 'R$ 298'], ['Cancelamento do cliente', 214, 'R$ 214'], ['Acidente/queda', 156, 'R$ 156'], ['Erro de entrega', 149, 'R$ 149']], 'error'))}
+        ${card('Por insumo/produto', 'package', tabela(['Insumo/Produto', 'Qtd', 'Custo'], [['Pizza G Calabresa', '6 un', 'R$ 139,20'], ['Mussarela', '3,4 kg', 'R$ 132,26'], ['Molho de tomate', '4 kg', 'R$ 59,20'], ['Brigadeiro', '1,2 kg', 'R$ 52,80']], [1, 2]))}</div>`,
+    producao: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Ordens concluídas', 84, 'de 88 criadas', 'chef-hat', 'success')}${UI.stat('Canceladas', 4, '', 'x-circle', 'error')}${UI.stat('Custo produção', 'R$ 6.420', 'insumos baixados', 'dollar-sign')}</div>
+      ${card('Por processado', 'chef-hat', tabela(['Processado', 'Ordens', 'Produzido', 'Custo'], [['Massa G boleada', 22, '2.640 un', 'R$ 2.112'], ['Molho de tomate', 14, '112 kg', 'R$ 1.658'], ['Calabresa fatiada', 12, '72 kg', 'R$ 1.404'], ['Frango desfiado', 9, '36 kg', 'R$ 892']], [1, 2, 3]))}`,
+    manutencao: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Custo total', 'R$ 955', '4 execuções', 'wrench')}${UI.stat('Corretivas', 3, '1 aberta', 'alert-octagon', 'error')}${UI.stat('Preventivas no prazo', '83%', '', 'calendar', 'success')}</div>
+      ${card('Por equipamento', 'cpu', tabela(['Equipamento', 'Corretivas', 'Preventivas', 'Custo'], [['Forno de Lastro 1', 1, 4, 'R$ 640'], ['Ar-condicionado Salão', 0, 1, 'R$ 280'], ['Instalação Elétrica', 1, 0, 'R$ 35']], [1, 2, 3]))}`,
+    operacional: () => `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Checklists concluídos', '81%', '', 'check-square', 'success')}${UI.stat('Faltas/Ausências', 3, '', 'user', 'error')}${UI.stat('Horas extras', '18 h', 'acumuladas no período', 'clock', 'warning')}${UI.stat('Dias com atividade', 30, 'de 30', 'calendar', 'info')}</div>
+      ${card('Por funcionário', 'users', tabela(['Funcionário', 'Checklist', 'Faltas', 'Atrasos', 'H. extras'], [['Diego Santos', '96%', 0, 1, '6 h'], ['Ana Ferreira', '88%', 1, 0, '4 h'], ['Rafaela Nunes', '91%', 0, 0, '5 h'], ['Thiago Ramos', '54%', 2, 4, '3 h']], [1, 2, 3, 4]))}`,
+    precos: () => card('Histórico de Preços', 'trending-up', tabela(['Insumo', 'Menor preço', 'Maior preço', 'Último', 'Variação', 'Fornecedor do último'], [['Mussarela', 'R$ 34,90', 'R$ 41,50', 'R$ 38,20', '<span class="p-text-error p-b">+9,5%</span>', 'Laticínios Serra Azul'], ['Calabresa fatiada', 'R$ 29,80', 'R$ 33,90', 'R$ 31,20', '<span class="p-text-error p-b">+4,7%</span>', 'Frigorífico Real'], ['Farinha 00', 'R$ 5,90', 'R$ 6,80', 'R$ 6,10', '<span class="p-text-success p-b">−3,2%</span>', 'Atacadão'], ['Catupiry', 'R$ 46,00', 'R$ 52,00', 'R$ 51,00', '<span class="p-text-error p-b">+10,9%</span>', 'Laticínios Serra Azul']], [1, 2, 3, 4])),
+    auditoria: () => {
+      const LOG = [['30/10 18:21', 'Yuri Pappas', 'Gerente', 'Compras', 'Lista aprovada', 'Secos da semana'], ['30/10 18:02', 'Ana Ferreira', 'Comprador', 'Compras', 'Lista criada', 'Reposição laticínios'], ['30/10 17:45', 'Diego Santos', 'Funcionário', 'Checklist', 'Checklist concluído', 'Pizzaiolo — Abertura'], ['30/10 17:30', 'Yuri Pappas', 'Gerente', 'Estoque', 'Movimentação', 'Entrada · Mussarela 10 kg'], ['30/10 17:02', 'Ana Ferreira', 'Comprador', 'Sistema', 'Login', ''], ['30/10 16:58', 'Rafaela Nunes', 'Funcionário', 'Pré-produção', 'Ordem concluída', 'Molho de tomate 8 kg'], ['29/10 23:40', 'Yuri Pappas', 'Gerente', 'Sistema', 'Logout', '']]
+        .filter(l => (!v.aud.user || l[1] === v.aud.user) && (!v.aud.mod || l[3] === v.aud.mod));
+      return `<div class="stats p-card p-scroll-x" style="width:100%">${UI.stat('Ações hoje', 46, '', 'activity')}${UI.stat('Usuários ativos hoje', 5, '', 'users', 'secondary')}${UI.stat('Módulo mais acessado', 'Estoque', '38% das ações', 'package', 'accent')}</div>
+        <div class="p-row"><select class="select select-sm" style="width:auto" id="aU"><option value="">Todos os colaboradores</option>${['Yuri Pappas', 'Ana Ferreira', 'Diego Santos', 'Rafaela Nunes'].map(u => `<option ${v.aud.user === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
+          <select class="select select-sm" style="width:auto" id="aM"><option value="">Todos os módulos</option>${['Compras', 'Estoque', 'Checklist', 'Pré-produção', 'Sistema'].map(u => `<option ${v.aud.mod === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
+          <span class="p-grow"></span><span class="p-xs p-muted">${LOG.length} registros filtrados</span><button class="btn btn-sm">${ic('download', 14)} Exportar CSV</button></div>
+        ${card('Log de Auditoria', 'history', tabela(['Data / Hora', 'Usuário', 'Perfil', 'Módulo', 'Ação', 'Detalhe'], LOG.map(l => [l[0], `<b>${l[1]}</b>`, `<span class="badge badge-ghost badge-sm">${l[2]}</span>`, l[3], l[4], `<span class="p-muted">${l[5] || '—'}</span>`])))}`;
+    },
+  };
+
+  function render(tab) {
+    return `${UI.head('Relatórios', 'Histórico, análises e inteligência', `<button class="btn btn-sm" id="rPrint">${ic('printer', 14)} Imprimir</button>`)}
+      ${UI.tabs('relatorios', TABS, tab)}
+      ${tab === 'auditoria' ? '' : `<div class="p-row">${UI.chips('rper', PERS, v.per)}${v.per === 'pers' ? '<input type="date" class="input input-sm" style="width:auto" value="2026-10-01"><span class="p-muted">até</span><input type="date" class="input input-sm" style="width:auto" value="2026-10-30">' : ''}</div>`}
+      ${(R[tab] || R.visao)()}`;
+  }
+  function mount(_t, host) {
+    host.querySelectorAll('[data-chip="rper"]').forEach(b => b.onclick = () => { v.per = b.dataset.v; App.go(); });
+    const u = host.querySelector('#aU'); if (u) u.onchange = () => { v.aud.user = u.value; App.go(); };
+    const m = host.querySelector('#aM'); if (m) m.onchange = () => { v.aud.mod = m.value; App.go(); };
+    host.querySelector('#rPrint').onclick = () => App.toast('No app real abre a versão de impressão com o cabeçalho da empresa', 'info');
+  }
+  App.page('relatorios', { tabs: TABS, render, mount });
+})();

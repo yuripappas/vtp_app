@@ -51,10 +51,10 @@ async function _piAbrir() {
   const ov = document.createElement('div'); ov.className = 'overlay open'; ov.id = 'ovPiEd';
   ov.innerHTML = `<div class="modal" style="width:1200px;max-width:calc(100vw - 24px);height:calc(100vh - 32px);display:flex;flex-direction:column;padding:0" onclick="event.stopPropagation()">
     <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
-      <div><div style="font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Novo pedido · por insumo</div>
+      <div><div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">Novo pedido · por insumo</div>
         <div style="font-size:var(--text-xl);font-weight:800">Escolha os insumos</div>
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:2px">Adicione com + e confira o fornecedor. Ao concluir, vira um rascunho por fornecedor.</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="_piFechar()">${lc('x', 16, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_piFechar()">${lc('x', 16, 'currentColor')}</button>
     </div>
     <div id="piBody" style="flex:1;overflow-y:auto;padding:14px 22px"><div style="padding:60px;text-align:center;color:var(--muted)">${lc('refresh-cw', 16, 'currentColor')} Calculando estoque…</div></div>
     <div id="piFoot" style="padding:12px 22px;border-top:1px solid var(--border)"></div>
@@ -104,32 +104,32 @@ function _piRender() {
   const vis = _piVisiveis();
   const porCat = {};
   vis.forEach(x => { (porCat[x.item.cat || 'Outros'] ||= []).push(x); });
-  const th = (t, al = 'right', w = '') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;${w ? `width:${w}` : ''}">${t}</th>`;
-  const chip = (on, txt, fn, n) => `<button onclick="${fn}" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${on && n === undefined ? lc('check', 12, 'currentColor') : ''}${txt}${n !== undefined ? ` <span style="opacity:.75">${n}</span>` : ''}</button>`;
+  const th = (t, al = 'right', w = '') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap;${w ? `width:${w}` : ''}">${t}</th>`;
+  const chip = (on, txt, fn, n) => `<button onclick="${fn}" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${on && n === undefined ? lc('check', 12, 'currentColor') : ''}${txt}${n !== undefined ? ` <span style="opacity:.75">${n}</span>` : ''}</button>`;
   const catsLista = [...new Set(todas.map(x => x.item.cat || 'Outros'))].sort();
   const nSug = vis.filter(x => !x.add && x.sugerida > 0 && x.forn && !x.outros.length && !(x.terceiro > 0)).length;
   const fornsLista = [...new Set(todas.map(x => x.forn).filter(Boolean))].map(f => cpFornecedor(f)).filter(Boolean).sort((p, q) => p.name.localeCompare(q.name));
   document.getElementById('piBody').innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-      <input class="inp" id="piBusca" placeholder="Buscar insumo…" value="${_estEsc(a.q)}" style="flex:1;min-width:200px;max-width:360px;font-size:var(--text-md)"
+      <input class="inp d-input" id="piBusca" placeholder="Buscar insumo…" value="${_estEsc(a.q)}" style="flex:1;min-width:200px;max-width:360px;font-size:var(--text-md)"
         oninput="_piAtual.q=this.value;clearTimeout(window._piQT);window._piQT=setTimeout(()=>{_piRender();const b=document.getElementById('piBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},200)">
-      <select class="inp" style="width:auto;max-width:220px;font-size:var(--text-sm)" onchange="_piAtual.forn=+this.value||null;_piRender()">
+      <select class="inp d-select" style="width:auto;max-width:220px;font-size:var(--text-sm)" onchange="_piAtual.forn=+this.value||null;_piRender()">
         <option value="">Todos os fornecedores</option>${fornsLista.map(s => `<option value="${s.id}"${s.id === a.forn ? ' selected' : ''}>${_estEsc(s.name)}</option>`).join('')}</select>
-      <button class="btn btn-outline btn-sm" style="margin-left:auto;white-space:nowrap" onclick="_piSugeridosConfirmar()" title="Mostra o que vai entrar antes de adicionar">${lc('check-square', 14, 'currentColor')} Adicionar sugeridos (${nSug})</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-left:auto;white-space:nowrap" onclick="_piSugeridosConfirmar()" title="Mostra o que vai entrar antes de adicionar">${lc('check-square', 14, 'currentColor')} Adicionar sugeridos (${nSug})</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
       ${Object.entries(PI_FILTROS).map(([id, f]) => chip(a.filtro === id, f.label, `_piAtual.filtro='${id}';_piRender()`, conta(id))).join('')}
     </div>
     ${catsLista.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-      <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px">Categorias</span>
+      <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-right:2px">Categorias</span>
       ${chip(!a.cats.size, 'Todas', '_piAtual.cats.clear();_piRender()')}
       ${catsLista.map(c => chip(a.cats.has(c), _estEsc(c.charAt(0) + c.slice(1).toLowerCase()), `_piToggleCat(${JSON.stringify(c).replace(/"/g, '&quot;')})`)).join('')}
     </div>` : ''}
-    ${vis.length ? `<div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    ${vis.length ? `<div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
           <thead style="background:var(--surface2)"><tr>${th('Insumo', 'left')}${th('Estoque', 'right', '100px')}${th('Mín / ideal', 'right', '100px')}${th('Sugerido', 'right', '110px')}${th('Fornecedor', 'left', '190px')}${th('Comprar', 'right', '230px')}</tr></thead>
-          <tbody>${Object.keys(porCat).sort().map(cat => `<tr><td colspan="6" style="padding:6px 10px;background:var(--surface2);border-top:1px solid var(--border);font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.06em">${_estEsc(cat)} <span style="font-weight:600;color:var(--muted)">· ${porCat[cat].length}</span></td></tr>
+          <tbody>${Object.keys(porCat).sort().map(cat => `<tr><td colspan="6" style="padding:6px 10px;background:var(--surface2);border-top:1px solid var(--border);font-size:var(--text-xs);font-weight:800;color:var(--text2);">${_estEsc(cat)} <span style="font-weight:600;color:var(--muted)">· ${porCat[cat].length}</span></td></tr>
             ${porCat[cat].sort((x, y) => x.item.name.localeCompare(y.item.name)).map(_piLinhaHtml).join('')}`).join('')}</tbody>
         </table></div>`
       : `<div style="padding:40px;text-align:center;color:var(--muted)">Nenhum insumo com esses filtros.</div>`}`;
@@ -150,7 +150,7 @@ function _piLinhaHtml(x) {
   const sugN = _pdSugN(x);
   const unSug = x.ap ? x.ap.nome : u;
   const sug = x.sugerida > 0 ? `${x.ap ? sugN : _estQ(sugN)} ${_estEsc(unSug)}` : '—';
-  const badge = (cls, txt, tit = '') => `<span class="badge ${cls}" style="font-size:var(--text-2xs)"${tit ? ` title="${_estEsc(tit)}"` : ''}>${txt}</span>`;
+  const badge = (cls, txt, tit = '') => `<span class="badge d-badge d-badge-soft d-badge-sm ${cls}" style="font-size:var(--text-2xs)"${tit ? ` title="${_estEsc(tit)}"` : ''}>${txt}</span>`;
   const jaQtd = x.outros.reduce((s, o) => s + o.qtd, 0);
   const selos = [
     _clSituacao(x),
@@ -163,7 +163,7 @@ function _piLinhaHtml(x) {
   const opt = s => { const t = a.trav.get(s.id); return `<option value="${s.id}"${s.id === x.forn ? ' selected' : ''}${t ? ' disabled' : ''}>${_estEsc(s.name)}${t ? ` — pedido ${_estEsc(t.toLowerCase())}` : ''}</option>`; };
   const falta = !x.forn;
   const selForn = `<select id="piForn${id}" title="Trocar fornecedor" onchange="_piSetForn(${id}, this.value)"
-      style="width:100%;max-width:180px;border:1px solid ${falta && x.add ? 'var(--danger-fg)' : 'transparent'};background:transparent;border-radius:var(--r6,6px);padding:4px 2px;font-family:inherit;font-size:var(--text-sm);cursor:pointer;text-overflow:ellipsis;
+      style="width:100%;max-width:180px;border:1px solid ${falta && x.add ? 'var(--danger-fg)' : 'transparent'};background:transparent;border-radius:var(--radius-sm);padding:4px 2px;font-family:inherit;font-size:var(--text-sm);cursor:pointer;text-overflow:ellipsis;
       color:${falta ? 'var(--danger-fg)' : 'var(--text2)'};font-weight:${falta ? 700 : 500}" onmouseover="this.style.borderColor='var(--border)'" onmouseout="this.style.borderColor='${falta && x.add ? 'var(--danger-fg)' : 'transparent'}'">
       <option value=""${x.forn ? '' : ' selected'}>Escolher fornecedor</option>
       ${hab.size ? `<optgroup label="Habilitados">${todos.filter(s => hab.has(s.id)).map(opt).join('')}</optgroup>` : ''}
@@ -172,11 +172,11 @@ function _piLinhaHtml(x) {
   const sel = ops.findIndex(o => (o.nome || null) === (x.ap?.nome || null) && Math.abs(o.fator - _pdF(x)) < 1e-6);
   const nBtn = sugN > 0 ? `${x.ap ? sugN : _estQ(sugN)} ${_estEsc(unSug)}` : `1 ${_estEsc(unSug)}`;
   const comprar = x.add ? `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
-      <input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(x.n)}" style="width:64px;text-align:right;font-weight:700;padding:5px 8px" oninput="_piSetN(${id}, this.value)">
-      ${ops.length > 1 ? `<select class="inp" style="width:auto;max-width:120px;font-size:var(--text-sm);padding:5px 6px" onchange="_piSetAp(${id}, this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? _estEsc(o.nome) : _estEsc(u)}</option>`).join('')}</select>` : `<span style="font-size:var(--text-sm);color:var(--text2)">${_estEsc(u)}</span>`}
-      <button class="btn btn-ghost btn-xs" title="Tirar do pedido" onclick="_piToggle(${id})" style="padding:4px;color:var(--muted)">${lc('x', 15, 'currentColor')}</button></div>
+      <input class="inp d-input" type="text" inputmode="decimal" value="${cpFmtNum(x.n)}" style="width:64px;text-align:right;font-weight:700;padding:5px 8px" oninput="_piSetN(${id}, this.value)">
+      ${ops.length > 1 ? `<select class="inp d-select" style="width:auto;max-width:120px;font-size:var(--text-sm);padding:5px 6px" onchange="_piSetAp(${id}, this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? _estEsc(o.nome) : _estEsc(u)}</option>`).join('')}</select>` : `<span style="font-size:var(--text-sm);color:var(--text2)">${_estEsc(u)}</span>`}
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" title="Tirar do pedido" onclick="_piToggle(${id})" style="padding:4px;color:var(--muted)">${lc('x', 15, 'currentColor')}</button></div>
     <div id="piConv${id}" style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px;padding-right:30px">${_piConvTxt(x)}</div>`
-    : `<button class="btn btn-outline btn-xs" title="Adicionar ao pedido" onclick="_piToggle(${id})" style="color:var(--purple);border-color:var(--purple);white-space:nowrap">${lc('plus', 13, 'currentColor')} ${nBtn}</button>`;
+    : `<button class="btn d-btn btn-outline btn-xs d-btn-xs" title="Adicionar ao pedido" onclick="_piToggle(${id})" style="color:var(--purple);border-color:var(--purple);white-space:nowrap">${lc('plus', 13, 'currentColor')} ${nBtn}</button>`;
   return `<tr style="border-top:1px solid var(--border);${x.add ? 'background:var(--purple-xlight)' : ''}">
     <td style="padding:9px 10px"><div style="font-weight:600">${_estEsc(it.name)}</div>
       ${selos ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${selos}</div>` : ''}${cpProcChip(id, 'pi' + id)}</td>
@@ -235,20 +235,20 @@ function _piRodape() {
     const s = cpFornecedor(f), tot = ls.reduce((t, x) => t + _pdQtd(x) * x.preco, 0);
     const rasc = (_pdDados?.pedidos || []).some(p => p.fornecedor_id === f && p.status === 'montagem');
     const abaixo = s?.pedidoMinimo > 0 && tot < s.pedidoMinimo;
-    return `<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:var(--text-xs);border:1px solid ${abaixo ? 'var(--orange)' : 'var(--border)'};background:var(--card-bg)">
+    return `<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-selector);font-size:var(--text-xs);border:1px solid ${abaixo ? 'var(--orange)' : 'var(--border)'};background:var(--card-bg)">
       <strong>${_estEsc(s?.name || 'Fornecedor')}</strong> ${ls.length} ${ls.length === 1 ? 'item' : 'itens'} · ${_estR(tot)}
-      ${rasc ? '<span class="badge b-gray" style="font-size:var(--text-2xs)">soma ao rascunho</span>' : ''}
+      ${rasc ? '<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs)">soma ao rascunho</span>' : ''}
       ${abaixo ? `<span style="color:var(--orange-dark);font-weight:700">${lc('alert-triangle', 11, 'currentColor')} mín. ${_estR(s.pedidoMinimo)}</span>` : ''}</span>`;
   }).join('');
   const n = [...g.values()].reduce((t, l) => t + l.length, 0);
   const nForn = [...g.keys()].filter(Boolean).length;
   document.getElementById('piFoot').innerHTML = `
     ${n ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;max-height:84px;overflow-y:auto">${pills}
-      ${semForn ? `<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:var(--text-xs);border:1px solid var(--danger-fg);color:var(--danger-fg);font-weight:700;cursor:pointer" onclick="_piAtual.filtro='adicionados';_piRender()">${lc('alert-circle', 11, 'currentColor')} ${semForn} sem fornecedor</span>` : ''}</div>` : ''}
+      ${semForn ? `<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-selector);font-size:var(--text-xs);border:1px solid var(--danger-fg);color:var(--danger-fg);font-weight:700;cursor:pointer" onclick="_piAtual.filtro='adicionados';_piRender()">${lc('alert-circle', 11, 'currentColor')} ${semForn} sem fornecedor</span>` : ''}</div>` : ''}
     <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center">
       <span style="margin-right:auto;font-size:var(--text-sm);color:var(--muted)">${n ? `${n} ${n === 1 ? 'insumo' : 'insumos'} · ${nForn} ${nForn === 1 ? 'fornecedor' : 'fornecedores'}` : 'Nenhum insumo adicionado'}</span>
-      <button class="btn btn-outline" onclick="_piFechar()">Cancelar</button>
-      <button class="btn btn-primary" ${n ? '' : 'disabled'} onclick="_piConcluir()">${lc('check', 14, '#fff')} Criar rascunhos${nForn ? ` (${nForn})` : ''}</button>
+      <button class="btn d-btn btn-outline" onclick="_piFechar()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" ${n ? '' : 'disabled'} onclick="_piConcluir()">${lc('check', 14, '#fff')} Criar rascunhos${nForn ? ` (${nForn})` : ''}</button>
     </div>`;
 }
 
@@ -267,7 +267,7 @@ function _piSugeridosConfirmar() {
   _estModal('ovPiSug', `Adicionar ${ok.length} ${ok.length === 1 ? 'insumo' : 'insumos'} sugeridos?`, `
     <div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:10px">Entram com a quantidade sugerida, no fornecedor que aparece na linha. Confira antes:</div>
     <div style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto">
-      ${[...g.entries()].map(([f, ls]) => `<div style="border:1px solid var(--border);border-radius:var(--r8);padding:8px 10px">
+      ${[...g.entries()].map(([f, ls]) => `<div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:8px 10px">
         <div style="font-weight:700;font-size:var(--text-sm);margin-bottom:4px">${_estEsc(cpFornecedor(f)?.name || 'Fornecedor')} · ${ls.length}</div>
         <div style="font-size:var(--text-xs);color:var(--text2);line-height:1.6">${ls.map(x => `${_estEsc(x.item.name)} — ${x.ap ? `${_pdSugN(x)} ${_estEsc(x.ap.nome)}` : `${_estQ(_pdSugN(x))} ${_estEsc(x.item.unit || 'un')}`}`).join('<br>')}</div></div>`).join('')}
     </div>

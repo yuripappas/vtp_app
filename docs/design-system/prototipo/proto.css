@@ -1,0 +1,167 @@
+/* ============================================================
+   Protótipo VTP × daisyUI — layout e utilitários
+   Prefixo p- em tudo: o daisyUI já usa nomes como stack, list,
+   status, label, join, filter, indicator, hero…
+   ============================================================ */
+/* Resets dentro de @layer base: CSS fora de layer vence o daisyUI e
+   quebra componentes (ex.: cor do item ativo do menu). */
+@layer base {
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; background: var(--color-base-200); color: var(--color-base-content); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4, p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  /* ícones inline no meio do texto não quebram linha */
+  svg { display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
+}
+
+/* ── Shell ── */
+.p-side { width: 260px; min-height: 100vh; background: var(--color-base-100); border-right: 1px solid var(--color-base-300); display: flex; flex-direction: column; }
+.p-side .menu { width: 100%; padding: 8px 12px; }
+.p-side .menu :where(li > a, li > details > summary) { gap: 10px; }
+.p-brand { display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; }
+.p-brand-logo { width: 38px; height: 38px; border-radius: var(--radius-field); display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--color-primary), var(--color-accent) 60%, var(--color-secondary)); flex-shrink: 0; }
+.p-brand b { display: block; font-size: 15px; font-weight: 800; }
+.p-brand small { display: block; font-size: 11px; opacity: .6; }
+.p-side-foot { margin-top: auto; padding: 12px 16px 16px; border-top: 1px solid var(--color-base-300); }
+
+.p-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 24px; background: color-mix(in oklab, var(--color-base-100) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-base-300); }
+.p-content { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 1400px; }
+.p-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.p-page-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.p-page-head p { font-size: 13px; opacity: .6; margin-top: 2px; }
+
+/* ── Utilitários ── */
+.p-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.p-row.nowrap { flex-wrap: nowrap; }
+.p-between { justify-content: space-between; }
+.p-end { justify-content: flex-end; }
+.p-col { display: grid; gap: 12px; align-content: start; }
+.p-grid { display: grid; gap: 16px; }
+.p-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.p-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.p-g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.p-g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.p-g-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.p-g-1-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.p-grow { flex: 1; min-width: 0; }
+.p-muted { opacity: .62; }
+.p-xs { font-size: 11px; }
+.p-sm { font-size: 13px; }
+.p-lg { font-size: 17px; }
+.p-b { font-weight: 700; }
+.p-xb { font-weight: 800; }
+.p-num { font-variant-numeric: tabular-nums; }
+.p-right { text-align: right; }
+.p-center { text-align: center; }
+.p-caps { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .55; }
+.p-scroll-x { overflow-x: auto; }
+.p-hide { display: none !important; }
+.p-ic { display: inline-flex; flex-shrink: 0; }
+.p-clickable { cursor: pointer; }
+.p-w-full { width: 100%; }
+.p-text-primary { color: var(--color-primary); }
+.p-text-success { color: var(--color-success); }
+.p-text-error { color: var(--color-error); }
+.p-text-warning { color: color-mix(in oklab, var(--color-warning) 70%, var(--color-base-content)); }
+.p-text-secondary { color: color-mix(in oklab, var(--color-secondary) 75%, var(--color-base-content)); }
+
+/* ── Card padrão ── */
+.p-card { background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: var(--radius-box); }
+.p-card > .card-body { gap: 12px; }
+.p-card-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+
+/* ── Hero ── */
+.p-hero { position: relative; overflow: hidden; border-radius: var(--radius-box); padding: 24px; color: var(--color-primary-content);
+  background: linear-gradient(120deg, var(--color-primary) 0%, color-mix(in oklab, var(--color-primary) 60%, var(--color-accent)) 60%, var(--color-secondary) 140%); }
+.p-hero::after { content: ''; position: absolute; right: -50px; top: -70px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,.08); }
+.p-hero > * { position: relative; z-index: 1; }
+
+/* ── Gráfico de barras simples (pedidos por hora) ── */
+.p-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 6px; height: 180px; padding-top: 22px; }
+.p-bar { position: relative; border-radius: 6px 6px 2px 2px; background: color-mix(in oklab, var(--color-primary) 30%, var(--color-base-200)); min-height: 4px; }
+.p-bar.now { background: var(--color-primary); }
+.p-bar.peak { background: var(--color-secondary); }
+.p-bar.future { background: repeating-linear-gradient(45deg, var(--color-base-300) 0 4px, transparent 4px 8px); border: 1px dashed var(--color-base-300); }
+.p-bar-tag { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.p-bars-x { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; font-size: 10px; opacity: .55; text-align: center; margin-top: 6px; }
+
+/* ── Pipeline de pedidos ── */
+.p-pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.p-pipe-step { border-radius: var(--radius-field); padding: 12px; background: var(--color-base-200); border-top: 4px solid var(--pc, var(--color-base-300)); }
+.p-pipe-step b { display: block; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ── Validação ── */
+.p-fab { position: fixed; right: 20px; bottom: 20px; z-index: 40; }
+.p-val-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.p-val-ok { background: var(--color-success); }
+.p-val-ajuste { background: var(--color-warning); }
+.p-val-problema { background: var(--color-error); }
+.p-val-pendente { background: var(--color-base-300); }
+
+/* ── A construir ── */
+.p-todo-list { columns: 2; column-gap: 32px; padding-left: 18px; margin: 0; font-size: 14px; line-height: 1.9; }
+
+/* ── Contagem ── */
+.p-count-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 40px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-base-300); }
+.p-count-row:last-child { border-bottom: 0; }
+
+/* ── Painel Atual → Atualizado ── */
+.p-delta { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; padding: 14px; border-radius: var(--radius-field); background: var(--color-base-200); }
+.p-delta b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+
+/* KDS: estilos em kds-ds.css (gerado de css/kds.css sobre os tokens do tema) */
+.p-kds-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.p-kds-bar-dir { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.p-kds-counts { display: flex; gap: 6px; }
+
+/* ── Compras ── */
+.p-kanban { display: grid; grid-template-columns: repeat(3, minmax(240px, 1fr)); gap: 14px; align-items: start; overflow-x: auto; }
+.p-kanban-col { background: var(--color-base-200); border-radius: var(--radius-box); padding: 12px; display: grid; gap: 10px; min-height: 200px; align-content: start; }
+.p-kcard { background: var(--color-base-100); border: 1px solid var(--color-base-300); border-radius: var(--radius-field); padding: 12px 14px; display: grid; gap: 6px; cursor: pointer; }
+.p-kcard:hover { border-color: var(--color-primary); }
+.p-sheet th, .p-sheet td { vertical-align: middle; }
+.p-sheet .sticky { position: sticky; left: 0; z-index: 1; background: var(--color-base-100); }
+.p-sheet thead .sticky { background: var(--color-base-200); z-index: 2; }
+.p-sheet td.sel { background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100)); }
+.p-sheet td.blk { background: var(--color-base-200); }
+.p-price { width: 92px; text-align: right; }
+
+@media (min-width: 1024px) { #menuBtn { display: none; } }
+@media (max-width: 1200px) { .p-g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .p-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .p-g-2-1, .p-g-1-2, .p-g3 { grid-template-columns: minmax(0, 1fr); } .p-pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .p-content { padding: 16px; } .p-top { padding: 10px 16px; }
+  .p-g2, .p-g4, .p-g5 { grid-template-columns: minmax(0, 1fr); }
+  .p-pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p-todo-list { columns: 1; }
+  .p-hide-sm { display: none !important; }
+}
+
+.table tr.p-clickable:hover { background: var(--color-base-200); }
+
+/* ── Omnichannel ── */
+.p-inbox { display: grid; grid-template-columns: 320px minmax(0, 1fr) 280px; height: calc(100vh - 150px); min-height: 520px; overflow: hidden; }
+.p-inbox-list { display: flex; flex-direction: column; border-right: 1px solid var(--color-base-300); min-height: 0; }
+.p-inbox-list > .menu { flex: 1; overflow-y: auto; flex-wrap: nowrap; }
+.p-inbox-pres { display: flex; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--color-base-300); }
+.p-inbox-chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.p-inbox-msgs { flex: 1; overflow-y: auto; padding: 12px 18px; display: grid; align-content: start; gap: 2px; background: var(--color-base-200); }
+.p-inbox-side { border-left: 1px solid var(--color-base-300); padding: 12px 16px; overflow-y: auto; }
+.p-pulse { animation: p-pulse 1.2s ease-in-out infinite; }
+@media (max-width: 1200px) { .p-inbox { grid-template-columns: 280px minmax(0, 1fr); } .p-inbox-side { display: none; } }
+@media (max-width: 760px) { .p-inbox { grid-template-columns: minmax(0, 1fr); height: auto; } .p-inbox-list { max-height: 320px; } }
+
+/* ── Etiquetagem: preview 60×60mm (impressão é sempre preto no branco) ── */
+.p-label { aspect-ratio: 1; max-width: 260px; width: 100%; justify-self: center; display: grid; align-content: space-between; gap: 6px; padding: 14px; background: #fff; color: #000; border: 2px dashed #bbb; border-radius: 8px; font-family: ui-monospace, Menlo, monospace; }
+.p-qr { width: 44px; height: 44px; background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 8px 8px; border: 3px solid #000; }
+
+/* ── RH: escala e calendário ── */
+.p-escala td, .p-escala th { white-space: nowrap; }
+.p-cell { width: 100%; min-width: 74px; height: 34px; border-radius: var(--radius-field); border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--color-base-content); background: color-mix(in oklab, var(--c) 28%, var(--color-base-100)); border-left: 4px solid var(--c); }
+.p-cell.vazio { background: transparent; border: 1px dashed var(--color-base-300); color: var(--color-base-content); opacity: .45; }
+.p-cell:hover { outline: 2px solid var(--color-primary); }
+.p-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.p-cal-d { min-height: 64px; border-radius: var(--radius-field); background: var(--color-base-200); padding: 6px; display: grid; align-content: start; gap: 4px; }
+.p-cal-d.off { background: transparent; }

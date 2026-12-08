@@ -61,7 +61,7 @@ async function cpRenderAbaRecebimento(forcar = false) {
       _rcDados = { pedidos, porPedido, avulsas, nAvulsa, realPorPedido, entregas };
     } catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar os pedidos: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaRecebimento(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cpRenderAbaRecebimento(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -98,24 +98,24 @@ function _rcRenderLista() {
                  ...avulsas.map(c => ({ k: 'c', c, t: _estMs(c.created_at) })),
                  ...entregas.map(e => ({ k: 'e', e, t: _estMs(e.status === 'solicitada' ? e.created_at : (e.recebido_em || e.updated_at)) }))]
     .sort((x, y) => (_rcEmAberto(x) - _rcEmAberto(y)) || (y.t - x.t));
-  const btn = (icon, txt, fn, extra = '') => `<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();${fn}" ${extra}>${lc(icon, 12, 'currentColor')} ${txt}</button>`;
+  const btn = (icon, txt, fn, extra = '') => `<button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();${fn}" ${extra}>${lc(icon, 12, 'currentColor')} ${txt}</button>`;
   el.innerHTML = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
       ${_perRenderBar('cprec', '_rcRecarregar')}
       <span style="font-size:var(--text-sm);color:var(--text2)">${pedidos.filter(_rcAberto).length + entregas.filter(e => e.status === 'solicitada').length} em aberto (sempre aparecem) · ${pedidos.filter(p => !_rcAberto(p)).length} pedido(s) recebido(s) ou cancelado(s) · ${avulsas.length} compra(s) avulsa(s)${entregas.length ? ` · ${entregas.filter(e => e.status !== 'solicitada').length} entrega(s) da gráfica` : ''} no período</span>
-      ${typeof estSolicitarEntrega === 'function' && estLocaisTerceiro().length ? `<button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="estSolicitarEntrega()">${lc('truck', 13, 'currentColor')} Solicitar entrega da Gráfica</button>` : ''}
-      <button class="btn btn-ghost btn-sm" style="${typeof estSolicitarEntrega === 'function' && estLocaisTerceiro().length ? '' : 'margin-left:auto'}" onclick="cpRenderAbaRecebimento(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+      ${typeof estSolicitarEntrega === 'function' && estLocaisTerceiro().length ? `<button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-left:auto" onclick="estSolicitarEntrega()">${lc('truck', 13, 'currentColor')} Solicitar entrega da Gráfica</button>` : ''}
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="${typeof estSolicitarEntrega === 'function' && estLocaisTerceiro().length ? '' : 'margin-left:auto'}" onclick="cpRenderAbaRecebimento(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
-    <div class="card" style="margin-bottom:0">
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <div class="card d-card ds-card" style="margin-bottom:0">
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${['Fornecedor', 'Status', 'Previsão', 'Itens', 'Total', 'Ações'].map((h, i) =>
-          `<th style="padding:11px 14px;text-align:${[3, 4].includes(i) ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${h}</th>`).join('')}</tr></thead>
+          `<th style="padding:11px 14px;text-align:${[3, 4].includes(i) ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);">${h}</th>`).join('')}</tr></thead>
         <tbody>${lista.length ? lista.map(({ k, p, c, e }) => {
           if (k === 'e') return estEntregaLinhaRecebimento(e);
           if (k === 'c') return `<tr onclick="_rcVerCompra('${c.id}')" style="border-top:1px solid var(--border);cursor:pointer;background:color-mix(in srgb, var(--success-bg) 45%, transparent)">
             <td style="padding:12px 14px"><div style="font-weight:700">${_estEsc(c.fornecedor_nome || '—')}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">nota de ${cpDataBr(c.data_compra)}${c.numero_nota ? ' · NF ' + _estEsc(c.numero_nota) : ''}</div></td>
-            <td style="padding:12px 14px"><span class="badge" style="background:var(--info-bg);color:var(--info-fg);font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc('shopping-cart', 11, 'currentColor')} Compra avulsa</span>
+            <td style="padding:12px 14px"><span class="badge d-badge d-badge-soft d-badge-sm" style="background:var(--info-bg);color:var(--info-fg);font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc('shopping-cart', 11, 'currentColor')} Compra avulsa</span>
               <div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">registrada ${_estDH(c.created_at)}${c.criado_por ? ' por ' + _estEsc(c.criado_por) : ''}</div></td>
             <td style="padding:12px 14px;color:var(--muted)">—</td>
             <td style="padding:12px 14px;text-align:right">${nAvulsa.get(c.id) || 0}</td>
@@ -130,17 +130,17 @@ function _rcRenderLista() {
           return `<tr onclick="cpConferirPedido('${p.id}')" style="border-top:1px solid var(--border);cursor:pointer;${fundo}">
             <td style="padding:12px 14px"><div style="font-weight:700">${_estEsc(p.fornecedor_nome)}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">montado ${_estDH(p.created_at)} por ${_estEsc(p.criado_por)}${p.aprovado_por ? ` · aprovado por ${_estEsc(p.aprovado_por)}` : ''}</div></td>
-            <td style="padding:12px 14px"><span class="badge ${st.cls}" style="font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc(st.icon, 11, 'currentColor')} ${st.label}</span>
+            <td style="padding:12px 14px"><span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc(st.icon, 11, 'currentColor')} ${st.label}</span>
               ${p.solicitado_em ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">enviado ${_estDH(p.solicitado_em)} por ${_estEsc(p.solicitado_por || '')}</div>` : ''}
               ${p.recebido_em ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">recebido ${_estDH(p.recebido_em)}${p.recebido_por ? ' por ' + _estEsc(p.recebido_por) : ''}</div>` : ''}
               ${p.status === 'cancelado' && p.cancelado_motivo ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:3px">"${_estEsc(p.cancelado_motivo)}"</div>` : ''}
               <div>${_rcAlerta(p)}</div></td>
             <td style="padding:12px 14px;white-space:nowrap">${aberto
-              ? `<button class="btn btn-ghost btn-xs" style="padding:2px 6px;font-weight:600;color:${p.previsao_entrega && p.previsao_entrega < _rcHoje() ? 'var(--danger-fg)' : 'var(--text)'}" title="Renegociar a data de entrega" onclick="event.stopPropagation();_rcRenegociar('${p.id}')">${p.previsao_entrega ? cpDataBr(p.previsao_entrega) : 'definir'} ${lc('edit-3', 11, 'currentColor')}</button>${(p.previsao_historico || []).length ? `<div style="font-size:var(--text-2xs);color:var(--muted);padding-left:6px">renegociado ${p.previsao_historico.length}x</div>` : ''}`
+              ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="padding:2px 6px;font-weight:600;color:${p.previsao_entrega && p.previsao_entrega < _rcHoje() ? 'var(--danger-fg)' : 'var(--text)'}" title="Renegociar a data de entrega" onclick="event.stopPropagation();_rcRenegociar('${p.id}')">${p.previsao_entrega ? cpDataBr(p.previsao_entrega) : 'definir'} ${lc('edit-3', 11, 'currentColor')}</button>${(p.previsao_historico || []).length ? `<div style="font-size:var(--text-2xs);color:var(--muted);padding-left:6px">renegociado ${p.previsao_historico.length}x</div>` : ''}`
               : p.previsao_entrega ? cpDataBr(p.previsao_entrega) : '<span style="color:var(--muted)">—</span>'}</td>
             <td style="padding:12px 14px;text-align:right">${its.length}</td>
             <td style="padding:12px 14px;text-align:right;font-weight:700;white-space:nowrap" title="${_rcDados.realPorPedido?.get(p.id) ? `Valor da nota (cotado ${_estR(p.total_previsto)})` : 'Valor cotado'}">${_estR(_rcValorPedido(p))}</td>
-            <td style="padding:12px 14px">${aberto ? `<button class="btn btn-primary btn-xs" onclick="event.stopPropagation();cpConferirPedido('${p.id}')">${lc('clipboard-check', 12, '#fff')} Conferir</button>` : btn('eye', 'Ver', `cpConferirPedido('${p.id}')`)}</td></tr>`;
+            <td style="padding:12px 14px">${aberto ? `<button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="event.stopPropagation();cpConferirPedido('${p.id}')">${lc('clipboard-check', 12, '#fff')} Conferir</button>` : btn('eye', 'Ver', `cpConferirPedido('${p.id}')`)}</td></tr>`;
         }).join('') : `<tr><td colspan="6" style="padding:44px;text-align:center;color:var(--muted)">Nenhum pedido em aberto nem recebido no período. Os pedidos chegam aqui quando são enviados ao fornecedor na aba Cotação.</td></tr>`}</tbody>
       </table></div>
     </div>`;
@@ -164,8 +164,8 @@ function _rcRenegociar(id) {
   _estModal('ovRcPrazo', `Data de entrega · ${_estEsc(p.fornecedor_nome)}`, `
     <div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:10px">Previsão atual: <strong>${p.previsao_entrega ? cpDataBr(p.previsao_entrega) : 'não definida'}</strong>${p.previsao_entrega && p.previsao_entrega < _rcHoje() ? ' <span style="color:var(--danger-fg);font-weight:700">· atrasada</span>' : ''}</div>
     <div class="f2">
-      ${_estCampo('Nova data de entrega *', `<input class="inp" type="date" id="rcPrazoData" value="${p.previsao_entrega && p.previsao_entrega >= _rcHoje() ? p.previsao_entrega : ''}" min="${_rcHoje()}">`)}
-      ${_estCampo('Motivo', `<input class="inp" id="rcPrazoMotivo" placeholder="ex.: fornecedor sem estoque, entrega na segunda">`)}
+      ${_estCampo('Nova data de entrega *', `<input class="inp d-input" type="date" id="rcPrazoData" value="${p.previsao_entrega && p.previsao_entrega >= _rcHoje() ? p.previsao_entrega : ''}" min="${_rcHoje()}">`)}
+      ${_estCampo('Motivo', `<input class="inp d-input" id="rcPrazoMotivo" placeholder="ex.: fornecedor sem estoque, entrega na segunda">`)}
     </div>
     ${hist.length ? `<div style="font-size:var(--text-xs);color:var(--muted);line-height:1.6;margin-top:6px"><strong>Renegociações:</strong><br>${hist.map(h => `${h.de ? cpDataBr(h.de) : '—'} → ${cpDataBr(h.para)} · ${_estEsc(h.por || '')} em ${_estDH(h.em)}${h.motivo ? ` · "${_estEsc(h.motivo)}"` : ''}`).join('<br>')}</div>` : ''}`,
     `_rcSalvarPrazo('${id}')`, 'Salvar data', 520);
@@ -187,7 +187,7 @@ async function _rcSalvarPrazo(id) {
 }
 const _rcPrazoHtml = p => `<span id="rcPrazoInfo" style="display:inline-flex;align-items:center;gap:6px;font-size:var(--text-sm);margin-bottom:2px">${lc('truck', 14, 'var(--muted)')} Entrega prevista:
   <strong style="color:${p.previsao_entrega && p.previsao_entrega < _rcHoje() ? 'var(--danger-fg)' : 'var(--text)'}">${p.previsao_entrega ? cpDataBr(p.previsao_entrega) : '—'}</strong>
-  <button class="btn btn-ghost btn-xs" onclick="_rcRenegociar('${p.id}')">${lc('edit-3', 11, 'currentColor')} Renegociar</button></span>`;
+  <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_rcRenegociar('${p.id}')">${lc('edit-3', 11, 'currentColor')} Renegociar</button></span>`;
 
 // Mensagem do pedido a partir dos itens atuais (reflete ajustes)
 function _rcMensagem(p, its) {
@@ -217,7 +217,7 @@ async function _rcMarcarEnviado(id) {
 function _rcCancelar(id) {
   const p = _rcPedido(id);
   _estModal('ovRcCanc', `Cancelar pedido · ${_estEsc(p.fornecedor_nome)}`, `
-    ${_estCampo('Motivo *', `<input class="inp" id="rcCancMotivo" placeholder="ex: fornecedor sem estoque, comprado em outro lugar">`)}
+    ${_estCampo('Motivo *', `<input class="inp d-input" id="rcCancMotivo" placeholder="ex: fornecedor sem estoque, comprado em outro lugar">`)}
     ${p.status === 'parcial' ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:8px">O que já foi recebido continua no estoque; só o restante é cancelado.</div>` : ''}`,
     `_rcConfirmarCancelamento('${id}')`, 'Cancelar pedido', 520);
 }
@@ -244,7 +244,7 @@ function _rcImprimir(id) {
     <h1>Pedido de compra — Vai Ter Pizza!</h1>
     <div class="m">Fornecedor: <b>${_estEsc(p.fornecedor_nome)}</b>${s?.seller ? ` · ${_estEsc(s.seller)}` : ''}${s?.phone ? ` · ${_estEsc(s.phone)}` : ''}</div>
     <div class="m">Gerado em ${_estDH(p.created_at)}${p.previsao_entrega ? ` · previsão de entrega ${cpDataBr(p.previsao_entrega)}` : ''} · status: ${RC_STATUS[p.status].label}</div>
-    <table><thead><tr><th>Item</th><th class="r">Qtd pedida</th><th class="r">Preço combinado</th><th class="r">Subtotal</th><th class="chk">Recebido</th></tr></thead><tbody>
+    <table class="d-table"><thead><tr><th>Item</th><th class="r">Qtd pedida</th><th class="r">Preço combinado</th><th class="r">Subtotal</th><th class="chk">Recebido</th></tr></thead><tbody>
     ${its.map(i => `<tr><td>${_estEsc(i.item_nome)}</td><td class="r">${_estEsc(estQtdApresentacao(i.qtd_pedida, i.unidade, i.apresentacao))}</td><td class="r">${i.preco_combinado ? _estR(i.preco_combinado) : '—'}</td><td class="r">${_estR((i.qtd_pedida || 0) * (i.preco_combinado || 0))}</td><td></td></tr>`).join('')}
     </tbody><tfoot><tr><th colspan="3" class="r">Total estimado</th><th class="r">${_estR(p.total_previsto)}</th><th></th></tr></tfoot></table>
     <p class="m" style="margin-top:28px">Conferido por: ______________________ &nbsp; Data: ___/___/______</p>
@@ -320,19 +320,19 @@ function _rcLinhaHtml(l, k) {
   const ic = { pendente: lc('circle', 18, 'var(--muted)'), ok: lc('check-circle', 18, 'var(--success-fg)'), problema: lc('alert-triangle', 18, 'var(--orange-dark)') }[l.conf];
   const borda = { pendente: 'var(--border)', ok: 'var(--success-fg)', problema: 'var(--orange)' }[l.conf];
   // Conferido: card recolhido
-  if (l.conf === 'ok') return `<div id="rcL${k}" style="${oculto ? 'display:none;' : ''}border:1.5px solid ${borda};border-radius:var(--r8);padding:9px 12px;margin-bottom:8px;background:color-mix(in srgb, var(--success-bg) 35%, var(--card-bg));display:${oculto ? 'none' : 'flex'};align-items:center;gap:10px">
+  if (l.conf === 'ok') return `<div id="rcL${k}" style="${oculto ? 'display:none;' : ''}border:1px solid ${borda};border-radius:var(--radius-field);padding:9px 12px;margin-bottom:8px;background:color-mix(in srgb, var(--success-bg) 35%, var(--card-bg));display:${oculto ? 'none' : 'flex'};align-items:center;gap:10px">
       ${ic}<div style="flex:1;min-width:0"><strong>${_estEsc(nome)}</strong> <span style="font-size:var(--text-sm);color:var(--text2)">· ${_estEsc(estQtdApresentacao(c.qtd, u, l.ap))} · ${_estR(c.total)}</span></div>
-      <button class="btn btn-ghost btn-xs" onclick="_rcConf(${k},'pendente')">${lc('edit-3', 12, 'currentColor')} Editar</button></div>`;
-  return `<div id="rcL${k}" style="${oculto ? 'display:none;' : ''}border:1.5px solid ${borda};border-radius:var(--r8);padding:10px 12px;margin-bottom:8px;background:var(--card-bg)">
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_rcConf(${k},'pendente')">${lc('edit-3', 12, 'currentColor')} Editar</button></div>`;
+  return `<div id="rcL${k}" style="${oculto ? 'display:none;' : ''}border:1px solid ${borda};border-radius:var(--radius-field);padding:10px 12px;margin-bottom:8px;background:var(--card-bg)">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;align-items:flex-start">
       <div style="display:flex;gap:8px;align-items:flex-start">${ic}<div><strong style="font-size:var(--text-md)">${_estEsc(nome)}</strong>
         ${l.desc_nota ? `<div style="font-size:var(--text-xs);color:var(--muted)">na nota: ${_estEsc(l.desc_nota)} · ${_estQ(l.qtd_nota)} ${_estEsc(l.unid_nota || '')} · ${_estR(l.valor_nota)}</div>` : ''}
         <div style="font-size:var(--text-xs);color:var(--text2)">${ped}</div></div></div>
       <div style="display:flex;gap:6px;align-items:center">
-        ${l.conf !== 'problema' ? `<button class="btn btn-outline btn-sm" style="color:var(--orange-dark)" onclick="_rcConf(${k},'problema')">${lc('alert-triangle', 13, 'currentColor')} Problema</button>
-          <button class="btn btn-primary btn-sm" id="rcOk${k}" onclick="_rcConf(${k},'ok')">${lc('check', 14, '#fff')} Confere</button>`
-          : `<button class="btn btn-ghost btn-xs" onclick="_rcConf(${k},'pendente')">Desfazer</button>`}
-        ${!l.pi ? `<button class="btn btn-ghost btn-xs" style="color:var(--danger-fg)" title="Remover linha" onclick="_rcAtual.linhas.splice(${k},1);_rcRenderConf()">${lc('trash-2', 12, 'currentColor')}</button>` : ''}
+        ${l.conf !== 'problema' ? `<button class="btn d-btn btn-outline btn-sm d-btn-sm" style="color:var(--orange-dark)" onclick="_rcConf(${k},'problema')">${lc('alert-triangle', 13, 'currentColor')} Problema</button>
+          <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" id="rcOk${k}" onclick="_rcConf(${k},'ok')">${lc('check', 14, '#fff')} Confere</button>`
+          : `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_rcConf(${k},'pendente')">Desfazer</button>`}
+        ${!l.pi ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="color:var(--danger-fg)" title="Remover linha" onclick="_rcAtual.linhas.splice(${k},1);_rcRenderConf()">${lc('trash-2', 12, 'currentColor')}</button>` : ''}
       </div>
     </div>
     <div>${cpLinhaCamposHtml(l, k, '_rc', { comItem: !l.pi })}</div>
@@ -343,16 +343,16 @@ function _rcLinhaHtml(l, k) {
 
 function _rcProbHtml(l, k) {
   const pr = l.prob || {}, un = l.ap ? l.ap.nome : _rcUn(l);
-  const chip = (on, txt, fn, cor = 'var(--purple)') => `<button type="button" onclick="${fn}" style="padding:5px 11px;border-radius:99px;font-size:var(--text-xs);font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid ${on ? cor : 'var(--border)'};background:${on ? 'var(--card-bg)' : 'transparent'};color:${on ? cor : 'var(--text2)'}">${on ? '● ' : ''}${txt}</button>`;
+  const chip = (on, txt, fn, cor = 'var(--purple)') => `<button type="button" onclick="${fn}" style="padding:5px 11px;border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:700;font-family:inherit;cursor:pointer;border:1px solid ${on ? cor : 'var(--border)'};background:${on ? 'var(--card-bg)' : 'transparent'};color:${on ? cor : 'var(--text2)'}">${on ? '● ' : ''}${txt}</button>`;
   const veio = Number(l.n) > 0;
   const acoes = !l.pi ? ['aceitar', 'devolver']
     : _rcAtual.reenvio ? (veio ? ['aceitar', 'aguardar'] : ['aguardar', 'abater', 'pedir'])
     : (veio ? ['aceitar', 'devolver', 'aguardar', 'pedir'] : ['aguardar', 'pedir', 'cancelar']);
-  const num = (campo, val) => `<input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(val)}" style="width:90px;text-align:right;font-weight:700" oninput="_rcProb(${k},'${campo}',this.value)">`;
-  return `<div style="margin-top:10px;padding:10px 12px;border-radius:var(--r8);background:var(--orange-light)">
-    <div style="font-size:var(--text-xs);font-weight:800;color:var(--orange-dark);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">O que houve</div>
+  const num = (campo, val) => `<input class="inp d-input" type="text" inputmode="decimal" value="${cpFmtNum(val)}" style="width:90px;text-align:right;font-weight:700" oninput="_rcProb(${k},'${campo}',this.value)">`;
+  return `<div style="margin-top:10px;padding:10px 12px;border-radius:var(--radius-field);background:var(--orange-light)">
+    <div style="font-size:var(--text-xs);font-weight:800;color:var(--orange-dark);margin-bottom:6px">O que houve</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${RC_TIPOS.map(([t, txt]) => chip(pr.tipo === t, txt, `_rcProb(${k},'tipo','${t}')`, 'var(--orange-dark)')).join('')}</div>
-    <div style="font-size:var(--text-xs);font-weight:800;color:var(--orange-dark);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 6px">O que fazer</div>
+    <div style="font-size:var(--text-xs);font-weight:800;color:var(--orange-dark);margin:10px 0 6px">O que fazer</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${acoes.map(ac => chip(pr.acao === ac, RC_ACOES[ac], `_rcProb(${k},'acao','${ac}')`)).join('')}</div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
       ${pr.acao === 'devolver' ? `<div class="field" style="margin:0"><label>Devolver quanto (${_estEsc(un)})</label>${num('devN', pr.devN)}</div>
@@ -361,7 +361,7 @@ function _rcProbHtml(l, k) {
       ${pr.acao === 'pedir' ? `<div class="field" style="margin:0"><label>Pedir de novo quanto (${_estEsc(un)})</label>${num('repN', pr.repN)}</div>` : ''}
       ${pr.acao === 'aguardar' ? `<div class="field" style="margin:0"><label>Aguardando quanto (${_estEsc(un)})</label>${num('aguN', pr.aguN)}</div>` : ''}
       <div class="field" style="margin:0;flex:1;min-width:220px"><label>Observação${pr.acao === 'aceitar' ? ' * (motivo)' : ''}</label>
-        <input class="inp" value="${_estEsc(pr.obs || '')}" placeholder="${pr.acao === 'aceitar' ? 'ex.: preço subiu na semana, marca trocada aceitável' : 'ex.: veio amassado, motorista avisou'}" oninput="_rcProb(${k},'obs',this.value,true)"></div>
+        <input class="inp d-input" value="${_estEsc(pr.obs || '')}" placeholder="${pr.acao === 'aceitar' ? 'ex.: preço subiu na semana, marca trocada aceitável' : 'ex.: veio amassado, motorista avisou'}" oninput="_rcProb(${k},'obs',this.value,true)"></div>
     </div>
     ${pr.acao === 'aguardar' ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);font-weight:700;margin-top:6px">Vem na mesma nota: o pagamento não muda e o pedido fica "Aguardando reenvio".</div>` : ''}
     ${pr.acao === 'abater' ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);font-weight:700;margin-top:6px">${_estR(_rcValorFalta(l))} saem das parcelas em aberto desta nota.</div>` : ''}
@@ -417,27 +417,27 @@ function _rcRenderConf() {
   const body = document.getElementById('ovRcConf-body');
   if (!body) return;
   body.innerHTML = a.reenvio ? `
-    <div style="padding:10px 12px;border-radius:var(--r8);background:var(--purple-xlight);font-size:var(--text-sm);margin-bottom:12px;line-height:1.5">
+    <div style="padding:10px 12px;border-radius:var(--radius-field);background:var(--purple-xlight);font-size:var(--text-sm);margin-bottom:12px;line-height:1.5">
       ${lc('package', 14, 'var(--purple)')} <strong>Reenvio da mesma nota.</strong> Confira só o que estava faltando. A nota e o pagamento já foram registrados no primeiro recebimento${a.compraOrig ? ` (nota ${_estEsc(a.compraOrig.numero_nota || '—')} de ${cpDataBr(a.compraOrig.data_compra)})` : ''}.</div>
     <div id="rcProg" style="position:sticky;top:-16px;z-index:5;background:var(--card-bg);padding:8px 0;margin-bottom:6px;border-bottom:1px solid var(--border)"></div>
     ${a.linhas.map(_rcLinhaHtml).join('')}
     <div id="rcResumo" style="margin-top:12px"></div>` : `
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
-      ${_estCampo('Data da nota', `<input class="inp" type="date" value="${a.data}" onchange="_rcAtual.data=this.value">`)}
-      ${_estCampo('Nº da nota', `<input class="inp" value="${_estEsc(a.numero)}" oninput="_rcAtual.numero=this.value" placeholder="opcional">`)}
-      <label class="btn btn-outline btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('file-text', 13, 'currentColor')} ${a.notaArquivo ? 'Nota anexada ✓' : 'Anexar nota (XML, foto ou PDF)'}
+      ${_estCampo('Data da nota', `<input class="inp d-input" type="date" value="${a.data}" onchange="_rcAtual.data=this.value">`)}
+      ${_estCampo('Nº da nota', `<input class="inp d-input" value="${_estEsc(a.numero)}" oninput="_rcAtual.numero=this.value" placeholder="opcional">`)}
+      <label class="btn d-btn btn-outline btn-sm d-btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('file-text', 13, 'currentColor')} ${a.notaArquivo ? 'Nota anexada ✓' : 'Anexar nota (XML, foto ou PDF)'}
         <input type="file" accept=".xml,.pdf,image/*" style="display:none" onchange="_rcAnexarNota(this.files[0])"></label>
-      <label class="btn btn-outline btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('camera', 13, 'currentColor')} Fotos do recebimento${a.fotos.length ? ` (${a.fotos.length})` : ''}
+      <label class="btn d-btn btn-outline btn-sm d-btn-sm" style="cursor:pointer;margin-bottom:2px">${lc('camera', 13, 'currentColor')} Fotos do recebimento${a.fotos.length ? ` (${a.fotos.length})` : ''}
         <input type="file" accept="image/*" multiple capture="environment" style="display:none" onchange="_rcAtual.fotos.push(...this.files);_rcRenderConf()"></label>
       <span id="rcNotaStatus" style="font-size:var(--text-xs);color:var(--muted)"></span>
       <span style="margin-left:auto">${_rcPrazoHtml(a.p)}</span>
     </div>
     <div id="rcProg" style="position:sticky;top:-16px;z-index:5;background:var(--card-bg);padding:8px 0;margin-bottom:6px;border-bottom:1px solid var(--border)"></div>
     ${a.linhas.map(_rcLinhaHtml).join('')}
-    <button class="btn btn-ghost btn-sm" onclick="_rcAtual.linhas.push({..._cpLinhaVazia(), pi: null, conf: 'pendente', prob: null});_rcRenderConf()">${lc('plus', 13, 'currentColor')} Item que veio fora do pedido</button>
+    <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_rcAtual.linhas.push({..._cpLinhaVazia(), pi: null, conf: 'pendente', prob: null});_rcRenderConf()">${lc('plus', 13, 'currentColor')} Item que veio fora do pedido</button>
     ${a.reenvio ? '' : cpTotaisNotaHtml(a.extras, a.totalNota, '_rc', CP_EXTRAS.some(e => a.extras[e.k]) || !!a.nota)}
     <div id="rcResumo" style="margin-top:12px"></div>
-    ${a.reenvio ? '' : `<div style="margin-top:14px;border:1.5px solid var(--border);border-radius:var(--r8);padding:12px 14px;background:var(--card-bg)">
+    ${a.reenvio ? '' : `<div style="margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-field);padding:12px 14px;background:var(--card-bg)">
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:8px">Pagamento <span style="font-weight:400;color:var(--muted)">· vem o combinado na cotação; com XML, valem as duplicatas da nota; devolução é abatida</span></div><div id="rcPag"></div></div>`}`;
   _rcAtualizar();
 }
@@ -533,7 +533,7 @@ function _rcAtualizar() {
   const n = s => reais.filter(l => l.conf === s).length;
   const semDecisao = reais.filter(l => l.conf === 'problema' && !_rcProbOk(l)).length;
   const pg = document.getElementById('rcProg');
-  const chip = (id, txt, qt) => `<button onclick="_rcFiltro('${id}')" style="padding:4px 11px;border-radius:99px;font-size:var(--text-xs);font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid ${a.filtro === id ? 'var(--purple)' : 'var(--border)'};background:${a.filtro === id ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${a.filtro === id ? 'var(--purple)' : 'var(--text2)'}">${txt} ${qt}</button>`;
+  const chip = (id, txt, qt) => `<button onclick="_rcFiltro('${id}')" style="padding:4px 11px;border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:700;font-family:inherit;cursor:pointer;border:1px solid ${a.filtro === id ? 'var(--purple)' : 'var(--border)'};background:${a.filtro === id ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${a.filtro === id ? 'var(--purple)' : 'var(--text2)'}">${txt} ${qt}</button>`;
   if (pg) pg.innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <strong style="font-size:var(--text-md)">${n('ok') + n('problema') - semDecisao} de ${reais.length} conferidos</strong>
       ${n('problema') ? `<span style="font-size:var(--text-sm);color:var(--orange-dark);font-weight:700">${lc('alert-triangle', 12, 'currentColor')} ${n('problema')} com problema${semDecisao ? ` (${semDecisao} sem decisão)` : ''}</span>` : ''}
@@ -725,12 +725,12 @@ function _rcVerFechado(p, its) {
         ? `<span>Total da nota <strong style="color:var(--text);font-size:var(--text-md)">${_estR(r.total)}</strong>${r.notas.map(n => n.numero_nota ? ` · NF ${_estEsc(n.numero_nota)}` : '').join('')}${Math.abs(r.total - (+p.total_previsto || 0)) > 0.01 ? ` <span style="color:var(--muted)">(cotado ${_estR(p.total_previsto)})</span>` : ''}</span>`
         : `<span>Total ${_estR(p.total_previsto)}</span>`; })()}
     </div>
-    ${divs.length ? `<div style="padding:9px 12px;border-radius:var(--r8);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm);margin-bottom:10px;line-height:1.6">
+    ${divs.length ? `<div style="padding:9px 12px;border-radius:var(--radius-field);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm);margin-bottom:10px;line-height:1.6">
       <strong>Ocorrências:</strong><br>${divs.map(d => d.acao ? `• ${_estEsc(d.item)}: ${_estEsc((RC_TIPOS.find(x => x[0] === d.tipo) || [])[1] || d.tipo || '')} → ${_estEsc(RC_ACOES[d.acao] || d.acao)}${d.devolvido ? ` (${_estR(d.devolvido)})` : ''}${d.obs ? ` · "${_estEsc(d.obs)}"` : ''}`
         : `• ${_estEsc(d.item)}: ${d.tipo === 'qtd' ? `pedido ${_estQ(d.pedido)} ${_estEsc(d.unidade || '')}, veio ${_estQ(d.recebido)}` : `estimado ${_estR(d.pedido)}, custou ${_estR(d.recebido)}`}`).join('<br>')}</div>` : ''}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${its.map(i => `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-top:1px solid var(--border);font-size:var(--text-sm)">
-        <div><strong>${_estEsc(i.item_nome)}</strong> ${i.conferencia ? `<span class="badge ${i.conferencia.status === 'ok' ? 'b-green' : 'b-orange'}" style="font-size:var(--text-2xs)">${conf(i.conferencia)}</span>` : ''}
+        <div><strong>${_estEsc(i.item_nome)}</strong> ${i.conferencia ? `<span class="badge d-badge d-badge-soft d-badge-sm ${i.conferencia.status === 'ok' ? 'b-green d-badge-success' : 'b-orange d-badge-warning'}" style="font-size:var(--text-2xs)">${conf(i.conferencia)}</span>` : ''}
           <div style="font-size:var(--text-xs);color:var(--muted)">pedido ${_estEsc(estQtdApresentacao(i.qtd_pedida, i.unidade, i.apresentacao))}${i.preco_combinado ? ` · ${i.preco_cotado != null ? 'cotado' : 'estimado'} ${_estR(i.preco_combinado)}/${_estEsc(i.unidade || 'un')}` : ''}</div></div>
         <div style="text-align:right;white-space:nowrap">${_estQ(i.qtd_recebida)} ${_estEsc(i.unidade || '')}<div style="font-size:var(--text-xs);color:var(--muted)">${i.preco_final ? _estR(i.preco_final) + '/' + _estEsc(i.unidade || 'un') : '—'}</div></div></div>`).join('')}
     </div>`, `document.getElementById('ovRcConf').remove()`, 'Fechar', 680);
@@ -742,8 +742,8 @@ function _rcRodapeDiscreto(p, aberto) {
   const foot = document.querySelector('#ovRcConf .fm-foot'); if (!foot) return;
   const box = document.createElement('div');
   box.style.cssText = 'margin-right:auto;display:flex;gap:4px';
-  box.innerHTML = `<button class="btn btn-ghost btn-sm" style="color:var(--text2)" onclick="_rcImprimir('${p.id}')">${lc('printer', 14, 'currentColor')} Imprimir</button>
-    ${aberto ? `<button class="btn btn-ghost btn-sm" style="color:var(--danger-fg)" onclick="document.getElementById('ovRcConf').remove();_rcCancelar('${p.id}')">${lc('x', 14, 'currentColor')} Cancelar pedido</button>` : ''}`;
+  box.innerHTML = `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--text2)" onclick="_rcImprimir('${p.id}')">${lc('printer', 14, 'currentColor')} Imprimir</button>
+    ${aberto ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--danger-fg)" onclick="document.getElementById('ovRcConf').remove();_rcCancelar('${p.id}')">${lc('x', 14, 'currentColor')} Cancelar pedido</button>` : ''}`;
   foot.insertBefore(box, foot.firstChild);
   const c = foot.querySelector('.btn-outline');
   if (c) { if (aberto) c.textContent = 'Fechar'; else c.remove(); }   // não confundir com "Cancelar pedido"

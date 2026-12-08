@@ -56,7 +56,7 @@ function estEntregaLinhaRecebimento(e) {
   return `<tr onclick="${aberta ? `estConferirEntrega('${e.id}')` : `estVerEntrega('${e.id}')`}" style="border-top:1px solid var(--border);cursor:pointer;${fundo}">
     <td style="padding:12px 14px"><div style="font-weight:700">${_estEsc(estLocalLabel(e.local_terceiro))}</div>
       <div style="font-size:var(--text-xs);color:var(--muted)">entrega #${e.numero} · pedida ${_estDH(e.created_at)}${e.criado_por ? ' por ' + _estEsc(e.criado_por) : ''}</div></td>
-    <td style="padding:12px 14px"><span class="badge ${st.cls}" style="font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc('truck', 11, 'currentColor')} ${st.label}</span>
+    <td style="padding:12px 14px"><span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="font-size:var(--text-xs);padding:4px 10px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${lc('truck', 11, 'currentColor')} ${st.label}</span>
       ${e.recebido_em ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:3px">recebida ${_estDH(e.recebido_em)}${e.recebido_por ? ' por ' + _estEsc(e.recebido_por) : ''}</div>` : ''}
       ${diverg ? `<div style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:var(--text-xs);font-weight:700;color:var(--orange-dark)">${lc('alert-triangle', 11, 'currentColor')} com divergência (${e.divergencias.length})</div>` : ''}
       ${e.status === 'cancelada' && e.cancelado_motivo ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:3px">"${_estEsc(e.cancelado_motivo)}"</div>` : ''}</td>
@@ -64,8 +64,8 @@ function estEntregaLinhaRecebimento(e) {
     <td style="padding:12px 14px;text-align:right">${e.itens.length}</td>
     <td style="padding:12px 14px;text-align:right;font-weight:700;white-space:nowrap" title="Valor que entra na loja (já pago na nota da gráfica)">${_estR(_entValor(e))}</td>
     <td style="padding:12px 14px">${aberta
-      ? `<button class="btn btn-primary btn-xs" onclick="event.stopPropagation();estConferirEntrega('${e.id}')">${lc('clipboard-check', 12, '#fff')} Conferir</button>`
-      : `<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();estVerEntrega('${e.id}')">${lc('eye', 12, 'currentColor')} Ver</button>`}</td></tr>`;
+      ? `<button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="event.stopPropagation();estConferirEntrega('${e.id}')">${lc('clipboard-check', 12, '#fff')} Conferir</button>`
+      : `<button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();estVerEntrega('${e.id}')">${lc('eye', 12, 'currentColor')} Ver</button>`}</td></tr>`;
 }
 
 const _entAchar = id => (_rcDados?.entregas || []).find(e => e.id === id);
@@ -91,24 +91,24 @@ async function estSolicitarEntrega(ter = null, itemId = null) {
   const sl = (id, c) => saldos?.porItem.get(id)?.porLocal[c]?.saldo;
   const amanha = new Date(Date.now() + 864e5); amanha.setMinutes(amanha.getMinutes() - amanha.getTimezoneOffset());
   _estModal('ovEntNova', `Solicitar entrega · ${_estEsc(estLocalLabel(ter))}`, `
-    ${ters.length > 1 ? _estCampo('De onde', `<select class="inp" onchange="document.getElementById('ovEntNova').remove();estSolicitarEntrega(this.value)">${ters.map(t => `<option value="${t.id}"${t.id === ter ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`) : ''}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
+    ${ters.length > 1 ? _estCampo('De onde', `<select class="inp d-select" onchange="document.getElementById('ovEntNova').remove();estSolicitarEntrega(this.value)">${ters.map(t => `<option value="${t.id}"${t.id === ter ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`) : ''}
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
         <thead style="background:var(--surface2)"><tr>
-          <th style="padding:9px 12px;text-align:left;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase">Item</th>
-          <th style="padding:9px 12px;text-align:right;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase">Na gráfica</th>
-          <th style="padding:9px 12px;text-align:right;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase">Na loja</th>
-          <th style="padding:9px 12px;text-align:right;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;width:130px">Pedir</th></tr></thead>
+          <th style="padding:9px 12px;text-align:left;font-size:var(--text-xs);color:var(--muted);">Item</th>
+          <th style="padding:9px 12px;text-align:right;font-size:var(--text-xs);color:var(--muted);">Na gráfica</th>
+          <th style="padding:9px 12px;text-align:right;font-size:var(--text-xs);color:var(--muted);">Na loja</th>
+          <th style="padding:9px 12px;text-align:right;font-size:var(--text-xs);color:var(--muted);width:130px">Pedir</th></tr></thead>
         <tbody>${lista.map(i => { const g = sl(i.id, ter), l = saldos?.porItem.get(i.id)?.total; return `<tr style="border-top:1px solid var(--border)">
           <td style="padding:9px 12px;font-weight:600">${_estEsc(i.name)}</td>
           <td style="padding:9px 12px;text-align:right;white-space:nowrap;color:${g < -0.0005 ? 'var(--danger-fg)' : 'var(--text)'}">${g != null ? `${_estQ(g)} ${_estEsc(i.unit)}` : '—'}</td>
           <td style="padding:9px 12px;text-align:right;white-space:nowrap;color:var(--text2)">${l != null ? `${_estQ(l)} ${_estEsc(i.unit)}` : '—'}</td>
-          <td style="padding:6px 12px"><input class="inp" id="entQ${i.id}" inputmode="decimal" placeholder="0" style="text-align:right" ${i.id === itemId ? 'autofocus' : ''}></td></tr>`; }).join('')}</tbody>
+          <td style="padding:6px 12px"><input class="inp d-input" id="entQ${i.id}" inputmode="decimal" placeholder="0" style="text-align:right" ${i.id === itemId ? 'autofocus' : ''}></td></tr>`; }).join('')}</tbody>
       </table>
     </div>
     <div class="f2">
-      ${_estCampo('Previsão de entrega', `<input class="inp" type="date" id="entPrev" value="${amanha.toISOString().slice(0, 10)}">`)}
-      ${_estCampo('Observação', `<input class="inp" id="entObs" placeholder="opcional">`)}
+      ${_estCampo('Previsão de entrega', `<input class="inp d-input" type="date" id="entPrev" value="${amanha.toISOString().slice(0, 10)}">`)}
+      ${_estCampo('Observação', `<input class="inp d-input" id="entObs" placeholder="opcional">`)}
     </div>
     ${_estDica('Ao salvar, a mensagem para a gráfica é copiada. Quando chegar, confira em Compras › Recebimento: só então sai da gráfica e entra na loja.')}`,
     '_entSalvarNova()', 'Solicitar entrega', 640, 'Pede uma parte do que já foi comprado e está guardado na gráfica.');
@@ -148,14 +148,14 @@ async function estConferirEntrega(id) {
   const g = itemId => saldos?.porItem.get(itemId)?.porLocal[e.local_terceiro]?.saldo;
   _estModal('ovEntConf', `Conferência · Entrega #${e.numero} · ${_estEsc(estLocalLabel(e.local_terceiro))}`, `
     <div style="display:flex;flex-direction:column;gap:10px">${e.itens.map((i, k) => `
-      <div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 12px;display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:end">
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 12px;display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:end">
         <div><div style="font-weight:700;font-size:var(--text-md)">${_estEsc(i.item_nome)}</div>
           <div style="font-size:var(--text-xs);color:var(--muted)">pedido: <b style="color:var(--text)">${_estQ(i.qtd_solicitada)} ${_estEsc(i.unidade || '')}</b>${g(i.item_id) != null ? ` · na gráfica: ${_estQ(g(i.item_id))} ${_estEsc(i.unidade || '')}` : ''}</div></div>
-        ${_estCampo(`Chegou (${_estEsc(i.unidade || 'un')})`, `<input class="inp" id="ecQ${k}" inputmode="decimal" value="${_estFmtInp(i.qtd_solicitada)}" style="text-align:right">`, 'margin:0')}
+        ${_estCampo(`Chegou (${_estEsc(i.unidade || 'un')})`, `<input class="inp d-input" id="ecQ${k}" inputmode="decimal" value="${_estFmtInp(i.qtd_solicitada)}" style="text-align:right">`, 'margin:0')}
       </div>`).join('')}</div>
-    ${_estCampo('Observação', `<input class="inp" id="ecObs" placeholder="ex.: 2 caixas amassadas">`)}
+    ${_estCampo('Observação', `<input class="inp d-input" id="ecObs" placeholder="ex.: 2 caixas amassadas">`)}
     ${_estDica('Conte o que chegou. Ao confirmar: sai da gráfica, entra no estoque da loja e conta como compra no CMV (sem conta a pagar — a nota já foi lançada).')}
-    <div style="display:flex;justify-content:flex-start;margin-top:4px"><button class="btn btn-ghost btn-sm" style="color:var(--danger-fg)" onclick="_entCancelar('${e.id}')">${lc('x-circle', 13, 'currentColor')} Cancelar entrega</button></div>`,
+    <div style="display:flex;justify-content:flex-start;margin-top:4px"><button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--danger-fg)" onclick="_entCancelar('${e.id}')">${lc('x-circle', 13, 'currentColor')} Cancelar entrega</button></div>`,
     `_entConfirmar('${e.id}')`, 'Dar entrada na loja', 640, e.obs ? _estEsc(e.obs) : 'Confira as quantidades que chegaram da gráfica.');
 }
 
@@ -212,11 +212,11 @@ function estVerEntrega(id) {
   const e = _entAchar(id); if (!e) return;
   const st = ENT_STATUS[e.status];
   _estModal('ovEntVer', `Entrega #${e.numero} · ${_estEsc(estLocalLabel(e.local_terceiro))}`, `
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge ${st.cls}">${st.label}</span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}">${st.label}</span>
       <span style="font-size:var(--text-sm);color:var(--text2)">pedida ${_estDH(e.created_at)}${e.criado_por ? ' por ' + _estEsc(e.criado_por) : ''}${e.recebido_em ? ` · recebida ${_estDH(e.recebido_em)}${e.recebido_por ? ' por ' + _estEsc(e.recebido_por) : ''}` : ''}</span></div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
-        <thead style="background:var(--surface2)"><tr>${['Item', 'Pedido', 'Chegou', 'Valor'].map((h, k) => `<th style="padding:9px 12px;text-align:${k ? 'right' : 'left'};font-size:var(--text-xs);color:var(--muted);text-transform:uppercase">${h}</th>`).join('')}</tr></thead>
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
+        <thead style="background:var(--surface2)"><tr>${['Item', 'Pedido', 'Chegou', 'Valor'].map((h, k) => `<th style="padding:9px 12px;text-align:${k ? 'right' : 'left'};font-size:var(--text-xs);color:var(--muted);">${h}</th>`).join('')}</tr></thead>
         <tbody>${e.itens.map(i => { const dif = i.qtd_recebida != null && Math.abs(Number(i.qtd_recebida) - Number(i.qtd_solicitada)) > 0.0005; return `<tr style="border-top:1px solid var(--border)">
           <td style="padding:9px 12px;font-weight:600">${_estEsc(i.item_nome)}</td>
           <td style="padding:9px 12px;text-align:right">${_estQ(i.qtd_solicitada)} ${_estEsc(i.unidade || '')}</td>

@@ -55,7 +55,7 @@ async function cpRenderAbaCotacao(forcar = false) {
       _ctDados = { lotes, resumo, pendentes: pendentes.length };
     } catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar as cotações: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaCotacao(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cpRenderAbaCotacao(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -64,10 +64,10 @@ async function cpRenderAbaCotacao(forcar = false) {
   const card = l => {
     const r = resumo[l.id] || { n: 0, decididos: 0, valor: 0, forns: new Set() };
     const st = { aberto: ['Em cotação', 'b-purple'], concluido: ['Pedidos gerados', 'b-green'], cancelado: ['Cancelado', 'b-gray'] }[l.status];
-    return `<div onclick="cpAbrirLote('${l.id}')" style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:14px 16px;cursor:pointer"
+    return `<div onclick="cpAbrirLote('${l.id}')" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-box);padding:14px 16px;cursor:pointer"
         onmouseover="this.style.borderColor='var(--purple)'" onmouseout="this.style.borderColor='var(--card-border)'">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px">
-        <div style="font-size:var(--text-md);font-weight:800">${_estEsc(l.nome)}</div><span class="badge ${st[1]}">${st[0]}</span></div>
+        <div style="font-size:var(--text-md);font-weight:800">${_estEsc(l.nome)}</div><span class="badge d-badge d-badge-soft d-badge-sm ${st[1]}">${st[0]}</span></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:var(--text-sm);color:var(--text2)">
         <span>${r.n} ${r.n === 1 ? 'item' : 'itens'}</span><span>${r.decididos}/${r.n} com fornecedor</span><span>${r.forns.size} fornecedor(es)</span>
         <strong style="margin-left:auto;color:var(--text)">${_estR(r.valor)}</strong></div>
@@ -77,14 +77,14 @@ async function cpRenderAbaCotacao(forcar = false) {
   const abertos = lotes.filter(l => l.status === 'aberto'), outros = lotes.filter(l => l.status !== 'aberto');
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-      <button class="btn btn-primary" onclick="cpNovoLote()" ${pendentes ? '' : 'disabled title="Nenhum item aprovado esperando cotação"'}>${lc('plus', 14, '#fff')} Novo lote</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="cpNovoLote()" ${pendentes ? '' : 'disabled title="Nenhum item aprovado esperando cotação"'}>${lc('plus', 14, '#fff')} Novo lote</button>
       <span style="font-size:var(--text-sm);color:${pendentes ? 'var(--purple)' : 'var(--muted)'};font-weight:${pendentes ? 700 : 400}">${pendentes ? `${pendentes} item(ns) de listas aprovadas esperando cotação` : 'Nenhum item aprovado esperando cotação — aprove uma lista na aba Lista de compra'}</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="cpRenderAbaCotacao(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="cpRenderAbaCotacao(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
-    <div style="font-size:var(--text-sm);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Em cotação</div>
+    <div style="font-size:var(--text-sm);font-weight:800;color:var(--text2);margin-bottom:8px">Em cotação</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:20px">
       ${abertos.length ? abertos.map(card).join('') : `<div style="padding:24px;color:var(--muted);font-size:var(--text-sm)">Nenhum lote aberto.</div>`}</div>
-    ${outros.length ? `<div style="font-size:var(--text-sm);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Últimos 30 dias</div>
+    ${outros.length ? `<div style="font-size:var(--text-sm);font-weight:800;color:var(--text2);margin-bottom:8px">Últimos 30 dias</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">${outros.map(card).join('')}</div>` : ''}`;
 }
 
@@ -108,10 +108,10 @@ async function cpNovoLote() {
   disp.forEach(i => { (porLista[i.lista_id] ||= []).push(i); });
   window._ctDisp = disp;
   _estModal('ovCtNovo', 'Novo lote de cotação', `
-    ${_estCampo('Nome do lote *', `<input class="inp" id="ctnNome" placeholder="ex: Laticínios semana 13/10, Hortifrúti, Geral">`)}
+    ${_estCampo('Nome do lote *', `<input class="inp d-input" id="ctnNome" placeholder="ex: Laticínios semana 13/10, Hortifrúti, Geral">`)}
     <div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:8px">Escolha os itens. Cada item só pode estar em um lote por vez; o que ficar de fora continua disponível para outro lote.</div>
     ${Object.entries(porLista).map(([lid, its]) => { const l = its[0].lista; return `
-      <div style="border:1.5px solid var(--border);border-radius:var(--r8);margin-bottom:10px;overflow:hidden">
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);margin-bottom:10px;overflow:hidden">
         <label style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface2);cursor:pointer;text-transform:none;letter-spacing:0;font-size:var(--text-sm);font-weight:700;color:var(--text)">
           <input type="checkbox" onchange="document.querySelectorAll('.ctnIt[data-l=\\'${lid}\\']').forEach(c=>c.checked=this.checked)" style="accent-color:var(--purple)">
           ${_estEsc(l.nome)} <span style="font-weight:400;color:var(--muted)">· ${its.length} itens${l.status === 'arquivada' ? ' · semana anterior' : ''}</span></label>
@@ -268,27 +268,27 @@ function _ctRender() {
   const decididos = a.itens.filter(i => i.fornecedor_id).length;
   const totais = _ctTotais();
   const valor = Object.values(totais).reduce((s, x) => s + x.comFrete, 0);
-  const aba = (id, t) => `<button onclick="_ctAtual.vista='${id}';_ctRender()" style="padding:8px 14px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:var(--text-md);font-weight:${a.vista === id ? 700 : 500};color:${a.vista === id ? 'var(--purple)' : 'var(--text2)'};border-bottom:2.5px solid ${a.vista === id ? 'var(--purple)' : 'transparent'}">${t}</button>`;
+  const aba = (id, t) => `<button onclick="_ctAtual.vista='${id}';_ctRender()" class="d-tab${a.vista === id ? ' active' : ''}">${t}</button>`;
   document.getElementById('ctHead').innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
       <div>
-        <div style="font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700">Lote de cotação${_ctEditavel() ? '' : a.lote.status === 'concluido' ? ' · pedidos gerados' : ' · cancelado'}</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">Lote de cotação${_ctEditavel() ? '' : a.lote.status === 'concluido' ? ' · pedidos gerados' : ' · cancelado'}</div>
         <div style="font-size:var(--text-xl);font-weight:800">${_estEsc(a.lote.nome)}</div>
       </div>
       <div style="display:flex;gap:16px;align-items:center">
         <div style="text-align:right"><div style="font-size:var(--text-xs);color:var(--muted)">${decididos}/${a.itens.length} com fornecedor</div><div style="font-size:var(--text-xl);font-weight:800">${_estR(valor)}</div></div>
-        <button class="btn btn-ghost btn-sm" onclick="_ctFechar()">${lc('x', 16, 'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_ctFechar()">${lc('x', 16, 'currentColor')}</button>
       </div>
     </div>
-    <div style="display:flex;gap:2px;margin-top:8px;margin-bottom:-17px">${aba('planilha', 'Planilha de cotação')}${aba('resumo', `Resumo por fornecedor (${Object.keys(totais).length})`)}</div>`;
+    <div class="d-tabs ds-tabbar" style="margin-top:8px">${aba('planilha', 'Planilha de cotação')}${aba('resumo', `Resumo por fornecedor (${Object.keys(totais).length})`)}</div>`;
   if (a.vista === 'planilha') _ctRenderPlanilha(totais); else _ctRenderResumo(totais);
 
   document.getElementById('ctFoot').innerHTML = _ctEditavel() ? `
-    <button class="btn btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_ctCancelarLote()">Cancelar lote</button>
-    ${a.vista === 'planilha' ? `<button class="btn btn-outline" onclick="_ctAtual.vista='resumo';_ctRender()">Ver resumo por fornecedor →</button>` : `<button class="btn btn-outline" onclick="_ctAtual.vista='planilha';_ctRender()">← Voltar à planilha</button>`}
-    <button class="btn btn-primary" onclick="_ctConcluir()">${lc('check', 14, '#fff')} Concluir lote e gerar pedidos</button>`
+    <button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_ctCancelarLote()">Cancelar lote</button>
+    ${a.vista === 'planilha' ? `<button class="btn d-btn btn-outline" onclick="_ctAtual.vista='resumo';_ctRender()">Ver resumo por fornecedor →</button>` : `<button class="btn d-btn btn-outline" onclick="_ctAtual.vista='planilha';_ctRender()">← Voltar à planilha</button>`}
+    <button class="btn d-btn btn-primary d-btn-primary" onclick="_ctConcluir()">${lc('check', 14, '#fff')} Concluir lote e gerar pedidos</button>`
     : `<span style="margin-right:auto;font-size:var(--text-sm);color:var(--muted);align-self:center">${a.lote.status === 'concluido' ? `Pedidos gerados por ${_estEsc(a.lote.concluido_por || '')} em ${_estDH(a.lote.concluido_em)} — acompanhe na aba Recebimento.` : 'Lote cancelado.'}</span>
-       <button class="btn btn-primary" onclick="_ctFechar()">Fechar</button>`;
+       <button class="btn d-btn btn-primary d-btn-primary" onclick="_ctFechar()">Fechar</button>`;
 }
 
 function _ctRenderPlanilha(totais) {
@@ -299,8 +299,8 @@ function _ctRenderPlanilha(totais) {
     return `<th style="padding:10px 8px;min-width:150px;vertical-align:bottom;border-left:1px solid var(--border)">
       <div style="display:flex;align-items:center;justify-content:center;gap:6px">
         <span style="width:30px;height:30px;border-radius:50%;background:var(--purple-xlight);color:var(--purple);display:flex;align-items:center;justify-content:center;font-size:var(--text-xs);font-weight:800">${_estEsc(s.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</span>
-        ${ed ? `<button class="btn btn-ghost btn-xs" title="Copiar pedido de cotação para ${_estEsc(s.name)}" onclick="_ctCopiar(_ctMsgCotacao(${f}))">${lc('copy', 12, 'currentColor')}</button>
-          <button class="btn btn-ghost btn-xs" title="Tirar ${_estEsc(s.name)} da planilha" style="color:var(--danger-fg)" onclick="_ctRemoverForn(${f})">${lc('x', 12, 'currentColor')}</button>` : ''}
+        ${ed ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" title="Copiar pedido de cotação para ${_estEsc(s.name)}" onclick="_ctCopiar(_ctMsgCotacao(${f}))">${lc('copy', 12, 'currentColor')}</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" title="Tirar ${_estEsc(s.name)} da planilha" style="color:var(--danger-fg)" onclick="_ctRemoverForn(${f})">${lc('x', 12, 'currentColor')}</button>` : ''}
       </div>
       <div style="font-size:var(--text-xs);font-weight:700;color:var(--text);margin-top:4px;text-transform:none;letter-spacing:0">${_estEsc(s.name)}</div>
       ${s.seller ? `<div style="font-size:var(--text-2xs);color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0">${_estEsc(s.seller)}</div>` : ''}
@@ -320,11 +320,11 @@ function _ctRenderPlanilha(totais) {
         ${bloqueado ? `<span style="font-size:var(--text-2xs);color:var(--muted)">exclusivo de outro</span>` : `
         <div style="display:flex;align-items:center;gap:6px;justify-content:center">
           <input type="radio" name="ct${li.id}" ${sel ? 'checked' : ''} ${ed && p !== null ? '' : 'disabled'} onchange="_ctEscolher('${li.id}', ${f})" style="accent-color:var(--purple);width:16px;height:16px" title="Escolher este fornecedor">
-          <input class="inp" type="number" min="0" step="0.01" value="${p !== null ? _estRound(p * _ctFator(li)) : ''}" placeholder="R$" ${ed ? '' : 'disabled'} title="R$ por ${_estEsc(_ctUnCompra(li))}"
+          <input class="inp d-input" type="number" min="0" step="0.01" value="${p !== null ? _estRound(p * _ctFator(li)) : ''}" placeholder="R$" ${ed ? '' : 'disabled'} title="R$ por ${_estEsc(_ctUnCompra(li))}"
             style="width:88px;text-align:right;font-weight:${sel ? 800 : 600};padding:6px 8px" onchange="_ctSetPreco('${li.id}', ${f}, this.value)">
         </div>
-        ${p !== null && melhor !== null && p === melhor && precos.length > 1 ? `<div style="margin-top:4px"><span class="badge b-purple" style="font-size:var(--text-2xs)">★ Melhor preço</span></div>` : ''}
-        ${exc === f ? `<div style="margin-top:4px;font-size:var(--text-2xs);color:var(--orange-dark);font-weight:700">exclusivo</div>` : ''}`}
+        ${p !== null && melhor !== null && p === melhor && precos.length > 1 ? `<div style="margin-top:4px"><span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">★ Melhor preço</span></div>` : ''}
+        ${exc === f ? `<div style="margin-top:4px;font-size:var(--text-2xs);color:var(--warning-fg);font-weight:700">exclusivo</div>` : ''}`}
       </td>`;
     }).join('');
     return `<tr style="border-top:1px solid var(--border)">
@@ -335,13 +335,13 @@ function _ctRenderPlanilha(totais) {
           const naoFecha = ap && Math.abs(li.qtd / ap.fator - Math.round(li.qtd / ap.fator)) > 0.001;
           return `${aps.length || ap ? `<div style="display:flex;align-items:center;gap:6px;margin-top:4px">
             <span style="font-size:var(--text-xs);color:var(--text2)">Comprar em</span>
-            <select class="inp" style="width:auto;padding:3px 6px;font-size:var(--text-xs)" ${ed ? '' : 'disabled'} onchange="_ctSetAp('${li.id}', this.value)">
+            <select class="inp d-select" style="width:auto;padding:3px 6px;font-size:var(--text-xs)" ${ed ? '' : 'disabled'} onchange="_ctSetAp('${li.id}', this.value)">
               <option value="">${_estEsc(li.unidade || 'unidade')}</option>
               ${aps.map(a => `<option value="${a.id}"${ap && ap.nome === a.nome && ap.fator === Number(a.qtd) ? ' selected' : ''}>${_estEsc(a.nome)} (${_estQ(a.qtd)} ${_estEsc(li.unidade || '')})</option>`).join('')}
               ${ap && !aps.some(a => a.nome === ap.nome && Number(a.qtd) === ap.fator) ? `<option selected>${_estEsc(ap.nome)}</option>` : ''}
             </select></div>` : ''}
           ${naoFecha && ed ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);margin-top:3px">não fecha embalagem inteira · <a href="#" onclick="_ctArredondar('${li.id}');return false">arredondar para ${_estQ(Math.ceil(li.qtd / ap.fator - 0.0001))}</a></div>` : ''}`; })()}
-        ${ed ? `<button class="btn btn-ghost btn-xs" style="color:var(--muted);padding:2px 0" onclick="_ctRemoverItem('${li.id}')">tirar do lote</button>` : ''}
+        ${ed ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="color:var(--muted);padding:2px 0" onclick="_ctRemoverItem('${li.id}')">tirar do lote</button>` : ''}
       </td>
       <td style="padding:8px 10px;white-space:nowrap;font-size:var(--text-sm)">${ult ? `${_estR(ult.precoUnit * _ctFator(li))}${_ctAp(li) ? `<span style="color:var(--muted)"> /${_estEsc(_ctUnCompra(li))}</span>` : ''}<div style="font-size:var(--text-xs);color:var(--muted)">${cpDataBr(ult.data)} · ${_estEsc(ult.fornecedorNome || '')}</div>` : '<span style="color:var(--muted)">—</span>'}</td>
       ${cells}
@@ -352,28 +352,28 @@ function _ctRenderPlanilha(totais) {
     const abaixo = min > 0 && t > 0 && t < min;
     return `<td style="padding:8px;border-left:1px solid var(--border)">
       <label style="display:block;font-size:var(--text-2xs);font-weight:700;color:var(--text2);margin-bottom:3px;text-transform:none;letter-spacing:0">Entrega (R$)</label>
-      <input class="inp" type="number" min="0" step="0.01" value="${fr || ''}" placeholder="0,00" ${ed ? '' : 'disabled'} style="width:100%;text-align:right;padding:6px 8px;margin-bottom:6px" onchange="_ctSetFrete(${f}, this.value)">
-      <div style="border-radius:var(--r8);padding:8px 10px;background:${t > 0 ? (abaixo ? 'var(--danger-bg)' : 'var(--success-bg)') : 'var(--surface2)'};color:${t > 0 ? (abaixo ? 'var(--danger-fg)' : 'var(--success-fg)') : 'var(--muted)'}">
+      <input class="inp d-input" type="number" min="0" step="0.01" value="${fr || ''}" placeholder="0,00" ${ed ? '' : 'disabled'} style="width:100%;text-align:right;padding:6px 8px;margin-bottom:6px" onchange="_ctSetFrete(${f}, this.value)">
+      <div style="border-radius:var(--radius-field);padding:8px 10px;background:${t > 0 ? (abaixo ? 'var(--danger-bg)' : 'var(--success-bg)') : 'var(--surface2)'};color:${t > 0 ? (abaixo ? 'var(--danger-fg)' : 'var(--success-fg)') : 'var(--muted)'}">
         <div style="font-size:var(--text-2xs);font-weight:700">Itens selecionados</div><div style="font-size:var(--text-md);font-weight:800">${_estR(t)}</div>
         ${t > 0 && fr ? `<div style="font-size:var(--text-2xs);font-weight:700;margin-top:2px">com entrega ${_estR(t + fr)}</div>` : ''}</div>
-      ${min ? `<div style="border-radius:var(--r8);padding:6px 10px;margin-top:4px;background:var(--warning-bg);color:var(--warning-fg)"><div style="font-size:var(--text-2xs);font-weight:700">Pedido mínimo</div><div style="font-size:var(--text-sm);font-weight:800">${_estR(min)}</div></div>` : ''}
+      ${min ? `<div style="border-radius:var(--radius-field);padding:6px 10px;margin-top:4px;background:var(--warning-bg);color:var(--warning-fg)"><div style="font-size:var(--text-2xs);font-weight:700">Pedido mínimo</div><div style="font-size:var(--text-sm);font-weight:800">${_estR(min)}</div></div>` : ''}
     </td>`;
   }).join('');
 
   document.getElementById('ctBody').innerHTML = `
     ${ed ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 12px">
-      <button class="btn btn-outline btn-sm" onclick="_ctMelhores()">${lc('star', 13, 'currentColor')} Selecionar os melhores preços</button>
-      ${outros.length ? `<select class="inp" style="width:auto;font-size:var(--text-sm);font-weight:600;color:var(--purple);border-color:var(--purple)" onchange="_ctAddForn(+this.value)">
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_ctMelhores()">${lc('star', 13, 'currentColor')} Selecionar os melhores preços</button>
+      ${outros.length ? `<select class="inp d-select" style="width:auto;font-size:var(--text-sm);font-weight:600;color:var(--purple);border-color:var(--purple)" onchange="_ctAddForn(+this.value)">
         <option value="">+ Adicionar fornecedor</option>${outros.map(s => `<option value="${s.id}">${_estEsc(s.name)}</option>`).join('')}</select>` : ''}
       <span style="font-size:var(--text-xs);color:var(--muted)">Preço na unidade de compra de cada item (kg, ou a embalagem escolhida em "Comprar em"). Marque o círculo do fornecedor escolhido. Para tirar um fornecedor, use o × no topo da coluna.</span>
     </div>` : ''}
-    ${a.forns.length ? `<div style="overflow:auto;border:1.5px solid var(--border);border-radius:var(--r8)">
-      <table style="border-collapse:collapse;font-size:var(--text-md);width:100%">
+    ${a.forns.length ? `<div style="overflow:auto;border:1px solid var(--border);border-radius:var(--radius-field)">
+      <table class="d-table" style="border-collapse:collapse;font-size:var(--text-md);width:100%">
         <thead style="background:var(--surface2)"><tr>
-          <th style="padding:10px;text-align:left;position:sticky;left:0;background:var(--surface2);z-index:2;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase">Produto</th>
-          <th style="padding:10px;text-align:left;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;white-space:nowrap">Última compra</th>${head}</tr></thead>
+          <th style="padding:10px;text-align:left;position:sticky;left:0;background:var(--surface2);z-index:2;font-size:var(--text-xs);font-weight:700;color:var(--muted);">Produto</th>
+          <th style="padding:10px;text-align:left;font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">Última compra</th>${head}</tr></thead>
         <tbody>${linhas}</tbody>
-        <tfoot><tr style="border-top:1.5px solid var(--border)"><td style="padding:10px;position:sticky;left:0;background:var(--card-bg);font-weight:700">Totais selecionados</td><td></td>${foot}</tr></tfoot>
+        <tfoot><tr style="border-top:1px solid var(--border)"><td style="padding:10px;position:sticky;left:0;background:var(--card-bg);font-weight:700">Totais selecionados</td><td></td>${foot}</tr></tfoot>
       </table></div>` : `<div style="padding:30px;text-align:center;color:var(--muted)">Nenhum fornecedor vinculado a esses insumos. Adicione um fornecedor à planilha.</div>`}`;
 }
 
@@ -381,12 +381,12 @@ function _ctRenderResumo(totais) {
   const a = _ctAtual;
   const semForn = a.itens.filter(i => !i.fornecedor_id);
   document.getElementById('ctBody').innerHTML = `
-    ${semForn.length ? `<div style="padding:10px 14px;border-radius:var(--r8);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);margin:6px 0 14px">
+    ${semForn.length ? `<div style="padding:10px 14px;border-radius:var(--radius-field);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);margin:6px 0 14px">
       ${semForn.length} item(ns) sem fornecedor escolhido: ${semForn.map(i => _estEsc(i.item_nome)).join(', ')}. Ao concluir, eles voltam a ficar disponíveis para outro lote.</div>` : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;margin-top:6px">
       ${Object.entries(totais).map(([f, r]) => {
         const s = _ctForn(+f), min = _ctMin(+f), abaixo = min > 0 && r.total < min;
-        return `<div style="border:1.5px solid ${abaixo ? 'var(--danger-fg)' : 'var(--border)'};border-radius:var(--r12);overflow:hidden;background:var(--card-bg)">
+        return `<div style="border:1px solid ${abaixo ? 'var(--danger-fg)' : 'var(--border)'};border-radius:var(--radius-box);overflow:hidden;background:var(--card-bg)">
           <div style="padding:12px 14px;background:var(--surface2);display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
             <div><div style="font-size:var(--text-md);font-weight:800">${_estEsc(s?.name || '')}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">${[s?.seller, s?.phone].filter(Boolean).map(_estEsc).join(' · ') || 'sem contato cadastrado'}</div></div>
@@ -399,7 +399,7 @@ function _ctRenderResumo(totais) {
             <strong style="white-space:nowrap">${_estR(li.qtd * li.preco)}</strong></div>`; }).join('')}
           ${r.frete ? `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--border);font-size:var(--text-sm)"><span>Entrega</span><strong>${_estR(r.frete)}</strong></div>` : ''}
           <div style="padding:10px 14px;border-top:1px solid var(--border)">
-            <button class="btn btn-outline btn-sm" style="width:100%" onclick="_ctCopiar(_ctMsgPedido(${f}))">${lc('copy', 13, 'currentColor')} Copiar mensagem do pedido</button></div>
+            <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="width:100%" onclick="_ctCopiar(_ctMsgPedido(${f}))">${lc('copy', 13, 'currentColor')} Copiar mensagem do pedido</button></div>
         </div>`;
       }).join('') || `<div style="padding:30px;color:var(--muted)">Nenhum fornecedor escolhido ainda. Volte à planilha e marque os preços.</div>`}
     </div>`;

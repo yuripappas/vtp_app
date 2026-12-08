@@ -365,12 +365,13 @@
      RAIOS DE BORDA
      ============================================================ */
 
-  --radius-xs:   4px;
-  --radius-sm:   6px;
-  --radius-md:   8px;
-  --radius-lg:   12px;
-  --radius-xl:   16px;
-  --radius-2xl:  20px;
+  /* Raios no tema daisyUI "vtp" (css/ds.css): campo .75rem, caixa 1.25rem */
+  --radius-xs:   6px;
+  --radius-sm:   8px;
+  --radius-md:   var(--radius-field, 12px);  /* botão, campo */
+  --radius-lg:   var(--radius-box, 20px);    /* card, KPI, tabela */
+  --radius-xl:   var(--radius-box, 20px);
+  --radius-2xl:  var(--radius-box, 20px);    /* modal */
   --radius-pill: 9999px;
   --radius-default: var(--radius-sm);
 
@@ -447,7 +448,7 @@
   /* Raios (antigos) */
   --r6:  var(--radius-sm);
   --r8:  var(--radius-md);
-  --r10: 10px;
+  --r10: var(--radius-md);
   --r12: var(--radius-lg);
   --r16: var(--radius-xl);
 }

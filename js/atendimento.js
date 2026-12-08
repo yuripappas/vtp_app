@@ -3786,11 +3786,11 @@ async function _atdCfgTemplatesRender(container) {
           <div style="font-size:var(--text-xs);margin-top:6px">Cadastre os templates aprovados no Meta Business Manager para poder enviar mensagens proativas.</div>
         </div>
       ` : templates.map(t => `
-        <div class="card" style="margin-bottom:10px;padding:14px 16px">
+        <div class="card d-card ds-card" style="margin-bottom:10px;padding:14px 16px">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
             <div style="flex:1;min-width:0">
               <div style="font-weight:700;font-size:var(--text-sm);color:var(--text)">${t.titulo}</div>
-              <div style="font-size:var(--text-xs);color:var(--fg-muted);margin-top:2px">Nome no Meta: <code style="background:var(--surface2);padding:1px 5px;border-radius:3px">${t.nome}</code> · Idioma: ${t.idioma || 'pt_BR'}</div>
+              <div style="font-size:var(--text-xs);color:var(--fg-muted);margin-top:2px">Nome no Meta: <code style="background:var(--surface2);padding:1px 5px;border-radius:var(--radius-xs)">${t.nome}</code> · Idioma: ${t.idioma || 'pt_BR'}</div>
               ${t.corpo_preview ? `<div style="font-size:var(--text-xs);color:var(--fg-subtle);margin-top:6px;white-space:pre-wrap;max-height:60px;overflow:hidden">${t.corpo_preview}</div>` : ''}
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0">

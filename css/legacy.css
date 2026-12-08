@@ -1,0 +1,14 @@
+/* ============================================================
+   Ordem das camadas do CSS do app
+   legacy     → style.css, kds.css e gestao.css (CSS anterior ao daisyUI),
+                importados sem alteração e na mesma ordem de antes
+   base / components / utilities → daisyUI (css/daisy.css) e css/ds.css
+   Assim, um elemento que ganha classe d-* assume o visual do daisyUI,
+   e o que ainda não migrou continua com o visual antigo.
+   Estilo inline (style="…") continua vencendo tudo.
+   ============================================================ */
+@layer legacy, base, components, utilities;
+
+@import url("style.css?v=130") layer(legacy);
+@import url("kds.css?v=6") layer(legacy);
+@import url("gestao.css?v=7") layer(legacy);

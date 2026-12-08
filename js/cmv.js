@@ -31,11 +31,9 @@ function renderCMVModulo() {
   if (!_CMV_ABAS.some(a => a.id === _cmvAba)) _cmvAba = 'ciclo';
   _setPageTitle('CMV');
   el.innerHTML = `<div style="padding:20px 24px">
-    <div style="display:flex;gap:2px;border-bottom:1.5px solid var(--border);margin-bottom:20px;overflow-x:auto">
+    <div class="d-tabs ds-tabbar" style="margin-bottom:16px">
       ${_CMV_ABAS.map(a => { const on = _cmvAba === a.id; return `<button onclick="_cmvSetAba('${a.id}')"
-        style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border:none;background:none;cursor:pointer;font-family:inherit;white-space:nowrap;
-        font-size:var(--text-md);font-weight:${on ? 700 : 500};color:${on ? 'var(--purple)' : 'var(--text2)'};
-        border-bottom:2.5px solid ${on ? 'var(--purple)' : 'transparent'};margin-bottom:-1.5px">${lc(a.icon, 15, 'currentColor')} ${a.label}</button>`; }).join('')}
+        class="d-tab${on ? ' active' : ''}">${lc(a.icon, 15, 'currentColor')} ${a.label}</button>`; }).join('')}
     </div>
     <div id="cmvAbaBody"></div></div>`;
   const body = document.getElementById('cmvAbaBody');
@@ -78,10 +76,10 @@ function _csSetAlerta(v) {
 }
 
 function _csModoHtml() {
-  const b = (id, icon, t) => { const on = _csModo === id; return `<button onclick="_csModo='${id}';cmvRenderConsumo()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;cursor:pointer;font-family:inherit;font-size:var(--text-sm);font-weight:700;border-radius:var(--r8);
+  const b = (id, icon, t) => { const on = _csModo === id; return `<button onclick="_csModo='${id}';cmvRenderConsumo()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;cursor:pointer;font-family:inherit;font-size:var(--text-sm);font-weight:700;border-radius:var(--radius-field);
     background:${on ? 'var(--purple)' : 'transparent'};color:${on ? '#fff' : 'var(--text2)'}">${lc(icon, 14, 'currentColor')} ${t}</button>`; };
   return `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-    <div style="display:inline-flex;gap:3px;background:var(--surface2);border-radius:var(--r10);padding:3px">${b('periodo', 'calendar', 'Por período')}${b('ciclo', 'refresh-cw', 'Por ciclo')}</div>
+    <div style="display:inline-flex;gap:3px;background:var(--surface2);border-radius:var(--radius-field);padding:3px">${b('periodo', 'calendar', 'Por período')}${b('ciclo', 'refresh-cw', 'Por ciclo')}</div>
     <span style="font-size:var(--text-sm);color:var(--muted)">${_csModo === 'periodo' ? 'Consumo digital (vendas pela ficha + saídas), dia a dia.' : 'Real (contagem) × digital no ciclo, só insumos comprados: os processados entram convertidos pela ficha.'}</span>
   </div>`;
 }
@@ -95,10 +93,10 @@ async function cmvRenderConsumo(forcar = false) {
     if (!_ctgDados || forcar) await _ctgCarregar();
     const ciclos = _ctgDados.ciclos;
     if (!ciclos.length) {
-      el.innerHTML = _csModoHtml() + `<div class="card" style="padding:40px;text-align:center">
+      el.innerHTML = _csModoHtml() + `<div class="card d-card ds-card" style="padding:40px;text-align:center">
         <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:6px">Nenhum ciclo ainda</div>
         <div style="font-size:var(--text-md);color:var(--text2);max-width:560px;margin:0 auto 16px;line-height:1.5">O consumo real vem das contagens. Faça a contagem de abertura do primeiro ciclo na aba Contagem do Estoque.</div>
-        <button class="btn btn-primary" onclick="_estCpAba='contagens';goModule('estoque')">Ir para Contagem</button></div>`;
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_estCpAba='contagens';goModule('estoque')">Ir para Contagem</button></div>`;
       return;
     }
     if (!_csCicloId || !ciclos.some(c => c.id === _csCicloId)) _csCicloId = (ciclos.find(c => c.status === 'aberto') || ciclos[0]).id;
@@ -107,7 +105,7 @@ async function cmvRenderConsumo(forcar = false) {
     _csDados = _cmvCache[ciclo.id];
   } catch (e) {
     el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui calcular o consumo: ${_estEsc(e.message)}
-      <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cmvRenderConsumo(true)">Tentar de novo</button></div>`;
+      <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cmvRenderConsumo(true)">Tentar de novo</button></div>`;
     return;
   }
   if (!document.getElementById('cmvAbaBody') || _cmvAba !== 'consumo') return;
@@ -151,47 +149,47 @@ function _csRender() {
   }).length : 0;
   const cats = [...new Set(todas.map(x => x.cat || 'Outros'))].sort();
   const soma = k => linhas.reduce((s, x) => s + (Number(x[k]) || 0), 0);
-  const kpi = (t, v, sub, cor = 'var(--text)') => `<div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:14px 18px">
-    <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${t}</div>
-    <div style="font-size:var(--text-2xl);font-weight:800;color:${cor};margin-top:4px">${v}</div>
-    <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${sub}</div></div>`;
-  const chip = (on, onclick, txt, cor = 'var(--purple)', bg = 'var(--purple-xlight)') => `<button onclick="${onclick}" style="padding:7px 14px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
-    border:1.5px solid ${on ? cor : 'var(--border)'};background:${on ? bg : 'var(--card-bg)'};color:${on ? cor : 'var(--text2)'}">${txt}</button>`;
+  const kpi = (t, v, sub, cor = 'var(--text)') => `<div class="ds-kpi">
+    <div class="ds-kpi-l">${t}</div>
+    <div class="ds-kpi-v" style="color:${cor}">${v}</div>
+    <div class="ds-kpi-sub" style="color:var(--muted);font-weight:500">${sub}</div></div>`;
+  const chip = (on, onclick, txt, cor = 'var(--purple)', bg = 'var(--purple-xlight)') => `<button onclick="${onclick}" style="padding:7px 14px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
+    border:1px solid ${on ? cor : 'var(--border)'};background:${on ? bg : 'var(--card-bg)'};color:${on ? cor : 'var(--text2)'}">${txt}</button>`;
   const th = (t, sort, al = 'right') => `<th ${sort ? `onclick="_csFil.sort='${sort}';_csRender()"` : ''} style="padding:10px 12px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:${f.sort === sort ? 'var(--purple)' : 'var(--muted)'};white-space:nowrap;${sort ? 'cursor:pointer' : ''}">${t}</th>`;
   const fmtPct = p => p === null ? '—' : `${p > 0 ? '+' : ''}${p.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
   const periodo = `${new Date(r.inicio).toLocaleDateString('pt-BR')} → ${r.fim ? new Date(r.fim).toLocaleDateString('pt-BR') : 'agora'}`;
 
   el.innerHTML = _csModoHtml() + `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-      <select class="inp" style="width:auto;font-size:var(--text-md)" onchange="_csCicloId=this.value;cmvRenderConsumo()">
+      <select class="inp d-select" style="width:auto;font-size:var(--text-md)" onchange="_csCicloId=this.value;cmvRenderConsumo()">
         ${ciclos.map(c => `<option value="${c.id}"${c.id === _csCicloId ? ' selected' : ''}>${c.status === 'aberto' ? 'Ciclo atual (tempo real)' : 'Ciclo fechado'} · ${new Date(c.inicio).toLocaleDateString('pt-BR')} → ${c.fim ? new Date(c.fim).toLocaleDateString('pt-BR') : 'agora'}</option>`).join('')}
       </select>
       <span style="font-size:var(--text-sm);color:var(--muted)">${periodo}</span>
       ${cmvBaseHtml()}
       <label style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--text2);text-transform:none;letter-spacing:0;font-weight:500">Alerta acima de
-        <input class="inp" type="number" min="1" step="1" value="${lim}" style="width:64px;text-align:right" onchange="_csSetAlerta(this.value)">%</label>
-      <button class="btn btn-ghost btn-sm" onclick="cmvRenderConsumo(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button>
+        <input class="inp d-input" type="number" min="1" step="1" value="${lim}" style="width:64px;text-align:right" onchange="_csSetAlerta(this.value)">%</label>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="cmvRenderConsumo(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
-    ${!r.temFim ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--info-bg);color:var(--info-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}
+    ${!r.temFim ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--radius-field);background:var(--info-bg);color:var(--info-fg);font-size:var(--text-sm);line-height:1.5;margin-bottom:14px">${lc('info', 14, 'currentColor')}
       <div>Ciclo em aberto: mostrando o consumo <strong>digital</strong> em tempo real (vendas + saídas). O consumo <strong>real</strong> e as inconformidades aparecem quando o ciclo for concluído com a contagem de fechamento.</div></div>` : ''}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px">
+    <div class="ds-stats" style="margin-bottom:14px">
       ${kpi('Consumo digital', _estR(soma('digitalV')), 'vendas pela ficha + saídas, a custo')}
       ${kpi('Consumo real', r.temFim ? _estR(soma('realV')) : '—', r.temFim ? (_cmvBase === 'geral' ? 'inicial + compras − final (com processados convertidos), a custo' : 'só insumos comprados · inicial + compras − final, a custo') : 'aguardando fechamento')}
       ${kpi('Diferença', r.temFim ? _estR(soma('difV')) : '—', 'real − digital', r.temFim && Math.abs(soma('difV')) > 0.005 ? 'var(--danger-fg)' : 'var(--text)')}
       ${kpi('Itens em alerta', r.temFim ? nAlertas : '—', `diferença acima de ${lim}%`, nAlertas ? 'var(--danger-fg)' : 'var(--text)')}
     </div>
-    <div class="card" style="margin:0">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1.5px solid var(--border)">
-        <input class="inp" id="csBusca" placeholder="Buscar insumo…" value="${_estEsc(f.q)}" style="flex:1;min-width:180px;max-width:280px"
+    <div class="card d-card ds-card" style="margin:0">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)">
+        <input class="inp d-input" id="csBusca" placeholder="Buscar insumo…" value="${_estEsc(f.q)}" style="flex:1;min-width:180px;max-width:280px"
           oninput="_csFil.q=this.value;clearTimeout(window._csQT);window._csQT=setTimeout(()=>{_csRender();const b=document.getElementById('csBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},200)">
-        <select class="inp" style="width:auto" onchange="_csFil.cat=this.value;_csRender()">
+        <select class="inp d-select" style="width:auto" onchange="_csFil.cat=this.value;_csRender()">
           <option value="">Todas as categorias</option>${cats.map(c => `<option value="${_estEsc(c)}"${f.cat === c ? ' selected' : ''}>${_estEsc(c)}</option>`).join('')}
         </select>
         ${r.temFim ? chip(f.alertas, `_csFil.alertas=!_csFil.alertas;_csRender()`, `${lc('alert-triangle', 12, 'currentColor')} Só alertas (${nAlertas})`, 'var(--danger-fg)', 'var(--danger-bg)') : ''}
         <label style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--text2);text-transform:none;letter-spacing:0;font-weight:500;cursor:pointer">
           <input type="checkbox" ${f.soCmv ? 'checked' : ''} onchange="_csFil.soCmv=this.checked;_csRender()" style="accent-color:var(--purple)"> Só o que entra no CMV</label>
       </div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>
           ${th('Item', 'nome', 'left')}${th('Digital')}${th('Real')}${th('Diferença')}${th('Dif. %')}${th('Valor da dif.', 'impacto')}${th('Custo un.')}${th('Consumo R$', 'consumo')}
         </tr></thead>
@@ -202,8 +200,8 @@ function _csRender() {
           return `<tr onclick="cmvDetalheInsumo(${x.id})" style="border-top:1px solid var(--border);cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
             <td style="padding:10px 12px">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${_estEsc(x.nome)}</span>
-                ${x.proc ? `<span class="badge b-purple" style="font-size:var(--text-2xs)">Processado${x.semFicha ? ' sem ficha' : ''}</span>` : ''}
-                ${x.alerta ? `<span class="badge b-red" style="font-size:var(--text-2xs)">${lc('alert-triangle', 10, 'currentColor')} Alerta</span>` : ''}</div>
+                ${x.proc ? `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">Processado${x.semFicha ? ' sem ficha' : ''}</span>` : ''}
+                ${x.alerta ? `<span class="badge d-badge d-badge-soft d-badge-sm b-red d-badge-error" style="font-size:var(--text-2xs)">${lc('alert-triangle', 10, 'currentColor')} Alerta</span>` : ''}</div>
               <div style="font-size:var(--text-xs);color:var(--muted)">${_estEsc(x.cat || '')}${x.debAuto ? '' : ' · sem débito automático (consumo só pela contagem)'}</div>
               ${Object.keys(x.viaProc || {}).length ? `<div style="font-size:var(--text-xs);color:var(--purple);margin-top:2px">inclui ${Object.entries(x.viaProc).map(([n, v]) => `${_estEsc(n)} (${r.temFim ? `contagem ${_estQ(v.ini)} → ${_estQ(v.fim)}` : `estoque inicial ${_estQ(v.ini)}`} ${_estEsc(v.unid)})`).join(' · ')}</div>` : ''}</td>
             <td style="padding:10px 12px;text-align:right;white-space:nowrap">${_estQ(x.digital)} ${u}</td>
@@ -215,7 +213,7 @@ function _csRender() {
             <td style="padding:10px 12px;text-align:right;white-space:nowrap;font-weight:700">${_estR((x.real ?? x.digital) * x.custo)}</td>
           </tr>`;
           };
-          const secao = (titulo, sub, n, cor) => `<tr><td colspan="8" style="padding:12px 12px 8px;background:var(--bg-subtle);border-top:1.5px solid var(--border)">
+          const secao = (titulo, sub, n, cor) => `<tr><td colspan="8" style="padding:12px 12px 8px;background:var(--bg-subtle);border-top:1px solid var(--border)">
             <div style="font-size:var(--text-md);font-weight:800;color:${cor}">${titulo} <span style="font-weight:600;color:var(--text2)">(${n})</span></div>
             <div style="font-size:var(--text-xs);color:var(--text2);margin-top:2px">${sub}</div></td></tr>`;
           if (!linhas.length && !linhasProc.length) return `<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--muted)">Nenhum item com esses filtros</td></tr>`;
@@ -227,7 +225,7 @@ function _csRender() {
               + linhasProc.map(linhaHtml).join('') : '');
         })()}</tbody>
       </table></div>
-      <div style="padding:10px 16px;border-top:1.5px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
+      <div style="padding:10px 16px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
         Diferença positiva = saiu mais do que as vendas e saídas explicam (ficha pesando menos que o real, porção acima, perda não lançada). Negativa = sobrou. Clique no item para ver a variação de preço e de consumo.</div>
     </div>`;
 }
@@ -272,10 +270,10 @@ async function _csCarregarPeriodo(forcar) {
 async function _csRenderPeriodo(forcar = false) {
   const el = document.getElementById('cmvAbaBody');
   if (!el) return;
-  if (!_per('csper').de) _perSetPresetSilencioso('csper', 'semana');
+  if (!_per('csper').de) _perSetPresetSilencioso('csper', 'ciclo');
   const barra = () => `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
     ${_perRenderBar('csper', '_csRenderPeriodo')}
-    <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="_csRenderPeriodo(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button></div>`;
+    <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="_csRenderPeriodo(true)" title="Recalcular">${lc('refresh-cw', 13, 'currentColor')}</button></div>`;
   el.innerHTML = _csModoHtml() + barra() + `<div style="padding:50px;text-align:center;color:var(--muted)">${lc('refresh-cw', 16, 'currentColor')} Somando o consumo do período…</div>`;
   try { await _csCarregarPeriodo(forcar); }
   catch (e) { el.innerHTML = _csModoHtml() + barra() + `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui calcular: ${_estEsc(e.message)}</div>`; return; }
@@ -295,30 +293,30 @@ async function _csRenderPeriodo(forcar = false) {
   const nDias = Math.max(1, P.dias.length);
   const porDia = P.dias.map(d => linhas.reduce((s, x) => s + (x.porDia[d] || 0) * x.custo, 0));
   const cats = [...new Set(todas.map(x => x.cat || 'Outros'))].sort();
-  const kpi = (t, v, sub) => `<div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:14px 18px">
-    <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${t}</div>
-    <div style="font-size:var(--text-2xl);font-weight:800;margin-top:4px">${v}</div><div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${sub}</div></div>`;
-  const chip = (on, onclick, txt) => `<button onclick="${onclick}" style="padding:7px 14px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${txt}</button>`;
+  const kpi = (t, v, sub) => `<div class="ds-kpi">
+    <div class="ds-kpi-l">${t}</div>
+    <div class="ds-kpi-v">${v}</div><div class="ds-kpi-sub" style="color:var(--muted);font-weight:500">${sub}</div></div>`;
+  const chip = (on, onclick, txt) => `<button onclick="${onclick}" style="padding:7px 14px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${txt}</button>`;
   const th = (t, sort, al = 'right') => `<th ${sort ? `onclick="_csPerFil.sort='${sort}';_csRenderPeriodo()"` : ''} style="padding:10px 12px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:${f.sort === sort ? 'var(--purple)' : 'var(--muted)'};white-space:nowrap;${sort ? 'cursor:pointer' : ''}">${t}</th>`;
   const maiorDia = porDia.length ? Math.max(...porDia) : 0;
   const diaMaior = P.dias[porDia.indexOf(maiorDia)];
 
   el.innerHTML = _csModoHtml() + barra() + `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px">
+    <div class="ds-stats" style="margin-bottom:14px">
       ${kpi('Consumo digital', _estR(total), `${linhas.length} itens · ${P.periodoLabel}`)}
       ${kpi('Média por dia', _estR(total / nDias), `${nDias} dia(s)`)}
       ${kpi('Dia de maior consumo', maiorDia > 0 ? _estR(maiorDia) : '—', diaMaior && maiorDia > 0 ? new Date(diaMaior + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }) : '')}
     </div>
-    <div class="card" style="padding:16px 18px;margin-bottom:14px">
+    <div class="card d-card ds-card" style="padding:16px 18px;margin-bottom:14px">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:8px">Consumo por dia (R$)</div>
       <div style="height:200px"><canvas id="csPerChart"></canvas></div>
     </div>
-    <div class="card" style="margin:0">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1.5px solid var(--border)">
-        <input class="inp" id="csPerBusca" placeholder="Buscar insumo…" value="${_estEsc(f.q)}" style="flex:1;min-width:180px;max-width:280px"
+    <div class="card d-card ds-card" style="margin:0">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)">
+        <input class="inp d-input" id="csPerBusca" placeholder="Buscar insumo…" value="${_estEsc(f.q)}" style="flex:1;min-width:180px;max-width:280px"
           oninput="_csPerFil.q=this.value;clearTimeout(window._csPQT);window._csPQT=setTimeout(()=>{_csRenderPeriodo();const b=document.getElementById('csPerBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},250)">
-        <select class="inp" style="width:auto" onchange="_csPerFil.cat=this.value;_csRenderPeriodo()">
+        <select class="inp d-select" style="width:auto" onchange="_csPerFil.cat=this.value;_csRenderPeriodo()">
           <option value="">Todas as categorias</option>${cats.map(c => `<option value="${_estEsc(c)}"${f.cat === c ? ' selected' : ''}>${_estEsc(c)}</option>`).join('')}
         </select>
         ${chip(!f.tipo, `_csPerFil.tipo='';_csRenderPeriodo()`, 'Todos')}
@@ -327,10 +325,10 @@ async function _csRenderPeriodo(forcar = false) {
         <label style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--text2);text-transform:none;letter-spacing:0;font-weight:500;cursor:pointer">
           <input type="checkbox" ${f.soCmv ? 'checked' : ''} onchange="_csPerFil.soCmv=this.checked;_csRenderPeriodo()" style="accent-color:var(--purple)"> Só o que entra no CMV</label>
       </div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${th('Item', 'nome', 'left')}${th('Vendas (ficha)')}${th('Saídas')}${th('Consumo', 'qtd')}${th('Custo un.')}${th('Consumo R$', 'valor')}${th('% do total')}${th('Média/dia')}</tr></thead>
         <tbody>${linhas.length ? linhas.map(x => { const u = _estEsc(x.unid); return `<tr onclick="cmvDetalheInsumo(${x.id}, 'periodo')" style="border-top:1px solid var(--border);cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
-          <td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${_estEsc(x.nome)}</span>${x.isProd ? '<span class="badge b-purple" style="font-size:var(--text-2xs)">Processado</span>' : ''}</div>
+          <td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:600">${_estEsc(x.nome)}</span>${x.isProd ? '<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">Processado</span>' : ''}</div>
             <div style="font-size:var(--text-xs);color:var(--muted)">${_estEsc(x.cat || '')}</div></td>
           <td style="padding:10px 12px;text-align:right;white-space:nowrap">${_estQ(x.vendas)} ${u}</td>
           <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--text2)">${x.saidas ? `${_estQ(x.saidas)} ${u}` : '—'}</td>
@@ -341,7 +339,7 @@ async function _csRenderPeriodo(forcar = false) {
           <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--text2)">${_estQ(x.qtd / nDias)} ${u}</td></tr>`; }).join('')
           : `<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--muted)">Nenhum consumo no período com esses filtros</td></tr>`}</tbody>
       </table></div>
-      <div style="padding:10px 16px;border-top:1.5px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
+      <div style="padding:10px 16px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
         Digital = o que as vendas tiraram pela ficha técnica (débito automático) + as saídas registradas. Para comparar com o real (contagem), use a visão Por ciclo. Clique no item para ver o consumo dia a dia e o preço.</div>
     </div>`;
 
