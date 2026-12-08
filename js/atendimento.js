@@ -108,19 +108,27 @@ function _atdInitIfoodWidget() {
     s.async = true;
     s.src = 'https://widgets.ifood.com.br/widget.js';
     s.onload = () => {
-      window.iFoodWidget?.init({
+      try {
+        window.iFoodWidget?.init({
+          widgetId: '017265b4-d996-4271-ad33-cbe928ac4f70',
+          merchantIds: ['b4ea9cad-91d4-435c-9d1c-738353d19586'],
+          authCode: 'HRTP-PJJH',
+        });
+      } catch (e) {
+        console.warn('[vtp] iFood widget init error (ignorado):', e);
+      }
+    };
+    document.body.appendChild(s);
+  } else if (window.iFoodWidget) {
+    try {
+      window.iFoodWidget.init({
         widgetId: '017265b4-d996-4271-ad33-cbe928ac4f70',
         merchantIds: ['b4ea9cad-91d4-435c-9d1c-738353d19586'],
         authCode: 'HRTP-PJJH',
       });
-    };
-    document.body.appendChild(s);
-  } else if (window.iFoodWidget) {
-    window.iFoodWidget.init({
-      widgetId: '017265b4-d996-4271-ad33-cbe928ac4f70',
-      merchantIds: ['b4ea9cad-91d4-435c-9d1c-738353d19586'],
-      authCode: 'HRTP-PJJH',
-    });
+    } catch (e) {
+      console.warn('[vtp] iFood widget init error (ignorado):', e);
+    }
   }
 }
 
