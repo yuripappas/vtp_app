@@ -716,3 +716,16 @@ body.kds-full .kds { background: var(--color-base-200); padding: 16px; min-heigh
 .kds-tabela td { border-bottom: var(--kds-borda); }
 .kds-tabela tbody tr:hover { background: var(--color-base-200); }
 .kds-vazio b { color: var(--color-base-content); }
+.kds-vazio > svg { display: block; margin: 0 auto; }
+
+/* Performance em tela estreita: só ícones nos KPIs e só o primeiro nome */
+.kds-nome-curto { display: none; }
+@media (max-width: 560px) {
+  .kds-nome-completo { display: none; }
+  .kds-nome-curto { display: inline; }
+  .kds-perf { flex-wrap: nowrap; padding: 12px 14px; }
+  .kds-perf-kpis { width: auto; flex: 1; justify-content: flex-end; }
+  .kds-kpi { flex: 0 1 auto; padding: 0 10px; }
+  .kds-kpi > span { display: none; }
+  .kds-kpi > b { width: auto; font-size: 1.05rem; padding: 0; gap: 5px; }
+}

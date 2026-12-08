@@ -434,11 +434,11 @@ function _kdsHtmlPizzaiolo() {
   return `<div class="kds kds-pizzaiolo">
     ${_kdsHtmlTop('KDS Pizzaiolo', contadores)}
     <section class="kds-perf">
-      <div><div class="kds-perf-nome">${_kdsEsc(_kds.sessao.nome)}</div><div class="kds-perf-sub">Performance</div></div>
+      <div><div class="kds-perf-nome"><span class="kds-nome-completo">${_kdsEsc(_kds.sessao.nome)}</span><span class="kds-nome-curto">${_kdsEsc(_kds.sessao.nome.split(' ')[0])}</span></div><div class="kds-perf-sub">Performance</div></div>
       <div class="kds-perf-kpis">
-        <div class="kds-kpi"><span>Pizzas feitas</span><b>${KDS_SVG.pizza} ${perf.feitas}</b></div>
-        <div class="kds-kpi"><span>Tempo médio</span><b>${KDS_SVG.cronometro} ${perf.feitas ? _kdsMmSs(perf.mediaSeg).replace(/^0/, '') : '—'}</b></div>
-        <div class="kds-kpi"><span>Tempo montagem</span><b>${KDS_SVG.chapeu} ${_kdsMmSs(perf.totalSeg)}</b></div>
+        <div class="kds-kpi" title="Pizzas feitas"><span>Pizzas feitas</span><b>${KDS_SVG.pizza} ${perf.feitas}</b></div>
+        <div class="kds-kpi" title="Tempo médio"><span>Tempo médio</span><b>${KDS_SVG.cronometro} ${perf.feitas ? _kdsMmSs(perf.mediaSeg).replace(/^0/, '') : '—'}</b></div>
+        <div class="kds-kpi" title="Tempo montagem"><span>Tempo montagem</span><b>${KDS_SVG.chapeu} ${_kdsMmSs(perf.totalSeg)}</b></div>
       </div>
     </section>
     <main class="kds-lista">${lista}</main>
