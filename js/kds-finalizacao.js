@@ -23,13 +23,15 @@ function _kdsFilaFinalizacao() {
   const fila = [];
   for (const ped of _kds.pedidos.values()) {
     const cw = _kdsCwDe(ped);
-    if (!cw) continue;
-    const pizzas = _kdsPizzasDoPedido(ped.id).filter(z => z.status !== 'cancelada');
+    let pizzas = _kdsPizzasDoPedido(ped.id).filter(z => z.status !== 'cancelada');
     const cancelado = _kdsCancelado(cw);
     if (cancelado) {
       if (!pizzas.some(z => ['finalizacao', 'pronto', 'em_preparo'].includes(z.status) && !z.destino)) continue;
+    } else if (!KDS_CW_ATIVOS.includes(cw.status)) {
+      // já saiu da cozinha no CW, mas sobrou pizza aberta: continua aqui até ser encerrada
+      pizzas = pizzas.filter(z => ['em_preparo', 'finalizacao'].includes(z.status));
+      if (!pizzas.length) continue;
     } else {
-      if (!KDS_CW_ATIVOS.includes(cw.status)) continue;
       if (!pizzas.some(z => z.status !== 'aguardando')) continue;
       if (!pizzas.some(z => ['aguardando', 'em_preparo', 'finalizacao'].includes(z.status))) continue;
     }
@@ -294,8 +296,8 @@ async function _kdsPosPronto(r, z) {
     const ped = _kds.pedidos.get(z.pedido_id);
     await _kdsBaixaEstoque(z, ped?.motivo || 'outro', `Pedido interno #${ped?.numero || ''}${ped?.descricao ? ' · ' + ped.descricao : ''}`);
     if (r.pedido_pronto) _kdsAviso(`Pedido interno #${ped?.numero || ''} pronto`);
-  } else if (r.pedido_pronto && r.cw_pedido_id) {
-    await _kdsCwPronto(r.cw_pedido_id);
+  } else if (r.pedido_pronto && r.cw_pedido_id && KDS_CW_ATIVOS.includes(_kds.cw.get(r.cw_pedido_id)?.status)) {
+    await _kdsCwPronto(r.cw_pedido_id);   // pedido já fechado no CW não volta para "pronto"
   }
 }
 

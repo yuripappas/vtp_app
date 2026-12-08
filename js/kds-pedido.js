@@ -45,8 +45,9 @@ function _kdsPedidosTurno() {
   for (const cw of _kds.cw.values()) {
     const ped = porCw.get(cw.id) || null;
     const ativo = KDS_CW_ATIVOS.includes(cw.status);
-    if (!ativo && new Date(cw.cw_created_at).getTime() < ini) continue;
     const pizzas = ped ? _kdsPizzasDoPedido(ped.id) : [];
+    const aberta = pizzas.some(z => ['em_preparo', 'finalizacao'].includes(z.status));   // pizza aberta nunca some
+    if (!ativo && !aberta && new Date(cw.cw_created_at).getTime() < ini) continue;
     out.push({ ped, cw, pizzas, st: _kdsStatusPedido(cw, ped, pizzas) });
   }
   for (const ped of _kds.pedidos.values()) {

@@ -121,13 +121,20 @@ function _kdsMotivoLabel(id) { return (typeof TIPOS_DESPERDICIO !== 'undefined' 
 // para as telas tratarem os dois do mesmo jeito.
 function _kdsCwDe(ped) {
   if (!ped) return null;
-  if (ped.origem !== 'interno') return _kds.cw.get(ped.cw_pedido_id) || null;
+  if (ped.origem !== 'interno') return _kds.cw.get(ped.cw_pedido_id) || _kdsCwFaltando(ped);
   return {
     id: 'int-' + ped.id, interno: true, display_id: ped.numero, order_type: 'interno', sales_channel: 'interno',
     status: ped.cancelado_em ? 'canceled' : ped.concluido_em ? 'closed' : 'confirmed',
     customer_name: ped.descricao || _kdsMotivoLabel(ped.motivo), observation: ped.observacao,
     cw_created_at: ped.created_at, items: [], total: null, motivo: ped.motivo,
   };
+}
+
+// Pedido do CW que não está mais em cw_pedidos (antigo/apagado): um mínimo para
+// a pizza aberta continuar aparecendo e poder ser encerrada.
+function _kdsCwFaltando(ped) {
+  return { id: ped.cw_pedido_id, display_id: ped.numero, order_type: 'delivery', status: 'closed',
+    customer_name: 'Pedido #' + (ped.numero || ''), items: [], cw_created_at: ped.created_at, total: null };
 }
 
 // ── Pedido CW → pizzas ─────────────────────────────────────────
@@ -209,6 +216,22 @@ async function _kdsCarregar() {
     };
     let peds = await lerPedidos();
 
+    // Pizza que já começou (play) ou está no forno nunca some da tela: entra
+    // aqui mesmo que o pedido seja antigo ou já tenha saído da cozinha no CW.
+    const abertas = await sb.from('kds_pizzas').select('pedido_id').in('status', ['em_preparo', 'finalizacao']).limit(200);
+    if (abertas.error) throw abertas.error;
+    const faltam = [...new Set((abertas.data || []).map(z => z.pedido_id))].filter(id => !peds.some(x => x.id === id));
+    if (faltam.length) {
+      const { data: extra, error: eEx } = await sb.from('kds_pedidos').select('*').in('id', faltam);
+      if (eEx) throw eEx;
+      const cwFaltam = (extra || []).map(x => x.cw_pedido_id).filter(id => id && !_kds.cw.has(id));
+      if (cwFaltam.length) {
+        const { data: cwEx } = await sb.from('cw_pedidos').select(campos).in('id', cwFaltam);
+        (cwEx || []).forEach(p => _kds.cw.set(p.id, p));
+      }
+      _kds.extras = extra || [];
+    } else _kds.extras = [];
+
     // Pedido ativo que ainda não entrou na cozinha → grava as pizzas
     const jaTem = new Set(peds.map(x => x.cw_pedido_id).filter(Boolean));
     let gerou = false;
@@ -222,6 +245,7 @@ async function _kdsCarregar() {
       if (error) console.warn('[kds] gerar pizzas', p.id, error.message); else gerou = true;
     }
     if (gerou) peds = await lerPedidos();
+    peds = [...peds, ..._kds.extras.filter(x => !peds.some(y => y.id === x.id))];
     _kds.pedidos = new Map(peds.map(x => [x.id, x]));
 
     const pedIds = peds.map(x => x.id);
@@ -311,12 +335,18 @@ function _kdsFilaPizzaiolo() {
   const fila = [];
   for (const ped of _kds.pedidos.values()) {
     const cw = _kdsCwDe(ped);
-    if (!cw || new Date(ped.entra_fila_em).getTime() > agora) continue;
+    let pizzas = _kdsPizzasDoPedido(ped.id).filter(z => z.status !== 'cancelada');
+    const iniciada = pizzas.some(z => z.status === 'em_preparo');
     const cancelado = _kdsCancelado(cw);
-    if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) continue;    // já saiu da cozinha no CW
-    if (cancelado && ocultos.has(ped.id)) continue;
-    const pizzas = _kdsPizzasDoPedido(ped.id).filter(z => z.status !== 'cancelada');
-    if (!pizzas.some(z => z.status === 'aguardando' || z.status === 'em_preparo')) continue;
+    // pizza com play dado fica na tela até alguém terminar, não importa o status do pedido
+    if (!iniciada) {
+      if (new Date(ped.entra_fila_em).getTime() > agora) continue;
+      if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) continue;    // já saiu da cozinha no CW
+      if (cancelado && ocultos.has(ped.id)) continue;
+      if (!pizzas.some(z => z.status === 'aguardando')) continue;
+    } else if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) {
+      pizzas = pizzas.filter(z => z.status === 'em_preparo');            // pedido já fechado no CW: só a que ficou aberta
+    }
     fila.push({ ped, cw, pizzas, cancelado });
   }
   return fila.sort((a, b) => a.ped.prioridade - b.ped.prioridade);
