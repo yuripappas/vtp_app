@@ -272,7 +272,7 @@ let _estMovLimite = 150;
 async function estRenderAbaMov(forcar = false) {
   const el = document.getElementById('estAbaBody');
   if (!el) return;
-  if (!_per('estmov').de) _perSetPresetSilencioso('estmov', 'semana');
+  if (!_per('estmov').de) _perSetPresetSilencioso('estmov', 'ciclo');
   const { inicioISO, fimISO } = _perRange('estmov');
   const chave = inicioISO + '|' + fimISO;
   // Recarrega sozinho: pedidos cancelados no Cardápio Web somem do débito
@@ -293,7 +293,7 @@ async function estRenderAbaMov(forcar = false) {
     } catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red);font-size:var(--text-md)">
         Não consegui carregar as movimentações: ${_estEsc(e.message)}<br>
-        <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="estRenderAbaMov(true)">Tentar de novo</button></div>`;
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="estRenderAbaMov(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -360,7 +360,7 @@ const _estDH = iso => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digi
 
 function _estSelo(tipo, extra = '') {
   const t = EST_MOV_TIPOS[tipo] || { label: tipo, cor: 'var(--text2)', bg: 'var(--surface2)', icon: 'circle' };
-  return `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:var(--text-xs);font-weight:700;white-space:nowrap;background:${t.bg};color:${t.cor}">
+  return `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:700;white-space:nowrap;background:${t.bg};color:${t.cor}">
     ${lc(t.icon, 12, 'currentColor')} ${t.label}${extra}</span>`;
 }
 
@@ -398,55 +398,55 @@ function _estRenderMovConteudo() {
     }
   }
   const kpi = (titulo, valor, sub, cor = 'var(--text)') => `
-    <div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:14px 18px">
-      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${titulo}</div>
-      <div style="font-size:var(--text-2xl);font-weight:800;color:${cor};margin-top:4px">${valor}</div>
-      <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${sub}</div>
+    <div class="ds-kpi">
+      <div class="ds-kpi-l">${titulo}</div>
+      <div class="ds-kpi-v" style="color:${cor}">${valor}</div>
+      <div class="ds-kpi-sub" style="color:var(--muted);font-weight:500">${sub}</div>
     </div>`;
 
-  const th = (txt, align = 'left') => `<th style="text-align:${align};padding:11px 12px;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${txt}</th>`;
+  const th = (txt, align = 'left') => `<th style="text-align:${align};padding:11px 12px;font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${txt}</th>`;
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
       ${_perRenderBar('estmov', 'estRenderAbaMov')}
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-outline btn-sm" onclick="estAbrirEntrada()">${lc('plus-circle', 14, 'currentColor')} Entrada</button>
-        <button class="btn btn-primary btn-sm" onclick="estAbrirBaixa()">${lc('minus-circle', 14, '#fff')} Saída</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="estAbrirEntrada()">${lc('plus-circle', 14, 'currentColor')} Entrada</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="estAbrirBaixa()">${lc('minus-circle', 14, '#fff')} Saída</button>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
+    <div class="ds-stats" style="margin-bottom:16px">
       ${kpi('Entradas', _estR(vEnt), 'compras, produção e manuais', 'var(--info-fg)')}
       ${kpi('Vendas (débito automático)', _estR(vVenda), `${nPed} pedido(s) · a custo`, 'var(--success-fg)')}
       ${kpi('Saídas', _estR(vBaixa), 'sem venda (perdas, cortesias…), a custo', 'var(--danger-fg)')}
       ${kpi('Transferências', nTransf, 'entre locais, sem valor')}
     </div>
 
-    <div class="card" style="margin-bottom:0">
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1.5px solid var(--border)">
-        <input class="inp" id="estMovBusca" placeholder="Buscar item ou produto…" value="${_estEsc(f.q)}" style="flex:1;min-width:200px;max-width:320px;font-size:var(--text-md)"
+    <div class="card d-card ds-card" style="margin-bottom:0">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)">
+        <input class="inp d-input" id="estMovBusca" placeholder="Buscar item ou produto…" value="${_estEsc(f.q)}" style="flex:1;min-width:200px;max-width:320px;font-size:var(--text-md)"
           oninput="_estMovFil.q=this.value;clearTimeout(window._estMovQT);window._estMovQT=setTimeout(()=>{window._estMovFoco=true;_estRenderMovConteudo()},200)">
-        <select class="inp" style="width:auto;font-size:var(--text-md)" onchange="_estMovFil.tipo=this.value;_estMovFil.tipoBaixa='';_estRenderMovConteudo()">
+        <select class="inp d-select" style="width:auto;font-size:var(--text-md)" onchange="_estMovFil.tipo=this.value;_estMovFil.tipoBaixa='';_estRenderMovConteudo()">
           <option value="">Todos os tipos</option>
           ${Object.entries(EST_MOV_TIPOS).map(([id, t]) => `<option value="${id}"${f.tipo === id ? ' selected' : ''}>${t.label}</option>`).join('')}
         </select>
-        ${f.tipo === 'baixa' ? `<select class="inp" style="width:auto;font-size:var(--text-md)" onchange="_estMovFil.tipoBaixa=this.value;_estRenderMovConteudo()">
+        ${f.tipo === 'baixa' ? `<select class="inp d-select" style="width:auto;font-size:var(--text-md)" onchange="_estMovFil.tipoBaixa=this.value;_estRenderMovConteudo()">
           <option value="">Todos os tipos de saída</option>
           ${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${f.tipoBaixa === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}
         </select>` : ''}
-        <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="estRenderAbaMov(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="estRenderAbaMov(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
       </div>
       <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
           <thead style="background:var(--surface2)"><tr>
             ${th('Tipo')}${th('Item')}${th('Qtd', 'right')}${th('Custo un.', 'right')}${th('Valor', 'right')}${th('Data')}${th('Descrição')}${th('Usuário')}${th('', 'right')}
           </tr></thead>
           <tbody>${visiveis.length ? visiveis.map(_estMovLinhaHtml).join('') : `<tr><td colspan="9" style="padding:44px;text-align:center;color:var(--muted)">Nenhuma movimentação no período com esses filtros</td></tr>`}</tbody>
         </table>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1.5px solid var(--border);font-size:var(--text-xs);color:var(--muted)">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted)">
         ${visiveis.length} de ${entradas.length} registro(s)
-        ${entradas.length > visiveis.length ? `<button class="btn btn-ghost btn-xs" onclick="_estMovLimite+=150;_estRenderMovConteudo()">Mostrar mais</button>` : ''}
+        ${entradas.length > visiveis.length ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_estMovLimite+=150;_estRenderMovConteudo()">Mostrar mais</button>` : ''}
       </div>
     </div>`;
 
@@ -484,7 +484,7 @@ function _estMovLinhaHtml(e) {
       ${td('')}
     </tr>`;
     if (aberto) html += e.itens.sort((a, b) => b.valor - a.valor).map(x => sub(
-      td('') + td(`<span style="margin-left:19px">${_estEsc(x.item.name)}</span>${x.item.isProd ? ' <span class="badge b-orange" style="font-size:var(--text-2xs)">Processado</span>' : ''}`, 'font-size:var(--text-sm)')
+      td('') + td(`<span style="margin-left:19px">${_estEsc(x.item.name)}</span>${x.item.isProd ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-orange d-badge-warning" style="font-size:var(--text-2xs)">Processado</span>' : ''}`, 'font-size:var(--text-sm)')
       + td(`<span style="color:var(--danger-fg);font-weight:700">−${_estQ(x.qtd)}</span> ${_estEsc(x.item.unit)}`, 'text-align:right;white-space:nowrap;font-size:var(--text-sm)')
       + td(x.item.cost ? _estR(x.item.cost) : '—', 'text-align:right;font-size:var(--text-sm)')
       + td(_estR(x.valor), 'text-align:right;font-size:var(--text-sm)')
@@ -524,7 +524,7 @@ function _estMovLinhaHtml(e) {
   return `<tr style="border-top:1px solid var(--border);${excl ? 'opacity:.55' : ''}">
     ${td(_estSelo(m.tipo))}
     ${td(`<span style="font-weight:600;${excl ? 'text-decoration:line-through' : ''}">${_estEsc(m.item_nome)}</span>
-          ${m.item_tipo === 'preparado' ? ' <span class="badge b-orange" style="font-size:var(--text-2xs)">Processado</span>' : ''}
+          ${m.item_tipo === 'preparado' ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-orange d-badge-warning" style="font-size:var(--text-2xs)">Processado</span>' : ''}
           ${m.tipo === 'transferencia' ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${_estLocalMov(m)}</div>` : ''}`)}
     ${td(_estQtdSinal(m), 'text-align:right;white-space:nowrap')}
     ${td(m.custo_unit ? _estR(m.custo_unit) : '—', 'text-align:right;white-space:nowrap')}
@@ -551,7 +551,7 @@ function _estUsuarioMov(m) {
 
 function _estAcoesHtml(idJs, grupo) {
   const b = (icon, title, fn, cor = 'var(--muted)') => `<button onclick="event.stopPropagation();${fn}" title="${title}"
-    style="background:none;border:none;cursor:pointer;padding:5px;border-radius:6px;line-height:0;color:${cor}">${lc(icon, 14, 'currentColor')}</button>`;
+    style="background:none;border:none;cursor:pointer;padding:5px;border-radius:var(--radius-sm);line-height:0;color:${cor}">${lc(icon, 14, 'currentColor')}</button>`;
   return b('edit-2', 'Editar', grupo ? `estEditarGrupoModal(${idJs})` : `estEditarMovModal(${idJs})`)
     + b('clock', 'Histórico', `estHistoricoMov(${idJs}, ${grupo})`)
     + b('trash-2', 'Excluir', `estExcluirMovConfirmar(${idJs}, ${grupo})`, 'var(--danger-fg)');
@@ -573,8 +573,8 @@ function _estModal(id, titulo, corpo, salvarFn, salvarLabel = 'Salvar', largura 
     </div>
     <div id="${id}-body" class="fm-body">${corpo}</div>
     <div class="fm-foot">
-      <button class="btn btn-outline" onclick="this.closest('.overlay').remove()">Cancelar</button>
-      <button class="btn btn-primary" id="${id}-salvar" onclick="${salvarFn}">${salvarLabel}</button>
+      <button class="btn d-btn btn-outline" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" id="${id}-salvar" onclick="${salvarFn}">${salvarLabel}</button>
     </div>
   </div>`;
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
@@ -652,11 +652,11 @@ function _estBuscaItemHtml(id, filtro, selId, aoEscolher = '') {
   return `<div style="position:relative">
     <input type="hidden" id="${id}" value="${it ? it.id : ''}">
     <span style="position:absolute;left:14px;top:23px;transform:translateY(-50%);line-height:0;pointer-events:none">${lc('search', 17, 'var(--purple)')}</span>
-    <input class="inp" id="${id}Q" autocomplete="off" placeholder="Digite para buscar…" value="${it ? _estEsc(it.name) : ''}"
-      style="height:46px;padding-left:42px;font-size:var(--text-md);font-weight:600;border:1.5px solid var(--purple);background:var(--card-bg)"
+    <input class="inp d-input" id="${id}Q" autocomplete="off" placeholder="Digite para buscar…" value="${it ? _estEsc(it.name) : ''}"
+      style="height:46px;padding-left:42px;font-size:var(--text-md);font-weight:600;border:1px solid var(--purple);background:var(--card-bg)"
       onfocus="this.select();_estBuscaFiltrar('${id}')" oninput="document.getElementById('${id}').value='';_estBuscaCfg['${id}'].ix=0;_estBuscaFiltrar('${id}')"
       onkeydown="_estBuscaTecla(event,'${id}')" onblur="setTimeout(()=>_estBuscaFechar('${id}'),150)">
-    <div id="${id}Lista" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:300px;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r10);box-shadow:0 10px 28px rgba(0,0,0,.18)"></div>
+    <div id="${id}Lista" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;max-height:300px;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-field);box-shadow:var(--shadow-popover)"></div>
   </div>`;
 }
 function _estBuscaLista(id) {
@@ -741,7 +741,7 @@ function _estPainelHtml(p, sinal) {
   const box = (rot, corpo, destaque = false) => `<div style="flex:1;min-width:0;text-align:center">
     <div style="font-size:var(--text-sm);color:var(--text2);font-weight:${destaque ? 700 : 500};margin-bottom:6px">${rot}</div>${corpo}</div>`;
   const num = id => `<div id="${id}" style="font-size:var(--text-xl);font-weight:700;padding:6px 0">—</div>`;
-  const inp = (id, ph, pre = '') => `<div style="display:flex;align-items:center;gap:4px;border:1.5px solid var(--purple);border-radius:var(--r8);padding:0 10px;background:var(--card-bg)">
+  const inp = (id, ph, pre = '') => `<div style="display:flex;align-items:center;gap:4px;border:1px solid var(--purple);border-radius:var(--radius-field);padding:0 10px;background:var(--card-bg)">
     ${pre ? `<span style="font-size:var(--text-sm);color:var(--muted)">${pre}</span>` : ''}
     <input id="${id}" type="text" inputmode="decimal" placeholder="${ph}" oninput="_estPainelAtualizar('${p}', ${sinal})"
       style="width:100%;border:none;outline:none;background:transparent;text-align:center;font-size:var(--text-xl);font-weight:700;padding:6px 0;font-family:inherit;color:var(--text)"></div>`;
@@ -824,9 +824,9 @@ function _estEntradaRender() {
     ${_estCampo(proc ? 'Processado *' : 'Insumo *', _estBuscaItemHtml('eeItem', _estFiltroOrigem(e.origem), e.itemId,
         "_estEn.itemId=+document.getElementById('eeItem').value||null;_estAtualizarLocais('ee','entrada');_estSugerirLocal('eeItem','eeLocal','entrada');const it=_estItemDoSelect('eeItem');if(it)document.getElementById('eeCusto').value=_estFmtInp(it.cost);_estPainelAtualizar('ee',1)"),
       '', proc ? 'Os insumos crus usados na produção saem do estoque na contagem.' : '')}
-    ${_estCampo('Estoque', `<select class="inp" id="eeLocal" onchange="_estPainelAtualizar('ee',1)"></select>`, '', 'O saldo é único: os locais servem só para a contagem.')}
+    ${_estCampo('Estoque', `<select class="inp d-select" id="eeLocal" onchange="_estPainelAtualizar('ee',1)"></select>`, '', 'O saldo é único: os locais servem só para a contagem.')}
     ${_estPainelHtml('ee', 1)}
-    ${_estCampo('Observação', `<input class="inp" id="eeMotivo" value="${_estEsc(e.eeMotivo || '')}" placeholder="${proc ? 'opcional' : 'ex: ajuste de contagem, devolução'}">`, '', 'Data e hora: o momento em que você registrar.')}`;
+    ${_estCampo('Observação', `<input class="inp d-input" id="eeMotivo" value="${_estEsc(e.eeMotivo || '')}" placeholder="${proc ? 'opcional' : 'ex: ajuste de contagem, devolução'}">`, '', 'Data e hora: o momento em que você registrar.')}`;
   document.getElementById('eeQtd').value = e.eeQtd || '';
   const itSel = e.itemId ? items.find(i => i.id === e.itemId) : null;
   document.getElementById('eeCusto').value = e.eeCusto || (itSel ? _estFmtInp(itSel.cost) : '');
@@ -875,11 +875,11 @@ function estAbrirTransferencia(itemId) {
       ${lc('repeat', 18, 'var(--purple)')}
     </div>
     <div class="f2">
-      ${_estCampo('De *', `<select class="inp" id="etDe">${opts(de)}</select>`)}
-      ${_estCampo('Para *', `<select class="inp" id="etPara">${opts(para)}</select>`)}
+      ${_estCampo('De *', `<select class="inp d-select" id="etDe">${opts(de)}</select>`)}
+      ${_estCampo('Para *', `<select class="inp d-select" id="etPara">${opts(para)}</select>`)}
     </div>
-    ${_estCampo(`Quantidade (${_estEsc(item.unit || 'un')}) *`, `<input class="inp" type="text" inputmode="decimal" id="etQtd" placeholder="0">`)}
-    ${_estCampo('Observação', `<input class="inp" id="etMotivo" placeholder="ex: reposição da loja">`, '', 'Data e hora: o momento em que você registrar.')}`,
+    ${_estCampo(`Quantidade (${_estEsc(item.unit || 'un')}) *`, `<input class="inp d-input" type="text" inputmode="decimal" id="etQtd" placeholder="0">`)}
+    ${_estCampo('Observação', `<input class="inp d-input" id="etMotivo" placeholder="ex: reposição da loja">`, '', 'Data e hora: o momento em que você registrar.')}`,
     '_estSalvarTransf()', 'Transferir', 540,
     'Sai de um local e entra no outro numa operação só, sem valor financeiro.');
   setTimeout(() => document.getElementById('etQtd')?.focus(), 50);
@@ -948,22 +948,22 @@ function _estBaixaRender() {
       .map(o => `<option value="${o.id}"${o.id === sel ? ' selected' : ''}>${_estEsc(o.nome)}</option>`).join('')}</optgroup>`).join('');
     const avulsos = produtos.filter(p => p.active !== false && p.fichaTecnica?.ingredientes?.length);
     alvo = `
-      ${_estCampo('Produto *', `<select class="inp" onchange="_estBaixaSet('produto', this.value)">
+      ${_estCampo('Produto *', `<select class="inp d-select" onchange="_estBaixaSet('produto', this.value)">
         <option value="">Selecionar…</option>
         <optgroup label="Pizza">${bases.map(x => `<option value="b${x.id}"${b.baseId === x.id ? ' selected' : ''}>${_estEsc(x.nome)}</option>`).join('')}</optgroup>
         ${avulsos.length ? `<optgroup label="Outros produtos">${avulsos.map(p => `<option value="p${p.id}"${b.produtoId === p.id ? ' selected' : ''}>${_estEsc(p.name)}</option>`).join('')}</optgroup>` : ''}
       </select>`)}
       ${base ? (base.tamanho === 'grande' ? `<div class="field">
           <div class="f2">
-            ${_estCampo('1ª metade *', `<select class="inp" onchange="_estBaixaSet('s1',+this.value||null)">${optSab(b.s1)}</select>`)}
-            ${_estCampo('2ª metade', `<select class="inp" onchange="_estBaixaSet('s2',+this.value||null)">${optSab(b.s2)}</select>`)}
+            ${_estCampo('1ª metade *', `<select class="inp d-select" onchange="_estBaixaSet('s1',+this.value||null)">${optSab(b.s1)}</select>`)}
+            ${_estCampo('2ª metade', `<select class="inp d-select" onchange="_estBaixaSet('s2',+this.value||null)">${optSab(b.s2)}</select>`)}
           </div>${_estDica('Deixe a 2ª metade vazia se a pizza era inteira de um sabor só.')}</div>`
-        : _estCampo('Sabor *', `<select class="inp" onchange="_estBaixaSet('s1',+this.value||null)">${optSab(b.s1)}</select>`)) : ''}`;
+        : _estCampo('Sabor *', `<select class="inp d-select" onchange="_estBaixaSet('s1',+this.value||null)">${optSab(b.s1)}</select>`)) : ''}`;
   } else {
     alvo = `
       ${_estCampo(b.origem === 'preparado' ? 'Processado *' : 'Insumo *', _estBuscaItemHtml('ebItem', _estFiltroOrigem(b.origem), b.itemId,
         "_estBx.itemId=+document.getElementById('ebItem').value||null;_estAtualizarLocais('eb','saida');_estSugerirLocal('ebItem','ebLocal','saida');_estPainelAtualizar('eb',-1)"))}
-      ${_estCampo('Estoque', `<select class="inp" id="ebLocal" onchange="_estPainelAtualizar('eb',-1)"></select>`, '', 'O saldo é único: os locais servem só para a contagem.')}
+      ${_estCampo('Estoque', `<select class="inp d-select" id="ebLocal" onchange="_estPainelAtualizar('eb',-1)"></select>`, '', 'O saldo é único: os locais servem só para a contagem.')}
       ${_estPainelHtml('eb', -1)}`;
   }
 
@@ -991,12 +991,12 @@ function _estBaixaRender() {
     ${_estCampo('O que saiu', _estOpcoes([..._EST_ORIGENS, { id: 'produto', label: 'Produto', icon: 'layers', desc: 'pizza pronta, sai pela ficha' }], b.origem, "_estBaixaSet.bind(null,'origem')"))}
     ${alvo}
     <div class="${prod ? 'f2' : ''}">
-      ${prod ? _estCampo('Quantidade (unidades) *', `<input class="inp" type="number" id="ebQtd" min="0" step="1" value="${b.ebQtd ?? 1}"
+      ${prod ? _estCampo('Quantidade (unidades) *', `<input class="inp d-input" type="number" id="ebQtd" min="0" step="1" value="${b.ebQtd ?? 1}"
         oninput="clearTimeout(window._ebT);window._ebT=setTimeout(()=>_estBaixaSet('_',''),300)">`) : ''}
-      ${_estCampo('Tipo de saída *', `<select class="inp" id="ebTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${b.ebTipo === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`)}
+      ${_estCampo('Tipo de saída *', `<select class="inp d-select" id="ebTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${b.ebTipo === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`)}
     </div>
     ${previa}
-    ${_estCampo('Observação', `<input class="inp" id="ebMotivo" value="${_estEsc(b.ebMotivo || '')}" placeholder="o que aconteceu (opcional)">`, '', 'Data e hora: o momento em que você registrar.')}`;
+    ${_estCampo('Observação', `<input class="inp d-input" id="ebMotivo" value="${_estEsc(b.ebMotivo || '')}" placeholder="o que aconteceu (opcional)">`, '', 'Data e hora: o momento em que você registrar.')}`;
   if (!prod) {
     document.getElementById('ebQtd').value = b.ebQtd || '';
     _estAtualizarLocais('eb', 'saida');
@@ -1069,15 +1069,15 @@ function estEditarMovModal(id) {
   _estModal('ovEstEdit', `Editar ${EST_MOV_TIPOS[m.tipo]?.label.toLowerCase() || 'movimentação'}`, `
     <div style="font-size:var(--text-md);font-weight:700">${_estEsc(m.item_nome)}</div>
     <div class="f2">
-      ${_estCampo(`Quantidade (${_estEsc(m.unidade || '')})`, `<input class="inp" type="number" id="emQtd" value="${m.qtd}" min="0" step="0.001">`)}
+      ${_estCampo(`Quantidade (${_estEsc(m.unidade || '')})`, `<input class="inp d-input" type="number" id="emQtd" value="${m.qtd}" min="0" step="0.001">`)}
 
     </div>
     ${m.tipo === 'transferencia' ? `<div class="f2">
-        ${_estCampo('De', `<select class="inp" id="emDe">${_estOptsLocais(m.local_origem)}</select>`)}
-        ${_estCampo('Para', `<select class="inp" id="emPara">${_estOptsLocais(m.local_destino)}</select>`)}</div>`
-      : _estCampo('Estoque', `<select class="inp" id="emLocal">${_estOptsLocais(m[loc])}</select>`)}
-    ${m.tipo === 'baixa' ? _estCampo('Tipo de saída', `<select class="inp" id="emTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${m.tipo_baixa === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`) : ''}
-    ${_estCampo('Observação', `<input class="inp" id="emMotivo" value="${_estEsc(m.motivo || '')}">`)}
+        ${_estCampo('De', `<select class="inp d-select" id="emDe">${_estOptsLocais(m.local_origem)}</select>`)}
+        ${_estCampo('Para', `<select class="inp d-select" id="emPara">${_estOptsLocais(m.local_destino)}</select>`)}</div>`
+      : _estCampo('Estoque', `<select class="inp d-select" id="emLocal">${_estOptsLocais(m[loc])}</select>`)}
+    ${m.tipo === 'baixa' ? _estCampo('Tipo de saída', `<select class="inp d-select" id="emTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${m.tipo_baixa === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`) : ''}
+    ${_estCampo('Observação', `<input class="inp d-input" id="emMotivo" value="${_estEsc(m.motivo || '')}">`)}
     ${_estDica('A alteração fica registrada no histórico com o seu nome.')}`,
     `_estSalvarEdicao('${id}')`);
 }
@@ -1108,11 +1108,11 @@ function estEditarGrupoModal(grupoId) {
     <div style="font-size:var(--text-md);font-weight:700">${_estEsc(m0.produto_nome)}</div>
     <div style="font-size:var(--text-sm);color:var(--muted);margin-top:-8px">${ms.length} insumo(s)/processado(s) da ficha</div>
     <div class="f2">
-      ${_estCampo('Quantidade (unidades)', `<input class="inp" type="number" id="egQtd" value="${_estQtdProduto(m0.produto_nome)}" min="1" step="1">`)}
+      ${_estCampo('Quantidade (unidades)', `<input class="inp d-input" type="number" id="egQtd" value="${_estQtdProduto(m0.produto_nome)}" min="1" step="1">`)}
 
     </div>
-    ${_estCampo('Tipo de saída', `<select class="inp" id="egTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${m0.tipo_baixa === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`)}
-    ${_estCampo('Observação', `<input class="inp" id="egMotivo" value="${_estEsc(m0.motivo || '')}">`)}
+    ${_estCampo('Tipo de saída', `<select class="inp d-select" id="egTipo">${TIPOS_DESPERDICIO.map(t => `<option value="${t.id}"${m0.tipo_baixa === t.id ? ' selected' : ''}>${_estEsc(t.label)}</option>`).join('')}</select>`)}
+    ${_estCampo('Observação', `<input class="inp d-input" id="egMotivo" value="${_estEsc(m0.motivo || '')}">`)}
     ${_estDica('Mudar a quantidade ajusta todos os itens na mesma proporção. A alteração fica registrada no histórico com o seu nome.')}`,
     `_estSalvarEdicaoGrupo('${grupoId}')`);
 }

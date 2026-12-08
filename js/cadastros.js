@@ -95,7 +95,7 @@ function renderCadInsumos() {
     const ativos = [cat && `categoria ${cat}`, q && `busca "${q}"`, window._cadFilEmb && 'só com embalagem', window._cadFilDiaria && 'só débito automático'].filter(Boolean);
     el.innerHTML = ativos.length
       ? `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">${lc("filter",14,"currentColor")}</div><div style="font-weight:700;margin-bottom:4px">Nenhum insumo com estes filtros</div><div>${_estEsc(ativos.join(' + '))}</div>
-          <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="_cadLimparFiltros()">${lc('x',12,'currentColor')} Limpar filtros</button></div>`
+          <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="_cadLimparFiltros()">${lc('x',12,'currentColor')} Limpar filtros</button></div>`
       : `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">${lc("package",14,"currentColor")}</div><div style="font-weight:700;margin-bottom:4px">Nenhum insumo cadastrado</div><div>Clique em "Novo Insumo" para começar</div></div>`;
     return;
   }
@@ -119,17 +119,17 @@ function renderCadInsumos() {
 <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
   <span style="font-size:var(--text-xs);color:var(--muted);font-weight:600">Filtrar:</span>
   <button onclick="window._cadFilEmb=!window._cadFilEmb;renderCadInsumos()"
-    style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;border:1.5px solid ${filEmb?'var(--purple)':'var(--border)'};background:${filEmb?'var(--purple-xlight)':'transparent'};color:${filEmb?'var(--purple)':'var(--muted)'};font-size:var(--text-xs);font-weight:700;cursor:pointer">
+    style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:var(--radius-selector);border:1px solid ${filEmb?'var(--purple)':'var(--border)'};background:${filEmb?'var(--purple-xlight)':'transparent'};color:${filEmb?'var(--purple)':'var(--muted)'};font-size:var(--text-xs);font-weight:700;cursor:pointer">
     ${lc('package',11,'currentColor')} Embalagem <span style="font-size:var(--text-2xs);opacity:.7">(${nEmb})</span>
   </button>
   <button onclick="window._cadFilDiaria=!window._cadFilDiaria;renderCadInsumos()"
-    style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;border:1.5px solid ${filDia?'var(--orange-dark)':'var(--border)'};background:${filDia?'var(--orange-light)':'transparent'};color:${filDia?'var(--orange-dark)':'var(--muted)'};font-size:var(--text-xs);font-weight:700;cursor:pointer">
+    style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:var(--radius-selector);border:1px solid ${filDia?'var(--orange-dark)':'var(--border)'};background:${filDia?'var(--orange-light)':'transparent'};color:${filDia?'var(--orange-dark)':'var(--muted)'};font-size:var(--text-xs);font-weight:700;cursor:pointer">
     ${lc('zap',11,'currentColor')} Débito automático <span style="font-size:var(--text-2xs);opacity:.7">(${nDiaria})</span>
   </button>
   ${filEmb||filDia ? `<button onclick="window._cadFilEmb=false;window._cadFilDiaria=false;renderCadInsumos()"
     style="font-size:var(--text-xs);color:var(--muted);background:none;border:none;cursor:pointer;padding:2px 6px">limpar</button>` : ''}
   <span style="font-size:var(--text-xs);color:var(--muted)">${filt.length} insumo${filt.length!==1?'s':''}</span>
-  <button id="cadInsumosGrid-toggleAll" class="btn btn-ghost btn-xs" style="color:var(--muted);margin-left:auto"
+  <button id="cadInsumosGrid-toggleAll" class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="color:var(--muted);margin-left:auto"
     onclick="toggleAllCfgCats('cadInsumosGrid')">Colapsar tudo</button>
 </div>
 ${Object.entries(bycat).map(([cat, catItems]) => `
@@ -153,8 +153,8 @@ ${Object.entries(bycat).map(([cat, catItems]) => `
               <span class="cfg-row-label">${item.name}</span>
               <span style="font-size:var(--text-xs);color:var(--muted)">${item.unit}${item.code?' · #'+item.code:''}</span>
               ${_cadApsBadge(item)}
-              ${temDebito ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:var(--green-light);color:var(--green);white-space:nowrap">${lc('zap',9,'currentColor')} Débito auto</span>` : ''}
-              ${supExcCfg ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:var(--orange-light);color:var(--orange-dark);border:1px solid var(--orange-dark);white-space:nowrap">${lc('star',9,'currentColor')} Exclusivo · ${supExcCfg.name}</span>` : ''}
+              ${temDebito ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:var(--green-light);color:var(--success-fg);white-space:nowrap">${lc('zap',9,'currentColor')} Débito auto</span>` : ''}
+              ${supExcCfg ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:var(--orange-light);color:var(--warning-fg);border:1px solid var(--orange-dark);white-space:nowrap">${lc('star',9,'currentColor')} Exclusivo · ${supExcCfg.name}</span>` : ''}
             </div>
             <div class="cfg-row-sub" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:2px">
               <span>Mín: <strong>${item.min}</strong> · Ideal: <strong>${item.ideal}</strong> · Custo: <strong style="color:var(--purple)">R$ ${fmt(item.cost)}</strong></span>
@@ -162,7 +162,7 @@ ${Object.entries(bycat).map(([cat, catItems]) => `
             </div>
           </div>
           <div class="cfg-row-actions">
-            <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEditItem(${item.id})">${lc("edit-2",12,"currentColor")}</button>
+            <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="event.stopPropagation();openEditItem(${item.id})">${lc("edit-2",12,"currentColor")}</button>
           </div>
         </div>`;
       }).join('')}
@@ -184,7 +184,7 @@ ${Object.entries(bycat).map(([cat, catItems]) => `
         <span class="cfg-cat-chevron">${lc('chevron-down',14,'currentColor')}</span>
       </button>
       <div class="cfg-cat-body" style="padding:0;margin-bottom:8px">
-        <div class="card" style="padding:0;overflow:hidden">
+        <div class="card d-card ds-card" style="padding:0;overflow:hidden">
           ${catItems.map(item => {
             const supIds = item.supIds?.length ? item.supIds : (item.supId ? [item.supId] : []);
             const sups   = supIds.map(id => suppliers.find(s => s.id === id)).filter(Boolean);
@@ -197,14 +197,14 @@ ${Object.entries(bycat).map(([cat, catItems]) => `
                   <span style="font-size:var(--text-sm);font-weight:700">${item.name}</span>
                   <span style="font-size:var(--text-xs);color:var(--muted)">${item.unit}${item.code?' · #'+item.code:''}</span>
                   ${_cadApsBadge(item)}
-                  ${temDebito?`<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:var(--green-light);color:var(--green);white-space:nowrap">${lc('zap',9,'currentColor')} Débito auto</span>`:''}
+                  ${temDebito?`<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:var(--green-light);color:var(--success-fg);white-space:nowrap">${lc('zap',9,'currentColor')} Débito auto</span>`:''}
                 </div>
                 ${sups.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
                   ${sups.map(s => {
                     const isExc = supExc && s.id === supExc.id;
                     return isExc
-                      ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:var(--orange-light);color:var(--orange-dark);border:1px solid var(--orange-dark);white-space:nowrap">${lc('lock',8,'currentColor')} Exclusivo · ${s.name}</span>`
-                      : `<span class="badge b-gray" style="font-size:var(--text-2xs)">${s.name}</span>`;
+                      ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:var(--orange-light);color:var(--warning-fg);border:1px solid var(--orange-dark);white-space:nowrap">${lc('lock',8,'currentColor')} Exclusivo · ${s.name}</span>`
+                      : `<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs)">${s.name}</span>`;
                   }).join('')}
                 </div>`:''}
               </div>
@@ -212,7 +212,7 @@ ${Object.entries(bycat).map(([cat, catItems]) => `
                 <div>Mín <strong style="color:var(--text)">${item.min}</strong> · Ideal <strong style="color:var(--text)">${item.ideal}</strong></div>
                 <div>Custo <strong style="color:var(--purple)">R$ ${fmt(item.cost)}</strong></div>
               </div>
-              <button class="btn btn-ghost btn-xs" style="flex-shrink:0" onclick="event.stopPropagation();openEditItem(${item.id})">${lc("edit-2",12,"currentColor")}</button>
+              <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="flex-shrink:0" onclick="event.stopPropagation();openEditItem(${item.id})">${lc("edit-2",12,"currentColor")}</button>
             </div>`;
           }).join('')}
         </div>
@@ -225,7 +225,7 @@ function _cadApsBadge(item) {
   const aps = estApresentacoes(item);
   if (!aps.length) return '';
   const p = aps.find(a => a.padrao) || aps[0];
-  return `<span title="${aps.map(a => `${a.nome}: ${fmt(a.qtd)} ${item.unit}`).join(' · ')}" style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:var(--text-2xs);font-weight:700;background:var(--purple-xlight);color:var(--purple);white-space:nowrap">${lc('package',9,'currentColor')} ${p.nome} · ${fmt(p.qtd)} ${item.unit}${aps.length > 1 ? ` +${aps.length - 1}` : ''}</span>`;
+  return `<span title="${aps.map(a => `${a.nome}: ${fmt(a.qtd)} ${item.unit}`).join(' · ')}" style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:700;background:var(--purple-xlight);color:var(--purple);white-space:nowrap">${lc('package',9,'currentColor')} ${p.nome} · ${fmt(p.qtd)} ${item.unit}${aps.length > 1 ? ` +${aps.length - 1}` : ''}</span>`;
 }
 
 // ── Modal insumo (sem campo qty — só cadastro) ──
@@ -272,8 +272,8 @@ function openEditItem(id) {
   _cadSoEmb = !!item.soEmbalagem;
   _cadSetUnit(item.unit || 'kg', _cadItemTemHistorico(item));
   const deb = (estDebitoAutoMapa().get(item.id) || []).length;
-  document.getElementById('itemModalSub').innerHTML = `<span class="badge b-gray">Insumo</span>${item.cat ? `<span class="badge b-gray">${item.cat}</span>` : ''}
-    ${deb ? `<span class="badge b-green">${lc('zap', 10, 'currentColor')} Débito automático</span>` : ''}`;
+  document.getElementById('itemModalSub').innerHTML = `<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">Insumo</span>${item.cat ? `<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">${item.cat}</span>` : ''}
+    ${deb ? `<span class="badge d-badge d-badge-soft d-badge-sm b-green d-badge-success">${lc('zap', 10, 'currentColor')} Débito automático</span>` : ''}`;
   // Suporta supIds (array novo) e supId (legado)
   const supIds = item.supIds?.length ? item.supIds : (item.supId ? [item.supId] : []);
   populateSupChecks(supIds, item.supIdExclusivo ?? null);
@@ -354,14 +354,14 @@ function populateSupChecks(selIds, supIdExclusivo) {
 
   wrap.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr auto;font-size:var(--text-2xs);font-weight:700;color:var(--muted);
-      text-transform:uppercase;letter-spacing:.5px;padding:0 6px 4px;border-bottom:1px solid var(--border);margin-bottom:4px">
+      padding:0 6px 4px;border-bottom:1px solid var(--border);margin-bottom:4px">
       <span>Fornecedor</span>
       <span title="Marcar como exclusivo — item pula a cotação e vai direto com este fornecedor">Exclusivo</span>
     </div>
     ${suppliers.map(s => {
       const isSel = sel.has(s.id);
       const isExc = excId === s.id;
-      return `<div style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:var(--r6);
+      return `<div style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:var(--radius-sm);
         background:${isExc?'var(--orange-light)':isSel?'var(--purple-xlight)':'transparent'};transition:background .1s"
         id="supRow_${s.id}">
         <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
@@ -370,7 +370,7 @@ function populateSupChecks(selIds, supIdExclusivo) {
             onchange="_onSupCheckChange(${s.id})">
           <span style="font-size:var(--text-sm);font-weight:${isSel||isExc?'600':'400'}">${s.name}</span>
           ${s.seller?`<span style="font-size:var(--text-xs);color:var(--muted)">${s.seller}</span>`:''}
-          ${isExc?`<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:99px;background:var(--orange-dark);color:#fff">exclusivo</span>`:''}
+          ${isExc?`<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:var(--radius-selector);background:var(--orange-dark);color:var(--fg-on-brand)">exclusivo</span>`:''}
         </label>
         <input type="radio" name="supExclusivo" value="${s.id}" ${isExc?'checked':''}
           title="Fornecedor exclusivo — pula cotação"
@@ -425,7 +425,7 @@ function _atualizarCoresSupRows() {
     if (isExc) {
       const badge = document.createElement('span');
       badge.className = 'badge-exclusivo';
-      badge.style.cssText = 'font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:99px;background:var(--orange-dark);color:#fff';
+      badge.style.cssText = 'font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:var(--radius-selector);background:var(--orange-dark);color:var(--fg-on-brand)';
       badge.textContent = 'exclusivo';
       row.querySelector('label')?.appendChild(badge);
     }
@@ -587,20 +587,20 @@ function _cadApsRender() {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const linha = a => {
     if (_cadApEdit === a.id) return `<tr>
-      <td><input class="inp" id="apEdNome" value="${esc(a.nome)}"></td>
-      <td><div style="display:flex;align-items:center;gap:6px"><input class="inp" id="apEdQtd" type="text" inputmode="decimal" value="${String(a.qtd).replace('.', ',')}" style="width:90px;text-align:right"><span>${u}</span></div></td>
+      <td><input class="inp d-input" id="apEdNome" value="${esc(a.nome)}"></td>
+      <td><div style="display:flex;align-items:center;gap:6px"><input class="inp d-input" id="apEdQtd" type="text" inputmode="decimal" value="${String(a.qtd).replace('.', ',')}" style="width:90px;text-align:right"><span>${u}</span></div></td>
       <td></td><td></td>
       <td class="r" style="white-space:nowrap"><button class="acao" onclick="_cadApSalvarEd(${a.id})">Salvar</button><button class="acao" style="color:var(--text2)" onclick="_cadApEdit=null;_cadApsRender()">Cancelar</button></td></tr>`;
     const off = a.ativa === false;
     return `<tr class="${off ? 'off' : ''}">
-      <td style="font-weight:600">${esc(a.nome)}${off ? ' <span class="badge b-gray">desativada</span>' : ''}</td>
+      <td style="font-weight:600">${esc(a.nome)}${off ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">desativada</span>' : ''}</td>
       <td>${_estQ(a.qtd)} ${u}</td>
       <td class="r">${custo ? _estR(a.qtd * custo) : '—'}</td>
       <td style="text-align:center">${off ? '' : `<button type="button" class="acao" title="${a.padrao ? 'Apresentação padrão (sugerida na contagem e nas compras)' : 'Definir como padrão'}" onclick="_cadApPadrao(${a.id})" style="font-size:var(--text-md);color:${a.padrao ? 'var(--warning-fg)' : 'var(--border)'}">★</button>`}</td>
       <td class="r" style="white-space:nowrap">${off ? `<button class="acao" onclick="_cadApAtiva(${a.id}, true)">Reativar</button>`
         : `<button class="acao" onclick="_cadApEdit=${a.id};_cadApsRender()">Editar</button><button class="acao neg" onclick="_cadApAtiva(${a.id}, false)">Desativar</button>`}</td></tr>`;
   };
-  box.innerHTML = `${_cadAps.length ? `<table class="cad-tab">
+  box.innerHTML = `${_cadAps.length ? `<table class="d-table cad-tab">
       <thead><tr><th>Apresentação</th><th>Conteúdo</th><th class="r">Custo pelo estimado</th><th style="text-align:center">Padrão</th><th></th></tr></thead>
       <tbody>${_cadAps.map(linha).join('')}</tbody></table>`
     : `<div class="cad-box" style="color:var(--text2)">Nenhuma apresentação. O insumo é comprado só em ${u}.</div>`}
@@ -608,9 +608,9 @@ function _cadApsRender() {
       <input type="checkbox" ${_cadSoEmb ? 'checked' : ''} onchange="_cadSoEmb=this.checked" style="accent-color:var(--purple);margin-top:2px">
       <span><strong>Só se compra fechado</strong> (não vende a granel em ${u})<br><span style="color:var(--text2);font-size:var(--text-xs)">Na cotação e na compra o item já vem na apresentação padrão ★ e o sugerido é arredondado para embalagens inteiras. Sem marcar, o padrão é comprar em ${u}.</span></span></label>` : ''}
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;align-items:end;margin-top:12px">
-      <div class="field" style="margin:0"><label>Nova apresentação</label><input class="inp" id="apNovoNome" placeholder="ex: Pacote 5 kg, Caixa 50 kg, Fardo 12 un" onkeydown="if(event.key==='Enter')_cadApAdd()"></div>
-      <div class="field" style="margin:0"><label>Quanto vem (${u})</label><input class="inp" id="apNovoQtd" type="text" inputmode="decimal" placeholder="ex: 5" style="text-align:right" onkeydown="if(event.key==='Enter')_cadApAdd()"></div>
-      <button type="button" class="btn btn-outline" onclick="_cadApAdd()">${lc('plus', 13, 'currentColor')} Adicionar</button>
+      <div class="field" style="margin:0"><label>Nova apresentação</label><input class="inp d-input" id="apNovoNome" placeholder="ex: Pacote 5 kg, Caixa 50 kg, Fardo 12 un" onkeydown="if(event.key==='Enter')_cadApAdd()"></div>
+      <div class="field" style="margin:0"><label>Quanto vem (${u})</label><input class="inp d-input" id="apNovoQtd" type="text" inputmode="decimal" placeholder="ex: 5" style="text-align:right" onkeydown="if(event.key==='Enter')_cadApAdd()"></div>
+      <button type="button" class="btn d-btn btn-outline" onclick="_cadApAdd()">${lc('plus', 13, 'currentColor')} Adicionar</button>
     </div>`;
 }
 const _cadNum = v => { const t = String(v || '').trim(); return parseFloat(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t); };
@@ -678,7 +678,7 @@ function _cadEstoqueDica() {
       at.innerHTML = `<div class="cad-kpi"><div><div style="font-size:var(--text-sm);color:var(--text2)">Estoque atual</div>
           <div class="v" style="color:${r.total < -0.0005 ? 'var(--danger-fg)' : 'var(--text)'}">${_estQ(r.total)} <span style="font-size:var(--text-md);font-weight:600;color:var(--text2)">${u}</span></div>
           ${r.semContagem ? `<div style="font-size:var(--text-xs);color:var(--warning-fg)">ainda sem contagem de ciclo</div>` : ''}</div>
-        <span class="badge ${st[1]}">${st[0]}</span></div>`;
+        <span class="badge d-badge d-badge-soft d-badge-sm ${st[1]}">${st[0]}</span></div>`;
     }
   }
   el.textContent = min > 0
@@ -713,7 +713,7 @@ function _estBoxRender(boxId, item, isPreparado) {
     debHtml = `<strong style="color:var(--text2)">Débito automático: não</strong> <span style="color:var(--muted)">— não está na ficha de nenhum produto vendido; sai do saldo só na contagem.</span>`;
   }
   box.innerHTML = `
-    <div style="display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:var(--r8);background:${origens?.length ? 'var(--green-light)' : 'var(--surface2)'};font-size:var(--text-xs);line-height:1.5;margin-bottom:10px">
+    <div style="display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:var(--radius-field);background:${origens?.length ? 'var(--green-light)' : 'var(--surface2)'};font-size:var(--text-xs);line-height:1.5;margin-bottom:10px">
       <span style="flex-shrink:0;line-height:0;margin-top:2px">${lc('zap', 13, origens?.length ? 'var(--green)' : 'var(--muted)')}</span><div>${debHtml}</div>
     </div>
     ${locais.length ? `<div id="${boxId}-tab"></div>
@@ -728,7 +728,7 @@ function _estBoxSync(boxId) {
   const it = _estBoxItem[boxId], sal = it && typeof _estSaldosCache !== 'undefined' ? _estSaldosCache?.porItem.get(it.id) : null;
   if (wrap) {
     const sel = _estBoxSel[boxId];
-    wrap.innerHTML = `<table class="cad-tab"><thead><tr><th>Local de contagem</th><th style="text-align:center">Contado aqui</th></tr></thead>
+    wrap.innerHTML = `<table class="d-table cad-tab"><thead><tr><th>Local de contagem</th><th style="text-align:center">Contado aqui</th></tr></thead>
       <tbody>${estLocaisEstoque().filter(l => !estLocalTerceiro(l.id)).map(l => {
         const on = sel.has(l.id);
         return `<tr><td style="font-weight:${on ? 700 : 500};color:${on ? 'var(--text)' : 'var(--text2)'}">${l.label}</td>
@@ -740,7 +740,7 @@ function _estBoxSync(boxId) {
   const ters = estLocaisTerceiro();
   if (ter) ter.innerHTML = !_estBoxPrep[boxId] && ters.length ? `
     <div class="field" style="margin:12px 0 0"><label style="text-transform:none">Guardado em terceiro</label>
-      <select class="inp" onchange="_estBoxTer['${boxId}']=this.value;_estBoxSync('${boxId}')">
+      <select class="inp d-select" onchange="_estBoxTer['${boxId}']=this.value;_estBoxSync('${boxId}')">
         <option value="">Não — a compra entra direto na loja</option>
         ${ters.map(t => `<option value="${t.id}"${_estBoxTer[boxId] === t.id ? ' selected' : ''}>Sim — ${_estEsc(t.label)}</option>`).join('')}
       </select>
@@ -1020,7 +1020,7 @@ function _ftRenderTable() {
   if (!el) return;
 
   if (_ftRows.length === 0) {
-    el.innerHTML = `<div style="text-align:center;padding:24px 12px;font-size:.86rem;color:var(--muted);border:1.5px dashed var(--border);border-radius:var(--r8)">
+    el.innerHTML = `<div style="text-align:center;padding:24px 12px;font-size:var(--text-md);color:var(--muted);border:1.5px dashed var(--border);border-radius:var(--radius-field)">
       Nenhum insumo adicionado — clique em "+ Adicionar insumo"
     </div>`;
     return;
@@ -1036,11 +1036,11 @@ function _ftRenderTable() {
 
   el.innerHTML = `
     <!-- Header -->
-    <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:6px 10px;background:var(--surface2);border-bottom:1.5px solid var(--border)">
-      <span style="font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Ingrediente</span>
-      <span style="font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:right">Peso (g)</span>
-      <span style="font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:right">R$/kg</span>
-      <span style="font-size:.64rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:right">Custo</span>
+    <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:6px 10px;background:var(--surface2);border-bottom:1px solid var(--border)">
+      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);">Ingrediente</span>
+      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Peso (g)</span>
+      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">R$/kg</span>
+      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Custo</span>
       <span></span>
     </div>
 
@@ -1060,23 +1060,23 @@ function _ftRenderTable() {
 
       return `
         <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:6px 10px;border-bottom:1px solid var(--border);align-items:center;background:var(--surface)">
-          <select id="${_ftId('ftItem')}-${i}" class="inp" style="font-size:.74rem;padding:5px 8px"
+          <select id="${_ftId('ftItem')}-${i}" class="inp d-select" style="font-size:var(--text-xs);padding:5px 8px"
             onchange="_ftUpdateRow(${i})">
             <option value="">Selecione...</option>
             ${opts}
           </select>
-          <input type="number" id="${_ftId('ftPeso')}-${i}" class="inp" value="${row.peso_g || ''}"
+          <input type="number" id="${_ftId('ftPeso')}-${i}" class="inp d-input" value="${row.peso_g || ''}"
             min="0" step="1" placeholder="0"
-            style="font-size:.74rem;padding:5px 8px;text-align:right"
+            style="font-size:var(--text-xs);padding:5px 8px;text-align:right"
             oninput="_ftUpdateRow(${i})">
-          <div id="${_ftId('ftPrecoKg')}-${i}" style="font-size:.74rem;text-align:right;color:var(--muted);padding:0 4px">
+          <div id="${_ftId('ftPrecoKg')}-${i}" style="font-size:var(--text-xs);text-align:right;color:var(--muted);padding:0 4px">
             ${preco > 0 ? 'R$ ' + fmt(preco) : '—'}
           </div>
-          <div id="${_ftId('ftCustoLn')}-${i}" style="font-size:.74rem;font-weight:700;text-align:right;padding:0 4px;color:${custo > 0 ? 'var(--text)' : 'var(--muted)'}">
+          <div id="${_ftId('ftCustoLn')}-${i}" style="font-size:var(--text-xs);font-weight:700;text-align:right;padding:0 4px;color:${custo > 0 ? 'var(--text)' : 'var(--muted)'}">
             ${custo > 0 ? 'R$ ' + fmt(custo) : '—'}
           </div>
           <button onclick="_ftRemoveRow(${i})"
-            style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:.9rem;padding:2px 4px;border-radius:4px;line-height:1;display:flex;align-items:center;justify-content:center"
+            style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:var(--text-md);padding:2px 4px;border-radius:var(--radius-xs);line-height:1;display:flex;align-items:center;justify-content:center"
             title="Remover">×</button>
         </div>
       `;
@@ -1084,10 +1084,10 @@ function _ftRenderTable() {
 
     <!-- Totals -->
     <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:7px 10px;background:var(--surface2);align-items:center">
-      <span style="font-size:.72rem;font-weight:700;color:var(--muted)">TOTAL</span>
-      <div id="${_ftId('ftTotalPeso')}" style="font-size:.72rem;font-weight:700;text-align:right;color:var(--muted)">${_ftCalcTotalPeso()} g</div>
+      <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted)">TOTAL</span>
+      <div id="${_ftId('ftTotalPeso')}" style="font-size:var(--text-xs);font-weight:700;text-align:right;color:var(--muted)">${_ftCalcTotalPeso()} g</div>
       <div></div>
-      <div id="${_ftId('ftTotalCusto')}" style="font-size:.72rem;font-weight:700;text-align:right;color:var(--purple)">R$ ${fmt(_ftCalcTotalCusto())}</div>
+      <div id="${_ftId('ftTotalCusto')}" style="font-size:var(--text-xs);font-weight:700;text-align:right;color:var(--purple)">R$ ${fmt(_ftCalcTotalCusto())}</div>
       <div></div>
     </div>
   `;
@@ -1141,7 +1141,7 @@ function _ftRenderTableFlat(el) {
       return `
         <div class="ft-table-row${cls}">
           <div class="ft-ac-wrap">
-            <input type="text" id="${_ftId('ftSearch')}-${i}" class="inp" placeholder="Pesquise um insumo ou processado..."
+            <input type="text" id="${_ftId('ftSearch')}-${i}" class="inp d-input" placeholder="Pesquise um insumo ou processado..."
               value="${ins?.name ? ins.name.replace(/"/g,'&quot;') : ''}"
               oninput="_ftSearchInsumo(${i}, this.value)"
               onfocus="_ftSearchInsumo(${i}, this.value)"
@@ -1149,7 +1149,7 @@ function _ftRenderTableFlat(el) {
             <div class="ft-ac-list" id="${_ftId('ftDrop')}-${i}" style="display:none"></div>
           </div>
           <div class="ft-qtd-cell">
-            <input type="number" id="${_ftId('ftPeso')}-${i}" class="inp" value="${row.peso_g || ''}"
+            <input type="number" id="${_ftId('ftPeso')}-${i}" class="inp d-input" value="${row.peso_g || ''}"
               min="0" step="any" placeholder="0"
               oninput="_ftUpdateQtdFlat(${i})">
             <span class="ft-qtd-unit" id="${_ftId('ftUnit')}-${i}">${ins?.unit || ''}</span>
@@ -1160,7 +1160,7 @@ function _ftRenderTableFlat(el) {
             <span class="ft-custo-pct" id="${_ftId('ftCustoPct')}-${i}">${custo > 0 ? fmt(pct) + '%' : ''}</span>
           </div>
           <button onclick="_ftRemoveRow(${i})"
-            style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:2px 4px;border-radius:4px;display:flex;align-items:center;justify-content:center"
+            style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:var(--text-lg);padding:2px 4px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center"
             title="Remover">×</button>
         </div>
       `;
@@ -1188,8 +1188,8 @@ function renderPreparoGrid() {
     el.innerHTML = prods.map(item => {
       const ft = item.fichaTecnica;
       const ftBadge = ft?.ingredientes?.length
-        ? `<span style="font-size:10px;background:var(--purple-xlight);color:var(--purple);border-radius:4px;padding:1px 6px;font-weight:600">${ft.ingredientes.length} ing. · R$ ${fmt(item.cost)}/kg</span>`
-        : `<span style="font-size:10px;background:var(--surface2);color:var(--muted);border-radius:4px;padding:1px 6px">Sem ficha</span>`;
+        ? `<span style="font-size:var(--text-2xs);background:var(--purple-xlight);color:var(--purple);border-radius:var(--radius-xs);padding:1px 6px;font-weight:600">${ft.ingredientes.length} ing. · R$ ${fmt(item.cost)}/kg</span>`
+        : `<span style="font-size:var(--text-2xs);background:var(--surface2);color:var(--muted);border-radius:var(--radius-xs);padding:1px 6px">Sem ficha</span>`;
       return `<div class="cfg-row" style="cursor:pointer" onclick="openEditPreparo(${item.id})">
         <div class="cfg-row-icon" style="background:var(--purple-xlight);color:var(--purple)">${lc('chef-hat',14,'currentColor')}</div>
         <div style="flex:1;min-width:0">
@@ -1197,7 +1197,7 @@ function renderPreparoGrid() {
           <div class="cfg-row-sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${item.cat || 'Sem categoria'} · ${item.unit} · Mín ${item.min} · Ideal ${item.ideal} ${ftBadge}</div>
         </div>
         <div class="cfg-row-actions">
-          <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEditPreparo(${item.id})">${lc('edit-2',12,'currentColor')}</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="event.stopPropagation();openEditPreparo(${item.id})">${lc('edit-2',12,'currentColor')}</button>
         </div>
       </div>`;
     }).join('');
@@ -1211,16 +1211,16 @@ function renderPreparoGrid() {
       ? `<span style="font-weight:700;color:var(--purple)">R$ ${fmt(item.cost)}/${item.unit}</span>`
       : `<span style="font-weight:500;color:var(--muted)">— sem ficha técnica</span>`;
     const ftBadge = hasFt
-      ? `<span style="font-size:10px;background:var(--purple-xlight);color:var(--purple);border-radius:4px;padding:2px 7px;font-weight:600">${lc('clipboard',10,'currentColor')} ${ft.ingredientes.length} ingredientes</span>`
-      : `<span style="font-size:10px;background:var(--surface2);color:var(--muted);border-radius:4px;padding:2px 7px">${lc('clipboard',10,'currentColor')} Sem ficha técnica</span>`;
+      ? `<span style="font-size:var(--text-2xs);background:var(--purple-xlight);color:var(--purple);border-radius:var(--radius-xs);padding:2px 7px;font-weight:600">${lc('clipboard',10,'currentColor')} ${ft.ingredientes.length} ingredientes</span>`
+      : `<span style="font-size:var(--text-2xs);background:var(--surface2);color:var(--muted);border-radius:var(--radius-xs);padding:2px 7px">${lc('clipboard',10,'currentColor')} Sem ficha técnica</span>`;
     return `
-    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditPreparo(${item.id})">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditPreparo(${item.id})">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div>
           <div style="font-size:var(--text-md);font-weight:700">${item.name}</div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px">${item.cat || 'Sem categoria'} · ${item.unit} ${ftBadge}</div>
         </div>
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditPreparo(${item.id})">${lc("edit-2",13,"currentColor")}️</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditPreparo(${item.id})">${lc("edit-2",13,"currentColor")}️</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:5px;font-size:var(--text-xs)">
         <div style="display:flex;justify-content:space-between">
@@ -1410,7 +1410,7 @@ function renderFornecedores() {
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <span class="cfg-row-label">${s.name}</span>
-            ${cats_cfg.map(c => { const cc=_FORN_CAT_COLORS[c]||{}; return `<span style="padding:1px 6px;border-radius:6px;font-size:var(--text-2xs);font-weight:700;background:${cc.bg||'var(--surface2)'};color:${cc.color||'var(--muted)'}">${_FORN_CAT_LABELS[c]||c}</span>`; }).join('')}
+            ${cats_cfg.map(c => { const cc=_FORN_CAT_COLORS[c]||{}; return `<span style="padding:1px 6px;border-radius:var(--radius-sm);font-size:var(--text-2xs);font-weight:700;background:${cc.bg||'var(--surface2)'};color:${cc.color||'var(--muted)'}">${_FORN_CAT_LABELS[c]||c}</span>`; }).join('')}
           </div>
           <div class="cfg-row-sub" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:2px">
             ${s.seller ? `<span>${lc("user",10,"currentColor")} ${s.seller}</span>` : ''}
@@ -1419,7 +1419,7 @@ function renderFornecedores() {
           </div>
         </div>
         <div class="cfg-row-actions">
-          <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",12,"currentColor")}</button>
+          <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",12,"currentColor")}</button>
         </div>
       </div>`;
     }).join('');
@@ -1437,17 +1437,17 @@ function renderFornecedores() {
     const feColor = s.formaEntrega === 'presencial' ? 'var(--orange-dark)' : s.formaEntrega === 'ambos' ? 'var(--purple)' : 'var(--green)';
     const feBg    = s.formaEntrega === 'presencial' ? 'var(--orange-light)' : s.formaEntrega === 'ambos' ? 'var(--purple-xlight)' : 'var(--green-light)';
     const cats_card = [].concat(s.categoria||[]).filter(Boolean);
-    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditSup(${s.id})">
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditSup(${s.id})">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div>
           <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
             <span style="font-size:var(--text-md);font-weight:700">${s.name}</span>
-            ${cats_card.map(c => { const cc=_FORN_CAT_COLORS[c]||{}; return `<span style="padding:2px 7px;border-radius:10px;font-size:var(--text-2xs);font-weight:700;background:${cc.bg||'var(--surface2)'};color:${cc.color||'var(--muted)'}">${_FORN_CAT_LABELS[c]||c}</span>`; }).join('')}
-            <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:10px;font-size:var(--text-2xs);font-weight:700;background:${feBg};color:${feColor};border:1px solid ${feColor}">${lc(feIcon,9,'currentColor')} ${feLabel}</span>
+            ${cats_card.map(c => { const cc=_FORN_CAT_COLORS[c]||{}; return `<span style="padding:2px 7px;border-radius:var(--radius-field);font-size:var(--text-2xs);font-weight:700;background:${cc.bg||'var(--surface2)'};color:${cc.color||'var(--muted)'}">${_FORN_CAT_LABELS[c]||c}</span>`; }).join('')}
+            <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--radius-field);font-size:var(--text-2xs);font-weight:700;background:${feBg};color:${feColor};border:1px solid ${feColor}">${lc(feIcon,9,'currentColor')} ${feLabel}</span>
           </div>
           ${s.seller ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${lc("user",14,"currentColor")} ${s.seller}</div>` : ''}
         </div>
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",13,"currentColor")}️</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",13,"currentColor")}️</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px">
         ${s.phone ? `<div style="font-size:var(--text-sm);color:var(--text2)">${lc("phone",12,"var(--muted)")} ${s.phone}</div>` : ''}
@@ -1456,10 +1456,10 @@ function renderFornecedores() {
         ${s.pedidoMinimo ? `<div style="font-size:var(--text-xs);color:var(--muted)">${lc("package",11,"var(--muted)")} Ped. mín.: <strong>${s.pedidoMinTipo==='valor'?'R$ '+fmt(s.pedidoMinimo):fmt(s.pedidoMinimo)+' '+s.pedidoMinTipo}</strong></div>` : ''}
         ${s.diasPedido?.length ? `<div style="font-size:var(--text-xs);color:var(--muted)">${lc("calendar",11,"var(--muted)")} ${s.diasPedido.map(d=>d.charAt(0).toUpperCase()+d.slice(1)).join(' · ')}${s.horarioPedido?' até '+s.horarioPedido:''}</div>` : ''}
         ${s.prazoEntregaDias ? `<div style="font-size:var(--text-xs);color:var(--muted)">${lc("truck",11,"var(--muted)")} Entrega em ${s.prazoEntregaDias} dia(s)${s.antecedenciaMinDias?' · '+s.antecedenciaMinDias+'d antecedência':''}</div>` : ''}
-        ${s.aviso ? `<div style="font-size:var(--text-xs);padding:4px 7px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r6);color:var(--orange-dark);margin-top:4px">${lc("alert-triangle",10,"currentColor")} ${s.aviso}</div>` : ''}
+        ${s.aviso ? `<div style="font-size:var(--text-xs);padding:4px 7px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-sm);color:var(--warning-fg);margin-top:4px">${lc("alert-triangle",10,"currentColor")} ${s.aviso}</div>` : ''}
       </div>
       ${si.length
-        ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${si.map(i => `<span class="badge b-purple" style="font-size:var(--text-2xs)">${i.name}</span>`).join('')}</div>`
+        ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${si.map(i => `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">${i.name}</span>`).join('')}</div>`
         : '<div style="font-size:var(--text-xs);color:var(--muted)">Sem insumos vinculados</div>'}
     </div>`;
   }).join('');
@@ -1536,12 +1536,12 @@ function renderSupCbx(linked, searchQ) {
 
   el.innerHTML = Object.entries(byCat).map(([cat, catItems]) => `
     <div style="margin-bottom:6px">
-      <div style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:4px 6px">${cat}</div>
+      <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:4px 6px">${cat}</div>
       ${catItems.map(i => `
-        <label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r6);cursor:pointer;font-size:var(--text-sm);background:var(--surface);border:1.5px solid ${linked.includes(i.id) ? 'var(--purple-light)' : 'var(--border)'};margin-bottom:3px;transition:all .1s">
+        <label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-sm);background:var(--surface);border:1px solid ${linked.includes(i.id) ? 'var(--purple-light)' : 'var(--border)'};margin-bottom:3px;transition:all .1s">
           <input type="checkbox" value="${i.id}" ${linked.includes(i.id) ? 'checked' : ''} style="width:14px;height:14px;accent-color:var(--purple)" onchange="this.closest('label').style.borderColor=this.checked?'var(--purple-light)':'var(--border)';this.closest('label').style.background=this.checked?'var(--purple-xlight)':'var(--surface)'">
           <span style="flex:1">${i.name}</span>
-          ${i.code ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-family:monospace">#${i.code}</span>` : ''}
+          ${i.code ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-variant-numeric:tabular-nums;">#${i.code}</span>` : ''}
         </label>`).join('')}
     </div>`).join('');
 }
@@ -1629,10 +1629,10 @@ function _renderNotasSupplier(s) {
     return;
   }
   el.innerHTML = notas.map(n => `
-    <div style="display:flex;gap:10px;padding:8px 10px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8)">
+    <div style="display:flex;gap:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field)">
       <div style="flex:1">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
-          <span style="color:var(--yellow);font-size:var(--text-sm)">${_prestStars(n.estrelas)}</span>
+          <span style="color:var(--warning-fg);font-size:var(--text-sm)">${_prestStars(n.estrelas)}</span>
           <span style="font-size:var(--text-xs);color:var(--muted)">${fmtD(n.data)}</span>
         </div>
         ${n.servico?`<div style="font-size:var(--text-xs);font-weight:600;margin-bottom:1px">${n.servico}</div>`:''}
@@ -1813,7 +1813,7 @@ function renderCadSabores() {
           <div style="font-size:var(--text-sm);font-weight:700">${tipo.label}</div>
           <div style="font-size:var(--text-xs);color:var(--muted)">Base: R$ ${fmt(tipo.basePrice)}</div>
         </div>
-        <button class="btn btn-outline btn-xs" onclick="openSaborModal('${tipo.id}')">+ Sabor</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="openSaborModal('${tipo.id}')">+ Sabor</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:4px">
         ${cat.items.sort((a,b)=>a.acr-b.acr||a.name.localeCompare(b.name)).map(s => {
@@ -1821,17 +1821,17 @@ function renderCadSabores() {
           const hasFt   = opc?.fichaTecnica?.ingredientes?.length > 0;
           const ftBadge = opc
             ? `<button onclick="event.stopPropagation();_irParaFicha('opcao',${opc.id})" title="${hasFt ? 'Ver ficha técnica' : 'Cadastrar ficha técnica'}"
-                style="font-size:9px;background:${hasFt ? 'var(--purple-xlight)' : 'var(--surface2)'};color:${hasFt ? 'var(--purple)' : 'var(--muted)'};border:none;border-radius:4px;padding:2px 7px;cursor:pointer;margin-left:8px;font-weight:600">${hasFt ? 'ficha ok' : 'sem ficha'}</button>`
+                style="font-size:var(--text-2xs);background:${hasFt ? 'var(--purple-xlight)' : 'var(--surface2)'};color:${hasFt ? 'var(--purple)' : 'var(--muted)'};border:none;border-radius:var(--radius-xs);padding:2px 7px;cursor:pointer;margin-left:8px;font-weight:600">${hasFt ? 'ficha ok' : 'sem ficha'}</button>`
             : '';
           return `
-          <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border:1.5px solid ${s.active===false?'var(--border)':'var(--border)'};border-radius:var(--r6);opacity:${s.active===false?0.5:1}">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border:1px solid ${s.active===false?'var(--border)':'var(--border)'};border-radius:var(--radius-sm);opacity:${s.active===false?0.5:1}">
             <div style="flex:1">
               <span style="font-size:var(--text-sm);font-weight:600">${s.name}</span>
               <span style="font-size:var(--text-xs);color:var(--muted);margin-left:8px">${s.acr > 0 ? '+R$ ' + fmt(s.acr) : 'Incluso'}</span>
               <span style="font-size:var(--text-xs);color:var(--purple);font-weight:700;margin-left:8px">= R$ ${fmt(tipo.basePrice + s.acr)}</span>
               ${ftBadge}
             </div>
-            <button class="btn btn-outline btn-xs" onclick="openSaborModal('${tipo.id}', ${s.id})">${lc("edit-2",13,"currentColor")}️</button>
+            <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="openSaborModal('${tipo.id}', ${s.id})">${lc("edit-2",13,"currentColor")}️</button>
           </div>`;
         }).join('')}
         ${cat.items.length === 0 ? `<div style="font-size:var(--text-xs);color:var(--muted);padding:8px">Nenhum sabor cadastrado</div>` : ''}
@@ -1864,7 +1864,7 @@ function _renderListaProdutosPizza() {
     const custo = _calcCustoFicha(p.fichaTecnica);
     return `<div class="ft-list-row" onclick="_selecionarFicha('produto',${p.id})">
       <div class="ft-list-main">
-        <div class="ft-list-name">${p.nome} <span style="font-size:.68rem;font-weight:600;background:var(--purple-xlight);color:var(--purple);padding:1px 7px;border-radius:var(--r6);margin-left:6px">base</span></div>
+        <div class="ft-list-name">${p.nome} <span style="font-size:var(--text-2xs);font-weight:600;background:var(--purple-xlight);color:var(--purple);padding:1px 7px;border-radius:var(--radius-sm);margin-left:6px">base</span></div>
         <div class="ft-list-sub">${nIng > 0 ? nIng + ' insumo(s) na ficha' : 'Base do produto — massa, embalagem'}</div>
       </div>
       <div class="ft-list-cost">${nIng > 0 ? 'R$ ' + fmt(custo) : `<span class="ft-list-empty">sem ficha</span>`}</div>
@@ -1876,7 +1876,7 @@ function _renderListaProdutosPizza() {
     const custo = _calcCustoFicha(p.fichaTecnica);
     return `<div class="ft-list-row" onclick="_selecionarFicha('outro',${p.id})">
       <div class="ft-list-main">
-        <div class="ft-list-name">${p.name} <span style="font-size:.68rem;font-weight:600;background:var(--surface2);color:var(--muted);padding:1px 7px;border-radius:var(--r6);margin-left:6px">bebida/outro</span></div>
+        <div class="ft-list-name">${p.name} <span style="font-size:var(--text-2xs);font-weight:600;background:var(--surface2);color:var(--muted);padding:1px 7px;border-radius:var(--radius-sm);margin-left:6px">bebida/outro</span></div>
         <div class="ft-list-sub">${nIng > 0 ? nIng + ' insumo(s) na ficha' : 'Sem ficha técnica'}</div>
       </div>
       <div class="ft-list-cost">${nIng > 0 ? 'R$ ' + fmt(custo) : `<span class="ft-list-empty">sem ficha</span>`}</div>
@@ -1954,13 +1954,13 @@ function _renderFichaDetail() {
 
   el.innerHTML = `
     <button class="ft-editor-back" onclick="_voltarListaFichas()">${lc('arrow-left',16,'currentColor')} Voltar para a lista</button>
-    <div style="font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">
+    <div style="font-size:var(--text-sm);font-weight:700;color:var(--muted);margin-bottom:6px">
       ${rotulo}
     </div>
     <div class="ft-editor-head">
-      <input class="inp" id="xNome" placeholder="Nome" value="${nomeAtual.replace(/"/g,'&quot;')}" style="flex:2;min-width:260px">
+      <input class="inp d-input" id="xNome" placeholder="Nome" value="${nomeAtual.replace(/"/g,'&quot;')}" style="flex:2;min-width:260px">
       ${(isProduto || isOutro) ? '' : `
-      <select class="inp" id="xCategoria" style="flex:1;min-width:140px" title="Só pra organizar a lista — não afeta cálculo nem débito">
+      <select class="inp d-select" id="xCategoria" style="flex:1;min-width:140px" title="Só pra organizar a lista — não afeta cálculo nem débito">
         <option value="salgada"${registro?.categoria!=='doce'?' selected':''}>Salgada</option>
         <option value="doce"${registro?.categoria==='doce'?' selected':''}>Doce</option>
       </select>`}
@@ -1970,10 +1970,10 @@ function _renderFichaDetail() {
     </div>
     <div id="xftTable"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
-      <button class="btn btn-outline btn-sm" onclick="_ftAddRow()">+ Adicionar insumo</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_ftAddRow()">+ Adicionar insumo</button>
       <div style="display:flex;gap:10px">
-        ${registro ? `<button class="btn btn-red btn-sm" onclick="_excluirFicha()">Excluir</button>` : ''}
-        <button class="btn btn-primary btn-sm" onclick="_salvarFicha()">Salvar</button>
+        ${registro ? `<button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" onclick="_excluirFicha()">Excluir</button>` : ''}
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_salvarFicha()">Salvar</button>
       </div>
     </div>
   `;
@@ -2318,11 +2318,11 @@ async function renderCadCw() {
   const el = document.getElementById('cadCwGrid');
   if (!el) return;
   if (!_cwDados) {
-    el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--muted);font-size:.9rem">
+    el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--muted);font-size:var(--text-md)">
       ${lc('refresh-cw',18,'currentColor')} Interpretando os pedidos do Cardápio Web...</div>`;
     try { _cwDados = await _cwDescobrir(90); }
     catch (e) {
-      el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red);font-size:.9rem">Não consegui ler os pedidos: ${e.message}</div>`;
+      el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red);font-size:var(--text-md)">Não consegui ler os pedidos: ${e.message}</div>`;
       return;
     }
   }
@@ -2347,17 +2347,17 @@ function _cwRenderLista() {
 
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap">
-      <div style="font-size:.82rem;color:var(--muted)">
+      <div style="font-size:var(--text-sm);color:var(--muted)">
         Interpretado de <b>90 dias</b> de pedidos · ${sabPend + bebPend === 0
-          ? '<span style="color:var(--green);font-weight:700">tudo mapeado ✓</span>'
+          ? '<span style="color:var(--success-fg);font-weight:700">tudo mapeado ✓</span>'
           : `<span style="color:var(--warning-fg,#D97706);font-weight:700">${sabPend + bebPend} pendente(s)</span>`}
       </div>
       <div style="display:flex;gap:12px;align-items:center">
-        <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer">
+        <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--muted);cursor:pointer">
           <input type="checkbox" id="filCwPend" onchange="_cwRenderLista()" ${soPend ? 'checked' : ''}> só pendentes
         </label>
-        <input class="inp" id="srchCw" placeholder="Buscar..." value="${busca}" oninput="_cwRenderLista()" style="width:200px">
-        <button class="btn btn-outline btn-sm" onclick="_cwDados=null;renderCadCw()">${lc('refresh-cw',13,'currentColor')} Reinterpretar</button>
+        <input class="inp d-input" id="srchCw" placeholder="Buscar..." value="${busca}" oninput="_cwRenderLista()" style="width:200px">
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_cwDados=null;renderCadCw()">${lc('refresh-cw',13,'currentColor')} Reinterpretar</button>
       </div>
     </div>
 
@@ -2383,7 +2383,7 @@ function _cwRenderLista() {
 
 function _cwTamBadges(tamanhos) {
   return (tamanhos || []).map(t =>
-    `<span style="font-size:.68rem;font-weight:600;background:var(--surface2);color:var(--muted);padding:1px 7px;border-radius:var(--r6);margin-left:6px">${t === 'grande' ? 'Grande' : 'Pequena'}</span>`
+    `<span style="font-size:var(--text-2xs);font-weight:600;background:var(--surface2);color:var(--muted);padding:1px 7px;border-radius:var(--radius-sm);margin-left:6px">${t === 'grande' ? 'Grande' : 'Pequena'}</span>`
   ).join('');
 }
 
@@ -2392,24 +2392,24 @@ function _cwLinhaSabor(r) {
   const editando = _cwEditKind === 'sabor' && _cwEditKey === r.chave;
   let destino = '', badge;
   if (!m) {
-    badge = `<span style="font-size:.76rem;font-weight:700;background:var(--yellow-light);color:var(--warning-fg,#B45309);padding:4px 11px;border-radius:var(--r6)">a mapear</span>`;
+    badge = `<span style="font-size:var(--text-xs);font-weight:700;background:var(--yellow-light);color:var(--warning-fg,#B45309);padding:4px 11px;border-radius:var(--radius-sm)">a mapear</span>`;
   } else {
     const opc = opcoes.find(o => o.id === m.opcaoId);
     const temFt = opc?.fichaTecnica?.ingredientes?.length > 0;
-    destino = opc ? `<span style="font-size:.8rem;color:var(--muted)">→ ${opc.nome}</span>` : '';
+    destino = opc ? `<span style="font-size:var(--text-sm);color:var(--muted)">→ ${opc.nome}</span>` : '';
     badge = temFt
-      ? `<span style="font-size:.76rem;font-weight:700;background:var(--green-light);color:var(--green);padding:4px 11px;border-radius:var(--r6)">mapeado${m.auto ? ' · auto' : ''}</span>`
-      : `<span style="font-size:.76rem;font-weight:700;background:var(--orange-light);color:var(--orange-dark);padding:4px 11px;border-radius:var(--r6)" title="Opção sem ficha técnica — o custo não será calculado">sem ficha</span>`;
+      ? `<span style="font-size:var(--text-xs);font-weight:700;background:var(--green-light);color:var(--success-fg);padding:4px 11px;border-radius:var(--radius-sm)">mapeado${m.auto ? ' · auto' : ''}</span>`
+      : `<span style="font-size:var(--text-xs);font-weight:700;background:var(--orange-light);color:var(--warning-fg);padding:4px 11px;border-radius:var(--radius-sm)" title="Opção sem ficha técnica — o custo não será calculado">sem ficha</span>`;
   }
   return `
     <div class="ft-list-row" style="cursor:default;${editando ? 'border-color:var(--purple)' : ''}">
       <div class="ft-list-main">
-        <div class="ft-list-name" style="font-size:.92rem">${r.nome}${_cwTamBadges(r.tamanhos)}</div>
+        <div class="ft-list-name" style="font-size:var(--text-base)">${r.nome}${_cwTamBadges(r.tamanhos)}</div>
         <div class="ft-list-sub">${r.vendas} venda(s)${r.formas.length > 1 ? ` · ${r.formas.length} formas de nome no CW` : ''}</div>
         ${editando ? _cwFormSabor(r) : ''}
       </div>
       ${destino}${badge}
-      <button class="btn btn-outline btn-xs" onclick="_cwEditar('sabor','${r.chave.replace(/'/g,"\\'")}')">${editando ? 'Fechar' : (m ? 'Editar' : 'Mapear')}</button>
+      <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_cwEditar('sabor','${r.chave.replace(/'/g,"\\'")}')">${editando ? 'Fechar' : (m ? 'Editar' : 'Mapear')}</button>
     </div>`;
 }
 
@@ -2418,21 +2418,21 @@ function _cwLinhaBebida(r) {
   const editando = _cwEditKind === 'bebida' && _cwEditKey === r.chave;
   let destino = '', badge;
   if (!m) {
-    badge = `<span style="font-size:.76rem;font-weight:700;background:var(--yellow-light);color:var(--warning-fg,#B45309);padding:4px 11px;border-radius:var(--r6)">a mapear</span>`;
+    badge = `<span style="font-size:var(--text-xs);font-weight:700;background:var(--yellow-light);color:var(--warning-fg,#B45309);padding:4px 11px;border-radius:var(--radius-sm)">a mapear</span>`;
   } else {
     const alvo = m.tipo === 'produto' ? produtos.find(p => p.id === m.id)?.name : items.find(i => i.id === m.id)?.name;
-    destino = alvo ? `<span style="font-size:.8rem;color:var(--muted)">→ ${alvo}</span>` : '';
-    badge = `<span style="font-size:.76rem;font-weight:700;background:var(--green-light);color:var(--green);padding:4px 11px;border-radius:var(--r6)">${m.tipo}${m.auto ? ' · auto' : ''}</span>`;
+    destino = alvo ? `<span style="font-size:var(--text-sm);color:var(--muted)">→ ${alvo}</span>` : '';
+    badge = `<span style="font-size:var(--text-xs);font-weight:700;background:var(--green-light);color:var(--success-fg);padding:4px 11px;border-radius:var(--radius-sm)">${m.tipo}${m.auto ? ' · auto' : ''}</span>`;
   }
   return `
     <div class="ft-list-row" style="cursor:default;${editando ? 'border-color:var(--purple)' : ''}">
       <div class="ft-list-main">
-        <div class="ft-list-name" style="font-size:.92rem">${r.nome}</div>
+        <div class="ft-list-name" style="font-size:var(--text-base)">${r.nome}</div>
         <div class="ft-list-sub">${r.vendas} venda(s)${r.ultimoPreco > 0 ? ' · R$ ' + fmt(r.ultimoPreco) : ''}</div>
         ${editando ? _cwFormBebida(r) : ''}
       </div>
       ${destino}${badge}
-      <button class="btn btn-outline btn-xs" onclick="_cwEditar('bebida','${r.chave.replace(/'/g,"\\'")}')">${editando ? 'Fechar' : (m ? 'Editar' : 'Mapear')}</button>
+      <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_cwEditar('bebida','${r.chave.replace(/'/g,"\\'")}')">${editando ? 'Fechar' : (m ? 'Editar' : 'Mapear')}</button>
     </div>`;
 }
 
@@ -2466,11 +2466,11 @@ function _cwChipsHtml(kind, r) {
   if (!sug.length) return '';
   const sel = _cwAlvoSel;
   return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;flex-basis:100%;align-items:center">
-    <span style="font-size:.7rem;color:var(--muted)">Sugestões:</span>
+    <span style="font-size:var(--text-2xs);color:var(--muted)">Sugestões:</span>
     ${sug.map(c => {
       const ativo = sel && sel.tipo === c.tipo && sel.id === c.id;
-      return `<button class="chip" onclick="event.stopPropagation();_cwPickChip('${c.tipo}',${c.id},this.dataset.n)" data-n="${c.nome.replace(/"/g,'&quot;')}"
-        style="cursor:pointer;font-size:.74rem;padding:3px 10px;border:1.5px solid ${ativo ? 'var(--purple)' : 'var(--border)'};background:${ativo ? 'var(--purple-xlight)' : 'var(--surface)'};color:${ativo ? 'var(--purple)' : 'var(--text)'};border-radius:var(--radius-pill,999px);font-weight:600">
+      return `<button class="chip d-badge d-badge-soft d-badge-sm" onclick="event.stopPropagation();_cwPickChip('${c.tipo}',${c.id},this.dataset.n)" data-n="${c.nome.replace(/"/g,'&quot;')}"
+        style="cursor:pointer;font-size:var(--text-xs);padding:3px 10px;border:1px solid ${ativo ? 'var(--purple)' : 'var(--border)'};background:${ativo ? 'var(--purple-xlight)' : 'var(--surface)'};color:${ativo ? 'var(--purple)' : 'var(--text)'};border-radius:var(--radius-selector);font-weight:600">
         ${c.nome} <span style="opacity:.6;font-weight:400">${Math.round(c.s * 100)}%</span></button>`;
     }).join('')}
   </div>`;
@@ -2497,15 +2497,15 @@ function _cwFormSabor(r) {
   return `
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:flex-start" onclick="event.stopPropagation()">
       <div class="ft-ac-wrap" style="flex:1;min-width:260px">
-        <input type="text" class="inp" id="cwAlvo" placeholder="Buscar Opção (cobertura)..." value="${val.replace(/"/g,'&quot;')}"
+        <input type="text" class="inp d-input" id="cwAlvo" placeholder="Buscar Opção (cobertura)..." value="${val.replace(/"/g,'&quot;')}"
           oninput="_cwSearchAlvo('sabor')" onfocus="_cwSearchAlvo('sabor')"
           onblur="setTimeout(()=>{const d=document.getElementById('cwDrop');if(d)d.style.display='none'},150)">
         <div class="ft-ac-list" id="cwDrop" style="display:none"></div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="_cwSalvar('sabor','${ch}')">Salvar</button>
-      ${m ? `<button class="btn btn-ghost btn-sm" onclick="_cwRemover('sabor','${ch}')">Remover</button>` : ''}
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cwSalvar('sabor','${ch}')">Salvar</button>
+      ${m ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cwRemover('sabor','${ch}')">Remover</button>` : ''}
       ${_cwChipsHtml('sabor', r)}
-      <div style="font-size:.72rem;color:var(--muted);flex-basis:100%;margin-top:2px">Não achou a Opção? Crie em <b>Fichas Técnicas</b> primeiro.</div>
+      <div style="font-size:var(--text-xs);color:var(--muted);flex-basis:100%;margin-top:2px">Não achou a Opção? Crie em <b>Fichas Técnicas</b> primeiro.</div>
     </div>`;
 }
 
@@ -2517,13 +2517,13 @@ function _cwFormBebida(r) {
   return `
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:flex-start" onclick="event.stopPropagation()">
       <div class="ft-ac-wrap" style="flex:1;min-width:260px">
-        <input type="text" class="inp" id="cwAlvo" placeholder="Buscar Produto (Outros) ou insumo..." value="${val.replace(/"/g,'&quot;')}"
+        <input type="text" class="inp d-input" id="cwAlvo" placeholder="Buscar Produto (Outros) ou insumo..." value="${val.replace(/"/g,'&quot;')}"
           oninput="_cwSearchAlvo('bebida')" onfocus="_cwSearchAlvo('bebida')"
           onblur="setTimeout(()=>{const d=document.getElementById('cwDrop');if(d)d.style.display='none'},150)">
         <div class="ft-ac-list" id="cwDrop" style="display:none"></div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="_cwSalvar('bebida','${ch}')">Salvar</button>
-      ${m ? `<button class="btn btn-ghost btn-sm" onclick="_cwRemover('bebida','${ch}')">Remover</button>` : ''}
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cwSalvar('bebida','${ch}')">Salvar</button>
+      ${m ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cwRemover('bebida','${ch}')">Remover</button>` : ''}
       ${_cwChipsHtml('bebida', r)}
     </div>`;
 }
@@ -2643,13 +2643,13 @@ function abrirImportCadInsumos() {
   popup.id = 'popupImportCad';
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:flex;align-items:center;justify-content:center;padding:16px';
   popup.innerHTML = `
-    <div style="background:white;border-radius:var(--r12);padding:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.25)">
+    <div style="background:white;border-radius:var(--radius-box);padding:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-popover)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <div>
           <div style="font-size:var(--text-base);font-weight:800">Importar insumos do Cardápio Web</div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Importa nome, categoria, código, unidade e custo do relatório de estoque</div>
         </div>
-        <button onclick="document.getElementById('popupImportCad').remove()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted)">${lc("x",13,"currentColor")}</button>
+        <button onclick="document.getElementById('popupImportCad').remove()" style="background:none;border:none;font-size:var(--text-xl);cursor:pointer;color:var(--muted)">${lc("x",13,"currentColor")}</button>
       </div>
 
       <!-- Drop zone -->
@@ -2658,7 +2658,7 @@ function abrirImportCadInsumos() {
         ondragover="event.preventDefault();this.style.borderColor='var(--purple)'"
         ondragleave="this.style.borderColor='var(--border)'"
         ondrop="event.preventDefault();parseCadCSV(event.dataTransfer.files[0])"
-        style="border:2px dashed var(--border);border-radius:var(--r10);padding:28px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:14px">
+        style="border:2px dashed var(--border);border-radius:var(--radius-field);padding:28px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:14px">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <div style="font-size:var(--text-sm);font-weight:600;color:var(--text2)">Clique ou arraste o arquivo CSV aqui</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px">Relatório de Estoque de Insumos do Cardápio Web (.csv)</div>
@@ -2734,33 +2734,33 @@ function parseCadCSV(file) {
 
     prev.innerHTML = `
       <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-        ${novos.length    ? `<span style="padding:3px 10px;border-radius:10px;font-size:var(--text-xs);font-weight:700;background:var(--green-light);color:var(--green)">${novos.length} novos</span>` : ''}
-        ${atualizar.length? `<span style="padding:3px 10px;border-radius:10px;font-size:var(--text-xs);font-weight:700;background:var(--yellow-light);color:#92400e">${atualizar.length} com atualizações</span>` : ''}
+        ${novos.length    ? `<span style="padding:3px 10px;border-radius:var(--radius-field);font-size:var(--text-xs);font-weight:700;background:var(--green-light);color:var(--success-fg)">${novos.length} novos</span>` : ''}
+        ${atualizar.length? `<span style="padding:3px 10px;border-radius:var(--radius-field);font-size:var(--text-xs);font-weight:700;background:var(--yellow-light);color:#92400e">${atualizar.length} com atualizações</span>` : ''}
         ${!novos.length && !atualizar.length ? `<span style="font-size:var(--text-sm);color:var(--muted)">Todos os itens já estão atualizados.</span>` : ''}
       </div>
 
       ${novos.length ? `
-        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:6px">
           Novos insumos (${novos.length})
         </div>
         <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:12px">
           ${novos.map(r => `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--green-light);border:1px solid var(--green);border-radius:var(--r6);font-size:var(--text-sm)">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--green-light);border:1px solid var(--green);border-radius:var(--radius-sm);font-size:var(--text-sm)">
               <div>
                 <strong>${r.name}</strong>
                 <span style="color:var(--muted);margin-left:6px">${r.cat} · ${r.unit} · #${r.code||'—'}</span>
               </div>
-              ${r.cost ? `<span style="font-family:monospace;color:var(--green);font-weight:700">R$${r.cost.toFixed(2)}</span>` : ''}
+              ${r.cost ? `<span style="font-variant-numeric:tabular-nums;color:var(--success-fg);font-weight:700">R$${r.cost.toFixed(2)}</span>` : ''}
             </div>`).join('')}
         </div>` : ''}
 
       ${atualizar.length ? `
-        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:6px">
           Atualizações (${atualizar.length})
         </div>
         <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:12px">
           ${atualizar.map(r => `
-            <div style="padding:7px 10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r6);font-size:var(--text-sm)">
+            <div style="padding:7px 10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-sm);font-size:var(--text-sm)">
               <strong>${r.existName}</strong>
               <div style="color:var(--muted);margin-top:2px;font-size:var(--text-xs)">${r.changes.join(' · ')}</div>
             </div>`).join('')}
@@ -2768,13 +2768,13 @@ function parseCadCSV(file) {
 
       ${(novos.length || atualizar.length) ? `
         <div style="display:flex;gap:8px">
-          <button onclick="document.getElementById('popupImportCad').remove()" class="btn btn-outline" style="flex:1">Cancelar</button>
-          <button onclick="confirmarImportCad()" class="btn btn-primary" style="flex:2;display:flex;align-items:center;justify-content:center;gap:6px">
+          <button onclick="document.getElementById('popupImportCad').remove()" class="btn d-btn btn-outline" style="flex:1">Cancelar</button>
+          <button onclick="confirmarImportCad()" class="btn d-btn btn-primary d-btn-primary" style="flex:2;display:flex;align-items:center;justify-content:center;gap:6px">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             Confirmar importação
           </button>
         </div>` : `
-        <button onclick="document.getElementById('popupImportCad').remove()" class="btn btn-outline" style="width:100%">Fechar</button>`}`;
+        <button onclick="document.getElementById('popupImportCad').remove()" class="btn d-btn btn-outline" style="width:100%">Fechar</button>`}`;
 
     // Guarda para confirmar
     window._cadImportData = { novos, atualizar };
@@ -2873,22 +2873,22 @@ function renderPrestadores() {
       const cat  = PREST_CATS[p.categoria] || {};
       const conf = PREST_CONFIANCA[p.statusConfianca] || PREST_CONFIANCA.backup;
       const media= _prestNotaMedia(p);
-      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8);cursor:pointer" onclick="openEditPrestador('${p.id}')">
-        <div style="width:32px;height:32px;border-radius:var(--r8);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);cursor:pointer" onclick="openEditPrestador('${p.id}')">
+        <div style="width:32px;height:32px;border-radius:var(--radius-field);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
           ${lc(cat.icon||'wrench',15,cat.color||'var(--muted)')}
         </div>
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <span style="font-size:var(--text-sm);font-weight:700">${p.nome}</span>
-            <span style="padding:1px 6px;border-radius:6px;font-size:var(--text-2xs);font-weight:700;background:${conf.bg};color:${conf.color}">${conf.label}</span>
+            <span style="padding:1px 6px;border-radius:var(--radius-sm);font-size:var(--text-2xs);font-weight:700;background:${conf.bg};color:${conf.color}">${conf.label}</span>
           </div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px;display:flex;gap:10px;flex-wrap:wrap">
             ${p.contato?`<span>${lc('user',9,'currentColor')} ${p.contato}</span>`:''}
             ${p.phone?`<span>${lc('phone',9,'currentColor')} ${p.phone}</span>`:''}
-            ${media?`<span style="color:var(--yellow)">★ ${media}</span>`:''}
+            ${media?`<span style="color:var(--warning-fg)">★ ${media}</span>`:''}
           </div>
         </div>
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditPrestador('${p.id}')">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditPrestador('${p.id}')">${lc('edit-2',12,'currentColor')}</button>
       </div>`;
     }).join('');
     return;
@@ -2900,10 +2900,10 @@ function renderPrestadores() {
     const conf = PREST_CONFIANCA[p.statusConfianca] || PREST_CONFIANCA.backup;
     const media= _prestNotaMedia(p);
     const bloq = p.statusConfianca === 'bloqueado';
-    return `<div style="background:var(--surface);border:1.5px solid ${bloq?'var(--red-light)':'var(--border)'};border-radius:var(--r12);padding:16px;cursor:pointer;opacity:${bloq?'.65':'1'}" onclick="openEditPrestador('${p.id}')">
+    return `<div style="background:var(--surface);border:1px solid ${bloq?'var(--red-light)':'var(--border)'};border-radius:var(--radius-box);padding:16px;cursor:pointer;opacity:${bloq?'.65':'1'}" onclick="openEditPrestador('${p.id}')">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:38px;height:38px;border-radius:var(--r10);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <div style="width:38px;height:38px;border-radius:var(--radius-field);background:${cat.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
             ${lc(cat.icon||'wrench',18,cat.color||'var(--muted)')}
           </div>
           <div>
@@ -2911,19 +2911,19 @@ function renderPrestadores() {
             <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${cat.label||p.categoria||'—'}</div>
           </div>
         </div>
-        <span style="padding:2px 8px;border-radius:10px;font-size:var(--text-2xs);font-weight:700;background:${conf.bg};color:${conf.color};white-space:nowrap">${conf.label}</span>
+        <span style="padding:2px 8px;border-radius:var(--radius-field);font-size:var(--text-2xs);font-weight:700;background:${conf.bg};color:${conf.color};white-space:nowrap">${conf.label}</span>
       </div>
       ${p.servicoPrincipal?`<div style="font-size:var(--text-xs);color:var(--text2);margin-bottom:8px;line-height:1.4">${p.servicoPrincipal}</div>`:''}
       <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px">
         ${p.phone?`<div style="font-size:var(--text-xs);color:var(--text2)">${lc('phone',11,'var(--muted)')} ${p.phone}</div>`:''}
         ${p.contato?`<div style="font-size:var(--text-xs);color:var(--text2)">${lc('user',11,'var(--muted)')} ${p.contato}</div>`:''}
       </div>
-      ${p.aviso?`<div style="font-size:var(--text-xs);padding:4px 7px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r6);color:var(--orange-dark);margin-bottom:8px">${lc('alert-triangle',9,'currentColor')} ${p.aviso}</div>`:''}
+      ${p.aviso?`<div style="font-size:var(--text-xs);padding:4px 7px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-sm);color:var(--warning-fg);margin-bottom:8px">${lc('alert-triangle',9,'currentColor')} ${p.aviso}</div>`:''}
       <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
         ${media
-          ? `<div style="font-size:var(--text-xs);color:var(--yellow);font-weight:700">${_prestStars(media)} <span style="color:var(--text2)">${media} (${p.notas.length})</span></div>`
+          ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);font-weight:700">${_prestStars(media)} <span style="color:var(--text2)">${media} (${p.notas.length})</span></div>`
           : `<div style="font-size:var(--text-xs);color:var(--muted)">Sem avaliações</div>`}
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditPrestador('${p.id}')">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditPrestador('${p.id}')">${lc('edit-2',12,'currentColor')}</button>
       </div>
     </div>`;
   }).join('');
@@ -2984,10 +2984,10 @@ function _renderNotasPrestador(p) {
     return;
   }
   el.innerHTML = notas.map(n => `
-    <div style="display:flex;gap:10px;padding:8px 10px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8)">
+    <div style="display:flex;gap:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field)">
       <div style="flex:1">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
-          <span style="color:var(--yellow);font-size:var(--text-sm)">${_prestStars(n.estrelas)}</span>
+          <span style="color:var(--warning-fg);font-size:var(--text-sm)">${_prestStars(n.estrelas)}</span>
           <span style="font-size:var(--text-xs);color:var(--muted)">${fmtD(n.data)}</span>
         </div>
         ${n.servico?`<div style="font-size:var(--text-xs);font-weight:600;margin-bottom:1px">${n.servico}</div>`:''}
@@ -3116,10 +3116,10 @@ function renderTerceirizados() {
     const fn    = TERCEIR_FUNCOES[t.funcao] || TERCEIR_FUNCOES.outros;
     const media = _tercNotaMedia(t);
     const inativo = t.status === 'inativo';
-    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer;opacity:${inativo?.65:1}" onclick="openEditTerceirizado('${t.id}')">
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer;opacity:${inativo?.65:1}" onclick="openEditTerceirizado('${t.id}')">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:38px;height:38px;border-radius:var(--r10);background:${fn.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <div style="width:38px;height:38px;border-radius:var(--radius-field);background:${fn.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
             ${lc(fn.icon,18,fn.color)}
           </div>
           <div>
@@ -3127,7 +3127,7 @@ function renderTerceirizados() {
             <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${fn.label}</div>
           </div>
         </div>
-        <span style="padding:2px 8px;border-radius:10px;font-size:var(--text-2xs);font-weight:700;background:${inativo?'var(--surface2)':'var(--green-light)'};color:${inativo?'var(--muted)':'var(--green)'};white-space:nowrap">
+        <span style="padding:2px 8px;border-radius:var(--radius-field);font-size:var(--text-2xs);font-weight:700;background:${inativo?'var(--surface2)':'var(--green-light)'};color:${inativo?'var(--muted)':'var(--green)'};white-space:nowrap">
           ${inativo ? 'Inativo' : 'Ativo'}
         </span>
       </div>
@@ -3135,12 +3135,12 @@ function renderTerceirizados() {
         ${t.phone?`<div style="font-size:var(--text-xs);color:var(--text2)">${lc('phone',11,'var(--muted)')} ${t.phone}</div>`:''}
         ${t.valorHora?`<div style="font-size:var(--text-xs);color:var(--text2)">${lc('dollar-sign',11,'var(--muted)')} R$ ${fmt(t.valorHora)}/h</div>`:''}
       </div>
-      ${t.obs?`<div style="font-size:var(--text-xs);padding:4px 7px;background:var(--surface2);border-radius:var(--r6);color:var(--muted);margin-bottom:8px">${t.obs}</div>`:''}
+      ${t.obs?`<div style="font-size:var(--text-xs);padding:4px 7px;background:var(--surface2);border-radius:var(--radius-sm);color:var(--muted);margin-bottom:8px">${t.obs}</div>`:''}
       <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
         ${media
-          ? `<div style="font-size:var(--text-xs);color:var(--yellow);font-weight:700">${_tercStars(media)} <span style="color:var(--text2)">${media} (${t.notas.length})</span></div>`
+          ? `<div style="font-size:var(--text-xs);color:var(--warning-fg);font-weight:700">${_tercStars(media)} <span style="color:var(--text2)">${media} (${t.notas.length})</span></div>`
           : `<div style="font-size:var(--text-xs);color:var(--muted)">Sem avaliações</div>`}
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditTerceirizado('${t.id}')">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditTerceirizado('${t.id}')">${lc('edit-2',12,'currentColor')}</button>
       </div>
     </div>`;
   }).join('');
@@ -3199,10 +3199,10 @@ function _renderNotasTerceirizado(t) {
     return;
   }
   el.innerHTML = notas.map(n => `
-    <div style="display:flex;gap:10px;padding:8px 10px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8)">
+    <div style="display:flex;gap:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field)">
       <div style="flex:1">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
-          <span style="color:var(--yellow);font-size:var(--text-sm)">${_tercStars(n.estrelas)}</span>
+          <span style="color:var(--warning-fg);font-size:var(--text-sm)">${_tercStars(n.estrelas)}</span>
           <span style="font-size:var(--text-xs);color:var(--muted)">${fmtD(n.data)}</span>
         </div>
         ${n.ocorrencia?`<div style="font-size:var(--text-xs);font-weight:600;margin-bottom:1px">${n.ocorrencia}</div>`:''}
@@ -3324,7 +3324,7 @@ function renderFuncionarios() {
     const cargo = FUNC_CARGOS[f.cargo] || { label: f.cargo, icon:'user', color:'var(--muted)', bg:'var(--surface2)' };
     const st    = STATUS_FUNC[f.status] || STATUS_FUNC.ativo;
     const dias  = f.admissao ? Math.floor((Date.now() - new Date(f.admissao)) / 86400000) : null;
-    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer" onclick="openEditFuncionario('${f.id}')">
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer" onclick="openEditFuncionario('${f.id}')">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:10px">
           <div style="width:38px;height:38px;border-radius:50%;background:${cargo.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
@@ -3335,7 +3335,7 @@ function renderFuncionarios() {
             <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px">${cargo.label}</div>
           </div>
         </div>
-        <span style="padding:2px 8px;border-radius:10px;font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color};white-space:nowrap">${st.label}</span>
+        <span style="padding:2px 8px;border-radius:var(--radius-field);font-size:var(--text-2xs);font-weight:700;background:${st.bg};color:${st.color};white-space:nowrap">${st.label}</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px">
         ${f.phone?`<div style="font-size:var(--text-xs);color:var(--text2)">${lc('phone',11,'var(--muted)')} ${f.phone}</div>`:''}
@@ -3344,7 +3344,7 @@ function renderFuncionarios() {
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
         ${dias !== null ? `<div style="font-size:var(--text-xs);color:var(--muted)">${lc('calendar',9,'currentColor')} ${dias} dias na empresa</div>` : '<div></div>'}
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditFuncionario('${f.id}')">${lc('edit-2',12,'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditFuncionario('${f.id}')">${lc('edit-2',12,'currentColor')}</button>
       </div>
     </div>`;
   }).join('');

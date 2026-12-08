@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="vtp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VTP Protótipo — daisyUI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.7.50/daisyui.css" rel="stylesheet">
+<link href="../vtp-theme.css" rel="stylesheet">
+<link href="proto.css" rel="stylesheet">
+<link href="kds-ds.css" rel="stylesheet">
+<link href="legado-ds.css" rel="stylesheet">
+<link href="../../../css/gestao.css" rel="stylesheet">
+<link href="gestao-ds.css" rel="stylesheet">
+<link href="aura.css" rel="stylesheet">
+<script src="../../../js/icons.js"></script>
+</head>
+<body>
+<div class="drawer lg:drawer-open">
+  <input id="navToggle" type="checkbox" class="drawer-toggle">
+
+  <div class="drawer-content">
+    <header class="p-top">
+      <label for="navToggle" class="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="Abrir menu" id="menuBtn"></label>
+      <div class="breadcrumbs p-sm p-grow" id="crumbs"></div>
+      <label class="input input-sm p-hide-sm" style="width:260px">
+        <span class="p-ic p-muted" data-ic="search"></span>
+        <input type="search" placeholder="Buscar no sistema…">
+        <kbd class="kbd kbd-xs">⌘K</kbd>
+      </label>
+      <button class="btn btn-ghost btn-sm btn-square" id="themeBtn" title="Alternar tema claro/escuro"></button>
+      <div class="dropdown dropdown-end">
+        <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square">
+          <div class="indicator"><span data-ic="bell:18"></span><span class="badge badge-xs badge-error indicator-item" id="notifCount">4</span></div>
+        </div>
+        <div tabindex="0" class="dropdown-content p-card" style="width:340px;z-index:50;margin-top:8px;box-shadow:0 16px 48px -12px rgba(26,10,46,.25)" id="notifBox"></div>
+      </div>
+      <div class="dropdown dropdown-end">
+        <div tabindex="0" role="button" class="avatar avatar-placeholder p-clickable">
+          <div style="width:34px;border-radius:999px;background:var(--color-neutral);color:var(--color-neutral-content)"><span class="p-xs p-b">YP</span></div>
+        </div>
+        <ul tabindex="0" class="dropdown-content menu p-card" style="width:220px;z-index:50;margin-top:8px">
+          <li class="menu-title">Yuri Pappas · Gestor</li>
+          <li><a><span data-ic="user"></span> Meu perfil</a></li>
+          <li><a href="#relatorios/auditoria"><span data-ic="history"></span> Auditoria</a></li>
+          <li><a href="#validacao"><span data-ic="clipboard-check"></span> Validação do protótipo</a></li>
+          <li><a><span data-ic="arrow-left"></span> Sair</a></li>
+        </ul>
+      </div>
+    </header>
+    <main class="p-content" id="page"></main>
+  </div>
+
+  <div class="drawer-side" style="z-index:45">
+    <label for="navToggle" aria-label="Fechar menu" class="drawer-overlay"></label>
+    <aside class="p-side">
+      <div class="p-brand">
+        <span class="p-brand-logo" data-ic="pizza:20"></span>
+        <div class="p-grow"><b>Vai Ter Pizza!</b><small>Unidade principal · <span class="p-text-primary p-b">protótipo</span></small></div>
+      </div>
+      <ul class="menu" id="sideMenu"></ul>
+      <div class="p-side-foot">
+        <a href="#validacao" class="p-row nowrap p-sm">
+          <span data-ic="clipboard-check"></span>
+          <span class="p-grow">Validação</span>
+          <span class="badge badge-sm" id="valProgress">0/0</span>
+        </a>
+        <progress class="progress progress-primary" id="valBar" value="0" max="100" style="margin-top:8px"></progress>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<button class="btn btn-secondary p-fab shadow-lg" id="valFab"><span data-ic="pen"></span> Avaliar esta tela</button>
+
+<dialog id="modal" class="modal"><div class="modal-box" id="modalBox"></div><form method="dialog" class="modal-backdrop"><button>fechar</button></form></dialog>
+<div class="toast toast-end" id="toasts" style="z-index:60"></div>
+
+<script src="dados.js"></script>
+<script src="app.js"></script>
+<script src="pages/dashboard.js"></script>
+<script src="pages/estoque.js"></script>
+<!-- Módulos reais (KDS, Estoque) sobre backend simulado -->
+<script src="sb-mock.js"></script>
+<script src="catalogo-mock.js"></script>
+<script src="kds-mock.js"></script>
+<script src="estoque-mock.js"></script>
+<script src="../../../js/estoque.js"></script>
+<script src="../../../js/estoque-saldo.js"></script>
+<script src="../../../js/estoque-aba.js"></script>
+<script src="../../../js/estoque-mov.js"></script>
+<script src="../../../js/estoque-contagem.js"></script>
+<script src="../../prototipo-gestao/gestao-mock.js"></script>
+<script src="../../../js/gestao.js"></script>
+<script src="../../../js/kds.js"></script>
+<script src="../../../js/kds-finalizacao.js"></script>
+<script src="../../../js/kds-pedido.js"></script>
+<script src="pages/kds.js"></script>
+<script src="pages/compras.js"></script>
+<script src="pages/vendas.js"></script>
+<script src="pages/cmv.js"></script>
+<script src="pages/omnichannel.js"></script>
+<script src="pages/marketing.js"></script>
+<script src="pages/etiquetagem.js"></script>
+<script src="pages/checklist.js"></script>
+<script src="pages/rh.js"></script>
+<script src="pages/operacao.js"></script>
+<script src="pages/gestao.js"></script>
+<script src="pages/relatorios.js"></script>
+<script src="pages/configuracoes.js"></script>
+<script>App.start();</script>
+</body>
+</html>

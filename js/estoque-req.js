@@ -112,7 +112,7 @@ function _reqRender() {
   const lista = todas.filter(r => !_reqFil || r.status === _reqFil);
   const chip = (id, label) => {
     const on = _reqFil === id;
-    return `<button onclick="_reqFil='${id}';_reqRender()" class="badge ${on ? 'b-purple' : 'b-gray'}" style="cursor:pointer;border:none;padding:6px 12px;font-size:var(--text-sm);font-weight:${on ? 800 : 600}">${label}</button>`;
+    return `<button onclick="_reqFil='${id}';_reqRender()" class="badge d-badge d-badge-soft d-badge-sm ${on ? 'b-purple d-badge-primary' : 'b-gray d-badge-neutral'}" style="cursor:pointer;border:none;padding:6px 12px;font-size:var(--text-sm);font-weight:${on ? 800 : 600}">${label}</button>`;
   };
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
@@ -121,8 +121,8 @@ function _reqRender() {
         ${pode ? '' : `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px">${lc('lock', 12, 'currentColor')} Só quem tem a permissão <b>Atender requisições</b> entrega os insumos.</div>`}
       </div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-outline btn-sm" onclick="estRenderAbaReq(true)" title="Atualizar">${lc('refresh-cw', 13, 'currentColor')}</button>
-        <button class="btn btn-primary btn-sm" onclick="estNovaRequisicao()">${lc('plus', 13, '#fff')} Nova requisição</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="estRenderAbaReq(true)" title="Atualizar">${lc('refresh-cw', 13, 'currentColor')}</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="estNovaRequisicao()">${lc('plus', 13, '#fff')} Nova requisição</button>
       </div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
@@ -138,10 +138,10 @@ function _reqCardHtml(r, pode) {
   const linhas = _reqDados.itens.get(r.id) || [];
   const st = REQ_STATUS[r.status] || REQ_STATUS.pendente;
   const ordem = r.origem === 'ordem' ? `Ordem de produção` : 'Avulsa';
-  return `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+  return `<div class="card d-card ds-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
       <div style="min-width:0">
-        <div style="font-size:var(--text-md);font-weight:800">Requisição #${r.numero} <span class="badge ${st.cls}" style="margin-left:4px">${st.label}</span></div>
+        <div style="font-size:var(--text-md);font-weight:800">Requisição #${r.numero} <span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="margin-left:4px">${st.label}</span></div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${ordem} · ${_estEsc(r.criado_por || '—')} · ${_reqQuando(r.created_at)}</div>
       </div>
     </div>
@@ -152,17 +152,17 @@ function _reqCardHtml(r, pode) {
         <span style="white-space:nowrap;font-weight:700">${r.status === 'entregue' && l.qtd_entregue != null && Number(l.qtd_entregue) !== Number(l.qtd_pedida)
           ? `<span style="color:var(--muted);text-decoration:line-through;font-weight:500">${_estQ(l.qtd_pedida)}</span> ${_estQ(l.qtd_entregue)}` : _estQ(r.status === 'entregue' ? (l.qtd_entregue ?? l.qtd_pedida) : l.qtd_pedida)} ${_estEsc(l.unidade || '')}</span></div>`).join('')}
     </div>
-    ${r.obs ? `<div style="font-size:var(--text-xs);color:var(--text2);background:var(--surface2);border-radius:var(--r8);padding:6px 8px">${_estEsc(r.obs)}</div>` : ''}
+    ${r.obs ? `<div style="font-size:var(--text-xs);color:var(--text2);background:var(--surface2);border-radius:var(--radius-field);padding:6px 8px">${_estEsc(r.obs)}</div>` : ''}
     ${r.status === 'entregue' ? `<div style="font-size:var(--text-xs);color:var(--success-fg)">${lc('check-circle', 12, 'currentColor')} Entregue por ${_estEsc(r.atendido_por || '—')} · ${_reqQuando(r.atendido_em)}</div>` : ''}
     ${r.status === 'cancelada' ? `<div style="font-size:var(--text-xs);color:var(--muted)">Cancelada${r.cancelado_motivo ? ': ' + _estEsc(r.cancelado_motivo) : ''}</div>` : ''}
     ${r.status === 'pendente' && pode ? `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px">
-      <button class="btn btn-ghost btn-sm" style="color:var(--muted)" onclick="_reqCancelarUI('${r.id}')">Cancelar</button>
-      <button class="btn btn-primary btn-sm" onclick="estAtenderRequisicao('${r.id}')">${lc('repeat', 13, '#fff')} Entregar</button></div>` : ''}
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--muted)" onclick="_reqCancelarUI('${r.id}')">Cancelar</button>
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="estAtenderRequisicao('${r.id}')">${lc('repeat', 13, '#fff')} Entregar</button></div>` : ''}
   </div>`;
 }
 
 function _reqCancelarUI(id) {
-  _estModal('ovReqCancel', 'Cancelar requisição', _estCampo('Motivo', `<input class="inp" id="rqMotivo" placeholder="ex: pedido em duplicidade">`),
+  _estModal('ovReqCancel', 'Cancelar requisição', _estCampo('Motivo', `<input class="inp d-input" id="rqMotivo" placeholder="ex: pedido em duplicidade">`),
     `_reqCancelarSalvar('${id}')`, 'Cancelar requisição', 460);
   setTimeout(() => document.getElementById('rqMotivo')?.focus(), 50);
 }
@@ -186,10 +186,10 @@ async function estAtenderRequisicao(id) {
   try { saldos = await estSaldos(); } catch (e) { /* entrega sem mostrar saldo */ }
   const linhaHtml = (l, k) => {
     const s = saldos?.porItem.get(l.item_id)?.total;
-    return `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 12px;display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:end" data-k="${k}">
+    return `<div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 12px;display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:end" data-k="${k}">
       <div><div style="font-weight:700;font-size:var(--text-md)">${_estEsc(l.item_nome)}</div>
         <div style="font-size:var(--text-xs);color:var(--muted)">pedido: <b style="color:var(--text)">${_estQ(l.qtd_pedida)} ${_estEsc(l.unidade || '')}</b>${s != null ? ` · estoque da loja: ${_estQ(s)} ${_estEsc(l.unidade || '')}` : ''}</div></div>
-      ${_estCampo(`Entregue (${_estEsc(l.unidade || 'un')})`, `<input class="inp" id="rqQ${k}" inputmode="decimal" value="${_estFmtInp(l.qtd_pedida)}">`, 'margin:0')}
+      ${_estCampo(`Entregue (${_estEsc(l.unidade || 'un')})`, `<input class="inp d-input" id="rqQ${k}" inputmode="decimal" value="${_estFmtInp(l.qtd_pedida)}">`, 'margin:0')}
     </div>`;
   };
   _estModal('ovReqAtender', `Entregar requisição #${r.numero}`, `
@@ -240,12 +240,12 @@ function estNovaRequisicao({ destino = REQ_LOCAL_FINALIZACAO, aoSalvar = null } 
   const ordem = [REQ_LOCAL_PRODUCAO, REQ_LOCAL_FINALIZACAO];
   const lista = [...locais].sort((a, b) => ((ordem.indexOf(a.id) + 1) || 99) - ((ordem.indexOf(b.id) + 1) || 99));
   _estModal('ovReqNova', 'Nova requisição', `
-    ${_estCampo('Para onde vai *', `<select class="inp" id="rqDestino" onchange="_reqNova.destino=this.value">${lista.map(l =>
+    ${_estCampo('Para onde vai *', `<select class="inp d-select" id="rqDestino" onchange="_reqNova.destino=this.value">${lista.map(l =>
       `<option value="${l.id}"${l.id === destino ? ' selected' : ''}>${_estEsc(l.label)}</option>`).join('')}</select>`, '', 'Cozinha Produção: para fazer processados · Cozinha Finalização: para montar a mise en place.')}
     <div style="font-size:var(--text-sm);font-weight:700;margin:4px 0 6px">Itens</div>
     <div id="rqNovaLinhas" style="display:flex;flex-direction:column;gap:8px"></div>
-    <button type="button" class="btn btn-ghost btn-sm" style="align-self:flex-start;color:var(--purple)" onclick="_reqNovaAdd()">${lc('plus', 13, 'currentColor')} Adicionar item</button>
-    ${_estCampo('Observação', `<input class="inp" id="rqObs" placeholder="ex: reposição do turno da noite">`)}`,
+    <button type="button" class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="align-self:flex-start;color:var(--purple)" onclick="_reqNovaAdd()">${lc('plus', 13, 'currentColor')} Adicionar item</button>
+    ${_estCampo('Observação', `<input class="inp d-input" id="rqObs" placeholder="ex: reposição do turno da noite">`)}`,
     '_reqNovaSalvar()', 'Enviar requisição', 620, 'O pedido vai para o Estoque; quem tem a permissão entrega.');
   _reqNovaRender();
 }
@@ -256,9 +256,9 @@ function _reqNovaRender() {
     const it = items.find(i => i.id === l.item_id);
     return `<div style="display:grid;grid-template-columns:1fr 130px 32px;gap:8px;align-items:center">
       ${cpComboHtml('rqIt' + l.k, { tipo: 'item', valor: l.item_id, ao: `_reqNovaSet(${l.k},'item_id',%v)` })}
-      <div style="position:relative"><input class="inp" inputmode="decimal" placeholder="Qtd" value="${_estEsc(l.qtd)}" oninput="_reqNovaSet(${l.k},'qtd',this.value,true)" style="padding-right:34px">
+      <div style="position:relative"><input class="inp d-input" inputmode="decimal" placeholder="Qtd" value="${_estEsc(l.qtd)}" oninput="_reqNovaSet(${l.k},'qtd',this.value,true)" style="padding-right:34px">
         <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:var(--text-xs);color:var(--muted)">${_estEsc(it?.unit || '')}</span></div>
-      <button type="button" class="btn btn-ghost btn-sm" title="Remover" onclick="_reqNovaDel(${l.k})" style="padding:6px">${lc('x', 14, 'var(--muted)')}</button>
+      <button type="button" class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" title="Remover" onclick="_reqNovaDel(${l.k})" style="padding:6px">${lc('x', 14, 'var(--muted)')}</button>
     </div>`;
   }).join('');
 }

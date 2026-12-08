@@ -112,15 +112,15 @@ function cpLinhaCamposHtml(l, idx, ns, { comItem = true } = {}) {
   const vt = l.modo === 'total' ? l.vTotal : (c.n > 0 && l.vUnit != null ? c.total : null);
   const lab = t => `<label style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</label>`;
   const din = (campo, val, ph, extra = '') => `<div style="position:relative"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:var(--text-xs);color:var(--muted);pointer-events:none">R$</span>
-    <input class="inp" id="${ns}${campo}${idx}" type="text" inputmode="decimal" value="${val == null || val === '' ? '' : cpFmtNum(Math.round(val * 100) / 100)}" placeholder="${ph}"
+    <input class="inp d-input" id="${ns}${campo}${idx}" type="text" inputmode="decimal" value="${val == null || val === '' ? '' : cpFmtNum(Math.round(val * 100) / 100)}" placeholder="${ph}"
       style="text-align:right;font-weight:700;padding-left:30px;${extra}" oninput="${ns}Linha(${idx},'${campo}',this.value)"></div>`;
   return `<div class="cp-linha" style="display:grid;grid-template-columns:${comItem ? 'minmax(180px,1.6fr) ' : ''}minmax(150px,1.2fr) minmax(80px,.6fr) minmax(110px,.8fr) minmax(110px,.8fr);gap:10px;align-items:end">
     ${comItem ? `<div class="field" style="margin:0">${lab(`Insumo ${l.sugestao ? '<span style="color:var(--warning-fg);text-transform:none;letter-spacing:0">· sugestão, confira</span>' : l.memoria ? '<span style="color:var(--success-fg);text-transform:none;letter-spacing:0">· reconhecido</span>' : ''}`)}
       ${cpComboHtml(`cb${ns}${idx}`, { tipo: 'insumo', valor: l.item_id, ao: `${ns}Linha(${idx},'item',%v)` })}</div>` : ''}
     <div class="field cp-emb" style="margin:0">${lab('Embalagem')}
-      <select class="inp" ${it ? '' : 'disabled'} onchange="${ns}Linha(${idx},'ap',this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? (/\d/.test(o.nome) ? _estEsc(o.nome) : `${_estEsc(o.nome)} (${_estQ(o.fator)} ${_estEsc(u)})`) : `${_estEsc(u)} (unidade base)`}</option>`).join('')}</select></div>
+      <select class="inp d-select" ${it ? '' : 'disabled'} onchange="${ns}Linha(${idx},'ap',this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? (/\d/.test(o.nome) ? _estEsc(o.nome) : `${_estEsc(o.nome)} (${_estQ(o.fator)} ${_estEsc(u)})`) : `${_estEsc(u)} (unidade base)`}</option>`).join('')}</select></div>
     <div class="field" style="margin:0">${lab(`Qtd <span style="text-transform:none;letter-spacing:0;font-weight:500">(${_estEsc(unid)})</span>`)}
-      <input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(l.n)}" style="text-align:right;font-weight:700" oninput="${ns}Linha(${idx},'n',this.value)"></div>
+      <input class="inp d-input" type="text" inputmode="decimal" value="${cpFmtNum(l.n)}" style="text-align:right;font-weight:700" oninput="${ns}Linha(${idx},'n',this.value)"></div>
     <div class="field" style="margin:0"><label style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="R$ por ${_estEsc(unid)}">Valor unitário</label>${din('vu', vu, '0,00')}</div>
     <div class="field" style="margin:0">${lab('Total')}${din('vt', vt, '0,00')}</div>
   </div>
@@ -173,16 +173,16 @@ function cpLinhaSet(l, campo, v) {
 
 // Bloco "Totais da nota" (impostos, frete, desconto) + conferência com o valor total da nota
 function cpTotaisNotaHtml(ex, totalNota, ns, aberto = false) {
-  return `<details class="cp-totais" ${aberto ? 'open' : ''} style="border:1.5px solid var(--border);border-radius:var(--r8);padding:10px 14px;margin-top:12px;background:var(--card-bg)">
+  return `<details class="cp-totais" ${aberto ? 'open' : ''} style="border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 14px;margin-top:12px;background:var(--card-bg)">
     <summary style="cursor:pointer;font-size:var(--text-sm);font-weight:700">Impostos, frete e desconto da nota <span style="font-weight:400;color:var(--muted)">· rodapé "Cálculo do imposto"</span></summary>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 12px;margin-top:10px;align-items:end">
       ${CP_EXTRAS.map(e => `<div class="field" style="margin:0"><label style="text-transform:none;letter-spacing:0;white-space:nowrap" ${e.dica ? `title="${e.dica}"` : ''}>${e.menos ? '− ' : ''}${e.label}</label>
-        <input class="inp" type="text" inputmode="decimal" value="${ex[e.k] ? cpFmtNum(ex[e.k]) : ''}" placeholder="0,00" style="text-align:right" oninput="${ns}Extra('${e.k}',this.value)"></div>`).join('')}
+        <input class="inp d-input" type="text" inputmode="decimal" value="${ex[e.k] ? cpFmtNum(ex[e.k]) : ''}" placeholder="0,00" style="text-align:right" oninput="${ns}Extra('${e.k}',this.value)"></div>`).join('')}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:10px">
       <div style="font-size:var(--text-xs);color:var(--muted);line-height:1.5;flex:1;min-width:240px">O ICMS comum (Simples Nacional) já está no preço: não some. IPI, ICMS ST, seguro, outras despesas e desconto entram no custo dos itens (rateio). O frete entra só no total da compra.</div>
       <div class="field" style="margin:0;width:180px"><label style="text-transform:none;letter-spacing:0;font-weight:800;color:var(--text);white-space:nowrap">Valor total da nota</label>
-        <input class="inp" type="text" inputmode="decimal" value="${totalNota ? cpFmtNum(totalNota) : ''}" placeholder="para conferir" style="text-align:right;font-weight:700" oninput="${ns}Extra('totalNota',this.value)"></div>
+        <input class="inp d-input" type="text" inputmode="decimal" value="${totalNota ? cpFmtNum(totalNota) : ''}" placeholder="para conferir" style="text-align:right;font-weight:700" oninput="${ns}Extra('totalNota',this.value)"></div>
     </div>
   </details>`;
 }
@@ -271,7 +271,7 @@ function cpComboAbrir(id) {
   const embaixo = window.innerHeight - r.bottom, alto = 360;
   const posV = embaixo >= alto || embaixo >= r.top ? `top:${r.bottom + 4}px` : `bottom:${window.innerHeight - r.top + 4}px`;
   const maxH = Math.max(160, Math.min(300, (embaixo >= alto || embaixo >= r.top ? embaixo : r.top) - 70));
-  pop.style.cssText = `position:fixed;left:${left}px;${posV};width:${larg}px;z-index:10050;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r10);box-shadow:0 12px 30px rgba(0,0,0,.2);overflow:hidden`;
+  pop.style.cssText = `position:fixed;left:${left}px;${posV};width:${larg}px;z-index:10050;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-field);box-shadow:var(--shadow-popover);overflow:hidden`;
   pop.innerHTML = `<div style="position:relative;border-bottom:1px solid var(--border)">
       <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);line-height:0;pointer-events:none">${lc('search', 15, 'var(--muted)')}</span>
       <input id="${id}Q" autocomplete="off" placeholder="Digite para buscar…" style="width:100%;border:none;outline:none;padding:12px 12px 12px 36px;font-size:var(--text-md);font-family:inherit;background:transparent;color:var(--text)"
@@ -310,11 +310,11 @@ function _cpCbFiltrar(id) {
   const cfg = _cpCb[id], lista = _cpCbLista(id);
   cfg.ix = Math.min(cfg.ix, Math.max(0, lista.length - 1));
   el.innerHTML = lista.length ? lista.map((o, k) => `<div class="cp-cb-op" data-k="${k}" onmousedown="event.preventDefault();_cpCbEscolher('${id}',${k})" onmouseenter="_cpCbMarcar('${id}',${k})"
-      style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:var(--r8);cursor:pointer;${k === cfg.ix ? 'background:var(--purple-xlight)' : ''}${o.acao ? ';color:var(--purple);font-weight:700' : ''}">
+      style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:var(--radius-field);cursor:pointer;${k === cfg.ix ? 'background:var(--purple-xlight)' : ''}${o.acao ? ';color:var(--purple);font-weight:700' : ''}">
       <span style="display:flex;align-items:center;gap:6px;min-width:0">${o.acao ? lc(o.icon, 14, 'currentColor') : ''}<span style="min-width:0">
         <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${o.v === cfg.valor ? 'font-weight:800' : 'font-weight:600'}">${_estEsc(o.label)}</span>
         ${o.sub && !o.acao ? `<span style="display:block;font-size:var(--text-2xs);color:var(--muted)">${_estEsc(o.sub)}</span>` : o.sub ? `<span style="display:block;font-size:var(--text-2xs);color:var(--muted);font-weight:400">${_estEsc(o.sub)}</span>` : ''}</span></span>
-      ${o.tag ? `<span class="badge b-gray" style="font-size:var(--text-2xs);white-space:nowrap">${_estEsc(o.tag)}</span>` : ''}</div>`).join('')
+      ${o.tag ? `<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs);white-space:nowrap">${_estEsc(o.tag)}</span>` : ''}</div>`).join('')
     : `<div style="padding:12px;color:var(--muted);font-size:var(--text-sm)">${['insumo', 'processado', 'item'].includes(cfg.tipo) ? 'Nenhum item encontrado' : cfg.tipo === 'categoria' ? 'Nenhuma categoria encontrada. Cadastre em Configurações.' : 'Digite o nome para buscar ou cadastrar'}</div>`;
 }
 
@@ -353,12 +353,12 @@ const cpComboValor = id => _cpCb[id]?.valor ?? null;
 // Cadastro rápido de fornecedor (o completo fica em Configurações › Fornecedores)
 function cpFornecedorRapido(nome, comboId) {
   _estModal('ovFornRap', 'Novo fornecedor', `
-    ${_estCampo('Nome *', `<input class="inp" id="frNome" value="${_estEsc(nome)}">`)}
+    ${_estCampo('Nome *', `<input class="inp d-input" id="frNome" value="${_estEsc(nome)}">`)}
     <div class="f2">
-      ${_estCampo('Vendedor', `<input class="inp" id="frSeller" placeholder="opcional">`)}
-      ${_estCampo('Telefone / WhatsApp', `<input class="inp" id="frPhone" inputmode="tel" placeholder="(82) 99999-9999">`)}
+      ${_estCampo('Vendedor', `<input class="inp d-input" id="frSeller" placeholder="opcional">`)}
+      ${_estCampo('Telefone / WhatsApp', `<input class="inp d-input" id="frPhone" inputmode="tel" placeholder="(82) 99999-9999">`)}
     </div>
-    ${_estCampo('CNPJ', `<input class="inp" id="frCnpj" inputmode="numeric" placeholder="opcional">`)}
+    ${_estCampo('CNPJ', `<input class="inp d-input" id="frCnpj" inputmode="numeric" placeholder="opcional">`)}
     <div style="font-size:var(--text-xs);color:var(--muted)">Prazo de entrega, pedido mínimo e insumos dá para completar depois em Configurações › Fornecedores.</div>`,
     `_cpFornRapSalvar('${comboId}')`, 'Cadastrar', 500);
   setTimeout(() => document.getElementById('frNome')?.focus(), 50);
@@ -439,30 +439,30 @@ function cpPagHtml(pag, total, ns, { editavel = true, aviso = '', semDatas = fal
   if (!editavel) {
     if (!pag?.parcelas?.length) return `<div style="font-size:var(--text-sm);color:var(--muted)">Pagamento não informado</div>`;
     return `<div style="font-size:var(--text-sm)"><strong>${_estEsc(cpPagFormaLabel(pag.forma))}</strong> · ${_estEsc(CP_CONDICOES.find(c => c[0] === pag.condicao)?.[1] || '')}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${pag.parcelas.map((p, k) => `<span class="badge b-gray" style="font-size:var(--text-xs)">${k + 1}/${pag.parcelas.length} · ${cpDataBr(p.venc)} · ${_estR(p.valor)}</span>`).join('')}</div></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${pag.parcelas.map((p, k) => `<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-xs)">${k + 1}/${pag.parcelas.length} · ${cpDataBr(p.venc)} · ${_estR(p.valor)}</span>`).join('')}</div></div>`;
   }
-  const sel = (campo, ops, v) => `<select class="inp" onchange="${ns}Pag('${campo}',this.value)">${ops.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const sel = (campo, ops, v) => `<select class="inp d-select" onchange="${ns}Pag('${campo}',this.value)">${ops.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   const f = (rot, html, w = 160) => `<div class="field" style="margin:0;width:${w}px"><label>${rot}</label>${html}</div>`;
   const soma = cpPagSoma(pag), dif = Math.round((soma - (Number(total) || 0)) * 100) / 100;
   return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
       ${f('Forma', sel('forma', CP_FORMAS, pag.forma))}
       ${f('Condição', sel('condicao', CP_CONDICOES, pag.condicao), 150)}
-      ${pag.condicao === 'prazo' ? f('Prazo (dias)', `<input class="inp" type="number" min="0" value="${pag.dias ?? ''}" onchange="${ns}Pag('dias',this.value)">`, 110) : ''}
-      ${pag.condicao === 'parcelado' ? f('Parcelas', `<input class="inp" type="number" min="2" max="24" value="${pag.n ?? 2}" onchange="${ns}Pag('n',this.value)">`, 90) + f('A cada (dias)', `<input class="inp" type="number" min="1" value="${pag.intervalo ?? 30}" onchange="${ns}Pag('intervalo',this.value)">`, 110) : ''}
-      ${semDatas ? '' : f(pag.condicao === 'avista' ? 'Pagamento em' : '1º vencimento', `<input class="inp" type="date" value="${pag.primeiro || ''}" onchange="${ns}Pag('primeiro',this.value)">`, 160)}
+      ${pag.condicao === 'prazo' ? f('Prazo (dias)', `<input class="inp d-input" type="number" min="0" value="${pag.dias ?? ''}" onchange="${ns}Pag('dias',this.value)">`, 110) : ''}
+      ${pag.condicao === 'parcelado' ? f('Parcelas', `<input class="inp d-input" type="number" min="2" max="24" value="${pag.n ?? 2}" onchange="${ns}Pag('n',this.value)">`, 90) + f('A cada (dias)', `<input class="inp d-input" type="number" min="1" value="${pag.intervalo ?? 30}" onchange="${ns}Pag('intervalo',this.value)">`, 110) : ''}
+      ${semDatas ? '' : f(pag.condicao === 'avista' ? 'Pagamento em' : '1º vencimento', `<input class="inp d-input" type="date" value="${pag.primeiro || ''}" onchange="${ns}Pag('primeiro',this.value)">`, 160)}
     </div>
     ${semDatas ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:8px">As datas e os valores das parcelas são preenchidos no recebimento, pela nota.</div>` : `
-    <div style="margin-top:10px;border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="margin-top:10px;border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${pag.parcelas.map((p, k) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 10px;${k ? 'border-top:1px solid var(--border)' : ''}">
         <span style="width:44px;font-size:var(--text-sm);font-weight:700;color:var(--text2)">${k + 1}/${pag.parcelas.length}</span>
-        <input class="inp" type="date" value="${p.venc}" style="width:160px" onchange="${ns}Pag('venc',this.value,${k})">
+        <input class="inp d-input" type="date" value="${p.venc}" style="width:160px" onchange="${ns}Pag('venc',this.value,${k})">
         <span style="font-size:var(--text-xs);color:var(--muted)">R$</span>
-        <input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(p.valor)}" style="width:120px;text-align:right;font-weight:700" onchange="${ns}Pag('valor',this.value,${k})">
+        <input class="inp d-input" type="text" inputmode="decimal" value="${cpFmtNum(p.valor)}" style="width:120px;text-align:right;font-weight:700" onchange="${ns}Pag('valor',this.value,${k})">
       </div>`).join('')}
     </div>
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:var(--text-xs)">
       <span style="color:${Math.abs(dif) < 0.01 ? 'var(--success-fg)' : 'var(--danger-fg)'};font-weight:700">${Math.abs(dif) < 0.01 ? `✓ parcelas somam ${_estR(soma)}` : `Parcelas somam ${_estR(soma)}: ${dif > 0 ? 'sobram' : 'faltam'} ${_estR(Math.abs(dif))} para o total ${_estR(total)}`}</span>
-      ${pag.manual ? `<button class="btn btn-ghost btn-xs" onclick="${ns}Pag('recalcular')">${lc('refresh-cw', 11, 'currentColor')} Recalcular parcelas</button>` : ''}
+      ${pag.manual ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="${ns}Pag('recalcular')">${lc('refresh-cw', 11, 'currentColor')} Recalcular parcelas</button>` : ''}
     </div>
     ${aviso ? `<div style="margin-top:6px;font-size:var(--text-xs);color:var(--orange-dark);font-weight:600">${aviso}</div>` : ''}`}`;
 }

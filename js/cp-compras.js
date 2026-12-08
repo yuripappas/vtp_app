@@ -21,9 +21,15 @@ const CP_ORIGEM = {
 // VISÃO GERAL
 // ══════════════════════════════════════════════════════════════
 
+// Filtro padrão de período (Hoje · Ontem · Ciclo · Mês · Personalizado); abre no ciclo, como antes
+function _cpPerMudou() { cpRenderAbaCompras(); }
+
 async function cpRenderAbaCompras(forcar = false) {
   const el = document.getElementById('cpAbaBody');
   if (!el) return;
+  _perIniciar('cpcomp', _cpPer.de, _cpPer.ate, 'ciclo');
+  const _pd = _perDias('cpcomp');
+  _cpPer = { de: _pd.de, ate: _pd.ate };
   const chave = _cpPer.de + '|' + _cpPer.ate;
   if (!_cpComprasDados || _cpComprasDados.chave !== chave || forcar) {
     el.innerHTML = `<div style="padding:60px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:var(--text-md)">${lc('refresh-cw', 16, 'currentColor')} Carregando compras…</div>`;
@@ -39,7 +45,7 @@ async function cpRenderAbaCompras(forcar = false) {
     } catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar as compras: ${_estEsc(e.message)}
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:6px">Se for a primeira vez, confira se a migração do módulo de compras foi rodada no Supabase.</div>
-        <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaCompras(true)">Tentar de novo</button></div>`;
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cpRenderAbaCompras(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -58,44 +64,36 @@ function _cpRenderComprasConteudo() {
   const el = document.getElementById('cpAbaBody');
   const { compras, pedidos, nItens } = _cpComprasDados;
   const total = compras.reduce((s, c) => s + (Number(c.total) || 0), 0);
-  const ehSemanaAtual = _cpPer.de === cpSemana(0).de && _cpPer.ate === cpSemana(0).ate;
-  const kpi = (t, v, sub) => `<div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:16px 18px">
-    <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${t}</div>
-    <div style="font-size:var(--text-2xl);font-weight:800;margin-top:4px">${v}</div>
-    <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${sub}</div></div>`;
+  const kpi = (t, v, sub) => `<div class="ds-kpi">
+    <div class="ds-kpi-l">${t}</div>
+    <div class="ds-kpi-v">${v}</div>
+    <div class="ds-kpi-sub" style="color:var(--muted);font-weight:500">${sub}</div></div>`;
 
   // Status do ciclo (semana): listas → pedidos → recebidos
   const nP = st => pedidos.filter(p => st.includes(p.status)).length;
   const avulsas = compras.filter(c => c.origem !== 'pedido').length;
-  const etapa = (icon, titulo, valor, sub) => `<div style="flex:1;min-width:150px;padding:12px 14px;border-radius:var(--r8);background:var(--surface2)">
-    <div style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em">${lc(icon, 13, 'currentColor')} ${titulo}</div>
+  const etapa = (icon, titulo, valor, sub) => `<div style="flex:1;min-width:150px;padding:12px 14px;border-radius:var(--radius-field);background:var(--surface2)">
+    <div style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);font-weight:700;color:var(--text2);">${lc(icon, 13, 'currentColor')} ${titulo}</div>
     <div style="font-size:var(--text-xl);font-weight:800;margin-top:4px">${valor}</div>
     <div style="font-size:var(--text-xs);color:var(--muted)">${sub}</div></div>`;
   const seta = `<div style="display:flex;align-items:center;color:var(--muted)">${lc('chevron-right', 16, 'currentColor')}</div>`;
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-      <div style="display:flex;align-items:center;gap:6px;border:1.5px solid var(--border);border-radius:var(--r8);padding:4px 6px;background:var(--card-bg)">
-        <button class="btn btn-ghost btn-xs" onclick="_cpMudarSemana(-1)" title="Semana anterior">${lc('chevron-left', 14, 'currentColor')}</button>
-        <input type="date" class="inp" value="${_cpPer.de}" style="width:auto;border:none;padding:4px" onchange="_cpPer.de=this.value;cpRenderAbaCompras()">
-        <span style="color:var(--muted)">até</span>
-        <input type="date" class="inp" value="${_cpPer.ate}" style="width:auto;border:none;padding:4px" onchange="_cpPer.ate=this.value;cpRenderAbaCompras()">
-        <button class="btn btn-ghost btn-xs" onclick="_cpMudarSemana(1)" title="Próxima semana">${lc('chevron-right', 14, 'currentColor')}</button>
-      </div>
-      ${ehSemanaAtual ? `<span class="badge b-purple">Semana atual</span>` : `<button class="btn btn-ghost btn-sm" onclick="_cpPer=cpSemana(0);cpRenderAbaCompras()">Voltar para a semana atual</button>`}
+      ${_perRenderBar('cpcomp', '_cpPerMudou')}
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" onclick="cpRenderAbaCompras(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
-        <button class="btn btn-primary" onclick="cpNovaCompra()">${lc('plus', 15, '#fff')} Nova compra</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="cpRenderAbaCompras(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="cpNovaCompra()">${lc('plus', 15, '#fff')} Nova compra</button>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">
+    <div class="ds-stats" style="margin-bottom:14px">
       ${kpi('Total no período', _estR(total), `${cpDataBr(_cpPer.de)} a ${cpDataBr(_cpPer.ate)}`)}
       ${kpi('Compras registradas', compras.length, `${avulsas} avulsa(s) · ${compras.length - avulsas} de pedido`)}
       ${kpi('Ticket médio', _estR(compras.length ? total / compras.length : 0), 'por compra')}
     </div>
 
-    <div class="card" style="padding:14px 16px;margin-bottom:16px">
+    <div class="card d-card ds-card" style="padding:14px 16px;margin-bottom:16px">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:10px">Status do ciclo de compras</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch">
         ${etapa('edit-3', 'Lançamento manual', avulsas, `${_estR(compras.filter(c => c.origem !== 'pedido').reduce((s, c) => s + (+c.total || 0), 0))} em compras avulsas`)}
@@ -104,16 +102,16 @@ function _cpRenderComprasConteudo() {
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:0">
-      <div style="padding:14px 16px;border-bottom:1.5px solid var(--border);font-size:var(--text-lg);font-weight:800">Últimas compras</div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <div class="card d-card ds-card" style="margin-bottom:0">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:var(--text-lg);font-weight:800">Últimas compras</div>
+      <div style="overflow-x:auto"><table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${['Data', 'Fornecedor', 'Nota', 'Origem', 'Itens', 'Total', ''].map((h, i) =>
-          `<th style="padding:11px 14px;text-align:${i >= 4 ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${h}</th>`).join('')}</tr></thead>
+          `<th style="padding:11px 14px;text-align:${i >= 4 ? 'right' : 'left'};font-size:var(--text-xs);font-weight:700;color:var(--muted);">${h}</th>`).join('')}</tr></thead>
         <tbody>${compras.length ? compras.map(c => `<tr onclick="cpVerCompra('${c.id}')" style="border-top:1px solid var(--border);cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
           <td style="padding:11px 14px;white-space:nowrap">${cpDataBr(c.data_compra)}</td>
           <td style="padding:11px 14px;font-weight:600">${_estEsc(c.fornecedor_nome || '—')}</td>
           <td style="padding:11px 14px;color:var(--text2)">${_estEsc(c.numero_nota || '—')}${c.anexo_path ? ` ${lc('paperclip', 12, 'var(--muted)')}` : ''}</td>
-          <td style="padding:11px 14px"><span class="badge ${CP_ORIGEM[c.origem]?.cls || 'b-gray'}">${CP_ORIGEM[c.origem]?.label || c.origem}</span></td>
+          <td style="padding:11px 14px"><span class="badge d-badge d-badge-soft d-badge-sm ${CP_ORIGEM[c.origem]?.cls || 'b-gray d-badge-neutral'}">${CP_ORIGEM[c.origem]?.label || c.origem}</span></td>
           <td style="padding:11px 14px;text-align:right">${nItens[c.id] || 0}</td>
           <td style="padding:11px 14px;text-align:right;font-weight:700;white-space:nowrap">${_estR(c.total)}</td>
           <td style="padding:11px 14px;text-align:right">${lc('chevron-right', 14, 'var(--muted)')}</td></tr>`).join('')
@@ -136,13 +134,13 @@ async function cpVerCompra(id) {
       <div><div style="color:var(--muted)">Data</div><strong>${cpDataBr(c.data_compra)}</strong></div>
       <div><div style="color:var(--muted)">Fornecedor</div><strong>${_estEsc(c.fornecedor_nome || '—')}</strong>${c.fornecedor_doc ? `<div style="color:var(--muted);font-size:var(--text-xs)">${_estEsc(c.fornecedor_doc)}</div>` : ''}</div>
       <div><div style="color:var(--muted)">Nota</div><strong>${_estEsc(c.numero_nota || '—')}</strong></div>
-      <div><div style="color:var(--muted)">Origem</div><span class="badge ${CP_ORIGEM[c.origem]?.cls || 'b-gray'}">${CP_ORIGEM[c.origem]?.label || c.origem}</span></div>
+      <div><div style="color:var(--muted)">Origem</div><span class="badge d-badge d-badge-soft d-badge-sm ${CP_ORIGEM[c.origem]?.cls || 'b-gray d-badge-neutral'}">${CP_ORIGEM[c.origem]?.label || c.origem}</span></div>
       <div><div style="color:var(--muted)">Lançada por</div><strong>${_estEsc(c.criado_por)}</strong></div>
       ${url ? `<div><div style="color:var(--muted)">Anexo</div><a href="${url}" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700">${lc('paperclip', 12, 'currentColor')} Abrir nota</a></div>` : ''}
       ${(c.fotos || []).length ? `<div><div style="color:var(--muted)">Fotos do recebimento</div>${c.fotos.map((f, k) => `<a href="${cpUrlAnexo(f)}" target="_blank" rel="noopener" style="color:var(--purple);font-weight:700;margin-right:8px">${lc('image', 12, 'currentColor')} ${k + 1}</a>`).join('')}</div>` : ''}
     </div>
     ${c.obs ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:12px">${_estEsc(c.obs)}</div>` : ''}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${itens.map(i => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--border);font-size:var(--text-sm)">
         <div><strong>${_estEsc(i.item_nome)}</strong><div style="color:var(--muted);font-size:var(--text-xs)">${i.apresentacao?.fator > 0 ? `${_estQ(i.qtd / i.apresentacao.fator)} ${_estEsc(i.apresentacao.nome)} = ` : ''}${_estQ(i.qtd)} ${_estEsc(i.unidade || '')} × ${_estR(i.preco_unit)}/${_estEsc(i.unidade || 'un')}${Number(i.acrescimo) ? ` (inclui ${_estR(i.acrescimo)} de impostos/desc. da nota)` : ''}${i.desc_nota ? ` · na nota: ${_estEsc(i.desc_nota)}` : ''}</div></div>
         <strong style="white-space:nowrap">${_estR((+i.total || 0) + (+i.acrescimo || 0))}</strong></div>`).join('')}
@@ -234,19 +232,19 @@ function _cpNCRender() {
 function _cpNCPasso1() {
   const n = _cpNC;
   return `
-    ${n.origem !== 'manual' ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--purple-xlight);font-size:var(--text-sm);margin-bottom:14px">
+    ${n.origem !== 'manual' ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--radius-field);background:var(--purple-xlight);font-size:var(--text-sm);margin-bottom:14px">
       ${lc('file-text', 14, 'var(--purple)')}<div>Dados lidos da nota (${n.origem === 'xml' ? 'XML da NF-e' : 'IA'}). Confira antes de seguir.</div></div>` : ''}
     <div class="f2">
-      ${_estCampo('Data da compra *', `<input class="inp" type="date" id="ncData" value="${n.data}">`)}
-      ${_estCampo('Número da nota', `<input class="inp" id="ncNumero" value="${_estEsc(n.numero)}" placeholder="nº da nota ou cupom">`)}
+      ${_estCampo('Data da compra *', `<input class="inp d-input" type="date" id="ncData" value="${n.data}">`)}
+      ${_estCampo('Número da nota', `<input class="inp d-input" id="ncNumero" value="${_estEsc(n.numero)}" placeholder="nº da nota ou cupom">`)}
     </div>
     <div class="f2">
       ${_estCampo('Fornecedor *', cpComboHtml('ncForn', { tipo: 'fornecedor', avulso: true, valor: n.fornecedorId || (n.fornecedorNome ? 'avulso:' + n.fornecedorNome : null) }))}
       <div style="font-size:var(--text-xs);color:var(--muted);align-self:end;padding-bottom:12px">Não achou? Digite o nome para cadastrar ou usar só nesta compra (mercado, presencial).</div>
     </div>
     ${n.fornecedorDoc ? `<div style="font-size:var(--text-xs);color:var(--muted);margin:-6px 0 10px">CNPJ da nota: ${_estEsc(n.fornecedorDoc)}</div>` : ''}
-    ${_estCampo('Observações', `<textarea class="inp" id="ncObs" rows="2" placeholder="opcional">${_estEsc(n.obs)}</textarea>`)}
-    ${_estCampo('Anexar nota (opcional)', `<input class="inp" type="file" id="ncArquivo" accept=".xml,.pdf,image/*" onchange="_cpNC.arquivo=this.files[0]||null">
+    ${_estCampo('Observações', `<textarea class="inp d-textarea" id="ncObs" rows="2" placeholder="opcional">${_estEsc(n.obs)}</textarea>`)}
+    ${_estCampo('Anexar nota (opcional)', `<input class="inp d-input" type="file" id="ncArquivo" accept=".xml,.pdf,image/*" onchange="_cpNC.arquivo=this.files[0]||null">
       ${n.arquivo ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px">${lc('paperclip', 11, 'currentColor')} ${_estEsc(n.arquivo.name)} vai junto com a compra</div>` : ''}`)}`;
 }
 
@@ -257,19 +255,19 @@ function _cpItemOpts(sel) {
 function _cpNCPasso2() {
   const n = _cpNC;
   const temNota = n.itens.some(l => l.desc_nota);
-  const linhas = n.itens.map((l, idx) => `<div id="ncL${idx}" style="border:1.5px solid ${l.item_id ? 'var(--border)' : 'var(--warning-bg)'};border-radius:var(--r8);padding:10px 12px;margin-bottom:8px;background:var(--card-bg);position:relative">
+  const linhas = n.itens.map((l, idx) => `<div id="ncL${idx}" style="border:1px solid ${l.item_id ? 'var(--border)' : 'var(--warning-bg)'};border-radius:var(--radius-field);padding:10px 12px;margin-bottom:8px;background:var(--card-bg);position:relative">
       ${l.desc_nota ? `<div style="display:flex;justify-content:space-between;gap:10px;font-size:var(--text-xs);color:var(--text2);margin-bottom:8px;padding-right:30px">
         <span>Na nota: <strong>${_estEsc(l.desc_nota)}</strong>${l.cod_nota ? ` · cód. ${_estEsc(l.cod_nota)}` : ''}</span>
         <span style="white-space:nowrap">${_estQ(l.qtd_nota)} ${_estEsc(l.unid_nota || '')} · ${_estR(l.valor_nota)}</span></div>` : ''}
-      <button class="btn btn-ghost btn-xs" title="Remover" onclick="_cpNC.itens.splice(${idx},1);_cpNCRender()" style="position:absolute;top:6px;right:6px;color:var(--danger-fg)">${lc('trash-2', 14, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" title="Remover" onclick="_cpNC.itens.splice(${idx},1);_cpNCRender()" style="position:absolute;top:6px;right:6px;color:var(--danger-fg)">${lc('trash-2', 14, 'currentColor')}</button>
       <div style="padding-right:${l.desc_nota ? 0 : 30}px">${cpLinhaCamposHtml(l, idx, '_cpNC')}</div></div>`).join('');
   return `
     ${temNota ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:10px;line-height:1.5">Ligue cada produto da nota a um insumo e escolha a embalagem (ex.: 1 UN da nota = Lata 1,7 kg). A VTP lembra dessa ligação para as próximas notas deste fornecedor.</div>` : ''}
     ${linhas}
-    <button class="btn btn-outline btn-sm" onclick="_cpNC.itens.push(_cpLinhaVazia());_cpNCRender()">${lc('plus', 13, 'currentColor')} Adicionar item</button>
+    <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_cpNC.itens.push(_cpLinhaVazia());_cpNCRender()">${lc('plus', 13, 'currentColor')} Adicionar item</button>
     ${cpTotaisNotaHtml(n.extras, n.totalNota, '_cpNC', CP_EXTRAS.some(e => n.extras[e.k]))}
     <div id="ncResumo" style="margin-top:12px"></div>
-    <div style="margin-top:14px;border:1.5px solid var(--border);border-radius:var(--r8);padding:12px 14px;background:var(--card-bg)">
+    <div style="margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-field);padding:12px 14px;background:var(--card-bg)">
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:8px">Pagamento</div><div id="ncPag"></div></div>`;
 }
 
@@ -335,7 +333,7 @@ function _cpNCPasso3() {
       <div><div style="color:var(--muted)">Total</div><strong style="font-size:var(--text-lg)">${_estR(r.total)}</strong></div>
     </div>
     <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:6px">Vai entrar no estoque (${validos.length} itens)</div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow:hidden">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
       ${validos.map(l => { const it = items.find(i => i.id === l.item_id); const loc = estLocalEntrada(it); const c = cpLinhaCalc(l); const acr = rat.get(l) || 0; return `
         <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-top:1px solid var(--border);font-size:var(--text-sm)">
           <div><strong>${_estEsc(it?.name)}</strong><div style="font-size:var(--text-xs);color:var(--muted)">${l.ap ? `${_estQ(c.n)} ${_estEsc(l.ap.nome)} · ` : ''}entrada em ${_estEsc(estLocalLabel(loc))} · custo passa a ${_estR((c.total + acr) / c.qtd)}/${_estEsc(it?.unit || '')}${Math.abs(acr) >= 0.005 ? ' (com impostos)' : ''}</div></div>
@@ -483,11 +481,11 @@ function _cpGuardarCnpjFornecedor(n) {
 function cpImportarNota() {
   _estModal('ovCpImp', 'Importar nota fiscal', `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <label style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px;border:1.5px dashed var(--border);border-radius:var(--r12);cursor:pointer;text-align:center;text-transform:none;letter-spacing:0">
+      <label style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px;border:1.5px dashed var(--border);border-radius:var(--radius-box);cursor:pointer;text-align:center;text-transform:none;letter-spacing:0">
         ${lc('file-code', 26, 'var(--purple)')}<strong style="font-size:var(--text-md);color:var(--text)">XML da NF-e</strong>
         <span style="font-size:var(--text-xs);color:var(--muted);font-weight:400">Arquivo .xml que o fornecedor manda. Leitura exata.</span>
         <input type="file" accept=".xml,text/xml,application/xml" style="display:none" onchange="_cpImportarArquivo(this.files[0])"></label>
-      <label style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px;border:1.5px dashed var(--border);border-radius:var(--r12);cursor:pointer;text-align:center;text-transform:none;letter-spacing:0">
+      <label style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px;border:1.5px dashed var(--border);border-radius:var(--radius-box);cursor:pointer;text-align:center;text-transform:none;letter-spacing:0">
         ${lc('camera', 26, 'var(--purple)')}<strong style="font-size:var(--text-md);color:var(--text)">Foto ou PDF</strong>
         <span style="font-size:var(--text-xs);color:var(--muted);font-weight:400">DANFE, cupom ou recibo. A IA lê os itens.</span>
         <input type="file" accept="image/*,.pdf,application/pdf" capture="environment" style="display:none" onchange="_cpImportarArquivo(this.files[0])"></label>

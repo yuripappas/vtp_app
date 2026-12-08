@@ -141,7 +141,7 @@ async function estRenderAbaContagem(forcar = false) {
     try { await _ctgCarregar(); }
     catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red);font-size:var(--text-md)">Não consegui carregar as contagens: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="estRenderAbaContagem(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="estRenderAbaContagem(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -150,7 +150,7 @@ async function estRenderAbaContagem(forcar = false) {
   else _ctgRenderConteudo();
 }
 
-const _ctgPill = (cls, icon, txt) => `<span class="badge ${cls}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:var(--text-xs)">${lc(icon, 11, 'currentColor')} ${txt}</span>`;
+const _ctgPill = (cls, icon, txt) => `<span class="badge d-badge d-badge-soft d-badge-sm ${cls}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:var(--text-xs)">${lc(icon, 11, 'currentColor')} ${txt}</span>`;
 
 function _ctgStatusPill(c) {
   if (c.status === 'pendente')  return _ctgPill('b-gray', 'clock', 'Pendente');
@@ -176,19 +176,19 @@ function _ctgRenderConteudo() {
 
   const card = c => {
     let extra = '', botao;
-    const imprimir = `<button class="btn btn-outline" style="width:100%;justify-content:center" onclick="estImprimirContagens(['${c.id}'])">${lc('printer', 14, 'currentColor')} Imprimir folha</button>`;
-    if (c.status === 'pendente') botao = `<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="estIniciarContagem('${c.id}')">${lc('play', 14, '#fff')} Iniciar</button>${imprimir}`;
-    else if (c.status === 'andamento') botao = `<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="estAbrirContagem('${c.id}')">Continuar</button>${imprimir}`;
+    const imprimir = `<button class="btn d-btn btn-outline" style="width:100%;justify-content:center" onclick="estImprimirContagens(['${c.id}'])">${lc('printer', 14, 'currentColor')} Imprimir folha</button>`;
+    if (c.status === 'pendente') botao = `<button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center" onclick="estIniciarContagem('${c.id}')">${lc('play', 14, '#fff')} Iniciar</button>${imprimir}`;
+    else if (c.status === 'andamento') botao = `<button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center" onclick="estAbrirContagem('${c.id}')">Continuar</button>${imprimir}`;
     else if (c.status === 'revisao') {
       extra = `<div style="font-size:var(--text-sm);color:var(--text2)">Ainda não aplicada ao estoque.</div>`;
-      botao = `<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="estAbrirContagem('${c.id}')">Revisar</button>`;
+      botao = `<button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center" onclick="estAbrirContagem('${c.id}')">Revisar</button>`;
     } else {
       extra = c.status === 'aplicada'
         ? `<div style="font-size:var(--text-sm);color:var(--text2)">Fechado em ${_ctgDataBr(c.aprovado_em || c.data_ref)}</div>`
         : `<div style="font-size:var(--text-sm);color:var(--text2)">Revisada, ainda não aplicada ao estoque.</div>`;
-      botao = `<button class="btn btn-outline" style="width:100%;justify-content:center" onclick="estAbrirContagem('${c.id}')">Ver detalhes</button>`;
+      botao = `<button class="btn d-btn btn-outline" style="width:100%;justify-content:center" onclick="estAbrirContagem('${c.id}')">Ver detalhes</button>`;
     }
-    return `<div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+    return `<div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-box);padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
       <div style="display:flex;gap:6px;align-items:flex-start;font-size:var(--text-md);font-weight:700;line-height:1.3;width:100%">
         <span style="flex-shrink:0;margin-top:1px">${lc('map-pin', 15, 'var(--muted)')}</span>
         <span style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${_estEsc(_ctgTitulo(c))}</span>
@@ -203,15 +203,15 @@ function _ctgRenderConteudo() {
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-      <button class="btn btn-primary" onclick="estNovaContagem()">${lc('plus', 14, '#fff')} Nova contagem</button>
-      <button class="btn btn-outline" onclick="estImprimirAbertas()" title="Um bloco por local, na ordem do card, das contagens pendentes e em andamento">${lc('printer', 14, 'currentColor')} Imprimir folhas</button>
-      <button class="btn btn-outline" style="color:var(--danger-fg)" onclick="estExcluirRodada()">${lc('trash-2', 14, 'currentColor')} Excluir rodada de contagem</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="estNovaContagem()">${lc('plus', 14, '#fff')} Nova contagem</button>
+      <button class="btn d-btn btn-outline" onclick="estImprimirAbertas()" title="Um bloco por local, na ordem do card, das contagens pendentes e em andamento">${lc('printer', 14, 'currentColor')} Imprimir folhas</button>
+      <button class="btn d-btn btn-outline" style="color:var(--danger-fg)" onclick="estExcluirRodada()">${lc('trash-2', 14, 'currentColor')} Excluir rodada de contagem</button>
       <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-        <select class="inp" style="width:auto;max-width:220px;font-size:var(--text-md)" onchange="_ctgFilCat=this.value;_ctgRenderConteudo()">
+        <select class="inp d-select" style="width:auto;max-width:220px;font-size:var(--text-md)" onchange="_ctgFilCat=this.value;_ctgRenderConteudo()">
           <option value="">Todas as categorias</option>
           ${cats.map(c => `<option value="${_estEsc(c)}"${_ctgFilCat === c ? ' selected' : ''}>${_estEsc(c)}</option>`).join('')}
         </select>
-        <button class="btn btn-ghost" onclick="estHistoricoContagens()">${lc('filter', 14, 'currentColor')} Histórico</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="estHistoricoContagens()">${lc('filter', 14, 'currentColor')} Histórico</button>
       </div>
     </div>
 
@@ -220,8 +220,8 @@ function _ctgRenderConteudo() {
         const cs = col(s.id);
         return `<div style="min-width:220px">
           <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-md);font-weight:800;margin:0 0 10px 4px">
-            ${s.label} <span class="badge b-purple">${cs.length}</span></div>
-          <div style="background:var(--surface2);border-radius:var(--r12);padding:10px;display:flex;flex-direction:column;gap:10px;max-height:560px;overflow-y:auto;min-height:150px">
+            ${s.label} <span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">${cs.length}</span></div>
+          <div style="background:var(--surface2);border-radius:var(--radius-box);padding:10px;display:flex;flex-direction:column;gap:10px;max-height:560px;overflow-y:auto;min-height:150px">
             ${cs.length ? cs.map(card).join('') : `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:var(--text-sm);color:var(--muted);text-align:center;padding:24px 10px">
               ${lc('clipboard-list', 26, 'var(--muted)')} Nada ${s.id === 'revisao' ? 'em revisão' : s.id === 'andamento' ? 'em andamento' : s.id === 'pendente' ? 'pendente' : 'concluído'}</div>`}
           </div>
@@ -229,7 +229,7 @@ function _ctgRenderConteudo() {
       }).join('')}
     </div>
 
-    <div class="card" style="padding:18px 20px;margin-bottom:0">${_ctgPainelCiclo()}</div>`;
+    <div class="card d-card ds-card" style="padding:18px 20px;margin-bottom:0">${_ctgPainelCiclo()}</div>`;
 }
 
 function _ctgPainelCiclo() {
@@ -245,7 +245,7 @@ function _ctgPainelCiclo() {
     const st = stLocal(l);
     const cor = feito(st) ? 'var(--success-fg)' : st ? 'var(--purple)' : 'var(--muted)';
     const txt = { aplicada: 'aplicado', concluida: 'revisado', revisao: 'em revisão', andamento: 'contando', pendente: 'pendente' }[st] || 'falta contar';
-    return `<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--border);font-size:var(--text-sm)">
+    return `<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-selector);border:1px solid var(--border);font-size:var(--text-sm)">
       <span style="width:8px;height:8px;border-radius:50%;background:${cor}"></span>${_estEsc(estLocalLabel(l))}
       <span style="color:${cor};font-size:var(--text-xs)">${txt}</span></span>`;
   }).join('');
@@ -262,12 +262,12 @@ function _ctgPainelCiclo() {
           ? `Iniciado em ${_ctgDataLonga(ciclo.inicio)}`
           : 'A primeira contagem de CMV marca o estoque inicial. Ao concluir o ciclo, ela abre o primeiro ciclo.'}</div>
       </div>
-      ${nomeRodada ? `<span class="badge b-purple">${_estEsc(nomeRodada)}</span>` : `<span class="badge b-gray">Sem contagens</span>`}
+      ${nomeRodada ? `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">${_estEsc(nomeRodada)}</span>` : `<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">Sem contagens</span>`}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${chips || '<span style="font-size:var(--text-sm);color:var(--muted)">Nenhum item de CMV com local definido.</span>'}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div style="font-size:var(--text-sm);color:${podeFechar ? 'var(--success-fg)' : 'var(--text2)'}">${msg}</div>
-      <button class="btn ${podeFechar ? 'btn-primary' : 'btn-outline'}" ${podeFechar && pode ? '' : 'disabled'} onclick="estFecharCiclo()"
+      <button class="btn d-btn ${podeFechar ? 'btn-primary d-btn-primary' : 'btn-outline'}" ${podeFechar && pode ? '' : 'disabled'} onclick="estFecharCiclo()"
         title="${pode ? '' : 'Só gerente ou supervisor conclui o ciclo'}">${lc('check-circle', 14, 'currentColor')} Concluir ciclo</button>
     </div>`;
 }
@@ -329,7 +329,7 @@ function _ctgNovaRender() {
     <div class="fm-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
         <div style="display:flex;align-items:center;gap:6px;font-size:var(--text-md);font-weight:700">${lc('map-pin', 15, 'currentColor')} Locais que receberão card</div>
-        <button type="button" class="btn btn-ghost btn-xs" onclick="_ctgNova.locais=new Set(${n.locais.size === info.locais.length ? '[]' : JSON.stringify(info.locais).replace(/"/g, '&quot;')});_ctgNovaRender()">${n.locais.size === info.locais.length ? 'Desmarcar todos' : 'Marcar todos'}</button>
+        <button type="button" class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_ctgNova.locais=new Set(${n.locais.size === info.locais.length ? '[]' : JSON.stringify(info.locais).replace(/"/g, '&quot;')});_ctgNovaRender()">${n.locais.size === info.locais.length ? 'Desmarcar todos' : 'Marcar todos'}</button>
       </div>
       ${info.locais.map(l => check(n.locais.has(l), `_ctgNovaToggle('locais','${l}')`, _estEsc(estLocalLabel(l)), `${_ctgItensDoLocal(info.escopo, l).length} itens`)).join('')}
     </div>` : `<div class="fm-box" style="font-size:var(--text-sm);color:var(--fg-muted)">${
@@ -341,9 +341,9 @@ function _ctgNovaRender() {
       ${info.rodada.length ? `<div class="fm-box" style="background:var(--purple-xlight);font-size:var(--text-sm);line-height:1.5">
         Rodada aberta: <strong>${_estEsc(info.rodada[0].nome)}</strong>. Os cards novos entram nela, com a mesma data.</div>` : ''}
       ${blocoLocais}
-      ${_estCampo('Data da contagem *', `<input class="inp" type="date" id="cnDia" value="${info.dia}" ${info.rodada.length ? 'disabled' : ''} onchange="_ctgNovaSet('dia', this.value)">`, '',
+      ${_estCampo('Data da contagem *', `<input class="inp d-input" type="date" id="cnDia" value="${info.dia}" ${info.rodada.length ? 'disabled' : ''} onchange="_ctgNovaSet('dia', this.value)">`, '',
         `Os cards serão nomeados “${_estEsc(info.nome)} — local”. Ao concluir o ciclo, ele fecha nesta data e o próximo começa nela.`)}
-      ${_estCampo('Observações', `<textarea class="inp" id="cnObs" rows="2" placeholder="Notas sobre esta contagem…" oninput="_ctgNova.obs=this.value">${_estEsc(n.obs)}</textarea>`)}`;
+      ${_estCampo('Observações', `<textarea class="inp d-textarea" id="cnObs" rows="2" placeholder="Notas sobre esta contagem…" oninput="_ctgNova.obs=this.value">${_estEsc(n.obs)}</textarea>`)}`;
   } else {
     corpo = `
       <div class="fm-box">
@@ -352,10 +352,10 @@ function _ctgNovaRender() {
           : '<div style="font-size:var(--text-sm);color:var(--muted)">Nenhuma categoria fora do CMV. Marque em Configurações › Estoque.</div>'}
       </div>
       ${blocoLocais}
-      ${_estCampo('Nome da contagem *', `<input class="inp" id="cnNome" placeholder="Ex: Limpeza e escritório" value="${_estEsc(n.nome)}" oninput="_ctgNova.nome=this.value">`, '',
+      ${_estCampo('Nome da contagem *', `<input class="inp d-input" id="cnNome" placeholder="Ex: Limpeza e escritório" value="${_estEsc(n.nome)}" oninput="_ctgNova.nome=this.value">`, '',
         'Cada card recebe o nome com o local (ex.: “nome — local”).')}
-      ${_estCampo('Data da contagem *', `<input class="inp" type="date" id="cnDia" value="${info.dia}" onchange="_ctgNova.dia=this.value">`)}
-      ${_estCampo('Observações', `<textarea class="inp" id="cnObs" rows="2" placeholder="Notas sobre esta contagem…" oninput="_ctgNova.obs=this.value">${_estEsc(n.obs)}</textarea>`)}`;
+      ${_estCampo('Data da contagem *', `<input class="inp d-input" type="date" id="cnDia" value="${info.dia}" onchange="_ctgNova.dia=this.value">`)}
+      ${_estCampo('Observações', `<textarea class="inp d-textarea" id="cnObs" rows="2" placeholder="Notas sobre esta contagem…" oninput="_ctgNova.obs=this.value">${_estEsc(n.obs)}</textarea>`)}`;
   }
   document.getElementById('cnCorpo').innerHTML = corpo;
   const btn = document.getElementById('ovCtgNova-salvar');
@@ -418,7 +418,7 @@ function estExcluirRodada() {
   const lotes = Object.entries(porLote);
   if (!lotes.length) return toast('Nenhuma rodada em aberto para excluir', 'info');
   _estModal('ovCtgExcluir', 'Excluir rodada de contagem', `<div>
-    ${lotes.map(([lote, cs], i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r8);margin-bottom:8px;cursor:pointer;text-transform:none">
+    ${lotes.map(([lote, cs], i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-field);margin-bottom:8px;cursor:pointer;text-transform:none">
       <input type="radio" name="ctgLote" value="${lote}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--danger-fg);margin-top:3px">
       <div><div style="font-size:var(--text-md);font-weight:700">${_estEsc(cs[0].nome)}</div>
         <div style="font-size:var(--text-xs);color:var(--muted)">${cs.length} card(s) · ${_ctgDataBr(cs[0].data_ref)} · ${_ctgEhCmv(cs[0]) ? 'CMV' : 'Outras categorias'}</div></div></label>`).join('')}
@@ -699,21 +699,21 @@ function _ctgRenderContar(el) {
   const pct = total ? Math.round(conferidos / total * 100) : 0;
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-      <button class="btn btn-ghost" onclick="_ctgVoltar()">${lc('arrow-left', 16, 'currentColor')} Voltar</button>
-      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-outline" onclick="estImprimirContagens(['${c.id}'])">${lc('printer', 15, 'currentColor')} Imprimir folha</button>
-      <button class="btn btn-primary" ${pronto ? '' : 'disabled'} onclick="_ctgEnviarRevisao()">${lc('check-circle', 15, '#fff')} Enviar para revisão${pronto ? '' : ` (${conferidos}/${total})`}</button></span>
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_ctgVoltar()">${lc('arrow-left', 16, 'currentColor')} Voltar</button>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn d-btn btn-outline" onclick="estImprimirContagens(['${c.id}'])">${lc('printer', 15, 'currentColor')} Imprimir folha</button>
+      <button class="btn d-btn btn-primary d-btn-primary" ${pronto ? '' : 'disabled'} onclick="_ctgEnviarRevisao()">${lc('check-circle', 15, '#fff')} Enviar para revisão${pronto ? '' : ` (${conferidos}/${total})`}</button></span>
     </div>
     ${_ctgCabecalho(c, conferidos, total, pct, `<div style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--text2);margin-top:12px">${lc('grip-vertical', 14, 'currentColor')} Arraste os itens para reordenar a sequência de contagem</div>`)}
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:18px 0 12px">
       <div class="field" style="flex:1;min-width:200px;margin:0"><label style="text-transform:none">Buscar</label>
-        <input class="inp" id="ctgBusca" placeholder="Buscar produto…" value="${_estEsc(A.q)}" oninput="_ctgAtual.q=this.value;clearTimeout(window._ctgQT);window._ctgQT=setTimeout(()=>{_ctgRenderTela();const b=document.getElementById('ctgBusca');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},200)"></div>
+        <input class="inp d-input" id="ctgBusca" placeholder="Buscar produto…" value="${_estEsc(A.q)}" oninput="_ctgAtual.q=this.value;clearTimeout(window._ctgQT);window._ctgQT=setTimeout(()=>{_ctgRenderTela();const b=document.getElementById('ctgBusca');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},200)"></div>
       <div class="field" style="margin:0"><label style="text-transform:none">Categoria</label>
-        <select class="inp" style="width:auto" onchange="_ctgAtual.cat=this.value;_ctgRenderTela()">
+        <select class="inp d-select" style="width:auto" onchange="_ctgAtual.cat=this.value;_ctgRenderTela()">
           <option value="">Todas as categorias</option>${cats.map(x => `<option value="${_estEsc(x)}"${A.cat === x ? ' selected' : ''}>${_estEsc(x)}</option>`).join('')}</select></div>
-      <button class="btn ${A.az ? 'btn-primary' : 'btn-outline'}" onclick="_ctgAtual.az=!_ctgAtual.az;_ctgRenderTela()">${lc('arrow-down-a-z', 15, 'currentColor')} Ordenar A-Z</button>
+      <button class="btn d-btn ${A.az ? 'btn-primary d-btn-primary' : 'btn-outline'}" onclick="_ctgAtual.az=!_ctgAtual.az;_ctgRenderTela()">${lc('arrow-down-a-z', 15, 'currentColor')} Ordenar A-Z</button>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-      <button class="btn btn-outline" onclick="estAdicionarProdutoContagem()">${lc('plus', 14, 'currentColor')} Adicionar produto</button>
+      <button class="btn d-btn btn-outline" onclick="estAdicionarProdutoContagem()">${lc('plus', 14, 'currentColor')} Adicionar produto</button>
     </div>
     <div id="ctgLista" style="display:flex;flex-direction:column;gap:10px">
       ${lista.map(r => _ctgLinhaContar(r, !A.az)).join('') || `<div style="padding:30px;text-align:center;color:var(--muted)">Nenhum item</div>`}
@@ -724,14 +724,14 @@ function _ctgCabecalho(c, conferidos, total, pct, extra = '') {
   const stLabel = { pendente: _ctgPill('b-gray', 'clock', 'Pendente'), andamento: _ctgPill('b-yellow', 'play', 'Em andamento'),
     revisao: _ctgPill('b-purple', 'clipboard-list', 'Em revisão'), concluida: _ctgPill('b-purple', 'check', 'Revisada'),
     aplicada: _ctgPill('b-green', 'check-circle', 'Aplicada') }[c.status] || '';
-  return `<div class="card" style="padding:22px 24px;margin:0">
+  return `<div class="card d-card ds-card" style="padding:22px 24px;margin:0">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
       <div><div style="font-size:var(--text-2xl);font-weight:800;line-height:1.2">${_estEsc(_ctgTitulo(c))}</div>
         <div style="font-size:var(--text-md);color:var(--text2);margin-top:2px">${_estEsc(estLocalLabel(c.local_id))} · ${_ctgDataBr(c.data_ref)}${_ctgEhCmv(c) ? '' : ' · Outras categorias'}</div></div>
       ${stLabel}
     </div>
     <div style="display:flex;justify-content:space-between;font-size:var(--text-md);margin:18px 0 8px"><span>Progresso</span><span style="font-weight:700">${conferidos} de ${total} conferidos</span></div>
-    <div style="height:8px;background:var(--surface2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct === 100 ? 'var(--success-fg)' : 'var(--purple)'}"></div></div>
+    <div style="height:8px;background:var(--surface2);border-radius:var(--radius-selector);overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct === 100 ? 'var(--success-fg)' : 'var(--purple)'}"></div></div>
     ${extra}
   </div>`;
 }
@@ -748,22 +748,22 @@ function _ctgLinhaContar(r, arrastavel) {
   const linhaQtd = (campo, rotulo, fator) => `
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0">
       <div style="flex:1;min-width:140px;font-size:var(--text-md)">${rotulo}</div>
-      <button class="btn btn-outline btn-sm" style="width:38px;height:38px;padding:0;justify-content:center;border-radius:50%" onclick="_ctgPasso('${r.id}','${campo}',-1)">${lc('minus', 14, 'currentColor')}</button>
-      <input class="inp" id="ctgIn-${r.id}-${campo}" type="text" inputmode="decimal" autocomplete="off" value="${rasc[campo]}" placeholder="—"
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="width:38px;height:38px;padding:0;justify-content:center;border-radius:50%" onclick="_ctgPasso('${r.id}','${campo}',-1)">${lc('minus', 14, 'currentColor')}</button>
+      <input class="inp d-input" id="ctgIn-${r.id}-${campo}" type="text" inputmode="decimal" autocomplete="off" value="${rasc[campo]}" placeholder="—"
         style="width:130px;text-align:right;font-size:var(--text-lg);font-weight:700" oninput="_ctgDigitar('${r.id}','${campo}',this.value)"
         onkeydown="if(event.key==='Enter')_ctgConferir('${r.id}')">
-      <button class="btn btn-outline btn-sm" style="width:38px;height:38px;padding:0;justify-content:center;border-radius:50%" onclick="_ctgPasso('${r.id}','${campo}',1)">${lc('plus', 14, 'currentColor')}</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="width:38px;height:38px;padding:0;justify-content:center;border-radius:50%" onclick="_ctgPasso('${r.id}','${campo}',1)">${lc('plus', 14, 'currentColor')}</button>
       <div id="ctgEq-${r.id}-${campo}" style="width:110px;text-align:right;font-size:var(--text-sm);color:var(--text2)">${_ctgNum(rasc[campo], _ctgUnCampo(r, campo)) !== null ? `= ${_estQ(_ctgNum(rasc[campo], _ctgUnCampo(r, campo)) * fator)} ${u}` : ''}</div>
     </div>`;
   return `<div data-row="${r.id}" ${arrastavel ? `draggable="true" ondragstart="_ctgDragIni(event,'${r.id}')" ondragover="_ctgDragSobre(event)" ondrop="_ctgDragSoltar(event,'${r.id}')" ondragend="this.style.opacity=''"` : ''}
-      style="border:1.5px solid ${conf ? 'var(--success-fg)' : 'var(--card-border)'};border-radius:var(--r12);background:${conf ? 'var(--success-bg)' : 'var(--card-bg)'};overflow:hidden">
+      style="border:1px solid ${conf ? 'var(--success-fg)' : 'var(--card-border)'};border-radius:var(--radius-box);background:${conf ? 'var(--success-bg)' : 'var(--card-bg)'};overflow:hidden">
     <div onclick="_ctgAlternar('${r.id}')" style="display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer">
       ${arrastavel ? `<span style="cursor:grab;line-height:0" title="Arraste para reordenar" onclick="event.stopPropagation()">${lc('grip-vertical', 18, 'var(--muted)')}</span>` : ''}
       <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span style="font-size:var(--text-md);font-weight:700">${_estEsc(r.item_nome)}</span>
-        <span class="badge b-gray">${_estEsc(r.categoria || 'Outros')}</span>
+        <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">${_estEsc(r.categoria || 'Outros')}</span>
         ${conf ? _ctgPill('b-green', 'check', 'Conferido') : ''}
-        ${r.adicionado ? `<span class="badge b-purple">Adicionado</span>` : ''}
+        ${r.adicionado ? `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">Adicionado</span>` : ''}
       </div>
       <span style="font-size:var(--text-md);white-space:nowrap">${conf ? `<strong>${_estQ(r.contado)}</strong> <span style="color:var(--muted)">${u}</span>` : `<em style="color:var(--muted)">não contado</em>`}</span>
       ${lc(aberto ? 'chevron-up' : 'chevron-down', 16, 'var(--muted)')}
@@ -772,9 +772,9 @@ function _ctgLinhaContar(r, arrastavel) {
       ${ult ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:6px"><strong>Última contagem:</strong> ${_ctgDescPacotes(ult.pacotes, ult.contado, _ctgUn(r), r)} <span style="color:var(--muted)">(${_ctgDataBr(ult.data)})</span></div>` : ''}
       ${embs.map(e => linhaQtd(e.k, `${_estEsc(e.nome)} <span style="color:var(--muted)">(${_estQ(e.fator)} ${u} cada)</span>`, e.fator)).join('')}
       ${linhaQtd('avulso', `Avulso <span style="color:var(--muted)">(em ${u})</span>`, 1)}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:var(--r8);background:var(--purple-xlight)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:var(--radius-field);background:var(--purple-xlight)">
         <div style="font-size:var(--text-md);color:var(--text)"><span id="ctgTot-${r.id}">${_ctgTotHtml(r)}</span></div>
-        <button class="btn btn-primary btn-sm" onclick="_ctgConferir('${r.id}')">${lc('check', 13, '#fff')} ${conf ? 'Atualizar' : 'Conferir'}</button>
+        <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_ctgConferir('${r.id}')">${lc('check', 13, '#fff')} ${conf ? 'Atualizar' : 'Conferir'}</button>
       </div>
     </div>` : ''}
   </div>`;
@@ -855,7 +855,7 @@ function _ctgTotHtml(row) {
   const al = _ctgAlerta(row, tot);
   return `Total contado: <strong style="font-size:var(--text-lg)">${_estQ(tot)} ${u}</strong>`
     + (al ? `<div style="margin-top:6px;font-size:var(--text-sm);color:var(--danger-fg);font-weight:600">${lc('alert-triangle', 13, 'currentColor')} ${_estEsc(al.msg)}
-        ${al.acao ? `<button class="btn btn-outline btn-xs" style="margin-left:6px" onclick="event.stopPropagation();_ctgCorrigirFator('${row.id}',${al.acao.fator})">${_estEsc(al.acao.label)}</button>` : ''}</div>` : '');
+        ${al.acao ? `<button class="btn d-btn btn-outline btn-xs d-btn-xs" style="margin-left:6px" onclick="event.stopPropagation();_ctgCorrigirFator('${row.id}',${al.acao.fator})">${_estEsc(al.acao.label)}</button>` : ''}</div>` : '');
 }
 // Multiplica o campo avulso (gramas → kg: ÷1000; "1,437 un" → 1437: ×1000).
 // Embalagens são contadas em unidades e ficam como estão.
@@ -965,7 +965,7 @@ async function _ctgEnviarRevisao() {
 
 function estAdicionarProdutoContagem() {
   _estModal('ovCtgAdd', 'Adicionar produto à contagem', `
-    <input class="inp" id="ctgAddBusca" placeholder="Buscar produto…" oninput="_ctgAddLista()">
+    <input class="inp d-input" id="ctgAddBusca" placeholder="Buscar produto…" oninput="_ctgAddLista()">
     <div id="ctgAddLista"></div>`, `document.getElementById('ovCtgAdd').remove()`, 'Fechar', 560,
     'Para um produto que apareceu no local inesperadamente, ou um processado (molho, recheio etc.) guardado aqui.');
   const cancelar = document.querySelector('#ovCtgAdd .btn-outline'); if (cancelar) cancelar.style.display = 'none';
@@ -986,10 +986,10 @@ function _ctgAddLista() {
     const tem = naContagem.has(i.id);
     return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
       <div style="flex:1;min-width:0"><div style="font-size:var(--text-md);font-weight:600">${_estEsc(i.name)}</div>
-        <div style="display:flex;gap:6px;align-items:center;margin-top:3px"><span class="badge ${i.isProd ? 'b-purple' : 'b-gray'}">${i.isProd ? 'Processado' : 'Insumo'}</span>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:3px"><span class="badge d-badge d-badge-soft d-badge-sm ${i.isProd ? 'b-purple d-badge-primary' : 'b-gray d-badge-neutral'}">${i.isProd ? 'Processado' : 'Insumo'}</span>
           <span style="font-size:var(--text-xs);color:var(--muted)">${_estEsc(i.cat || 'Outros')}</span></div></div>
-      ${tem ? `<button class="btn btn-red btn-sm" onclick="_ctgAddAlternar(${i.id}, false)">${lc('minus', 13, '#fff')} Remover</button>`
-            : `<button class="btn btn-primary btn-sm" onclick="_ctgAddAlternar(${i.id}, true)">${lc('plus', 13, '#fff')} Adicionar</button>`}
+      ${tem ? `<button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" onclick="_ctgAddAlternar(${i.id}, false)">${lc('minus', 13, '#fff')} Remover</button>`
+            : `<button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_ctgAddAlternar(${i.id}, true)">${lc('plus', 13, '#fff')} Adicionar</button>`}
     </div>`;
   }).join('') || '<div style="padding:20px;text-align:center;color:var(--muted)">Nenhum produto encontrado</div>';
 }
@@ -1026,18 +1026,18 @@ function _ctgRenderRevisao(el) {
   const A = _ctgAtual, c = A.c;
   const naoConf = A.itens.filter(i => i.contado === null).length;
   const totalQtd = A.itens.reduce((s, i) => s + (Number(i.contado) || 0), 0);
-  const kpi = (t, v) => `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:12px 16px">
-    <div style="font-size:var(--text-sm);color:var(--text2)">${t}</div><div style="font-size:var(--text-2xl);font-weight:800;margin-top:2px">${v}</div></div>`;
-  const chip = (on, onclick, txt) => `<button onclick="${onclick}" style="padding:8px 16px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${txt}</button>`;
+  const kpi = (t, v) => `<div class="ds-kpi">
+    <div class="ds-kpi-l">${t}</div><div class="ds-kpi-v">${v}</div></div>`;
+  const chip = (on, onclick, txt) => `<button onclick="${onclick}" style="padding:8px 16px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${txt}</button>`;
   const ordenados = _ctgOrdenados(A.ordemRev === 'az');
   const linha = r => {
     const ed = A.editRev === r.id;
     const embs = _ctgEmbs(r), rasc = _ctgRasc(r), u = _estEsc(_ctgUn(r));
     const campo = (k, rot) => `<label style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);text-transform:none">${rot}
-      <input class="inp" id="ctgIn-${r.id}-${k}" type="text" inputmode="decimal" autocomplete="off" value="${rasc[k]}" style="width:110px;text-align:right" oninput="_ctgDigitar('${r.id}','${k}',this.value)"></label>`;
+      <input class="inp d-input" id="ctgIn-${r.id}-${k}" type="text" inputmode="decimal" autocomplete="off" value="${rasc[k]}" style="width:110px;text-align:right" oninput="_ctgDigitar('${r.id}','${k}',this.value)"></label>`;
     return `<tr onclick="_ctgAtual.editRev=${ed ? 'null' : `'${r.id}'`};_ctgRenderTela()" style="border-top:1px solid var(--border);cursor:pointer" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
-        <td style="padding:12px 14px;font-weight:600">${_estEsc(r.item_nome)}${r.adicionado ? ' <span class="badge b-purple">Adicionado</span>' : ''}</td>
+        <td style="padding:12px 14px;font-weight:600">${_estEsc(r.item_nome)}${r.adicionado ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">Adicionado</span>' : ''}</td>
         <td style="padding:12px 14px;color:var(--text2);font-size:var(--text-sm)">${_estEsc(r.categoria || 'Outros')}</td>
         <td style="padding:12px 14px;text-align:right;font-weight:700">${r.contado !== null ? _estQ(r.contado) : '—'}</td>
         <td style="padding:12px 14px;color:var(--text2)">${u}</td>
@@ -1047,10 +1047,10 @@ function _ctgRenderRevisao(el) {
         <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap" onclick="event.stopPropagation()">
           ${embs.map(e => campo(e.k, `${_estEsc(e.nome)} (${_estQ(e.fator)} ${u})`)).join('')}${campo('avulso', `Avulso (${u})`)}
           <span id="ctgTot-${r.id}" style="font-size:var(--text-sm)"></span>
-          <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="_ctgCorrigirRevisao('${r.id}')">${lc('check', 13, '#fff')} Salvar</button>
+          <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" style="margin-left:auto" onclick="_ctgCorrigirRevisao('${r.id}')">${lc('check', 13, '#fff')} Salvar</button>
         </div></td></tr>` : ''}`;
   };
-  const tabela = rows => `<table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+  const tabela = rows => `<table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
     <thead><tr style="color:var(--text2);font-size:var(--text-sm)">
       <th style="text-align:left;padding:10px 14px;font-weight:600">Produto</th><th style="text-align:left;padding:10px 14px;font-weight:600">Categoria</th>
       <th style="text-align:right;padding:10px 14px;font-weight:600">Contado</th><th style="text-align:left;padding:10px 14px;font-weight:600">Unidade</th>
@@ -1060,18 +1060,18 @@ function _ctgRenderRevisao(el) {
   if (A.grupo === 'cat') {
     const porCat = {};
     ordenados.forEach(r => { (porCat[r.categoria || 'Outros'] ||= []).push(r); });
-    corpo = Object.keys(porCat).sort().map(k => `<div style="font-size:var(--text-sm);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;padding:14px 14px 2px">${_estEsc(k)}</div>${tabela(porCat[k])}`).join('');
+    corpo = Object.keys(porCat).sort().map(k => `<div style="font-size:var(--text-sm);font-weight:800;color:var(--text2);padding:14px 14px 2px">${_estEsc(k)}</div>${tabela(porCat[k])}`).join('');
   } else corpo = tabela(ordenados);
   const pode = _ctgPodeAprovar();
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-      <button class="btn btn-ghost" onclick="_ctgVoltar()">${lc('arrow-left', 16, 'currentColor')} Voltar</button>
-      <span class="badge b-purple" style="padding:6px 14px;font-size:var(--text-sm)">Em revisão · ${_estEsc(estLocalLabel(c.local_id))}</span>
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_ctgVoltar()">${lc('arrow-left', 16, 'currentColor')} Voltar</button>
+      <span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="padding:6px 14px;font-size:var(--text-sm)">Em revisão · ${_estEsc(estLocalLabel(c.local_id))}</span>
     </div>
-    <div class="card" style="padding:22px 24px;margin:0 0 18px">
+    <div class="card d-card ds-card" style="padding:22px 24px;margin:0 0 18px">
       <div style="font-size:var(--text-2xl);font-weight:800;line-height:1.2">${_estEsc(_ctgTitulo(c))}</div>
       <div style="font-size:var(--text-md);color:var(--text2);margin-top:4px;line-height:1.5">Clique em um item para corrigir a quantidade pelas apresentações. As correções são salvas na hora e entram no estoque quando a revisão for concluída.</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px">
+      <div class="ds-stats" style="margin-top:16px">
         ${kpi('Itens', A.itens.length)}${kpi('Contados', A.itens.length - naoConf)}${kpi('Não conferidos', naoConf)}${kpi('Quantidade total', _estQ(totalQtd))}
       </div>
     </div>
@@ -1081,10 +1081,10 @@ function _ctgRenderRevisao(el) {
       <div><div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:6px">Ordenar</div>
         <div style="display:flex;gap:6px">${chip(A.ordemRev !== 'az', `_ctgAtual.ordemRev='seq';_ctgRenderTela()`, 'Sequência de contagem')}${chip(A.ordemRev === 'az', `_ctgAtual.ordemRev='az';_ctgRenderTela()`, 'A-Z')}</div></div>
     </div>
-    <div class="card" style="padding:6px 8px;margin:0 0 14px;overflow-x:auto">${corpo}</div>
-    <div class="card" style="padding:14px 18px;margin:0;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-outline" onclick="_ctgVoltarEdicao()">${lc('rotate-ccw', 14, 'currentColor')} Voltar para edição</button>
-      <button class="btn btn-primary" ${pode && !naoConf ? '' : 'disabled'} title="${pode ? '' : 'Só gerente ou supervisor conclui a revisão'}" onclick="_ctgConcluirRevisao()">${lc('check-circle', 14, '#fff')} Concluir revisão</button>
+    <div class="card d-card ds-card" style="padding:6px 8px;margin:0 0 14px;overflow-x:auto">${corpo}</div>
+    <div class="card d-card ds-card" style="padding:14px 18px;margin:0;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+      <button class="btn d-btn btn-outline" onclick="_ctgVoltarEdicao()">${lc('rotate-ccw', 14, 'currentColor')} Voltar para edição</button>
+      <button class="btn d-btn btn-primary d-btn-primary" ${pode && !naoConf ? '' : 'disabled'} title="${pode ? '' : 'Só gerente ou supervisor conclui a revisão'}" onclick="_ctgConcluirRevisao()">${lc('check-circle', 14, '#fff')} Concluir revisão</button>
     </div>`;
   if (A.editRev) { const row = A.itens.find(i => i.id === A.editRev); if (row) _ctgAtualizarTotais(row); }
 }
@@ -1136,27 +1136,27 @@ function _ctgRenderDetalhe(el) {
   const cats = [...new Set(A.itens.map(i => i.categoria || 'Outros'))].sort();
   const conf = A.itens.filter(i => i.contado !== null).length;
   el.innerHTML = `
-    <div style="margin-bottom:16px"><button class="btn btn-ghost" onclick="_ctgVoltar()">${lc('arrow-left', 16, 'currentColor')} Voltar</button></div>
+    <div style="margin-bottom:16px"><button class="btn d-btn btn-ghost d-btn-ghost" onclick="_ctgVoltar()">${lc('arrow-left', 16, 'currentColor')} Voltar</button></div>
     ${_ctgCabecalho(c, conf, A.itens.length, A.itens.length ? Math.round(conf / A.itens.length * 100) : 0,
       `<div style="font-size:var(--text-sm);color:var(--text2);margin-top:12px">${c.status === 'aplicada'
         ? `Aplicada ao estoque em ${_ctgDataBr(c.aprovado_em || c.data_ref)}${c.aprovado_por ? ' · ' + _estEsc(c.aprovado_por) : ''}`
         : `Revisada${c.aprovado_por ? ' por ' + _estEsc(c.aprovado_por) : ''}, ainda não aplicada ao estoque.
-           ${_ctgPodeAprovar() ? `<button class="btn btn-primary btn-sm" style="margin-left:8px" onclick="_ctgAplicarAgora()">${lc('check-circle', 13, '#fff')} Aplicar ao estoque</button>` : ''}`}</div>`)}
+           ${_ctgPodeAprovar() ? `<button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" style="margin-left:8px" onclick="_ctgAplicarAgora()">${lc('check-circle', 13, '#fff')} Aplicar ao estoque</button>` : ''}`}</div>`)}
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:18px 0 12px">
       <div class="field" style="flex:1;min-width:200px;margin:0"><label style="text-transform:none">Buscar</label>
-        <input class="inp" id="ctgBusca" placeholder="Buscar produto…" value="${_estEsc(A.q)}" oninput="_ctgAtual.q=this.value;clearTimeout(window._ctgQT);window._ctgQT=setTimeout(()=>{_ctgRenderTela();const b=document.getElementById('ctgBusca');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},200)"></div>
+        <input class="inp d-input" id="ctgBusca" placeholder="Buscar produto…" value="${_estEsc(A.q)}" oninput="_ctgAtual.q=this.value;clearTimeout(window._ctgQT);window._ctgQT=setTimeout(()=>{_ctgRenderTela();const b=document.getElementById('ctgBusca');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},200)"></div>
       <div class="field" style="margin:0"><label style="text-transform:none">Categoria</label>
-        <select class="inp" style="width:auto" onchange="_ctgAtual.cat=this.value;_ctgRenderTela()">
+        <select class="inp d-select" style="width:auto" onchange="_ctgAtual.cat=this.value;_ctgRenderTela()">
           <option value="">Todas as categorias</option>${cats.map(x => `<option value="${_estEsc(x)}"${A.cat === x ? ' selected' : ''}>${_estEsc(x)}</option>`).join('')}</select></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
       ${lista.map(r => {
         const aberto = A.abertos.has(r.id);
-        return `<div style="border:1.5px solid var(--success-fg);border-radius:var(--r12);background:var(--success-bg);overflow:hidden">
+        return `<div style="border:1px solid var(--success-fg);border-radius:var(--radius-box);background:var(--success-bg);overflow:hidden">
           <div onclick="_ctgAlternar('${r.id}')" style="display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer">
             <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span style="font-size:var(--text-md);font-weight:700">${_estEsc(r.item_nome)}</span>
-              <span class="badge b-gray">${_estEsc(r.categoria || 'Outros')}</span>
+              <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">${_estEsc(r.categoria || 'Outros')}</span>
               ${r.contado !== null ? _ctgPill('b-green', 'check', 'Conferido') : ''}
             </div>
             <span style="white-space:nowrap"><strong>${r.contado !== null ? _estQ(r.contado) : '—'}</strong> <span style="color:var(--muted)">${_estEsc(_ctgUn(r))}</span></span>
@@ -1175,7 +1175,7 @@ function _ctgRenderDetalhe(el) {
 
 function estHistoricoContagens() {
   _estModal('ovCtgHist', 'Histórico de contagens', `
-    <input class="inp" id="ctgHistBusca" placeholder="Buscar contagem…" oninput="_ctgHistLista()">
+    <input class="inp d-input" id="ctgHistBusca" placeholder="Buscar contagem…" oninput="_ctgHistLista()">
     <div id="ctgHistLista"></div>`, `document.getElementById('ovCtgHist').remove()`, 'Fechar', 640,
     'Visualize e compare contagens anteriores.');
   const cancelar = document.querySelector('#ovCtgHist .btn-outline'); if (cancelar) cancelar.style.display = 'none';
@@ -1191,11 +1191,11 @@ function _ctgHistLista() {
     .sort((a, b) => _estMs(b.aprovado_em || b.data_ref) - _estMs(a.aprovado_em || a.data_ref));
   el.innerHTML = lista.map(c => {
     const quando = new Date(c.aprovado_em || c.data_ref);
-    return `<div onclick="document.getElementById('ovCtgHist').remove();estAbrirContagem('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--r10);margin-bottom:10px;cursor:pointer"
+    return `<div onclick="document.getElementById('ovCtgHist').remove();estAbrirContagem('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-field);margin-bottom:10px;cursor:pointer"
         onmouseover="this.style.borderColor='var(--purple)'" onmouseout="this.style.borderColor='var(--border)'">
       <div style="flex:1;min-width:0">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:var(--text-md);font-weight:700">${_estEsc(_ctgTitulo(c))}</span>
-          <span class="badge b-purple">${_estEsc(estLocalLabel(c.local_id))}</span></div>
+          <span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">${_estEsc(estLocalLabel(c.local_id))}</span></div>
         <div style="font-size:var(--text-sm);color:var(--text2);margin-top:3px">${c.status === 'aplicada' ? 'Concluída' : 'Revisada'} em ${quando.toLocaleDateString('pt-BR')} às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
       </div>
       ${lc('arrow-right', 18, 'var(--muted)')}
@@ -1258,7 +1258,7 @@ async function estImprimirContagens(ids) {
   const linha = x => x.tipo === 'local'
     ? `<tr class="loc"><td colspan="5"><b>${esc(x.nome)}</b>${x.cont ? ' <span class="cont">(continuação)</span>' : ` <span class="cont">· ${x.n} itens · contado por ____________</span>`}</td></tr>`
     : `<tr><td class="n">${x.k}</td><td class="prod">${esc(x.r.item_nome)}</td><td class="un">${esc(unDe(x.r))}</td><td class="q"></td><td class="ok"><span class="box"></span></td></tr>`;
-  const tabela = bl => bl.length ? `<table><thead><tr><th class="n">#</th><th>Insumo</th><th class="un">Un</th><th class="q">Quantidade</th><th class="ok">✓</th></tr></thead><tbody>${bl.map(linha).join('')}</tbody></table>` : '';
+  const tabela = bl => bl.length ? `<table class="d-table"><thead><tr><th class="n">#</th><th>Insumo</th><th class="un">Un</th><th class="q">Quantidade</th><th class="ok">✓</th></tr></thead><tbody>${bl.map(linha).join('')}</tbody></table>` : '';
   const paginas = [];
   for (let k = 0; k < blocos.length; k += 2) paginas.push([blocos[k], blocos[k + 1] || []]);
   const datas = [...new Set(cs.map(c => _ctgDataBr(c.data_ref)))].join(', ');

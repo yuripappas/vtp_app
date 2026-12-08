@@ -72,7 +72,7 @@ async function cpRenderAbaPedidos(forcar = false) {
     try { await _pdCarregar(); }
     catch (e) {
       el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--red)">Não consegui carregar os pedidos: ${_estEsc(e.message)}
-        <br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="cpRenderAbaPedidos(true)">Tentar de novo</button></div>`;
+        <br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="cpRenderAbaPedidos(true)">Tentar de novo</button></div>`;
       return;
     }
   }
@@ -91,20 +91,20 @@ async function cpRenderAbaPedidos(forcar = false) {
       : emCot ? `pedido de cotação ${p.cotacao_enviada_em ? `há ${_pdHoras(p.cotacao_enviada_em)}` : ''}` : `por ${p.criado_por}`;
     const atrasado = p.status === 'cotacao' && p.cotacao_enviada_em && (Date.now() - _estMs(p.cotacao_enviada_em)) / 36e5 >= 4 && comPreco === 0;
     const btns = (tipo, extra) => `<div style="display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()">
-        <button class="btn btn-outline btn-xs" onclick="_pdCopiar('${p.id}','${tipo}')">${lc('copy', 12, 'currentColor')} Copiar</button>
-        <button class="btn btn-outline btn-xs" onclick="_pdWhatsApp('${p.id}','${tipo}')">${lc('message-circle', 12, 'currentColor')} WhatsApp</button>${extra}</div>`;
-    const detalhe = p.status === 'aprovado' ? `<div style="font-size:var(--text-xs);color:var(--text2);line-height:1.5;padding:8px 10px;border-radius:var(--r8);background:var(--surface2)">
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pdCopiar('${p.id}','${tipo}')">${lc('copy', 12, 'currentColor')} Copiar</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pdWhatsApp('${p.id}','${tipo}')">${lc('message-circle', 12, 'currentColor')} WhatsApp</button>${extra}</div>`;
+    const detalhe = p.status === 'aprovado' ? `<div style="font-size:var(--text-xs);color:var(--text2);line-height:1.5;padding:8px 10px;border-radius:var(--radius-field);background:var(--surface2)">
         ${disp.slice(0, 4).map(i => `• ${_estEsc(i.item_nome)} — ${_estEsc(estQtdApresentacao(i.qtd_pedida, i.unidade, _pdAp(i)))}`).join('<br>')}${disp.length > 4 ? `<br><span style="color:var(--muted)">+ ${disp.length - 4} item(ns)</span>` : ''}</div>
-      ${btns('pedido', `<button class="btn btn-primary btn-xs" onclick="_pdMarcarEnviado('${p.id}')">${lc('send', 12, '#fff')} Marquei como enviado</button>`)}`
+      ${btns('pedido', `<button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="_pdMarcarEnviado('${p.id}')">${lc('send', 12, '#fff')} Marquei como enviado</button>`)}`
       : emCot ? `<div style="font-size:var(--text-xs);color:var(--text2)">${comPreco}/${its.length} itens com preço lançado</div>
-      ${btns('cotacao', `<button class="btn btn-primary btn-xs" onclick="cpAbrirPedido('${p.id}')">${lc('tag', 12, '#fff')} Lançar cotação</button>`)}` : '';
+      ${btns('cotacao', `<button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="cpAbrirPedido('${p.id}')">${lc('tag', 12, '#fff')} Lançar cotação</button>`)}` : '';
     const delta = p.status === 'aprovacao' && ref > 0 ? (() => { const tot = _pdTotal(disp); const d = (tot - ref) / ref * 100;
       return `<div style="font-size:var(--text-xs);font-weight:700;color:${d > 5 ? 'var(--danger-fg)' : d < -0.5 ? 'var(--success-fg)' : 'var(--text2)'}">${d >= 0 ? '+' : ''}${d.toFixed(1).replace('.', ',')}% vs referência (${_estR(ref)})</div>`; })() : '';
-    return `<div onclick="cpAbrirPedido('${p.id}')" style="background:var(--card-bg);border:1.5px solid ${atrasado ? 'var(--orange)' : 'var(--card-border)'};border-radius:var(--r10);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px"
+    return `<div onclick="cpAbrirPedido('${p.id}')" style="background:var(--card-bg);border:1px solid ${atrasado ? 'var(--orange)' : 'var(--card-border)'};border-radius:var(--radius-field);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px"
         onmouseover="this.style.borderColor='var(--purple)'" onmouseout="this.style.borderColor='${atrasado ? 'var(--orange)' : 'var(--card-border)'}'">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div style="font-size:var(--text-md);font-weight:700;line-height:1.3">${_estEsc(p.fornecedor_nome)}</div>
-        <span class="badge ${st.cls}" style="font-size:var(--text-2xs);white-space:nowrap">${st.label}</span>
+        <span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="font-size:var(--text-2xs);white-space:nowrap">${st.label}</span>
       </div>
       ${p.status === 'devolvido' && p.comentario_aprovacao ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);line-height:1.4">"${_estEsc(p.comentario_aprovacao)}"</div>` : ''}
       <div style="display:flex;justify-content:space-between;font-size:var(--text-sm)">
@@ -116,17 +116,17 @@ async function cpRenderAbaPedidos(forcar = false) {
       ${detalhe}
     </div>`;
   };
-  const coluna = (titulo, icon, ls, vazio) => `<div style="background:var(--surface2);border-radius:var(--r12);padding:12px;min-height:200px;display:flex;flex-direction:column;gap:8px">
+  const coluna = (titulo, icon, ls, vazio) => `<div style="background:var(--surface2);border-radius:var(--radius-box);padding:12px;min-height:200px;display:flex;flex-direction:column;gap:8px">
     <div style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);font-weight:700;color:var(--text2)">${lc(icon, 14, 'currentColor')} ${titulo}
-      <span class="badge b-gray" style="margin-left:auto">${ls.length}</span></div>
+      <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="margin-left:auto">${ls.length}</span></div>
     ${ls.length ? ls.map(card).join('') : `<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:var(--text-xs);color:var(--muted);text-align:center;padding:16px">${vazio}</div>`}
   </div>`;
   const ciclo = cpSemana(0);
   el.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-      <button class="btn btn-primary" onclick="cpNovoPedido()">${lc('plus', 15, '#fff')} Novo pedido</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="cpNovoPedido()">${lc('plus', 15, '#fff')} Novo pedido</button>
       <span style="font-size:var(--text-sm);color:var(--muted)">Ciclo de compras: ${cpDataBr(ciclo.de)} a ${cpDataBr(ciclo.ate)} · um pedido por fornecedor</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="cpRenderAbaPedidos(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto" onclick="cpRenderAbaPedidos(true)" title="Recarregar">${lc('refresh-cw', 13, 'currentColor')}</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
       ${coluna('Rascunho', 'edit-3', col(['montagem']), 'Clique em Novo pedido: por fornecedor ou por insumo')}
@@ -140,8 +140,8 @@ async function cpRenderAbaPedidos(forcar = false) {
 
 function cpNovoPedido() {
   const card = (m, icon, tit, txt, on) => `<button type="button" class="pdModo" data-m="${m}" onclick="_pdNovoModo('${m}')"
-    style="flex:1;display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:var(--r10);cursor:pointer;font-family:inherit;color:var(--text);
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'}">
+    style="flex:1;display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:var(--radius-field);cursor:pointer;font-family:inherit;color:var(--text);
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'}">
     <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--text-md)">${lc(icon, 15, 'var(--purple)')} ${tit}</span>
     <span style="font-size:var(--text-xs);color:var(--muted);line-height:1.4">${txt}</span></button>`;
   _estModal('ovPdNovo', 'Novo pedido', `
@@ -234,16 +234,16 @@ function _pdRender() {
   document.getElementById('pdHead').innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
       <div>
-        <div style="font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700">${tituloModo}${p ? ` · ${PD_STATUS[p.status]?.label || p.status}` : ''}</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">${tituloModo}${p ? ` · ${PD_STATUS[p.status]?.label || p.status}` : ''}</div>
         <div style="font-size:var(--text-xl);font-weight:800">${_estEsc(s?.name || p?.fornecedor_nome || 'Fornecedor')}</div>
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:2px">${s?.seller ? _estEsc(s.seller) + ' · ' : ''}${s?.pedidoMinimo > 0 ? `pedido mínimo ${_estR(s.pedidoMinimo)} · ` : ''}${p ? `criado por ${_estEsc(p.criado_por)} em ${_estDH(p.created_at)}` : 'novo'}</div>
       </div>
       <div style="display:flex;gap:14px;align-items:center">
         <div style="text-align:right"><div style="font-size:var(--text-xs);color:var(--muted)">${marcadas.length} ${marcadas.length === 1 ? 'item' : 'itens'} · estimado</div><div id="pdTotal" style="font-size:var(--text-xl);font-weight:800">${_estR(valor)}</div></div>
-        <button class="btn btn-ghost btn-sm" onclick="_pdFechar()">${lc('x', 16, 'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_pdFechar()">${lc('x', 16, 'currentColor')}</button>
       </div>
     </div>
-    ${p?.status === 'devolvido' && p.comentario_aprovacao ? `<div style="margin-top:10px;padding:9px 12px;border-radius:var(--r8);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm)">
+    ${p?.status === 'devolvido' && p.comentario_aprovacao ? `<div style="margin-top:10px;padding:9px 12px;border-radius:var(--radius-field);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm)">
       Devolvido por ${_estEsc(p.aprovado_por || '')}: "${_estEsc(p.comentario_aprovacao)}"</div>` : ''}`;
 
   const q = a.q.toLowerCase();
@@ -259,57 +259,57 @@ function _pdRender() {
     outros = todas.filter(x => !x.habil && !x.marcado && naCat(x) && PD_FILTROS[a.filtro].teste(x)).filter(busca);
   } else doForn = todas.filter(x => x.marcado).filter(busca);
 
-  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${t}</th>`;
+  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
   const tabela = (ls, fora = false) => {
     const porCat = {};
     ls.forEach(x => { (porCat[x.item.cat || 'Outros'] ||= []).push(x); });
     return Object.keys(porCat).sort().map(cat => `
-      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px">${_estEsc(cat)}</div>
-      <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+      <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin:14px 0 6px">${_estEsc(cat)}</div>
+      <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
           <thead style="background:var(--surface2)"><tr>${a.modo === 'editar' && !fora ? '<th></th>' : ''}${th('Insumo', 'left')}${th('Estoque')}${th('Mín / ideal')}${th('Sugerido')}${fora ? th('') : th(a.modo === 'aprovar' ? 'Aprovar' : 'Comprar', 'left') + th('Estimado')}</tr></thead>
           <tbody>${porCat[cat].sort((x, y) => x.item.name.localeCompare(y.item.name)).map(x => _pdLinhaHtml(x, fora)).join('')}</tbody>
         </table></div>`).join('');
   };
   const catsLista = [...new Set(todas.map(x => x.item.cat || 'Outros'))].sort();
-  const chip = (on, txt, fn, n) => `<button onclick="${fn}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${on && n === undefined ? lc('check', 12, 'currentColor') : ''}${txt}${n !== undefined ? ` <span style="opacity:.75">${n}</span>` : ''}</button>`;
+  const chip = (on, txt, fn, n) => `<button onclick="${fn}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${on && n === undefined ? lc('check', 12, 'currentColor') : ''}${txt}${n !== undefined ? ` <span style="opacity:.75">${n}</span>` : ''}</button>`;
   document.getElementById('pdBody').innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-      <input class="inp" id="pdBusca" placeholder="Buscar insumo…" value="${_estEsc(a.q)}" style="max-width:320px;font-size:var(--text-md)"
+      <input class="inp d-input" id="pdBusca" placeholder="Buscar insumo…" value="${_estEsc(a.q)}" style="max-width:320px;font-size:var(--text-md)"
         oninput="_pdAtual.q=this.value;clearTimeout(window._pdQT);window._pdQT=setTimeout(()=>{_pdRender();const b=document.getElementById('pdBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},200)">
       ${a.modo === 'editar' ? Object.entries(PD_FILTROS).map(([id, f]) => chip(a.filtro === id, f.label, `_pdAtual.filtro='${id}';_pdRender()`, a.contas[id])).join('') : ''}
       ${a.modo === 'aprovar' ? `<span style="font-size:var(--text-sm);color:var(--text2)">Ajuste as quantidades se precisar. Zero corta o item.</span>` : ''}
     </div>
     ${a.modo === 'editar' && catsLista.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
-      <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px">Categorias</span>
+      <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-right:2px">Categorias</span>
       ${chip(!a.cats.size, 'Todas', '_pdAtual.cats.clear();_pdRender()')}
       ${catsLista.map(c => chip(a.cats.has(c), _estEsc(c.charAt(0) + c.slice(1).toLowerCase()), `_pdToggleCat(${JSON.stringify(c).replace(/"/g, '&quot;')})`)).join('')}
     </div>` : ''}
     ${doForn.length ? tabela(doForn) : `<div style="padding:30px;text-align:center;color:var(--muted)">${a.modo === 'editar' ? `Nenhum insumo deste fornecedor com esses filtros.` : 'Nenhum item'}</div>`}
     ${a.modo === 'editar' && outros.length ? `<div style="margin-top:18px;border-top:1.5px dashed var(--border);padding-top:12px">
-      <button class="btn btn-ghost btn-sm" onclick="_pdAtual.verOutros=!_pdAtual.verOutros;_pdRender()">${lc(a.verOutros ? 'chevron-down' : 'chevron-right', 14, 'currentColor')} Outros insumos (não habilitados para este fornecedor) · ${outros.length}</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_pdAtual.verOutros=!_pdAtual.verOutros;_pdRender()">${lc(a.verOutros ? 'chevron-down' : 'chevron-right', 14, 'currentColor')} Outros insumos (não habilitados para este fornecedor) · ${outros.length}</button>
       ${a.verOutros ? `<div style="opacity:.85">${tabela(outros, true)}</div>` : ''}</div>` : ''}`;
 
   const f = document.getElementById('pdFoot');
   if (a.modo === 'editar') {
-    f.innerHTML = `${p ? `<button class="btn btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_pdExcluir()">Excluir pedido</button>` : '<span style="margin-right:auto"></span>'}
-      <button class="btn btn-outline" onclick="_pdSalvar(false)">Salvar rascunho</button>
-      <button class="btn btn-primary" onclick="_pdSalvar(true)">${lc('send', 14, '#fff')} Pedir cotação ao fornecedor</button>`;
+    f.innerHTML = `${p ? `<button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_pdExcluir()">Excluir pedido</button>` : '<span style="margin-right:auto"></span>'}
+      <button class="btn d-btn btn-outline" onclick="_pdSalvar(false)">Salvar rascunho</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdSalvar(true)">${lc('send', 14, '#fff')} Pedir cotação ao fornecedor</button>`;
   } else if (a.modo === 'aprovar') {
-    f.innerHTML = `<input class="inp" id="pdComentario" placeholder="Comentário (obrigatório para devolver)" style="margin-right:auto;max-width:420px">
-      <button class="btn btn-outline" style="color:var(--orange-dark)" onclick="_pdDevolver()">${lc('corner-up-left', 14, 'currentColor')} Devolver</button>
-      <button class="btn btn-primary" onclick="_pdAprovar()">${lc('check', 14, '#fff')} Aprovar pedido</button>`;
+    f.innerHTML = `<input class="inp d-input" id="pdComentario" placeholder="Comentário (obrigatório para devolver)" style="margin-right:auto;max-width:420px">
+      <button class="btn d-btn btn-outline" style="color:var(--orange-dark)" onclick="_pdDevolver()">${lc('corner-up-left', 14, 'currentColor')} Devolver</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdAprovar()">${lc('check', 14, '#fff')} Aprovar pedido</button>`;
   } else if (p?.status === 'aprovado') {
-    f.innerHTML = `<button class="btn btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_pdExcluir()">Excluir pedido</button>
-      <button class="btn btn-outline" onclick="_pdCopiar('${p.id}')">${lc('copy', 14, 'currentColor')} Copiar resumo</button>
-      <button class="btn btn-outline" onclick="_pdWhatsApp('${p.id}')">${lc('message-circle', 14, 'currentColor')} WhatsApp</button>
-      <button class="btn btn-primary" onclick="_pdMarcarEnviado('${p.id}')">${lc('send', 14, '#fff')} Marquei como enviado</button>`;
+    f.innerHTML = `<button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_pdExcluir()">Excluir pedido</button>
+      <button class="btn d-btn btn-outline" onclick="_pdCopiar('${p.id}')">${lc('copy', 14, 'currentColor')} Copiar resumo</button>
+      <button class="btn d-btn btn-outline" onclick="_pdWhatsApp('${p.id}')">${lc('message-circle', 14, 'currentColor')} WhatsApp</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdMarcarEnviado('${p.id}')">${lc('send', 14, '#fff')} Marquei como enviado</button>`;
   } else {
     const aguard = p?.status === 'aprovacao';
     f.innerHTML = `<span style="margin-right:auto;font-size:var(--text-sm);color:var(--muted);align-self:center">${aguard ? 'Aguardando aprovação de gerente ou supervisor.' : ''}</span>
-      ${aguard && p.criado_por === estUsuario() ? `<button class="btn btn-outline" onclick="_pdRetirar()">Retirar para editar</button>` : ''}
-      <button class="btn btn-primary" onclick="_pdFechar()">Fechar</button>`;
+      ${aguard && p.criado_por === estUsuario() ? `<button class="btn d-btn btn-outline" onclick="_pdRetirar()">Retirar para editar</button>` : ''}
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdFechar()">Fechar</button>`;
   }
 }
 
@@ -322,21 +322,21 @@ function _pdLinhaHtml(x, fora) {
   const sug = x.sugerida > 0 ? `${x.ap ? `${sugN} ${_estEsc(x.ap.nome)}` : `${_estQ(sugN)} ${_estEsc(u)}`}${x.ap ? `<div style="font-size:var(--text-2xs);color:var(--muted);font-weight:400">(${_estQ(sugN * _pdF(x))} ${_estEsc(u)})</div>` : ''}` : '—';
   const outros = x.outros.length ? `<div style="font-size:var(--text-xs);color:var(--orange-dark);font-weight:600">${lc('alert-triangle', 11, 'currentColor')} Em pedido p/ ${x.outros.map(o => `${_estEsc(o.forn)} (${_estQ(o.qtd)} ${_estEsc(u)})`).join(', ')} neste ciclo</div>` : '';
   const ultimo = estUltimoPreco(id);
-  const nome = `<td style="padding:8px 10px"><div style="font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${_estEsc(it.name)}${_clSituacao(x)}${x.marcado && !x.habil ? '<span class="badge b-gray" style="font-size:var(--text-2xs)">outro fornecedor</span>' : ''}${cpApFechada(it) ? `<span class="badge b-purple" style="font-size:var(--text-2xs)" title="Não se compra a granel: o sugerido vem em embalagens inteiras">${lc('package', 10, 'currentColor')} compra fechada · ${_estEsc(cpApFechada(it).nome)}</span>` : ''}</div>
+  const nome = `<td style="padding:8px 10px"><div style="font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${_estEsc(it.name)}${_clSituacao(x)}${x.marcado && !x.habil ? '<span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs)">outro fornecedor</span>' : ''}${cpApFechada(it) ? `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)" title="Não se compra a granel: o sugerido vem em embalagens inteiras">${lc('package', 10, 'currentColor')} compra fechada · ${_estEsc(cpApFechada(it).nome)}</span>` : ''}</div>
     ${outros}${ultimo ? `<div style="font-size:var(--text-xs);color:var(--muted)">últ. compra ${_estR(ultimo.precoUnit)}/${_estEsc(u)} · ${_estEsc(ultimo.fornecedorNome || '')}</div>` : ''}${cpProcChip(id, 'pd' + id)}</td>`;
   const cols = `<td style="padding:8px 10px;text-align:right;white-space:nowrap;color:${corSaldo}">${_estQ(x.saldo)} ${_estEsc(u)}</td>
     <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:var(--text2)">${it.min ? _estQ(it.min) : '—'} / ${it.ideal ? _estQ(it.ideal) : '—'}</td>`;
   if (fora) return `<tr style="border-top:1px solid var(--border)">${nome}${cols}
     <td style="padding:8px 10px;text-align:right;white-space:nowrap;color:var(--muted)">${sug}</td>
-    <td style="padding:8px 10px;text-align:right"><button class="btn btn-outline btn-xs" onclick="_pdHabilitar(${id})">${lc('plus', 12, 'currentColor')} Habilitar</button></td></tr>${cpProcLinhas(id, 'pd' + id, false, 2)}`;
+    <td style="padding:8px 10px;text-align:right"><button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pdHabilitar(${id})">${lc('plus', 12, 'currentColor')} Habilitar</button></td></tr>${cpProcLinhas(id, 'pd' + id, false, 2)}`;
   const editavel = a.modo === 'editar' ? x.marcado : a.modo === 'aprovar';
   const campoN = a.modo === 'aprovar' ? 'nAprov' : 'n';
   const nVal = x[campoN];
   const mudou = a.modo === 'aprovar' && Math.abs((x.nAprov ?? 0) - (x.n ?? 0)) > 0.0005;
   const comprar = editavel ? `<div style="display:flex;align-items:center;gap:6px">
       ${mudou ? `<span style="font-size:var(--text-xs);color:var(--muted);text-decoration:line-through">${_estQ(x.n)}</span>` : ''}
-      <input class="inp" type="text" inputmode="decimal" value="${cpFmtNum(nVal)}" style="width:80px;text-align:right;font-weight:700;${mudou ? 'border-color:var(--purple)' : ''}" oninput="_pdSetN(${id}, this.value)">
-      <select class="inp" style="width:auto;max-width:190px;font-size:var(--text-sm)" onchange="_pdSetAp(${id}, this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? `${_estEsc(o.nome)}` : _estEsc(u)}</option>`).join('')}</select></div>
+      <input class="inp d-input" type="text" inputmode="decimal" value="${cpFmtNum(nVal)}" style="width:80px;text-align:right;font-weight:700;${mudou ? 'border-color:var(--purple)' : ''}" oninput="_pdSetN(${id}, this.value)">
+      <select class="inp d-select" style="width:auto;max-width:190px;font-size:var(--text-sm)" onchange="_pdSetAp(${id}, this.value)">${ops.map((o, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${o.nome ? `${_estEsc(o.nome)}` : _estEsc(u)}</option>`).join('')}</select></div>
     <div id="pdConv${id}" style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${_pdConv(x)}</div>`
     : `<div style="font-weight:700">${x.marcado ? _estEsc(estQtdApresentacao(_pdQtd(x), u, x.ap)) : '—'}</div>`;
   return `<tr style="border-top:1px solid var(--border);${a.modo === 'editar' && !x.marcado ? 'opacity:.6' : ''}">
@@ -536,10 +536,10 @@ function _pdMsgModal(id, tipo) {
   const p = _pdPed(id); if (!p) return;
   _estModal('ovPdMsg', tipo === 'cotacao' ? `Pedir cotação · ${_estEsc(p.fornecedor_nome)}` : `Confirmar pedido · ${_estEsc(p.fornecedor_nome)}`,
     `<div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:8px">${tipo === 'cotacao' ? 'Mande esta mensagem ao fornecedor. Quando ele responder, abra o card em "Em cotação" e lance os preços.' : 'Mande a confirmação ao fornecedor e depois clique em "Marquei como enviado".'}</div>
-    <textarea class="inp" rows="10" readonly style="font-family:inherit;font-size:var(--text-sm);line-height:1.5">${_estEsc(_pdMensagem(p, tipo))}</textarea>
+    <textarea class="inp d-textarea" rows="10" readonly style="font-family:inherit;font-size:var(--text-sm);line-height:1.5">${_estEsc(_pdMensagem(p, tipo))}</textarea>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn btn-outline btn-sm" onclick="_pdCopiar('${id}','${tipo}')">${lc('copy', 13, 'currentColor')} Copiar</button>
-      <button class="btn btn-outline btn-sm" onclick="_pdWhatsApp('${id}','${tipo}')">${lc('message-circle', 13, 'currentColor')} Abrir WhatsApp</button></div>`,
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_pdCopiar('${id}','${tipo}')">${lc('copy', 13, 'currentColor')} Copiar</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_pdWhatsApp('${id}','${tipo}')">${lc('message-circle', 13, 'currentColor')} Abrir WhatsApp</button></div>`,
     `document.getElementById('ovPdMsg').remove()`, 'Fechar', 560);
 }
 
@@ -620,22 +620,22 @@ function _pdRenderCot() {
   document.getElementById('pdHead').innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
       <div>
-        <div style="font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700">${titulo} · ${PD_STATUS[p.status]?.label || p.status}</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">${titulo} · ${PD_STATUS[p.status]?.label || p.status}</div>
         <div style="font-size:var(--text-xl);font-weight:800">${_estEsc(s?.name || p.fornecedor_nome)}</div>
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:2px">${s?.seller ? _estEsc(s.seller) + ' · ' : ''}${p.cotacao_enviada_em ? `cotação pedida ${_estDH(p.cotacao_enviada_em)}` : ''}${p.cotado_por ? ` · lançada por ${_estEsc(p.cotado_por)}` : ''}${s?.pedidoMinimo > 0 ? ` · pedido mínimo ${_estR(s.pedidoMinimo)}` : ''}</div>
       </div>
       <div style="display:flex;gap:18px;align-items:center">
         <div style="text-align:right"><div style="font-size:var(--text-xs);color:var(--muted)">Referência</div><div id="pdRef" style="font-size:var(--text-md);font-weight:700;color:var(--text2)">${_estR(r.ref)}</div></div>
         <div style="text-align:right"><div style="font-size:var(--text-xs);color:var(--muted)">Cotado${r.frete ? ' + frete' : ''}</div><div id="pdTotal" style="font-size:var(--text-xl);font-weight:800">${_estR(r.cot + r.frete)}</div></div>
-        <button class="btn btn-ghost btn-sm" onclick="_pdFechar()">${lc('x', 16, 'currentColor')}</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_pdFechar()">${lc('x', 16, 'currentColor')}</button>
       </div>
     </div>
-    ${p.status === 'devolvido' && p.comentario_aprovacao ? `<div style="margin-top:10px;padding:9px 12px;border-radius:var(--r8);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm)">
+    ${p.status === 'devolvido' && p.comentario_aprovacao ? `<div style="margin-top:10px;padding:9px 12px;border-radius:var(--radius-field);background:var(--orange-light);color:var(--orange-dark);font-size:var(--text-sm)">
       Devolvido por ${_estEsc(p.aprovado_por || '')} para renegociar: "${_estEsc(p.comentario_aprovacao)}"</div>` : ''}`;
 
   const cotar = a.modo === 'cotar', aprovar = a.modo === 'aprovar';
-  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap">${t}</th>`;
-  const inp = (val, fn, w = 90, extra = '') => `<input class="inp" type="text" inputmode="decimal" value="${val == null || val === '' ? '' : cpFmtNum(Math.round(val * 100) / 100)}" placeholder="0,00" style="width:${w}px;text-align:right;font-weight:700;${extra}" oninput="${fn}">`;
+  const th = (t, al = 'right') => `<th style="padding:8px 10px;text-align:${al};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${t}</th>`;
+  const inp = (val, fn, w = 90, extra = '') => `<input class="inp d-input" type="text" inputmode="decimal" value="${val == null || val === '' ? '' : cpFmtNum(Math.round(val * 100) / 100)}" placeholder="0,00" style="width:${w}px;text-align:right;font-weight:700;${extra}" oninput="${fn}">`;
   const linha = (l, k) => {
     const u = l.item.unit || 'un', un = l.ap ? l.ap.nome : u, f = _pdCF(l);
     const qtdCel = (cotar || aprovar) && !l.indisp
@@ -666,37 +666,37 @@ function _pdRenderCot() {
   document.getElementById('pdBody').innerHTML = `
     ${cotar ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:10px;line-height:1.5">Lance o preço que o fornecedor passou para cada item (na mesma embalagem do pedido). Se ele não tiver, marque <strong>Não tem</strong>; se a quantidade mudou, ajuste. A referência é o último preço pago.</div>` : ''}
     ${aprovar ? `<div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:10px">Confira o cotado contra a referência (último preço pago). Ajuste a quantidade se precisar; zero corta o item.</div>` : ''}
-    <div style="border:1.5px solid var(--border);border-radius:var(--r8);overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
+    <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md)">
         <thead style="background:var(--surface2)"><tr>${th('Insumo', 'left')}${th('Estoque')}${th('Mín / ideal')}${th('Sugerido')}${th(aprovar ? 'Aprovar qtd' : 'Quantidade')}${th('Preço cotado')}${th('Referência')}${th('Δ')}${th('Total')}${cotar ? th('Não tem', 'center') : ''}</tr></thead>
         <tbody>${a.linhas.map(linha).join('')}</tbody>
       </table></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px">
       ${campo('Frete (R$)', cotar ? inp(a.frete || null, `_pdCSet(-1,'frete',this.value)`, 120) : `<div style="font-weight:700;padding:8px 0">${a.frete ? _estR(a.frete) : '—'}</div>`)}
-      ${campo('Previsão de entrega', cotar ? `<input class="inp" type="date" value="${a.previsao}" onchange="_pdAtual.previsao=this.value">` : `<div style="font-weight:700;padding:8px 0">${a.previsao ? cpDataBr(a.previsao) : '—'}</div>`)}
+      ${campo('Previsão de entrega', cotar ? `<input class="inp d-input" type="date" value="${a.previsao}" onchange="_pdAtual.previsao=this.value">` : `<div style="font-weight:700;padding:8px 0">${a.previsao ? cpDataBr(a.previsao) : '—'}</div>`)}
       <div id="pdCResumo" style="margin-left:auto;text-align:right;font-size:var(--text-sm);color:var(--text2)">${_pdCResumoHtml()}</div>
     </div>
-    <div style="margin-top:14px;border:1.5px solid var(--border);border-radius:var(--r8);padding:12px 14px">
+    <div style="margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-field);padding:12px 14px">
       <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:8px">Pagamento negociado <span style="font-weight:400;color:var(--muted)">· forma e condição</span></div>
       <div id="pdPag"></div></div>
-    ${minimo ? `<div style="margin-top:10px;padding:8px 12px;border-radius:var(--r8);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm)">Abaixo do pedido mínimo do fornecedor (${_estR(s.pedidoMinimo)}).</div>` : ''}`;
+    ${minimo ? `<div style="margin-top:10px;padding:8px 12px;border-radius:var(--radius-field);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm)">Abaixo do pedido mínimo do fornecedor (${_estR(s.pedidoMinimo)}).</div>` : ''}`;
 
   _pdRenderPag();
   const f = document.getElementById('pdFoot');
-  if (cotar) f.innerHTML = `<button class="btn btn-ghost" style="margin-right:auto" onclick="_pdVoltarRascunho()">${lc('corner-up-left', 14, 'currentColor')} Voltar para rascunho</button>
-      <button class="btn btn-outline" onclick="_pdCopiar('${p.id}','cotacao')">${lc('copy', 14, 'currentColor')} Pedido de cotação</button>
-      <button class="btn btn-outline" onclick="_pdSalvarCot(false)">Salvar</button>
-      <button class="btn btn-primary" onclick="_pdSalvarCot(true)">${lc('send', 14, '#fff')} Enviar para aprovação</button>`;
-  else if (aprovar) f.innerHTML = `<input class="inp" id="pdComentario" placeholder="Comentário (obrigatório para devolver)" style="margin-right:auto;max-width:420px">
-      <button class="btn btn-outline" style="color:var(--orange-dark)" onclick="_pdDevolverCot()">${lc('corner-up-left', 14, 'currentColor')} Devolver para renegociar</button>
-      <button class="btn btn-primary" onclick="_pdAprovarCot()">${lc('check', 14, '#fff')} Aprovar pedido</button>`;
-  else if (p.status === 'aprovado') f.innerHTML = `<button class="btn btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_pdExcluir()">Excluir pedido</button>
-      <button class="btn btn-outline" onclick="_pdCopiar('${p.id}','pedido')">${lc('copy', 14, 'currentColor')} Copiar pedido</button>
-      <button class="btn btn-outline" onclick="_pdWhatsApp('${p.id}','pedido')">${lc('message-circle', 14, 'currentColor')} WhatsApp</button>
-      <button class="btn btn-primary" onclick="_pdMarcarEnviado('${p.id}')">${lc('send', 14, '#fff')} Marquei como enviado</button>`;
+  if (cotar) f.innerHTML = `<button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto" onclick="_pdVoltarRascunho()">${lc('corner-up-left', 14, 'currentColor')} Voltar para rascunho</button>
+      <button class="btn d-btn btn-outline" onclick="_pdCopiar('${p.id}','cotacao')">${lc('copy', 14, 'currentColor')} Pedido de cotação</button>
+      <button class="btn d-btn btn-outline" onclick="_pdSalvarCot(false)">Salvar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdSalvarCot(true)">${lc('send', 14, '#fff')} Enviar para aprovação</button>`;
+  else if (aprovar) f.innerHTML = `<input class="inp d-input" id="pdComentario" placeholder="Comentário (obrigatório para devolver)" style="margin-right:auto;max-width:420px">
+      <button class="btn d-btn btn-outline" style="color:var(--orange-dark)" onclick="_pdDevolverCot()">${lc('corner-up-left', 14, 'currentColor')} Devolver para renegociar</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdAprovarCot()">${lc('check', 14, '#fff')} Aprovar pedido</button>`;
+  else if (p.status === 'aprovado') f.innerHTML = `<button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto;color:var(--danger-fg)" onclick="_pdExcluir()">Excluir pedido</button>
+      <button class="btn d-btn btn-outline" onclick="_pdCopiar('${p.id}','pedido')">${lc('copy', 14, 'currentColor')} Copiar pedido</button>
+      <button class="btn d-btn btn-outline" onclick="_pdWhatsApp('${p.id}','pedido')">${lc('message-circle', 14, 'currentColor')} WhatsApp</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdMarcarEnviado('${p.id}')">${lc('send', 14, '#fff')} Marquei como enviado</button>`;
   else f.innerHTML = `<span style="margin-right:auto;font-size:var(--text-sm);color:var(--muted);align-self:center">${p.status === 'aprovacao' ? 'Aguardando aprovação de gerente ou supervisor.' : ''}</span>
-      ${p.status === 'aprovacao' ? `<button class="btn btn-outline" onclick="_pdVoltarCotacao()">Voltar para cotação</button>` : ''}
-      <button class="btn btn-primary" onclick="_pdFechar()">Fechar</button>`;
+      ${p.status === 'aprovacao' ? `<button class="btn d-btn btn-outline" onclick="_pdVoltarCotacao()">Voltar para cotação</button>` : ''}
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_pdFechar()">Fechar</button>`;
 }
 
 const _pdTotPag = () => { const r = _pdCResumo(); return Math.round((r.cot + r.frete) * 100) / 100; };

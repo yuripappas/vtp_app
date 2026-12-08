@@ -134,7 +134,7 @@ function catExcluirUI(nome, depois) {
   const outras = catLista().filter(c => c !== nome);
   _estModal('ovCatExcluir', `Excluir "${_estEsc(nome)}"`, `
     <div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:12px">${n} item(ns) estão nesta categoria. Para onde eles vão? O histórico (estoque, contagens, compras, etiquetas) vai junto.</div>
-    ${_estCampo('Mover itens para *', `<select class="inp" id="catExcluirDestino"><option value="">— Selecionar —</option>${outras.map(c => `<option>${_estEsc(c)}</option>`).join('')}</select>`)}`,
+    ${_estCampo('Mover itens para *', `<select class="inp d-select" id="catExcluirDestino"><option value="">— Selecionar —</option>${outras.map(c => `<option>${_estEsc(c)}</option>`).join('')}</select>`)}`,
     `_catExcluirConfirmar(${JSON.stringify(nome).replace(/"/g, '&quot;')})`, 'Mover e excluir', 480);
   window._catExcluirDepois = depois;
 }

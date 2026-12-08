@@ -31,45 +31,40 @@ function _audShell() {
 
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px">
     <div>
-      <h2 style="font-size:1.12rem;font-weight:700;color:var(--text);margin:0 0 3px">Log de Auditoria</h2>
+      <h2 style="font-size:var(--text-lg);font-weight:700;color:var(--text);margin:0 0 3px">Log de Auditoria</h2>
       <p style="font-size:var(--text-sm);color:var(--muted);margin:0">Registro completo de ações realizadas por todos os usuários</p>
     </div>
-    <button class="btn btn-ghost" onclick="_audExportar()" style="gap:6px;font-size:var(--text-sm)">
+    <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_audExportar()" style="gap:6px;font-size:var(--text-sm)">
       ${lc('download',13,'currentColor')} Exportar CSV
     </button>
   </div>
 
   <!-- Filtros -->
-  <div class="card" style="padding:16px 18px;margin-bottom:14px">
+  <div class="card d-card ds-card" style="padding:16px 18px;margin-bottom:14px">
     <div style="display:grid;grid-template-columns:${isMobile()?'1fr 1fr':'1fr 1fr 160px 160px auto'};gap:12px;align-items:end;margin-bottom:12px">
 
       <div>
-        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Colaborador</label>
-        <select class="inp" id="audFiltUser" onchange="_audFiltrar()" style="font-size:var(--text-sm)">
+        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:5px">Colaborador</label>
+        <select class="inp d-select" id="audFiltUser" onchange="_audFiltrar()" style="font-size:var(--text-sm)">
           <option value="todos">Todos os colaboradores</option>
           ${usuariosUnicos.map(u => `<option value="${u}" ${_audFiltros.user===u?'selected':''}>${u}</option>`).join('')}
         </select>
       </div>
 
       <div>
-        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Módulo</label>
-        <select class="inp" id="audFiltMod" onchange="_audFiltrar()" style="font-size:var(--text-sm)">
+        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:5px">Módulo</label>
+        <select class="inp d-select" id="audFiltMod" onchange="_audFiltrar()" style="font-size:var(--text-sm)">
           <option value="todos">Todos os módulos</option>
           ${modulosUnicos.map(m => `<option value="${m}" ${_audFiltros.modulo===m?'selected':''}>${_audNomeMod(m)}</option>`).join('')}
         </select>
       </div>
 
       <div>
-        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Data início</label>
-        <input type="date" class="inp" id="audFiltInicio" onchange="_audFiltrarData()" style="font-size:var(--text-sm)" value="${_audFiltros.inicio}">
+        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:5px">Período</label>
+        ${_audBarPeriodo()}
       </div>
 
-      <div>
-        <label style="display:block;font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Data fim</label>
-        <input type="date" class="inp" id="audFiltFim" onchange="_audFiltrarData()" style="font-size:var(--text-sm)" value="${_audFiltros.fim}">
-      </div>
-
-      <button class="btn btn-ghost" onclick="_audLimparFiltros()" style="height:36px;align-self:end;gap:5px;font-size:var(--text-sm);white-space:nowrap">
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_audLimparFiltros()" style="height:36px;align-self:end;gap:5px;font-size:var(--text-sm);white-space:nowrap">
         ${lc('x',12,'currentColor')} Limpar
       </button>
     </div>
@@ -77,13 +72,7 @@ function _audShell() {
     <div style="display:flex;gap:10px;align-items:center">
       <div style="flex:1;position:relative">
         <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;line-height:0">${lc('search',14,'var(--muted)')}</span>
-        <input type="text" class="inp" id="audBusca" placeholder="Buscar por ação ou detalhe…" oninput="_audFiltrar()" style="padding-left:34px;font-size:var(--text-sm)" value="${_audFiltros.busca}">
-      </div>
-      <div style="display:flex;gap:3px">
-        ${[['Hoje','1d'],['7 dias','7d'],['30 dias','30d'],['Tudo','all']].map(([l,v]) => {
-          const ativo = _audFiltros.periodo === v && !_audFiltros.inicio && !_audFiltros.fim;
-          return `<button class="btn ${ativo?'btn-primary':'btn-ghost'}" onclick="_audPeriodoRapido('${v}')" style="font-size:var(--text-xs);padding:4px 11px">${l}</button>`;
-        }).join('')}
+        <input type="text" class="inp d-input" id="audBusca" placeholder="Buscar por ação ou detalhe…" oninput="_audFiltrar()" style="padding-left:34px;font-size:var(--text-sm)" value="${_audFiltros.busca}">
       </div>
     </div>
   </div>
@@ -92,7 +81,7 @@ function _audShell() {
   <div id="audStats" style="display:grid;grid-template-columns:repeat(${isMobile()?2:4},1fr);gap:12px;margin-bottom:14px"></div>
 
   <!-- Tabela -->
-  <div class="card" style="overflow:hidden">
+  <div class="card d-card ds-card" style="overflow:hidden">
     <div id="audTabela"></div>
     <div id="audPaginacao" style="border-top:1px solid var(--border)"></div>
   </div>
@@ -159,12 +148,12 @@ function _audRenderStats(dados) {
   ];
 
   el.innerHTML = stats.map(s => `
-    <div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px">
-      <div style="width:36px;height:36px;border-radius:var(--r8);background:${s.color}18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+    <div class="card d-card ds-card" style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;border-radius:var(--radius-field);background:${s.color}18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
         ${lc(s.icon, 16, s.color)}
       </div>
       <div>
-        <div style="font-size:1.2rem;font-weight:800;color:var(--text);line-height:1">${s.val}</div>
+        <div style="font-size:var(--text-xl);font-weight:800;color:var(--text);line-height:1">${s.val}</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${s.label}</div>
       </div>
     </div>
@@ -194,14 +183,14 @@ function _audRenderTabela(dados) {
 
   el.innerHTML = `
     <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
         <thead>
           <tr style="border-bottom:1px solid var(--border)">
-            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap">Data / Hora</th>
-            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Colaborador</th>
-            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Módulo</th>
-            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Ação</th>
-            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Detalhe</th>
+            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);white-space:nowrap">Data / Hora</th>
+            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);">Colaborador</th>
+            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);">Módulo</th>
+            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);">Ação</th>
+            <th style="padding:10px 16px;text-align:left;font-weight:700;font-size:var(--text-xs);color:var(--muted);">Detalhe</th>
           </tr>
         </thead>
         <tbody>
@@ -217,19 +206,19 @@ function _audRenderTabela(dados) {
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px">
       <span style="font-size:var(--text-sm);color:var(--muted)">${ini}–${fim} de <strong style="color:var(--text)">${total.toLocaleString('pt-BR')}</strong> registros</span>
       <div style="display:flex;gap:4px">
-        <button class="btn btn-ghost" onclick="_audIrPagina(0)" ${_audPagina===0?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_audIrPagina(0)" ${_audPagina===0?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
           ${lc('chevrons-left',13,'currentColor')}
         </button>
-        <button class="btn btn-ghost" onclick="_audIrPagina(${_audPagina-1})" ${_audPagina===0?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_audIrPagina(${_audPagina-1})" ${_audPagina===0?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
           ${lc('chevron-left',13,'currentColor')}
         </button>
         <span style="padding:4px 12px;font-size:var(--text-sm);color:var(--text);display:flex;align-items:center">
           Pág. ${_audPagina+1} / ${pages}
         </span>
-        <button class="btn btn-ghost" onclick="_audIrPagina(${_audPagina+1})" ${_audPagina>=pages-1?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_audIrPagina(${_audPagina+1})" ${_audPagina>=pages-1?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
           ${lc('chevron-right',13,'currentColor')}
         </button>
-        <button class="btn btn-ghost" onclick="_audIrPagina(${pages-1})" ${_audPagina>=pages-1?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_audIrPagina(${pages-1})" ${_audPagina>=pages-1?'disabled':''} style="font-size:var(--text-xs);padding:4px 8px">
           ${lc('chevrons-right',13,'currentColor')}
         </button>
       </div>
@@ -240,7 +229,7 @@ function _audLinha(e, idx) {
   const bg    = idx % 2 === 0 ? 'transparent' : 'var(--surface)';
   const dt    = fmtDT(e.created_at);
   const badge = _audRoleBadge(e.user_role);
-  const mod   = e.modulo ? `<span style="display:inline-block;padding:2px 7px;border-radius:4px;background:var(--purple-xlight);color:var(--purple);font-size:var(--text-xs);font-weight:600;white-space:nowrap">${_audNomeMod(e.modulo)}</span>` : '<span style="color:var(--muted)">—</span>';
+  const mod   = e.modulo ? `<span style="display:inline-block;padding:2px 7px;border-radius:var(--radius-xs);background:var(--purple-xlight);color:var(--purple);font-size:var(--text-xs);font-weight:600;white-space:nowrap">${_audNomeMod(e.modulo)}</span>` : '<span style="color:var(--muted)">—</span>';
   const det   = e.detalhe ? `<span style="color:var(--muted);font-size:var(--text-sm)">${_audEscapar(e.detalhe)}</span>` : '';
 
   return `
@@ -271,7 +260,7 @@ function _audRoleBadge(role) {
   };
   const r = map[role];
   if (!r) return '';
-  return `<span style="font-size:var(--text-2xs);font-weight:700;color:${r.c};background:${r.bg};padding:1px 5px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em">${r.l}</span>`;
+  return `<span style="font-size:var(--text-2xs);font-weight:700;color:${r.c};background:${r.bg};padding:1px 5px;border-radius:var(--radius-xs);">${r.l}</span>`;
 }
 
 function _audNomeMod(mod) {
@@ -309,6 +298,18 @@ function _audFiltrar() {
   _audRender();
 }
 
+// Filtro padrão de período (Hoje · Ontem · Ciclo · Mês · Personalizado)
+function _audBarPeriodo() {
+  if (_audFiltros.periodo !== 'custom') _audAplicarPeriodo(_audFiltros.periodo, null);
+  _perIniciar('aud', _audFiltros.inicio, _audFiltros.fim, _audFiltros.periodo === '1d' ? 'hoje' : null);
+  return _perRenderBar('aud', '_audPerMudou');
+}
+function _audPerMudou() {
+  _audFiltros.periodo = 'custom';
+  _perAtualizarBar('aud', '_audPerMudou');
+  _audAplicarPeriodo('custom', false);
+}
+
 function _audFiltrarData() {
   const i = document.getElementById('audFiltInicio');
   const f = document.getElementById('audFiltFim');
@@ -334,7 +335,11 @@ function _audAplicarPeriodo(v, rerender) {
   const hoje = new Date();
   const pad  = n => String(n).padStart(2,'0');
   const iso  = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  if (v === '1d') {
+  if (v === 'custom') {
+    const p = _perDias('aud');
+    _audFiltros.inicio = p.de;
+    _audFiltros.fim    = p.ate;
+  } else if (v === '1d') {
     _audFiltros.inicio = iso(hoje);
     _audFiltros.fim    = iso(hoje);
   } else if (v === '7d') {
@@ -354,6 +359,7 @@ function _audAplicarPeriodo(v, rerender) {
   if (ini) ini.value = _audFiltros.inicio;
   if (fim) fim.value = _audFiltros.fim;
   _audPagina = 0;
+  if (rerender === null) return;   // só calcular as datas (montagem do filtro)
   if (rerender) {
     renderAuditoria(_audTargetEl);
   } else {
@@ -363,6 +369,7 @@ function _audAplicarPeriodo(v, rerender) {
 
 function _audLimparFiltros() {
   _audFiltros = { user:'todos', modulo:'todos', busca:'', inicio:'', fim:'', periodo:'7d' };
+  delete _perState.aud;
   _audPagina  = 0;
   renderAuditoria(_audTargetEl);
 }

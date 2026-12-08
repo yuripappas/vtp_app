@@ -204,16 +204,16 @@ function _etqShell() {
 
   return `
     <div style="display:flex;flex-direction:column;height:100%;min-height:calc(100vh - 56px)">
-      <div class="tab-bar" id="etqTabBar" style="padding:0 24px;flex-shrink:0;border-bottom:1.5px solid var(--border)">
+      <div class="tab-bar d-tabs d-tabs-border ds-tabbar" id="etqTabBar" style="padding:0 24px;flex-shrink:0;border-bottom:1px solid var(--border)">
         ${tabs.map(t => `
           <button id="etqTab-${t.id}" onclick="_etqSetTab('${t.id}')"
-            class="tab-btn${_etqTab === t.id ? ' active' : ''}">
+            class="tab-btn d-tab${_etqTab === t.id ? ' active' : ''}">
             ${lc(t.icon, 13, 'currentColor')}
             ${t.label}
           </button>
         `).join('')}
         ${_etqCanCadastro() ? `
-          <button class="tab-btn" onclick="goModule('configuracoes');_cfgSection='etiquetagem';renderConfiguracoes()"
+          <button class="tab-btn d-tab" onclick="goModule('configuracoes');_cfgSection='etiquetagem';renderConfiguracoes()"
             style="margin-left:auto;color:var(--muted)">
             ${lc('settings', 13, 'currentColor')} Cadastros
           </button>
@@ -254,7 +254,7 @@ async function _etqRenderTab() {
   el.innerHTML = `
     <div style="text-align:center;padding:60px 20px;color:var(--muted)">
       ${lc('refresh-cw',24,'currentColor')}
-      <div style="margin-top:10px;font-size:.82rem">Carregando…</div>
+      <div style="margin-top:10px;font-size:var(--text-sm)">Carregando…</div>
     </div>`;
   try {
     if (window._vtpSb) await db.syncFromSupabase(window._vtpSb);
@@ -321,14 +321,14 @@ function _etqRenderWizard(el) {
       ${step <= 5 ? `
         <div style="padding:16px 24px 0;flex-shrink:0">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-            ${step > ETQ_PRIMEIRO_PASSO ? `<button onclick="_etqWizBack()" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:6px;display:flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600">${lc('arrow-left',14,'currentColor')} Voltar</button>` : ''}
+            ${step > ETQ_PRIMEIRO_PASSO ? `<button onclick="_etqWizBack()" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600">${lc('arrow-left',14,'currentColor')} Voltar</button>` : ''}
             <div style="flex:1"></div>
-            <span style="font-size:.72rem;color:var(--muted);font-weight:600">${nPasso} de ${totPassos}</span>
+            <span style="font-size:var(--text-xs);color:var(--muted);font-weight:600">${nPasso} de ${totPassos}</span>
           </div>
-          <div style="height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:4px">
-            <div style="height:100%;width:${nPasso / totPassos * 100}%;background:var(--brand-purple);border-radius:4px;transition:width .3s"></div>
+          <div style="height:4px;background:var(--surface2);border-radius:var(--radius-xs);overflow:hidden;margin-bottom:4px">
+            <div style="height:100%;width:${nPasso / totPassos * 100}%;background:var(--brand-purple);border-radius:var(--radius-xs);transition:width .3s"></div>
           </div>
-          <div style="font-size:1rem;font-weight:800;color:var(--text);padding:8px 0 4px">${stepTitles[step]}</div>
+          <div style="font-size:var(--text-lg);font-weight:800;color:var(--text);padding:8px 0 4px">${stepTitles[step]}</div>
         </div>
       ` : ''}
       <div id="etqWizContent" style="flex:1;overflow-y:auto;padding:16px 24px 24px"></div>
@@ -370,24 +370,24 @@ function _etqStep1(el) {
 
   el.innerHTML = `
     <div style="margin-bottom:14px">
-      <input class="inp" id="etqBuscaResp" placeholder="Buscar responsável..." value="${busca}"
+      <input class="inp d-input" id="etqBuscaResp" placeholder="Buscar responsável..." value="${busca}"
         oninput="_etqWizardState._buscaResp=this.value;_etqRenderWizStep(document.getElementById('etqWizContent'))"
         style="max-width:360px">
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-width:700px">
       ${filtrados.map(r => `
         <button onclick="_etqWizardState.responsavel=${JSON.stringify(r).replace(/"/g,'&quot;')};_etqWizNext()"
-          style="padding:14px 12px;border-radius:var(--r10);border:2px solid var(--border);background:var(--surface);
+          style="padding:14px 12px;border-radius:var(--radius-field);border:2px solid var(--border);background:var(--surface);
             cursor:pointer;text-align:left;transition:all .12s;font-family:Inter,sans-serif">
           <div style="width:36px;height:36px;border-radius:50%;background:var(--brand-purple);display:flex;align-items:center;justify-content:center;margin-bottom:8px">
-            <span style="font-size:.85rem;font-weight:800;color:#fff">${r.nome.charAt(0).toUpperCase()}</span>
+            <span style="font-size:var(--text-md);font-weight:800;color:var(--fg-on-brand)">${r.nome.charAt(0).toUpperCase()}</span>
           </div>
-          <div style="font-size:.82rem;font-weight:700;color:var(--text);line-height:1.2">${r.nome}</div>
-          ${r.cargo ? `<div style="font-size:.66rem;color:var(--muted);margin-top:2px">${r.cargo}</div>` : ''}
+          <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);line-height:1.2">${r.nome}</div>
+          ${r.cargo ? `<div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${r.cargo}</div>` : ''}
         </button>
       `).join('')}
     </div>
-    ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.82rem">Nenhum responsável encontrado</div>` : ''}
+    ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:var(--text-sm)">Nenhum responsável encontrado</div>` : ''}
   `;
 }
 
@@ -414,19 +414,19 @@ function _etqStep2(el) {
           <button onclick="_etqWizardState._tipo='';_etqWizardState.categoria='${cat.replace(/'/g,'\\\'')
           }';_etqWizNext()"
             class="etq-card"
-            style="padding:18px 14px;border-radius:var(--r12);border:2px solid var(--border);background:var(--surface);
+            style="padding:18px 14px;border-radius:var(--radius-box);border:2px solid var(--border);background:var(--surface);
               text-align:center;font-family:Inter,sans-serif;
               display:flex;flex-direction:column;align-items:center;gap:10px">
             <div style="width:44px;height:44px;border-radius:50%;background:var(--brand-purple);display:flex;align-items:center;justify-content:center">
               ${lc(icon, 20, '#fff')}
             </div>
-            <div style="font-size:.8rem;font-weight:700;color:var(--text);line-height:1.2">${cat}</div>
-            <div style="font-size:.66rem;color:var(--muted)">${count} ${count === 1 ? 'item' : 'itens'}${nProc ? ` · <b style="color:var(--brand-purple)">${nProc} processado${nProc > 1 ? 's' : ''}</b>` : ''}</div>
+            <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);line-height:1.2">${cat}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted)">${count} ${count === 1 ? 'item' : 'itens'}${nProc ? ` · <b style="color:var(--brand-purple)">${nProc} processado${nProc > 1 ? 's' : ''}</b>` : ''}</div>
           </button>
         `;
       }).join('')}
     </div>
-    ${cats.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.82rem">Nenhum insumo ou processado cadastrado</div>` : ''}
+    ${cats.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:var(--text-sm)">Nenhum insumo ou processado cadastrado</div>` : ''}
   `;
 }
 
@@ -446,16 +446,16 @@ function _etqStep3(el) {
     .filter(i => !tipo || (tipo === 'proc' ? i.isProd : !i.isProd));
   const selId     = _etqWizardState.item?.id;
   const chipTipo  = (id, label, n) => `<button onclick="_etqWizardState._tipo='${id}';_etqRenderWizStep(document.getElementById('etqWizContent'))"
-    style="padding:7px 14px;border-radius:999px;border:1.5px solid ${tipo === id ? 'var(--brand-purple)' : 'var(--border)'};background:${tipo === id ? 'var(--brand-purple)' : 'var(--surface)'};
-    color:${tipo === id ? '#fff' : 'var(--text2)'};font-weight:700;font-size:.75rem;cursor:pointer;font-family:Inter,sans-serif">${label} <span style="opacity:.75">${n}</span></button>`;
+    style="padding:7px 14px;border-radius:var(--radius-selector);border:1px solid ${tipo === id ? 'var(--brand-purple)' : 'var(--border)'};background:${tipo === id ? 'var(--brand-purple)' : 'var(--surface)'};
+    color:${tipo === id ? '#fff' : 'var(--text2)'};font-weight:700;font-size:var(--text-xs);cursor:pointer;font-family:Inter,sans-serif">${label} <span style="opacity:.75">${n}</span></button>`;
 
   el.innerHTML = `
     <div style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <input class="inp" id="etqBuscaProd" placeholder="Buscar produto..." value="${busca}"
+      <input class="inp d-input" id="etqBuscaProd" placeholder="Buscar produto..." value="${busca}"
         oninput="_etqWizardState._buscaProd=this.value;_etqRenderWizStep(document.getElementById('etqWizContent'))"
         style="max-width:300px">
       ${temOsDois ? `<div style="display:flex;gap:6px">${chipTipo('', 'Todos', catItems.length)}${chipTipo('proc', 'Processados', catItems.filter(i => i.isProd).length)}${chipTipo('ins', 'Insumos', catItems.filter(i => !i.isProd).length)}</div>` : ''}
-      <span style="font-size:.72rem;color:var(--muted)">${filtrados.length} ${filtrados.length === 1 ? 'item' : 'itens'}</span>
+      <span style="font-size:var(--text-xs);color:var(--muted)">${filtrados.length} ${filtrados.length === 1 ? 'item' : 'itens'}</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-width:700px">
       ${filtrados.map(item => {
@@ -464,19 +464,19 @@ function _etqStep3(el) {
         return `
           <button onclick="_etqWizardState.item=${JSON.stringify({id:item.id,name:item.name,cat:item.cat,isProd:item.isProd,unit:item.unit}).replace(/"/g,'&quot;')};_etqWizNext()"
             class="etq-card"
-            style="padding:14px;border-radius:var(--r10);border:2px solid ${isSel ? 'var(--brand-purple)' : 'var(--border)'};
+            style="padding:14px;border-radius:var(--radius-field);border:2px solid ${isSel ? 'var(--brand-purple)' : 'var(--border)'};
               background:${isSel ? 'var(--purple-xlight)' : 'var(--surface)'};
               text-align:left;font-family:Inter,sans-serif">
-            <div style="margin-bottom:6px"><span style="display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;
-              ${item.isProd ? 'background:var(--brand-purple);color:#fff' : 'background:var(--surface2);color:var(--text2);border:1px solid var(--border)'}">${item.isProd ? 'PROCESSADO' : 'INSUMO'}</span></div>
-            <div style="font-size:.82rem;font-weight:700;color:${isSel ? 'var(--brand-purple)' : 'var(--text)'};line-height:1.3;margin-bottom:4px">${item.name}</div>
-            <div style="font-size:.66rem;color:var(--muted)">${item.cat || 'Outros'}</div>
-            <div style="font-size:.64rem;color:var(--muted);margin-top:3px">${valids.length} conservação${valids.length !== 1 ? 'ões' : ''} conf.</div>
+            <div style="margin-bottom:6px"><span style="display:inline-block;font-size:var(--text-2xs);font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:var(--radius-selector);
+              ${item.isProd ? 'background:var(--brand-purple);color:var(--fg-on-brand)' : 'background:var(--surface2);color:var(--text2);border:1px solid var(--border)'}">${item.isProd ? 'PROCESSADO' : 'INSUMO'}</span></div>
+            <div style="font-size:var(--text-sm);font-weight:700;color:${isSel ? 'var(--brand-purple)' : 'var(--text)'};line-height:1.3;margin-bottom:4px">${item.name}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted)">${item.cat || 'Outros'}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px">${valids.length} conservação${valids.length !== 1 ? 'ões' : ''} conf.</div>
           </button>
         `;
       }).join('')}
     </div>
-    ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.82rem">Nenhum produto encontrado</div>` : ''}
+    ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:var(--text-sm)">Nenhum produto encontrado</div>` : ''}
   `;
 }
 
@@ -493,19 +493,19 @@ function _etqStep4(el) {
         <div style="width:56px;height:56px;border-radius:50%;background:var(--warning-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
           ${lc('alert-triangle', 24, 'var(--warning-fg)')}
         </div>
-        <div style="font-size:.94rem;font-weight:700;color:var(--text);margin-bottom:8px">
+        <div style="font-size:var(--text-base);font-weight:700;color:var(--text);margin-bottom:8px">
           Nenhuma conservação configurada
         </div>
-        <div style="font-size:.8rem;color:var(--muted);margin-bottom:20px">
+        <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:20px">
           Configure as validades de <strong>${_etqWizardState.item?.name}</strong> em
           Configurações → Etiquetagem antes de imprimir.
         </div>
         ${_etqCanCadastro() ? `
-          <button class="btn btn-outline" onclick="goModule('configuracoes');_cfgSection='etiquetagem';_cfgEtqTab='validades';renderConfiguracoes()">
+          <button class="btn d-btn btn-outline" onclick="goModule('configuracoes');_cfgSection='etiquetagem';_cfgEtqTab='validades';renderConfiguracoes()">
             ${lc('settings', 14, 'currentColor')} Ir para Configurações → Etiquetagem
           </button>
         ` : `
-          <div style="font-size:.76rem;color:var(--muted)">Solicite ao gerente ou supervisor que configure as validades deste produto.</div>
+          <div style="font-size:var(--text-xs);color:var(--muted)">Solicite ao gerente ou supervisor que configure as validades deste produto.</div>
         `}
       </div>
     `;
@@ -522,14 +522,14 @@ function _etqStep4(el) {
         return `
           <button onclick="_etqWizardState.metodo=${JSON.stringify({id:met.id,nome:met.nome,status:met.status,icone:met.icone,cor:met.cor,validade_dias:v.validade_dias}).replace(/"/g,'&quot;')};_etqWizNext()"
             class="etq-card"
-            style="padding:20px 16px;border-radius:var(--r12);border:2px solid ${isSel ? 'var(--brand-purple)' : 'var(--border)'};
+            style="padding:20px 16px;border-radius:var(--radius-box);border:2px solid ${isSel ? 'var(--brand-purple)' : 'var(--border)'};
               background:${isSel ? 'var(--purple-xlight)' : 'var(--surface)'};
               text-align:center;font-family:Inter,sans-serif">
             <div style="width:44px;height:44px;border-radius:50%;background:${met.cor}22;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
               ${lc(met.icone || 'thermometer', 22, met.cor)}
             </div>
-            <div style="font-size:.8rem;font-weight:700;color:${isSel ? 'var(--brand-purple)' : 'var(--text)'};">${label}</div>
-            <div style="font-size:.72rem;color:var(--muted);margin-top:6px;font-weight:600">${v.validade_dias} dia${v.validade_dias !== 1 ? 's' : ''}</div>
+            <div style="font-size:var(--text-sm);font-weight:700;color:${isSel ? 'var(--brand-purple)' : 'var(--text)'};">${label}</div>
+            <div style="font-size:var(--text-xs);color:var(--muted);margin-top:6px;font-weight:600">${v.validade_dias} dia${v.validade_dias !== 1 ? 's' : ''}</div>
           </button>
         `;
       }).join('')}
@@ -552,8 +552,8 @@ function _etqStep5(el) {
 
       <!-- Preview da etiqueta -->
       <div style="flex-shrink:0">
-        <div style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">Preview 60×60mm</div>
-        <div id="etqPreviewBox" style="width:220px;padding:12px;border:1.5px solid var(--border);border-radius:var(--r8);background:#fff;font-family:monospace;font-size:10px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+        <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:8px">Preview 60×60mm</div>
+        <div id="etqPreviewBox" style="width:220px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg-elevated);font-variant-numeric:tabular-nums;font-size:var(--text-2xs);line-height:1.5;box-shadow:var(--shadow-md)">
           ${_etqPreviewHtml(s, cfg, now, dtVal)}
         </div>
       </div>
@@ -562,17 +562,17 @@ function _etqStep5(el) {
       <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:14px">
 
         <!-- Campos opcionais -->
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r10);padding:14px">
-          <div style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Campos opcionais</div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:14px">
+          <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:10px">Campos opcionais</div>
           <div class="f2" style="gap:8px">
             <div class="field" style="margin-bottom:8px">
-              <label style="font-size:.72rem">Medida</label>
-              <input class="inp" type="number" id="etqMedida" placeholder="0" step="0.01" min="0"
-                oninput="_etqStep5UpdatePreview()" style="font-size:.82rem;padding:6px 10px">
+              <label style="font-size:var(--text-xs)">Medida</label>
+              <input class="inp d-input" type="number" id="etqMedida" placeholder="0" step="0.01" min="0"
+                oninput="_etqStep5UpdatePreview()" style="font-size:var(--text-sm);padding:6px 10px">
             </div>
             <div class="field" style="margin-bottom:8px">
-              <label style="font-size:.72rem">Unidade</label>
-              <select class="inp" id="etqUnidade" onchange="_etqStep5UpdatePreview()" style="font-size:.82rem;padding:6px 10px">
+              <label style="font-size:var(--text-xs)">Unidade</label>
+              <select class="inp d-select" id="etqUnidade" onchange="_etqStep5UpdatePreview()" style="font-size:var(--text-sm);padding:6px 10px">
                 <option value="">—</option>
                 <option value="g">g</option>
                 <option value="kg">kg</option>
@@ -584,37 +584,37 @@ function _etqStep5(el) {
           </div>
           <div class="f2" style="gap:8px">
             <div class="field" style="margin-bottom:8px">
-              <label style="font-size:.72rem">Val. original</label>
-              <input class="inp" type="date" id="etqValOrig" style="font-size:.82rem;padding:6px 10px">
+              <label style="font-size:var(--text-xs)">Val. original</label>
+              <input class="inp d-input" type="date" id="etqValOrig" style="font-size:var(--text-sm);padding:6px 10px">
             </div>
             <div class="field" style="margin-bottom:8px">
-              <label style="font-size:.72rem">Lote</label>
-              <input class="inp" id="etqLote" placeholder="Ex: L2025-01" style="font-size:.82rem;padding:6px 10px">
+              <label style="font-size:var(--text-xs)">Lote</label>
+              <input class="inp d-input" id="etqLote" placeholder="Ex: L2025-01" style="font-size:var(--text-sm);padding:6px 10px">
             </div>
           </div>
           <div class="field" style="margin-bottom:0">
-            <label style="font-size:.72rem">SIF (se aplicável)</label>
-            <input class="inp" id="etqSif" placeholder="Ex: 1234" style="font-size:.82rem;padding:6px 10px">
+            <label style="font-size:var(--text-xs)">SIF (se aplicável)</label>
+            <input class="inp d-input" id="etqSif" placeholder="Ex: 1234" style="font-size:var(--text-sm);padding:6px 10px">
           </div>
         </div>
 
         <!-- Quantidade -->
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r10);padding:14px">
-          <div style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Quantidade de etiquetas</div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:14px">
+          <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:10px">Quantidade de etiquetas</div>
           <div style="display:flex;align-items:center;gap:14px">
-            <button onclick="_etqQtyChange(-1)" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--surface);cursor:pointer;font-size:1.1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">−</button>
-            <span id="etqQtyDisplay" style="font-size:1.5rem;font-weight:800;color:var(--text);min-width:32px;text-align:center">1</span>
-            <button onclick="_etqQtyChange(1)" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--surface);cursor:pointer;font-size:1.1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</button>
+            <button onclick="_etqQtyChange(-1)" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--surface);cursor:pointer;font-size:var(--text-lg);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">−</button>
+            <span id="etqQtyDisplay" style="font-size:var(--text-2xl);font-weight:800;color:var(--text);min-width:32px;text-align:center">1</span>
+            <button onclick="_etqQtyChange(1)" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--surface);cursor:pointer;font-size:var(--text-lg);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</button>
           </div>
         </div>
 
         <!-- Botão imprimir -->
-        <button class="btn btn-primary" onclick="_etqImprimir()" style="justify-content:center;padding:13px;font-size:.9rem;gap:8px">
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqImprimir()" style="justify-content:center;padding:13px;font-size:var(--text-md);gap:8px">
           ${lc('printer', 16, '#fff')} Imprimir etiqueta${1 > 1 ? 's' : ''}
         </button>
 
         <!-- Resumo -->
-        <div style="font-size:.72rem;color:var(--muted);line-height:1.6">
+        <div style="font-size:var(--text-xs);color:var(--muted);line-height:1.6">
           <div>${lc('user', 12, 'currentColor')} <strong>Resp.:</strong> ${s.responsavel?.nome || '—'}</div>
           <div>${lc('package', 12, 'currentColor')} <strong>Produto:</strong> ${s.item?.name || '—'}</div>
           <div>${lc('thermometer', 12, 'currentColor')} <strong>Conservação:</strong> ${s.metodo ? (s.metodo.status ? `${s.metodo.nome} · ${s.metodo.status}` : s.metodo.nome) : '—'}</div>
@@ -682,9 +682,9 @@ function _etqPreviewHtml(s, cfg, dtManip, dtVal, qrHash) {
   const qr       = qrHash || '—';
 
   return `
-    <div style="font-size:9px;font-family:monospace;line-height:1.5;color:#000">
-      <div style="font-size:12px;font-weight:bold;margin-bottom:3px;border-bottom:1.5px solid #333;padding-bottom:3px">${produto}</div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:2px;font-size:9px">
+    <div style="font-size:var(--text-2xs);font-variant-numeric:tabular-nums;line-height:1.5;color:#000">
+      <div style="font-size:var(--text-xs);font-weight:bold;margin-bottom:3px;border-bottom:1px solid #333;padding-bottom:3px">${produto}</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:2px;font-size:var(--text-2xs)">
         <span>${metodo}</span>
         <span>${peso}</span>
       </div>
@@ -697,10 +697,10 @@ function _etqPreviewHtml(s, cfg, dtManip, dtVal, qrHash) {
           <div style="font-weight:bold">RESP.: ${resp}</div>
           <div style="font-weight:bold">${empresa}</div>
           ${cnpj ? `<div>CNPJ: ${cnpj}</div>` : ''}
-          ${cep  ? `<div>CEP: ${cep}${end ? ' ' + end : ''}</div>` : (end ? `<div style="font-size:7.5px">${end}</div>` : '')}
-          <div style="margin-top:4px;font-size:11px;font-weight:bold">${qr}</div>
+          ${cep  ? `<div>CEP: ${cep}${end ? ' ' + end : ''}</div>` : (end ? `<div style="font-size:var(--text-2xs)">${end}</div>` : '')}
+          <div style="margin-top:4px;font-size:var(--text-2xs);font-weight:bold">${qr}</div>
         </div>
-        <img id="etqQRImg_preview" width="62" height="62" alt="QR" style="border-radius:3px;flex-shrink:0">
+        <img id="etqQRImg_preview" width="62" height="62" alt="QR" style="border-radius:var(--radius-xs);flex-shrink:0">
       </div>
     </div>
   `;
@@ -773,19 +773,19 @@ function _etqStep6(el) {
       </div>
 
       ${hashes.length > 0 ? `
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r10);padding:14px;text-align:left;margin-bottom:20px">
-          <div style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">QR Codes gerados</div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:14px;text-align:left;margin-bottom:20px">
+          <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:8px">QR Codes gerados</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            ${hashes.map(h => `<span style="font-family:monospace;font-size:.8rem;font-weight:700;background:var(--surface);border:1.5px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--brand-purple)">${h}</span>`).join('')}
+            ${hashes.map(h => `<span style="font-variant-numeric:tabular-nums;font-size:var(--text-sm);font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px 10px;color:var(--brand-purple)">${h}</span>`).join('')}
           </div>
         </div>
       ` : ''}
 
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-outline" onclick="_etqSetTab('imprimir')">
+        <button class="btn d-btn btn-outline" onclick="_etqSetTab('imprimir')">
           ${lc('plus', 14, 'currentColor')} Nova etiqueta
         </button>
-        <button class="btn btn-ghost" onclick="_etqSetTab('validades')">
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_etqSetTab('validades')">
           ${lc('clock', 14, 'currentColor')} Ver validades
         </button>
       </div>
@@ -966,16 +966,16 @@ function _etqRenderValidades(el) {
     <div style="padding:20px 24px">
 
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="_etqOpenScanner()" style="display:flex;align-items:center;gap:7px">
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqOpenScanner()" style="display:flex;align-items:center;gap:7px">
           ${lc('scan-line',16,'#fff')} Dar Baixa por QR
         </button>
-        <button class="btn btn-primary" onclick="_etqAbrirBaixaManual()" style="display:flex;align-items:center;gap:7px">
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqAbrirBaixaManual()" style="display:flex;align-items:center;gap:7px">
           ${lc('search',16,'#fff')} Baixa Manual
         </button>
-        <div style="font-size:.75rem;color:var(--muted)">ou abra uma etiqueta abaixo e use os botões de baixa</div>
+        <div style="font-size:var(--text-xs);color:var(--muted)">ou abra uma etiqueta abaixo e use os botões de baixa</div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;max-width:900px;margin-bottom:28px">
+      <div class="ds-stats" style="max-width:900px;margin-bottom:24px">
         ${_etqValidCard('Ontem', vencOntem, 'var(--red)', 'var(--danger-bg)', ontem)}
         ${_etqValidCard('Hoje', vencHoje, 'var(--orange-dark,#D97706)', '#FEF3C7', hoje)}
         ${_etqValidCard('Amanhã', vencAmanha, 'var(--success-fg,#059669)', 'var(--success-bg,#D1FAE5)', amanha)}
@@ -984,7 +984,7 @@ function _etqRenderValidades(el) {
 
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-          <div style="font-size:.8rem;font-weight:700;color:var(--text)">Vencendo no período</div>
+          <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">Vencendo no período</div>
           ${_etqPeriodoFiltroHtml({
             RANGES: [[0,'Hoje'],[7,'7 dias'],[30,'30 dias'],[60,'60 dias']],
             filtroAtual: _etqValidFiltro,
@@ -1036,11 +1036,10 @@ function _etqValidGetRange() {
 function _etqValidCard(label, etqs, cor, bg, date) {
   return `
     <button onclick="_etqValidDrill='${date.toISOString()}';_etqRenderValidades(document.getElementById('etqTabContent'))"
-      style="padding:18px;border-radius:var(--r12);border:1.5px solid ${cor}44;background:${bg};
-        cursor:pointer;text-align:left;font-family:Inter,sans-serif;transition:all .12s;width:100%">
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:${cor};margin-bottom:8px">${label}</div>
-      <div style="font-size:2rem;font-weight:900;color:${cor};line-height:1">${etqs.length}</div>
-      <div style="font-size:.7rem;color:${cor};opacity:.8;margin-top:4px">etiqueta${etqs.length !== 1 ? 's' : ''}</div>
+      class="ds-kpi ds-kpi-btn">
+      <div class="ds-kpi-l">${label}</div>
+      <div class="ds-kpi-v" style="color:${cor}">${etqs.length}</div>
+      <div class="ds-kpi-sub" style="color:var(--muted);font-weight:500">etiqueta${etqs.length !== 1 ? 's' : ''}</div>
     </button>
   `;
 }
@@ -1062,21 +1061,21 @@ function _etqValidTimelineHtml({ inicio, fim }) {
     cursor.setDate(cursor.getDate() + 1);
     guard++;
   }
-  if (dias.length === 0) return `<div style="text-align:center;padding:20px 0;color:var(--muted);font-size:.82rem">Nenhuma etiqueta vencendo no período selecionado</div>`;
+  if (dias.length === 0) return `<div style="text-align:center;padding:20px 0;color:var(--muted);font-size:var(--text-sm)">Nenhuma etiqueta vencendo no período selecionado</div>`;
 
   return dias.map(({ d, etqs }) => {
     const label = _sameDay(d, hoje) ? 'Hoje' : _sameDay(d, new Date(hoje.getTime() + 864e5)) ? 'Amanhã' : _etqFmtDate(d);
     return `
       <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer"
         onclick="_etqValidDrill='${d.toISOString()}';_etqRenderValidades(document.getElementById('etqTabContent'))">
-        <div style="min-width:80px;font-size:.75rem;font-weight:700;color:var(--text)">${label}</div>
+        <div style="min-width:80px;font-size:var(--text-xs);font-weight:700;color:var(--text)">${label}</div>
         <div style="flex:1;display:flex;flex-wrap:wrap;gap:6px">
           ${etqs.slice(0, 6).map(e => `
-            <span style="font-size:.72rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:2px 8px;color:var(--text)">${e.item_nome}</span>
+            <span style="font-size:var(--text-xs);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:2px 8px;color:var(--text)">${e.item_nome}</span>
           `).join('')}
-          ${etqs.length > 6 ? `<span style="font-size:.72rem;color:var(--muted)">+${etqs.length - 6}</span>` : ''}
+          ${etqs.length > 6 ? `<span style="font-size:var(--text-xs);color:var(--muted)">+${etqs.length - 6}</span>` : ''}
         </div>
-        <div style="font-size:.76rem;font-weight:700;color:var(--muted)">${etqs.length}</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted)">${etqs.length}</div>
         ${lc('chevron-right', 14, 'var(--muted)')}
       </div>
     `;
@@ -1091,13 +1090,13 @@ function _etqRenderValidadesDrill(el, dateIso) {
   el.innerHTML = `
     <div style="padding:16px 24px">
       <button onclick="_etqValidDrill=null;_etqRenderValidades(document.getElementById('etqTabContent'))"
-        style="background:none;border:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;margin-bottom:14px">
+        style="background:none;border:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:6px;font-size:var(--text-xs);font-weight:600;margin-bottom:14px">
         ${lc('arrow-left', 14, 'currentColor')} Voltar às validades
       </button>
-      <div style="font-size:.94rem;font-weight:800;color:var(--text);margin-bottom:4px">
+      <div style="font-size:var(--text-base);font-weight:800;color:var(--text);margin-bottom:4px">
         Vencem em ${_etqFmtDate(drillDate)}
       </div>
-      <div style="font-size:.76rem;color:var(--muted);margin-bottom:16px">${etqs.length} etiqueta${etqs.length !== 1 ? 's' : ''}</div>
+      <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:16px">${etqs.length} etiqueta${etqs.length !== 1 ? 's' : ''}</div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:900px">
         ${etqs.map(e => {
@@ -1105,16 +1104,16 @@ function _etqRenderValidadesDrill(el, dateIso) {
           const metLabel = e.metodo_status ? `${e.metodo_nome} · ${e.metodo_status}` : e.metodo_nome;
           return `
             <div onclick="_etqAbrirDetalheEtq('${e.id}')"
-              style="padding:14px;border-radius:var(--r10);border:1.5px solid ${sv.cor}44;background:${sv.bg};
+              style="padding:14px;border-radius:var(--radius-field);border:1px solid ${sv.cor}44;background:${sv.bg};
                 cursor:pointer;transition:all .12s">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-                <div style="font-size:.82rem;font-weight:700;color:var(--text);line-height:1.3">${e.item_nome}</div>
-                <span style="font-size:.65rem;font-weight:700;background:${sv.cor}22;color:${sv.cor};border-radius:4px;padding:2px 6px;flex-shrink:0;margin-left:6px">${sv.label}</span>
+                <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);line-height:1.3">${e.item_nome}</div>
+                <span style="font-size:var(--text-2xs);font-weight:700;background:${sv.cor}22;color:${sv.cor};border-radius:var(--radius-xs);padding:2px 6px;flex-shrink:0;margin-left:6px">${sv.label}</span>
               </div>
-              <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">${metLabel}</div>
-              <div style="font-size:.72rem;color:var(--muted)">Resp.: ${e.responsavel_nome}</div>
-              <div style="font-size:.7rem;color:var(--muted);margin-top:6px">Validade: ${_etqFmtDT(e.dt_validade)}</div>
-              <div style="font-family:monospace;font-size:.72rem;color:var(--brand-purple);margin-top:6px">${e.qr_hash}</div>
+              <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:4px">${metLabel}</div>
+              <div style="font-size:var(--text-xs);color:var(--muted)">Resp.: ${e.responsavel_nome}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:6px">Validade: ${_etqFmtDT(e.dt_validade)}</div>
+              <div style="font-variant-numeric:tabular-nums;font-size:var(--text-xs);color:var(--brand-purple);margin-top:6px">${e.qr_hash}</div>
             </div>
           `;
         }).join('')}
@@ -1147,23 +1146,23 @@ function _etqAbrirDetalheEtq(id) {
   const previewEl = document.getElementById('etqDetalhePreview');
   const peso = e.medida ? `${e.medida} ${e.unidade || ''}` : '0 g';
   previewEl.innerHTML = `
-    <div style="font-size:12px;font-weight:bold;border-bottom:1.5px solid #333;padding-bottom:3px;margin-bottom:3px">${e.item_nome.toUpperCase()}</div>
-    <div style="display:flex;justify-content:space-between;margin-bottom:3px;font-size:9px">
+    <div style="font-size:var(--text-xs);font-weight:bold;border-bottom:1px solid #333;padding-bottom:3px;margin-bottom:3px">${e.item_nome.toUpperCase()}</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px;font-size:var(--text-2xs)">
       <span>${metLabel.toUpperCase()}</span><span>${peso}</span>
     </div>
-    <div style="border-top:1px solid #ccc;padding-top:3px;margin-bottom:3px;font-size:9px">
+    <div style="border-top:1px solid #ccc;padding-top:3px;margin-bottom:3px;font-size:var(--text-2xs)">
       <div><strong>MANIPULAÇÃO:</strong> ${_etqFmtDT(e.dt_manipulacao)}</div>
       <div><strong>VALIDADE:</strong>    ${_etqFmtDT(e.dt_validade)}</div>
     </div>
     <div style="border-top:1px solid #ccc;padding-top:3px;display:flex;gap:8px;align-items:flex-end;justify-content:space-between">
-      <div style="flex:1;min-width:0;font-size:9px">
+      <div style="flex:1;min-width:0;font-size:var(--text-2xs)">
         <div style="font-weight:bold">RESP.: ${(e.responsavel_nome || '').toUpperCase()}</div>
         <div style="font-weight:bold">${(cfg.nome || 'VAI TER PIZZA!').toUpperCase()}</div>
         ${cfg.cnpj ? `<div>CNPJ: ${cfg.cnpj}</div>` : ''}
         ${cfg.cep  ? `<div>CEP: ${cfg.cep}${cfg.endereco ? ' ' + cfg.endereco : ''}</div>` : ''}
-        <div style="margin-top:4px;font-size:11px;font-weight:bold">${e.qr_hash}${e.quantidade > 1 ? ` · ${e.lote_posicao || 1}/${e.quantidade}` : ''}</div>
+        <div style="margin-top:4px;font-size:var(--text-2xs);font-weight:bold">${e.qr_hash}${e.quantidade > 1 ? ` · ${e.lote_posicao || 1}/${e.quantidade}` : ''}</div>
       </div>
-      <img id="etqDetQRImg" width="62" height="62" alt="QR" style="border-radius:3px;flex-shrink:0">
+      <img id="etqDetQRImg" width="62" height="62" alt="QR" style="border-radius:var(--radius-xs);flex-shrink:0">
     </div>
   `;
   // Gera QR real
@@ -1173,22 +1172,22 @@ function _etqAbrirDetalheEtq(id) {
   const baixaEl = document.getElementById('etqDetalheBaixaZone');
   if (e.status === 'valida') {
     baixaEl.innerHTML = `
-      <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">Dar baixa nesta etiqueta</div>
+      <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);margin-bottom:8px">Dar baixa nesta etiqueta</div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <button class="btn btn-outline btn-sm" onclick="_etqDarBaixa('${id}','consumida')" style="justify-content:flex-start;gap:8px">
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_etqDarBaixa('${id}','consumida')" style="justify-content:flex-start;gap:8px">
           ${lc('check-circle',14,'var(--green)')} Consumida / Utilizada
         </button>
-        <button class="btn btn-outline btn-sm" onclick="_etqDarBaixa('${id}','descartada')" style="justify-content:flex-start;gap:8px">
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_etqDarBaixa('${id}','descartada')" style="justify-content:flex-start;gap:8px">
           ${lc('trash-2',14,'var(--orange-dark)')} Descartada / Perdida
         </button>
-        <button class="btn btn-outline btn-sm" onclick="_etqDarBaixa('${id}','nao_encontrada')" style="justify-content:flex-start;gap:8px">
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_etqDarBaixa('${id}','nao_encontrada')" style="justify-content:flex-start;gap:8px">
           ${lc('help-circle',14,'var(--muted)')} Não encontrada
         </button>
       </div>`;
   } else {
     const statusLabel = { excluida: 'Excluída', consumida: 'Consumida', descartada: 'Descartada', nao_encontrada: 'Não encontrada', vencida: 'Vencida' }[e.status] || e.status;
     baixaEl.innerHTML = `
-      <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8);padding:10px;font-size:.76rem;color:var(--muted);text-align:center">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px;font-size:var(--text-xs);color:var(--muted);text-align:center">
         ${lc('info',13,'currentColor')} Status: <strong>${statusLabel}</strong>
       </div>`;
   }
@@ -1206,17 +1205,17 @@ function _etqAbrirDetalheEtq(id) {
     const xsv = _etqStatusInfo(x);
     const isThis = x.id === id;
     return `
-      <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r8);
-        border:1.5px solid ${isThis ? 'var(--brand-purple)' : 'var(--border)'};
+      <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-field);
+        border:1px solid ${isThis ? 'var(--brand-purple)' : 'var(--border)'};
         background:${isThis ? 'var(--purple-xlight)' : 'var(--surface)'};cursor:pointer">
-        <span style="font-size:.72rem;color:var(--muted);min-width:20px;text-align:right">${String(idx+1).padStart(2,'0')}</span>
-        <span style="font-family:monospace;font-size:.78rem;font-weight:700;color:var(--brand-purple);flex:1">${x.qr_hash}</span>
-        ${x.quantidade > 1 ? `<span style="font-size:.68rem;color:var(--muted);font-family:monospace">${x.lote_posicao || 1}/${x.quantidade}</span>` : ''}
-        <span style="font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:10px;background:${xsv.bg};color:${xsv.cor}">${xsv.label}</span>
+        <span style="font-size:var(--text-xs);color:var(--muted);min-width:20px;text-align:right">${String(idx+1).padStart(2,'0')}</span>
+        <span style="font-variant-numeric:tabular-nums;font-size:var(--text-xs);font-weight:700;color:var(--brand-purple);flex:1">${x.qr_hash}</span>
+        ${x.quantidade > 1 ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-variant-numeric:tabular-nums;">${x.lote_posicao || 1}/${x.quantidade}</span>` : ''}
+        <span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-field);background:${xsv.bg};color:${xsv.cor}">${xsv.label}</span>
         <input type="checkbox" class="etq-assoc-chk" data-id="${x.id}" ${isThis ? 'checked' : ''}
           style="width:16px;height:16px;accent-color:var(--brand-purple)">
       </label>`;
-  }).join('') || `<div style="text-align:center;padding:30px 0;color:var(--muted);font-size:.8rem">Nenhuma etiqueta associada</div>`;
+  }).join('') || `<div style="text-align:center;padding:30px 0;color:var(--muted);font-size:var(--text-sm)">Nenhuma etiqueta associada</div>`;
 
   // Footer: Excluir só se há etiquetas válidas
   const delBtn = document.getElementById('etqDetalheExcluirBtn');
@@ -1314,36 +1313,36 @@ function _etqAbrirModalDesperdicio(e) {
         <button class="mc" onclick="closeModal('${ovId}')"></button>
       </div>
       <div class="mb" style="display:flex;flex-direction:column;gap:14px">
-        <div style="background:var(--surface2);border-radius:var(--r8);padding:10px 14px;font-size:var(--text-sm)">
+        <div style="background:var(--surface2);border-radius:var(--radius-field);padding:10px 14px;font-size:var(--text-sm)">
           <div style="font-weight:700;color:var(--text)">${e.item_nome}</div>
           <div style="color:var(--muted);margin-top:2px">${qty ? qty + ' ' + unid : 'Quantidade não informada'}</div>
         </div>
         <div class="field">
           <label>Tipo de desperdício *</label>
-          <select class="inp" id="etqDespTipo">${tiposOpts}</select>
+          <select class="inp d-select" id="etqDespTipo">${tiposOpts}</select>
         </div>
         <div class="f2">
           <div class="field">
             <label>Quantidade *</label>
-            <input class="inp" type="number" id="etqDespQty" value="${qty}" min="0.001" step="0.001" placeholder="0">
+            <input class="inp d-input" type="number" id="etqDespQty" value="${qty}" min="0.001" step="0.001" placeholder="0">
           </div>
           <div class="field">
             <label>Unidade</label>
-            <input class="inp" id="etqDespUnid" value="${unid}" placeholder="kg, g, L…">
+            <input class="inp d-input" id="etqDespUnid" value="${unid}" placeholder="kg, g, L…">
           </div>
         </div>
         <div class="field">
           <label>Responsável *</label>
-          <input class="inp" id="etqDespResp" placeholder="Nome de quem está registrando">
+          <input class="inp d-input" id="etqDespResp" placeholder="Nome de quem está registrando">
         </div>
         <div class="field">
           <label>Observação</label>
-          <input class="inp" id="etqDespObs" placeholder="Opcional">
+          <input class="inp d-input" id="etqDespObs" placeholder="Opcional">
         </div>
       </div>
       <div class="mf" style="gap:8px">
-        <button class="btn btn-ghost" onclick="closeModal('${ovId}')">Cancelar</button>
-        <button class="btn btn-primary" style="background:var(--orange-dark);border-color:var(--orange-dark)"
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="closeModal('${ovId}')">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" style="background:var(--orange-dark);border-color:var(--orange-dark)"
           onclick="_etqConfirmarDesperdicio('${e.id}','${ovId}')">
           ${lc('check-circle',14,'#fff')} Confirmar desperdício
         </button>
@@ -1529,21 +1528,21 @@ function _etqBaixaPorHash(hash) {
   document.getElementById('etqBaixaBody').innerHTML = `
     <div style="padding:16px 20px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-        <span style="font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:10px;background:${sv.bg};color:${sv.cor}">${sv.label}</span>
-        <span style="font-size:.76rem;color:var(--muted)">${e.metodo_nome}${e.metodo_status ? ' · ' + e.metodo_status : ''}</span>
+        <span style="font-size:var(--text-xs);font-weight:700;padding:3px 10px;border-radius:var(--radius-field);background:${sv.bg};color:${sv.cor}">${sv.label}</span>
+        <span style="font-size:var(--text-xs);color:var(--muted)">${e.metodo_nome}${e.metodo_status ? ' · ' + e.metodo_status : ''}</span>
       </div>
-      <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--r8);padding:10px;font-family:monospace;font-size:9px;color:#000;margin-bottom:14px">
-        <div style="font-size:11px;font-weight:bold;border-bottom:1px solid #ccc;padding-bottom:2px;margin-bottom:2px">${e.item_nome.toUpperCase()}</div>
+      <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px;font-variant-numeric:tabular-nums;font-size:var(--text-2xs);color:#000;margin-bottom:14px">
+        <div style="font-size:var(--text-2xs);font-weight:bold;border-bottom:1px solid #ccc;padding-bottom:2px;margin-bottom:2px">${e.item_nome.toUpperCase()}</div>
         <div><strong>MANIPULAÇÃO:</strong> ${_etqFmtDT(e.dt_manipulacao)}</div>
         <div><strong>VALIDADE:</strong>    ${_etqFmtDT(e.dt_validade)}</div>
         <div style="margin-top:4px"><strong>RESP.:</strong> ${(e.responsavel_nome||'').toUpperCase()}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;border-top:1px solid #eee;padding-top:4px">
-          <span style="font-size:10px;font-weight:bold">${e.qr_hash}</span>
-          <img id="etqBaixaQRImg" width="50" height="50" alt="QR" style="border-radius:2px">
+          <span style="font-size:var(--text-2xs);font-weight:bold">${e.qr_hash}</span>
+          <img id="etqBaixaQRImg" width="50" height="50" alt="QR" style="border-radius:var(--radius-xs)">
         </div>
       </div>
       ${e.status !== 'valida' ? `
-        <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8);padding:10px;font-size:.78rem;color:var(--muted);text-align:center">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px;font-size:var(--text-xs);color:var(--muted);text-align:center">
           ${lc('info',13,'currentColor')} Esta etiqueta já tem status: <strong>${e.status}</strong>
         </div>` : ''}
     </div>`;
@@ -1553,14 +1552,14 @@ function _etqBaixaPorHash(hash) {
   const foot = document.getElementById('etqBaixaFoot');
   if (e.status === 'valida') {
     foot.innerHTML = `
-      <button class="btn btn-outline" onclick="closeModal('etqBaixaOverlay');_etqOpenScanner()">${lc('scan-line',14,'currentColor')} Escanear outro</button>
-      <button class="btn btn-ghost" onclick="_etqDarBaixa('${e.id}','nao_encontrada')" style="color:var(--muted)">${lc('help-circle',13,'currentColor')} Não encontrada</button>
-      <button class="btn btn-outline btn-sm" onclick="_etqDarBaixa('${e.id}','descartada')" style="color:var(--orange-dark)">${lc('trash-2',13,'currentColor')} Descartada</button>
-      <button class="btn btn-primary" onclick="_etqDarBaixa('${e.id}','consumida')">${lc('check-circle',14,'#fff')} Consumida</button>`;
+      <button class="btn d-btn btn-outline" onclick="closeModal('etqBaixaOverlay');_etqOpenScanner()">${lc('scan-line',14,'currentColor')} Escanear outro</button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" onclick="_etqDarBaixa('${e.id}','nao_encontrada')" style="color:var(--muted)">${lc('help-circle',13,'currentColor')} Não encontrada</button>
+      <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_etqDarBaixa('${e.id}','descartada')" style="color:var(--warning-fg)">${lc('trash-2',13,'currentColor')} Descartada</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_etqDarBaixa('${e.id}','consumida')">${lc('check-circle',14,'#fff')} Consumida</button>`;
   } else {
     foot.innerHTML = `
-      <button class="btn btn-outline" onclick="closeModal('etqBaixaOverlay');_etqOpenScanner()">${lc('scan-line',14,'currentColor')} Escanear outro</button>
-      <button class="btn btn-primary" onclick="closeModal('etqBaixaOverlay')">Fechar</button>`;
+      <button class="btn d-btn btn-outline" onclick="closeModal('etqBaixaOverlay');_etqOpenScanner()">${lc('scan-line',14,'currentColor')} Escanear outro</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="closeModal('etqBaixaOverlay')">Fechar</button>`;
   }
   document.getElementById('etqBaixaOverlay').classList.add('open');
 }
@@ -1588,7 +1587,7 @@ function _etqAbrirBaixaManual() {
         <button class="mc" onclick="closeModal('${ovId}')"></button>
       </div>
       <div class="mb" style="display:flex;flex-direction:column;gap:12px">
-        <input class="inp" id="etqBaixaManualBusca" placeholder="Buscar por nome do produto..."
+        <input class="inp d-input" id="etqBaixaManualBusca" placeholder="Buscar por nome do produto..."
           oninput="_etqBaixaManualAtualizarLista()" autofocus>
         <div id="etqBaixaManualLista" style="display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto"></div>
       </div>
@@ -1610,7 +1609,7 @@ function _etqBaixaManualAtualizarLista() {
     .sort((a, b) => new Date(a.dt_validade) - new Date(b.dt_validade));
 
   if (validas.length === 0) {
-    el.innerHTML = `<div style="text-align:center;padding:30px 0;color:var(--muted);font-size:.82rem">
+    el.innerHTML = `<div style="text-align:center;padding:30px 0;color:var(--muted);font-size:var(--text-sm)">
       ${busca ? 'Nenhuma etiqueta encontrada' : 'Nenhuma etiqueta válida no momento'}
     </div>`;
     return;
@@ -1621,16 +1620,16 @@ function _etqBaixaManualAtualizarLista() {
     const metLabel = e.metodo_status ? `${e.metodo_nome} · ${e.metodo_status}` : e.metodo_nome;
     return `
       <button onclick="closeModal('etqBaixaManualOverlay');_etqAbrirDetalheEtq('${e.id}')"
-        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r8);
-          border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;
+        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-field);
+          border:1px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;
           font-family:Inter,sans-serif;width:100%">
         <div style="flex:1;min-width:0">
-          <div style="font-size:.82rem;font-weight:700;color:var(--text)">${e.item_nome}</div>
-          <div style="font-size:.7rem;color:var(--muted)">${metLabel} · Resp.: ${e.responsavel_nome || '—'}</div>
+          <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">${e.item_nome}</div>
+          <div style="font-size:var(--text-2xs);color:var(--muted)">${metLabel} · Resp.: ${e.responsavel_nome || '—'}</div>
         </div>
-        <span style="font-size:.65rem;font-weight:700;background:${sv.cor}22;color:${sv.cor};border-radius:4px;padding:2px 7px;flex-shrink:0">${sv.label}</span>
+        <span style="font-size:var(--text-2xs);font-weight:700;background:${sv.cor}22;color:${sv.cor};border-radius:var(--radius-xs);padding:2px 7px;flex-shrink:0">${sv.label}</span>
       </button>`;
-  }).join('') + (validas.length > 50 ? `<div style="text-align:center;padding:8px;color:var(--muted);font-size:.7rem">+${validas.length - 50} outras — refine a busca</div>` : '');
+  }).join('') + (validas.length > 50 ? `<div style="text-align:center;padding:8px;color:var(--muted);font-size:var(--text-2xs)">+${validas.length - 50} outras — refine a busca</div>` : '');
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1659,15 +1658,12 @@ function _etqProdAplicarCustomRange() {
   _etqProdCustomAberto = false;
   _etqRenderProducao(document.getElementById('etqTabContent'));
 }
+// Produção usa o filtro padrão de período (Hoje · Ontem · Ciclo · Mês · Personalizado); abre em "Hoje", como antes
+function _etqProdPerMudou() { _etqRenderProducao(document.getElementById('etqTabContent')); }
 function _etqProdGetRange() {
-  if (_etqProdFiltro === 'custom' && _etqProdCustomInicio && _etqProdCustomFim) {
-    return { inicio: new Date(_etqProdCustomInicio + 'T00:00:00'), fim: new Date(_etqProdCustomFim + 'T23:59:59') };
-  }
-  const fim = new Date();
-  const inicio = _etqProdFiltro > 0
-    ? new Date(new Date(fim.getTime() - _etqProdFiltro * 864e5).setHours(0,0,0,0))
-    : new Date(new Date().setHours(0,0,0,0));
-  return { inicio, fim };
+  _perIniciar('etqprod', null, null, 'hoje');
+  const s = _per('etqprod'); _perRange('etqprod');
+  return { inicio: s.de, fim: s.ate };
 }
 function _etqPeriodoFiltroHtml(opts) {
   const { RANGES, filtroAtual, customAberto, customInicio, customFim, fnSet, fnToggle, fnAplicar, idInicio, idFim } = opts;
@@ -1677,25 +1673,25 @@ function _etqPeriodoFiltroHtml(opts) {
     : 'Personalizado';
   return `
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative">
-      <div style="display:flex;gap:3px;background:var(--surface2);border-radius:var(--r8);padding:3px">
+      <div role="tablist" class="d-tabs d-tabs-box d-tabs-sm ds-per-tabs">
         ${RANGES.map(([d,l]) => `
-          <button onclick="${fnSet}(${d})" style="font-size:var(--text-xs);padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-weight:${filtroAtual===d?'700':'500'};background:${filtroAtual===d?'var(--bg)':'transparent'};color:${filtroAtual===d?'var(--purple)':'var(--text2)'};box-shadow:${filtroAtual===d?'0 1px 3px rgba(0,0,0,.1)':'none'}">${l}</button>
+          <button type="button" role="tab" onclick="${fnSet}(${d})" class="d-tab${filtroAtual===d?' d-tab-active':''}">${l}</button>
         `).join('')}
-        <button onclick="${fnToggle}()" style="font-size:var(--text-xs);padding:5px 12px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:${isCustom?'700':'500'};background:${isCustom?'var(--bg)':'transparent'};color:${isCustom?'var(--purple)':'var(--text2)'};box-shadow:${isCustom?'0 1px 3px rgba(0,0,0,.1)':'none'}">
+        <button type="button" role="tab" onclick="${fnToggle}()" class="d-tab${isCustom?' d-tab-active':''}">
           ${lc('calendar',11,'currentColor')} ${customLabel}
         </button>
       </div>
       ${customAberto ? `
-        <div style="position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--bg);border:1px solid var(--border);border-radius:var(--r10);padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:end;gap:8px;flex-wrap:wrap">
+        <div style="position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-field);padding:12px;box-shadow:var(--shadow-md);display:flex;align-items:end;gap:8px;flex-wrap:wrap">
           <div>
             <label style="font-size:var(--text-2xs);color:var(--muted);display:block;margin-bottom:3px">De</label>
-            <input type="date" id="${idInicio}" value="${customInicio||''}" style="font-size:var(--text-xs);padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text)">
+            <input type="date" id="${idInicio}" value="${customInicio||''}" style="font-size:var(--text-xs);padding:5px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);color:var(--text)">
           </div>
           <div>
             <label style="font-size:var(--text-2xs);color:var(--muted);display:block;margin-bottom:3px">Até</label>
-            <input type="date" id="${idFim}" value="${customFim||''}" style="font-size:var(--text-xs);padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text)">
+            <input type="date" id="${idFim}" value="${customFim||''}" style="font-size:var(--text-xs);padding:5px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);color:var(--text)">
           </div>
-          <button class="btn btn-primary btn-xs" onclick="${fnAplicar}()">Aplicar</button>
+          <button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="${fnAplicar}()">Aplicar</button>
         </div>` : ''}
     </div>`;
 }
@@ -1712,41 +1708,33 @@ function _etqRenderProducao(el) {
   // Ordena por mais recente
   etqs.sort((a, b) => new Date(b.dt_manipulacao) - new Date(a.dt_manipulacao));
 
-  const filtroHtml = _etqPeriodoFiltroHtml({
-    RANGES: [[0,'Hoje'],[7,'7 dias'],[30,'30 dias'],[60,'60 dias']],
-    filtroAtual: _etqProdFiltro,
-    customAberto: _etqProdCustomAberto,
-    customInicio: _etqProdCustomInicio,
-    customFim: _etqProdCustomFim,
-    fnSet: '_etqProdSetRange', fnToggle: '_etqProdToggleCustomRange', fnAplicar: '_etqProdAplicarCustomRange',
-    idInicio: 'etqProdCustomInicio', idFim: 'etqProdCustomFim',
-  });
+  const filtroHtml = _perRenderBar('etqprod', '_etqProdPerMudou');
 
   el.innerHTML = `
     <div style="padding:16px 24px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap">
         ${filtroHtml}
-        <span style="font-size:.72rem;color:var(--muted)">${etqs.length} registro${etqs.length !== 1 ? 's' : ''}</span>
+        <span style="font-size:var(--text-xs);color:var(--muted)">${etqs.length} registro${etqs.length !== 1 ? 's' : ''}</span>
       </div>
 
       ${etqs.length === 0 ? `
         <div style="text-align:center;padding:60px 24px;color:var(--muted)">
           ${lc('list', 28, 'var(--border)')}
-          <div style="font-size:.82rem;margin-top:10px">Nenhuma etiqueta no período selecionado</div>
+          <div style="font-size:var(--text-sm);margin-top:10px">Nenhuma etiqueta no período selecionado</div>
         </div>
       ` : `
-        <div style="overflow-x:auto;border-radius:var(--r10);border:1.5px solid var(--border)">
-          <table style="width:100%;border-collapse:collapse;font-size:.78rem;min-width:600px">
+        <div style="overflow-x:auto;border-radius:var(--radius-field);border:1px solid var(--border)">
+          <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-xs);min-width:600px">
             <thead>
               <tr style="border-bottom:2px solid var(--border);background:var(--surface2)">
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Manipulação</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Produto</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Categoria</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Conservação</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Medida</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Nº no lote</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Responsável</th>
-                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px">Status</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Manipulação</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Produto</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Categoria</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Conservação</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Medida</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Nº no lote</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Responsável</th>
+                <th style="padding:10px 14px;text-align:left;font-weight:700;color:var(--muted);font-size:var(--text-2xs);">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -1760,11 +1748,11 @@ function _etqRenderProducao(el) {
                     <td style="padding:10px 14px;font-weight:600;color:var(--text)">${e.item_nome}</td>
                     <td style="padding:10px 14px;color:var(--muted)">${e.item_cat || '—'}</td>
                     <td style="padding:10px 14px;color:var(--muted)">${metLabel}</td>
-                    <td style="padding:10px 14px;color:var(--muted);font-family:monospace">${medidaStr}</td>
-                    <td style="padding:10px 14px;font-weight:700;text-align:center;font-family:monospace">${e.lote_posicao || 1}/${e.quantidade}</td>
+                    <td style="padding:10px 14px;color:var(--muted);font-variant-numeric:tabular-nums;">${medidaStr}</td>
+                    <td style="padding:10px 14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;">${e.lote_posicao || 1}/${e.quantidade}</td>
                     <td style="padding:10px 14px;color:var(--muted)">${e.responsavel_nome || '—'}</td>
                     <td style="padding:10px 14px">
-                      <span style="font-size:.65rem;font-weight:700;background:${sv.cor}22;color:${sv.cor};border-radius:4px;padding:2px 7px">${sv.label}</span>
+                      <span style="font-size:var(--text-2xs);font-weight:700;background:${sv.cor}22;color:${sv.cor};border-radius:var(--radius-xs);padding:2px 7px">${sv.label}</span>
                     </td>
                   </tr>
                 `;
@@ -1786,9 +1774,9 @@ function _etqRenderCadastros(el) {
     <div style="padding:16px 24px">
       <div style="display:flex;gap:8px;margin-bottom:20px">
         <button onclick="_etqCadTab='metodos';_etqRenderCadastros(document.getElementById('etqTabContent'))"
-          class="btn btn-sm ${_etqCadTab==='metodos'?'btn-primary':'btn-ghost'}">Métodos de Conservação</button>
+          class="btn d-btn btn-sm d-btn-sm ${_etqCadTab==='metodos'?'btn-primary d-btn-primary':'btn-ghost d-btn-ghost'}">Métodos de Conservação</button>
         <button onclick="_etqCadTab='validades';_etqRenderCadastros(document.getElementById('etqTabContent'))"
-          class="btn btn-sm ${_etqCadTab==='validades'?'btn-primary':'btn-ghost'}">Validades por Produto</button>
+          class="btn d-btn btn-sm d-btn-sm ${_etqCadTab==='validades'?'btn-primary d-btn-primary':'btn-ghost d-btn-ghost'}">Validades por Produto</button>
       </div>
       <div id="etqCadContent"></div>
     </div>
@@ -1803,8 +1791,8 @@ function _etqRenderCadastros(el) {
 function _etqCadMetodos(el) {
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-      <div style="font-size:.8rem;font-weight:700;color:var(--text)">Métodos de conservação e sub-status</div>
-      <button class="btn btn-primary btn-sm" onclick="_etqOpenMetodoModal(null)">
+      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">Métodos de conservação e sub-status</div>
+      <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_etqOpenMetodoModal(null)">
         ${lc('plus', 13, '#fff')} Novo método
       </button>
     </div>
@@ -1813,16 +1801,16 @@ function _etqCadMetodos(el) {
         const label = m.status ? `${m.nome} · ${m.status}` : m.nome;
         const vCount = _etqValidades.filter(v => v.metodo_id === m.id).length;
         return `
-          <div style="padding:14px;border-radius:var(--r10);border:1.5px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:12px">
+          <div style="padding:14px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:12px">
             <div style="width:36px;height:36px;border-radius:50%;background:${m.cor}22;display:flex;align-items:center;justify-content:center;flex-shrink:0">
               ${lc(m.icone || 'thermometer', 18, m.cor)}
             </div>
             <div style="flex:1;min-width:0">
-              <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</div>
-              <div style="font-size:.66rem;color:var(--muted)">${vCount} produto${vCount !== 1 ? 's' : ''} configurado${vCount !== 1 ? 's' : ''}</div>
+              <div style="font-size:var(--text-sm);font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted)">${vCount} produto${vCount !== 1 ? 's' : ''} configurado${vCount !== 1 ? 's' : ''}</div>
             </div>
             <button onclick="_etqOpenMetodoModal('${m.id}')"
-              style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:4px;flex-shrink:0">
+              style="background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:var(--radius-xs);flex-shrink:0">
               ${lc('edit-2', 14, 'currentColor')}
             </button>
           </div>
@@ -1896,10 +1884,10 @@ function _etqCadValidades(el) {
 
   el.innerHTML = `
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-      <div style="font-size:.8rem;font-weight:700;color:var(--text)">Configure quantos dias cada produto dura por método de conservação</div>
+      <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">Configure quantos dias cada produto dura por método de conservação</div>
     </div>
     <div style="margin-bottom:14px">
-      <input class="inp" placeholder="Buscar produto..." value="${busca}"
+      <input class="inp d-input" placeholder="Buscar produto..." value="${busca}"
         oninput="_etqWizardState._buscaCadVal=this.value;_etqCadValidades(document.getElementById('etqCadContent'))"
         style="max-width:360px">
     </div>
@@ -1908,13 +1896,13 @@ function _etqCadValidades(el) {
       ${filtrados.map(item => {
         const validsItem = _etqValidades.filter(v => v.item_id == item.id);
         return `
-          <div style="border:1.5px solid var(--border);border-radius:var(--r10);background:var(--surface);overflow:hidden">
-            <div style="padding:12px 14px;background:var(--surface2);border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface);overflow:hidden">
+            <div style="padding:12px 14px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
               <div style="flex:1">
-                <div style="font-size:.84rem;font-weight:700;color:var(--text)">${item.name}</div>
-                <div style="font-size:.68rem;color:var(--muted)">${item.cat || '—'} · ${item.isProd ? 'Processado' : 'Insumo'}</div>
+                <div style="font-size:var(--text-sm);font-weight:700;color:var(--text)">${item.name}</div>
+                <div style="font-size:var(--text-2xs);color:var(--muted)">${item.cat || '—'} · ${item.isProd ? 'Processado' : 'Insumo'}</div>
               </div>
-              <button class="btn btn-outline btn-xs" onclick="_etqOpenValidadeModal('${item.id}', null)">
+              <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_etqOpenValidadeModal('${item.id}', null)">
                 ${lc('plus', 11, 'currentColor')} Adicionar
               </button>
             </div>
@@ -1926,9 +1914,9 @@ function _etqCadValidades(el) {
                   const label = met.status ? `${met.nome} · ${met.status}` : met.nome;
                   return `
                     <button onclick="_etqOpenValidadeModal('${item.id}','${v.metodo_id}')"
-                      style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;
-                        border:1.5px solid ${met.cor}44;background:${met.cor}11;
-                        cursor:pointer;font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;color:var(--text)">
+                      style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-selector);
+                        border:1px solid ${met.cor}44;background:${met.cor}11;
+                        cursor:pointer;font-family:Inter,sans-serif;font-size:var(--text-xs);font-weight:600;color:var(--text)">
                       ${lc(met.icone || 'thermometer', 11, met.cor)}
                       ${label}
                       <span style="font-weight:800;color:${met.cor}">${v.validade_dias}d</span>
@@ -1936,11 +1924,11 @@ function _etqCadValidades(el) {
                   `;
                 }).join('')}
               </div>
-            ` : `<div style="padding:10px 14px;font-size:.72rem;color:var(--muted)">Nenhuma conservação configurada — clique em Adicionar</div>`}
+            ` : `<div style="padding:10px 14px;font-size:var(--text-xs);color:var(--muted)">Nenhuma conservação configurada — clique em Adicionar</div>`}
           </div>
         `;
       }).join('')}
-      ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.82rem">Nenhum produto encontrado</div>` : ''}
+      ${filtrados.length === 0 ? `<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:var(--text-sm)">Nenhum produto encontrado</div>` : ''}
     </div>
   `;
 }
@@ -1971,8 +1959,8 @@ function _etqOpenValidadeModal(itemId, metodoId) {
     } else {
       infoEl.innerHTML = `
         <strong style="display:block;margin-bottom:6px">${item?.name || ''}</strong>
-        <label style="font-size:.72rem;display:block;margin-bottom:4px">Método de conservação *</label>
-        <select class="inp" id="etqValidadeMetodoSel" style="font-size:.8rem;padding:6px 10px">
+        <label style="font-size:var(--text-xs);display:block;margin-bottom:4px">Método de conservação *</label>
+        <select class="inp d-select" id="etqValidadeMetodoSel" style="font-size:var(--text-sm);padding:6px 10px">
           <option value="">Selecione...</option>
           ${available.map(m => {
             const label = m.status ? `${m.nome} · ${m.status}` : m.nome;

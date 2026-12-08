@@ -34,13 +34,13 @@ function renderFornecedores() {
     const si   = items.filter(i => { const ids=i.supIds?.length?i.supIds:(i.supId?[i.supId]:[]); return ids.includes(s.id); });
     const cond = _supCondicoesLabel(s);
     const pgtos = Array.isArray(s.formasPagamento) ? s.formasPagamento : [];
-    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditSup(${s.id})">
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:16px;cursor:pointer;transition:border-color .15s" onclick="openEditSup(${s.id})">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
         <div>
           <div style="font-size:var(--text-md);font-weight:700">${s.name}</div>
           ${s.seller ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${lc("user",14,"currentColor")} ${s.seller}</div>` : ''}
         </div>
-        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",13,"currentColor")}</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="event.stopPropagation();openEditSup(${s.id})">${lc("edit-2",13,"currentColor")}</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px">
         ${s.phone ? `<div style="font-size:var(--text-sm);color:var(--text2)">${lc("phone",13,"var(--muted)")} ${s.phone}</div>` : ''}
@@ -49,12 +49,12 @@ function renderFornecedores() {
       </div>
       ${cond ? `
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
-          ${pgtos.map(p => `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--green-light);color:var(--green);border:1px solid var(--green)">${p.toUpperCase()}</span>`).join('')}
-          ${s.prazoPagamento != null && s.prazoPagamento !== '' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--purple-xlight);color:var(--purple);border:1px solid var(--purple-light)">${parseInt(s.prazoPagamento)===0?'À vista':parseInt(s.prazoPagamento)+'d p/ pagar'}</span>` : ''}
-          ${(s.taxaEntrega?.tipo==='fixo'&&s.taxaEntrega?.valor>0) ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--yellow-light);color:var(--orange-dark);border:1px solid #FCD34D">Frete R$ ${fmt(s.taxaEntrega.valor)}</span>` : s.taxaEntrega?.tipo==='variavel' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--yellow-light);color:var(--orange-dark);border:1px solid #FCD34D">Frete variável</span>` : `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:20px;background:var(--green-light);color:var(--green);border:1px solid var(--green)">Frete grátis</span>`}
+          ${pgtos.map(p => `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--green-light);color:var(--success-fg);border:1px solid var(--green)">${p.toUpperCase()}</span>`).join('')}
+          ${s.prazoPagamento != null && s.prazoPagamento !== '' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--purple-xlight);color:var(--purple);border:1px solid var(--purple-light)">${parseInt(s.prazoPagamento)===0?'À vista':parseInt(s.prazoPagamento)+'d p/ pagar'}</span>` : ''}
+          ${(s.taxaEntrega?.tipo==='fixo'&&s.taxaEntrega?.valor>0) ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--yellow-light);color:var(--warning-fg);border:1px solid #FCD34D">Frete R$ ${fmt(s.taxaEntrega.valor)}</span>` : s.taxaEntrega?.tipo==='variavel' ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--yellow-light);color:var(--warning-fg);border:1px solid #FCD34D">Frete variável</span>` : `<span style="font-size:var(--text-2xs);font-weight:700;padding:2px 7px;border-radius:var(--radius-selector);background:var(--green-light);color:var(--success-fg);border:1px solid var(--green)">Frete grátis</span>`}
         </div>` : ''}
       ${si.length
-        ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${si.map(i => `<span class="badge b-purple" style="font-size:var(--text-2xs)">${i.name}</span>`).join('')}</div>`
+        ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${si.map(i => `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">${i.name}</span>`).join('')}</div>`
         : '<div style="font-size:var(--text-xs);color:var(--muted)">Sem insumos vinculados</div>'}
     </div>`;
   }).join('');
@@ -191,14 +191,14 @@ function renderSupCbx(linked, resetOrQuery) {
 
   el.innerHTML = Object.entries(byCat).map(([cat, catItems]) => `
     <div style="margin-bottom:8px">
-      <div style="font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:4px 8px 4px 0;margin-bottom:3px">${cat}</div>
+      <div style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:4px 8px 4px 0;margin-bottom:3px">${cat}</div>
       ${catItems.map(i => {
         const isChecked = allLinked.includes(i.id);
-        return `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r6);cursor:pointer;font-size:var(--text-sm);border:1.5px solid ${isChecked ? 'var(--purple-light)' : 'var(--border)'};background:${isChecked ? 'var(--purple-xlight)' : 'var(--surface)'};margin-bottom:3px;transition:all .1s" onmouseover="this.style.borderColor='var(--purple-light)'" onmouseout="if(!this.querySelector('input').checked)this.style.borderColor='var(--border)'">
+        return `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-sm);border:1px solid ${isChecked ? 'var(--purple-light)' : 'var(--border)'};background:${isChecked ? 'var(--purple-xlight)' : 'var(--surface)'};margin-bottom:3px;transition:all .1s" onmouseover="this.style.borderColor='var(--purple-light)'" onmouseout="if(!this.querySelector('input').checked)this.style.borderColor='var(--border)'">
           <input type="checkbox" value="${i.id}" ${isChecked ? 'checked' : ''} style="width:14px;height:14px;accent-color:var(--purple);flex-shrink:0"
             onchange="this.closest('label').style.borderColor=this.checked?'var(--purple-light)':'var(--border)';this.closest('label').style.background=this.checked?'var(--purple-xlight)':'var(--surface)'">
-          <span style="flex:1">${query ? i.name.replace(new RegExp(query,'gi'), m => `<mark style="background:var(--yellow-light);border-radius:2px;padding:0 1px">${m}</mark>`) : i.name}</span>
-          ${i.code ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-family:monospace">#${i.code}</span>` : ''}
+          <span style="flex:1">${query ? i.name.replace(new RegExp(query,'gi'), m => `<mark style="background:var(--yellow-light);border-radius:var(--radius-xs);padding:0 1px">${m}</mark>`) : i.name}</span>
+          ${i.code ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-variant-numeric:tabular-nums;">#${i.code}</span>` : ''}
         </label>`;
       }).join('')}
     </div>`).join('');
@@ -225,7 +225,7 @@ function renderCatTags(selected) {
   wrap.innerHTML = _getSupCats().map(cat => {
     const active = selected.includes(cat);
     return `<span class="sup-cat-tag${active ? ' active' : ''}" data-cat="${cat}"
-      style="padding:3px 10px;border-radius:20px;font-size:var(--text-xs);font-weight:600;cursor:pointer;border:1.5px solid ${active ? 'var(--purple)' : 'var(--border)'};background:${active ? 'var(--purple)' : 'var(--surface)'};color:${active ? '#fff' : 'var(--text2)'};transition:all .15s;user-select:none"
+      style="padding:3px 10px;border-radius:var(--radius-selector);font-size:var(--text-xs);font-weight:600;cursor:pointer;border:1px solid ${active ? 'var(--purple)' : 'var(--border)'};background:${active ? 'var(--purple)' : 'var(--surface)'};color:${active ? '#fff' : 'var(--text2)'};transition:all .15s;user-select:none"
       onclick="toggleCatTag(this)">${cat}</span>`;
   }).join('');
 }

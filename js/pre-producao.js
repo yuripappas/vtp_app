@@ -129,9 +129,9 @@ function _ppRender() {
         <div style="font-size:var(--text-sm);color:var(--muted)">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-outline btn-sm" onclick="renderPreproducao()" title="Atualizar">${lc('refresh-cw', 13, 'currentColor')}</button>
-        <button class="btn btn-outline btn-sm" ${abertas.length ? '' : 'disabled'} onclick="ppImprimir(${_ppJs(abertas.map(o => o.id))})">${lc('printer', 13, 'currentColor')} Imprimir abertas</button>
-        ${podeCriar ? `<button class="btn btn-primary btn-sm" onclick="ppNovaOrdem()">${lc('plus', 13, '#fff')} Nova ordem</button>` : ''}
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="renderPreproducao()" title="Atualizar">${lc('refresh-cw', 13, 'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" ${abertas.length ? '' : 'disabled'} onclick="ppImprimir(${_ppJs(abertas.map(o => o.id))})">${lc('printer', 13, 'currentColor')} Imprimir abertas</button>
+        ${podeCriar ? `<button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="ppNovaOrdem()">${lc('plus', 13, '#fff')} Nova ordem</button>` : ''}
       </div>
     </div>
     ${_ppQuadroHtml()}
@@ -175,7 +175,7 @@ function _ppPrecisaHtml(podeCriar) {
   const lista = _ppMais ? base : base.slice(0, PP_LINHAS_PRECISA);
   _ppSel = new Set([..._ppSel].filter(id => lista.some(r => r.it.id === id)));
   const u = r => _ppEsc(r.it.unit || '');
-  return `<div class="card" style="margin-top:18px;overflow:hidden">
+  return `<div class="card d-card ds-card" style="margin-top:18px;overflow:hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)">
       <div>
         <div style="font-size:var(--text-md);font-weight:800">O que precisa produzir</div>
@@ -183,22 +183,22 @@ function _ppPrecisaHtml(podeCriar) {
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--text2);cursor:pointer"><input type="checkbox" ${_ppVerTodos ? 'checked' : ''} onchange="_ppVerTodos=this.checked;_ppRender()"> Ver todos</label>
-        ${podeCriar ? `<button class="btn btn-primary btn-sm" id="ppCriarSel" ${_ppSel.size ? '' : 'disabled'} onclick="_ppCriarDaSelecao()">${lc('plus', 13, '#fff')} Criar ordem${_ppSel.size ? ` (${_ppSel.size})` : ''}</button>` : ''}
+        ${podeCriar ? `<button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" id="ppCriarSel" ${_ppSel.size ? '' : 'disabled'} onclick="_ppCriarDaSelecao()">${lc('plus', 13, '#fff')} Criar ordem${_ppSel.size ? ` (${_ppSel.size})` : ''}</button>` : ''}
       </div>
     </div>
-    ${lista.length ? `<div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:var(--text-sm)">
+    ${lista.length ? `<div style="overflow-x:auto"><table class="d-table tbl" style="width:100%;font-size:var(--text-sm)">
       <thead><tr>${podeCriar ? '<th style="width:34px"></th>' : ''}<th style="text-align:left">Processado</th><th>Situação</th><th style="text-align:right">Estoque</th><th style="text-align:right">Mín.</th><th style="text-align:right">Ideal</th><th style="text-align:right">Em ordem</th><th style="text-align:right">Sugerido</th></tr></thead>
       <tbody>${lista.map(r => `<tr ${podeCriar ? `style="cursor:pointer" onclick="if(event.target.tagName!=='INPUT')this.querySelector('input').click()"` : ''}>
         ${podeCriar ? `<td><input type="checkbox" ${_ppSel.has(r.it.id) ? 'checked' : ''} onchange="_ppToggleSel(${r.it.id},this.checked)"></td>` : ''}
         <td style="font-weight:700">${_ppEsc(r.it.name)}${ppTemFicha(r.it) ? '' : ` <span style="font-size:var(--text-2xs);color:var(--warning-fg);font-weight:600">sem ficha</span>`}</td>
-        <td style="text-align:center"><span class="badge ${r.st.cls}">${r.st.label}</span></td>
+        <td style="text-align:center"><span class="badge d-badge d-badge-soft d-badge-sm ${r.st.cls}">${r.st.label}</span></td>
         <td style="text-align:right;font-weight:700">${_estQ(r.saldo)} ${u(r)}</td>
         <td style="text-align:right;color:var(--muted)">${r.min ? _estQ(r.min) : '—'}</td>
         <td style="text-align:right;color:var(--muted)">${r.ideal ? _estQ(r.ideal) : '—'}</td>
         <td style="text-align:right;color:${r.em ? 'var(--purple)' : 'var(--muted)'}">${r.em ? '+' + _estQ(r.em) : '—'}</td>
         <td style="text-align:right;font-weight:800;color:${r.sug ? 'var(--text)' : 'var(--muted)'}">${r.sug ? _estQ(r.sug) + ' ' + u(r) : '—'}</td></tr>`).join('')}</tbody></table></div>`
       : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:var(--text-sm)">Nada para produzir agora.</div>`}
-    ${base.length > PP_LINHAS_PRECISA ? `<button class="btn btn-ghost btn-sm" style="width:100%;border-radius:0;border-top:1px solid var(--border);color:var(--purple)" onclick="_ppMais=!_ppMais;_ppRender()">${_ppMais ? 'Mostrar menos' : `Mostrar mais ${base.length - PP_LINHAS_PRECISA}`}</button>` : ''}
+    ${base.length > PP_LINHAS_PRECISA ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="width:100%;border-radius:0;border-top:1px solid var(--border);color:var(--purple)" onclick="_ppMais=!_ppMais;_ppRender()">${_ppMais ? 'Mostrar menos' : `Mostrar mais ${base.length - PP_LINHAS_PRECISA}`}</button>` : ''}
   </div>`;
 }
 
@@ -218,7 +218,7 @@ function _ppCriarDaSelecao() {
 function _ppQuadroHtml() {
   const ordens = _ppDados.ordens;
   const col = (id, titulo, lista, vazio) => `<div class="pp-col">
-    <div class="pp-col-h"><span>${titulo}</span><span class="badge b-gray">${lista.length}</span></div>
+    <div class="pp-col-h"><span>${titulo}</span><span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral">${lista.length}</span></div>
     ${lista.length ? lista.map(_ppCardHtml).join('') : `<div style="padding:18px 8px;text-align:center;color:var(--muted);font-size:var(--text-sm)">${vazio}</div>`}
   </div>`;
   const concl = ordens.filter(o => o.status === 'concluida').sort((a, b) => String(b.concluido_em || '').localeCompare(String(a.concluido_em || ''))).slice(0, 12);
@@ -236,7 +236,7 @@ function _ppReqChip(o) {
   const r = _ppDados.reqs.get(o.id);
   if (!r) return '';
   const st = REQ_STATUS[r.status] || REQ_STATUS.pendente;
-  return `<span class="badge ${st.cls}" title="Requisição de insumos">${lc('clipboard', 10, 'currentColor')} Req. #${r.numero} · ${st.label}</span>`;
+  return `<span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" title="Requisição de insumos">${lc('clipboard', 10, 'currentColor')} Req. #${r.numero} · ${st.label}</span>`;
 }
 
 function _ppCardHtml(o) {
@@ -255,11 +255,11 @@ function _ppCardHtml(o) {
         <span style="white-space:nowrap;color:var(--text2)">${_estQ(l.status === 'concluido' && l.qtd_real != null ? l.qtd_real : l.qtd_plan)} ${_ppEsc(l.unidade || '')}</span></div>`).join('')}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap">
-      <div style="display:flex;gap:4px;flex-wrap:wrap">${_ppReqChip(o)}${o.status === 'em_producao' ? `<span class="badge b-purple">${feitos}/${linhas.length} itens</span>` : ''}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">${_ppReqChip(o)}${o.status === 'em_producao' ? `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">${feitos}/${linhas.length} itens</span>` : ''}</div>
       <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
-        ${o.status === 'a_fazer' ? `<button class="btn btn-ghost btn-sm" title="Imprimir" onclick="ppImprimir(${_ppJs([o.id])})">${lc('printer', 13, 'currentColor')}</button>
-          <button class="btn btn-primary btn-sm" onclick="ppIniciar('${o.id}')">Iniciar</button>` : ''}
-        ${o.status === 'em_producao' ? `<button class="btn btn-primary btn-sm" onclick="ppAbrirOrdem('${o.id}')">Concluir itens</button>` : ''}
+        ${o.status === 'a_fazer' ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" title="Imprimir" onclick="ppImprimir(${_ppJs([o.id])})">${lc('printer', 13, 'currentColor')}</button>
+          <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="ppIniciar('${o.id}')">Iniciar</button>` : ''}
+        ${o.status === 'em_producao' ? `<button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="ppAbrirOrdem('${o.id}')">Concluir itens</button>` : ''}
       </div>
     </div>
   </div>`;
@@ -299,18 +299,18 @@ function ppNovaOrdem({ linhas = [], data = null } = {}) {
   _ppNova.prox = k;
   _ppModal('ovPpNova', 'Nova ordem de produção', `
     <div class="f2">
-      ${_estCampo('Data *', `<input class="inp" type="date" id="ppNovaData" value="${_ppNova.data}" onchange="_ppNova.data=this.value">`)}
-      ${_estCampo('Observação', `<input class="inp" id="ppNovaObs" placeholder="ex: priorizar a mussarela" oninput="_ppNova.obs=this.value">`)}
+      ${_estCampo('Data *', `<input class="inp d-input" type="date" id="ppNovaData" value="${_ppNova.data}" onchange="_ppNova.data=this.value">`)}
+      ${_estCampo('Observação', `<input class="inp d-input" id="ppNovaObs" placeholder="ex: priorizar a mussarela" oninput="_ppNova.obs=this.value">`)}
     </div>
     <div style="font-size:var(--text-sm);font-weight:700;margin:2px 0 6px">Itens da ordem</div>
     <div id="ppNovaLinhas" style="display:flex;flex-direction:column;gap:8px"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--purple)" onclick="_ppNovaAdd('preparar')">${lc('plus', 13, 'currentColor')} Preparar</button>
-      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--purple)" onclick="_ppNovaAdd('porcionar')">${lc('plus', 13, 'currentColor')} Porcionar</button>
+      <button type="button" class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--purple)" onclick="_ppNovaAdd('preparar')">${lc('plus', 13, 'currentColor')} Preparar</button>
+      <button type="button" class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="color:var(--purple)" onclick="_ppNovaAdd('porcionar')">${lc('plus', 13, 'currentColor')} Porcionar</button>
     </div>
     <div id="ppNovaResumo"></div>`,
-    `<button class="btn btn-outline" onclick="this.closest('.overlay').remove()">Cancelar</button>
-     <button class="btn btn-primary" id="ovPpNova-salvar" onclick="_ppNovaSalvar()">Criar ordem</button>`,
+    `<button class="btn d-btn btn-outline" onclick="this.closest('.overlay').remove()">Cancelar</button>
+     <button class="btn d-btn btn-primary d-btn-primary" id="ovPpNova-salvar" onclick="_ppNovaSalvar()">Criar ordem</button>`,
     760, 'Preparar = receita (usa insumos e dá entrada no processado) · Porcionar = separa em porções');
   _ppNovaRender();
 }
@@ -323,16 +323,16 @@ function _ppNovaRender() {
     const pesoPadrao = Number(it?.medPorcao) || 0;
     const qtdN = _estNumBr(l.qtd, it?.unit), pesoN = _estNumBr(l.peso, it?.unit) || pesoPadrao;
     const porcoes = porc && qtdN > 0 && pesoN > 0 ? Math.floor(qtdN / pesoN + 1e-9) : null;
-    return `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:10px;display:flex;flex-direction:column;gap:8px">
+    return `<div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:10px;display:flex;flex-direction:column;gap:8px">
       <div style="display:grid;grid-template-columns:130px 1fr 130px 32px;gap:8px;align-items:center">
-        <select class="inp" onchange="_ppNovaSet(${l.k},'tipo',this.value)">${Object.entries(PP_TIPOS).map(([id, t]) => `<option value="${id}"${l.tipo === id ? ' selected' : ''}>${t.label}</option>`).join('')}</select>
+        <select class="inp d-select" onchange="_ppNovaSet(${l.k},'tipo',this.value)">${Object.entries(PP_TIPOS).map(([id, t]) => `<option value="${id}"${l.tipo === id ? ' selected' : ''}>${t.label}</option>`).join('')}</select>
         ${cpComboHtml('ppNovaIt' + l.k, { tipo: porc ? 'item' : 'processado', valor: l.item_id, ao: `_ppNovaSet(${l.k},'item_id',%v)` })}
-        <div style="position:relative"><input class="inp" inputmode="decimal" placeholder="Qtd" value="${_ppEsc(l.qtd)}" oninput="_ppNovaSet(${l.k},'qtd',this.value,true)" style="padding-right:34px">
+        <div style="position:relative"><input class="inp d-input" inputmode="decimal" placeholder="Qtd" value="${_ppEsc(l.qtd)}" oninput="_ppNovaSet(${l.k},'qtd',this.value,true)" style="padding-right:34px">
           <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:var(--text-xs);color:var(--muted)">${_ppEsc(it?.unit || '')}</span></div>
-        <button type="button" class="btn btn-ghost btn-sm" title="Remover" onclick="_ppNovaDel(${l.k})" style="padding:6px">${lc('x', 14, 'var(--muted)')}</button>
+        <button type="button" class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" title="Remover" onclick="_ppNovaDel(${l.k})" style="padding:6px">${lc('x', 14, 'var(--muted)')}</button>
       </div>
       ${porc ? `<div style="display:flex;align-items:center;gap:8px;font-size:var(--text-sm);color:var(--text2);flex-wrap:wrap">
-        Porção de <input class="inp" inputmode="decimal" style="width:90px;padding:5px 8px" placeholder="${pesoPadrao ? _estFmtInp(pesoPadrao) : '0,000'}" value="${_ppEsc(l.peso)}" oninput="_ppNovaSet(${l.k},'peso',this.value,true)"> ${_ppEsc(it?.unit || '')}
+        Porção de <input class="inp d-input" inputmode="decimal" style="width:90px;padding:5px 8px" placeholder="${pesoPadrao ? _estFmtInp(pesoPadrao) : '0,000'}" value="${_ppEsc(l.peso)}" oninput="_ppNovaSet(${l.k},'peso',this.value,true)"> ${_ppEsc(it?.unit || '')}
         <span id="ppNovaPorc${l.k}" style="font-weight:700">${porcoes != null ? `≈ ${porcoes} porções` : ''}</span></div>`
       : it && !ppTemFicha(it) ? `<div style="font-size:var(--text-xs);color:var(--warning-fg)">${lc('alert-triangle', 12, 'currentColor')} Sem ficha técnica: não pede insumos nem dá baixa deles ao concluir. Cadastre a ficha em Cadastros › Processados.</div>` : ''}
     </div>`;
@@ -378,11 +378,11 @@ function _ppNovaResumo() {
     const r = _ppSaldos?.porItem.get(id); if (!r) return null;
     return r.total;
   };
-  el.innerHTML = `<div style="border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden;margin-top:4px">
+  el.innerHTML = `<div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;margin-top:4px">
     <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);font-size:var(--text-sm);font-weight:700;cursor:pointer">
       <input type="checkbox" ${_ppNova.requisitar ? 'checked' : ''} onchange="_ppNova.requisitar=this.checked">
       Pedir estes insumos ao estoque (requisição para ${_ppEsc(estLocalLabel(REQ_LOCAL_PRODUCAO))})</label>
-    <table class="tbl" style="width:100%;font-size:var(--text-sm)"><thead><tr><th style="text-align:left">Insumo (pela ficha)</th><th style="text-align:right">Precisa</th><th style="text-align:right">No estoque</th></tr></thead>
+    <table class="d-table tbl" style="width:100%;font-size:var(--text-sm)"><thead><tr><th style="text-align:left">Insumo (pela ficha)</th><th style="text-align:right">Precisa</th><th style="text-align:right">No estoque</th></tr></thead>
       <tbody>${ins.map(n => { const s = saldoCentral(n.item_id); return `<tr><td>${_ppEsc(n.nome)}</td><td style="text-align:right;font-weight:700">${_estQ(n.qtd)} ${_ppEsc(n.unidade)}</td>
         <td style="text-align:right;color:${s != null && s < n.qtd ? 'var(--danger-fg)' : 'var(--muted)'}">${s != null ? _estQ(s) + ' ' + _ppEsc(n.unidade) : '—'}</td></tr>`; }).join('')}</tbody></table>
   </div>`;
@@ -450,7 +450,7 @@ function ppAbrirOrdem(id) {
   const linhaHtml = l => {
     const rend = l.rendimento_pct != null ? Number(l.rendimento_pct) : null;
     const fora = rend != null && Math.abs(rend - 100) > PP_TOL_RENDIMENTO;
-    return `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;${l.status === 'cancelado' ? 'opacity:.55' : ''}">
+    return `<div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;${l.status === 'cancelado' ? 'opacity:.55' : ''}">
       ${_ppTipoPill(l.tipo)}
       <div style="flex:1;min-width:160px">
         <div style="font-weight:700">${_ppEsc(l.item_nome)}</div>
@@ -458,10 +458,10 @@ function ppAbrirOrdem(id) {
         ${l.status === 'concluido' ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:2px">${lc('check-circle', 11, 'var(--success-fg)')} ${l.tipo === 'porcionar' ? `${l.porcoes ?? '—'} porções de ${_estQ(l.peso_porcao)} ${_ppEsc(l.unidade || '')}` : `Produzido ${_estQ(l.qtd_real)} ${_ppEsc(l.unidade || '')}`}${rend != null ? ` · <b style="color:${fora ? 'var(--warning-fg)' : 'var(--success-fg)'}">rendimento ${rend.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</b>` : ''} · ${_ppEsc(l.concluido_por || '')} ${_reqQuando(l.concluido_em)}</div>` : ''}
         ${l.obs ? `<div style="font-size:var(--text-xs);color:var(--muted)">${_ppEsc(l.obs)}</div>` : ''}
       </div>
-      ${l.status === 'pendente' && podeExec ? `<button class="btn btn-primary btn-sm" onclick="ppConcluirItem('${l.id}')">Concluir</button>` : `<span class="badge ${l.status === 'concluido' ? 'b-green' : 'b-gray'}">${l.status === 'concluido' ? 'Feito' : l.status === 'cancelado' ? 'Cancelado' : 'Pendente'}</span>`}
+      ${l.status === 'pendente' && podeExec ? `<button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="ppConcluirItem('${l.id}')">Concluir</button>` : `<span class="badge d-badge d-badge-soft d-badge-sm ${l.status === 'concluido' ? 'b-green d-badge-success' : 'b-gray d-badge-neutral'}">${l.status === 'concluido' ? 'Feito' : l.status === 'cancelado' ? 'Cancelado' : 'Pendente'}</span>`}
     </div>`;
   };
-  _ppModal('ovPpOrdem', `Ordem #${o.numero} <span class="badge ${st.cls}" style="margin-left:6px;vertical-align:middle">${st.label}</span>`, `
+  _ppModal('ovPpOrdem', `Ordem #${o.numero} <span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="margin-left:6px;vertical-align:middle">${st.label}</span>`, `
     <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:var(--text-sm);color:var(--text2)">
       <span>${lc('calendar', 13, 'var(--muted)')} ${_ppDataBr(o.data)}</span>
       <span>${lc('user', 13, 'var(--muted)')} Criada por ${_ppEsc(o.criado_por || '—')}</span>
@@ -469,13 +469,13 @@ function ppAbrirOrdem(id) {
     </div>
     ${req ? `<div class="fm-box" style="display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:var(--text-sm)">
       <span>${lc('clipboard', 14, 'var(--purple)')} Requisição de insumos <b>#${req.numero}</b> para ${_ppEsc(estLocalLabel(req.destino))}</span>
-      <span class="badge ${(REQ_STATUS[req.status] || REQ_STATUS.pendente).cls}">${(REQ_STATUS[req.status] || REQ_STATUS.pendente).label}</span></div>` : ''}
-    ${o.obs ? `<div style="font-size:var(--text-sm);background:var(--surface2);border-radius:var(--r8);padding:8px 10px">${_ppEsc(o.obs)}</div>` : ''}
+      <span class="badge d-badge d-badge-soft d-badge-sm ${(REQ_STATUS[req.status] || REQ_STATUS.pendente).cls}">${(REQ_STATUS[req.status] || REQ_STATUS.pendente).label}</span></div>` : ''}
+    ${o.obs ? `<div style="font-size:var(--text-sm);background:var(--surface2);border-radius:var(--radius-field);padding:8px 10px">${_ppEsc(o.obs)}</div>` : ''}
     ${o.cancelado_motivo ? `<div style="font-size:var(--text-sm);color:var(--muted)">Cancelada: ${_ppEsc(o.cancelado_motivo)}</div>` : ''}
     <div style="display:flex;flex-direction:column;gap:8px">${linhas.map(linhaHtml).join('')}</div>`,
-    `${podeExec && nadaFeito && ppPodeCriar() ? `<button class="btn btn-ghost" style="margin-right:auto;color:var(--muted)" onclick="_ppCancelarUI('${o.id}')">Cancelar ordem</button>` : ''}
-     <button class="btn btn-outline" onclick="ppImprimir(${_ppJs([o.id])})">${lc('printer', 14, 'currentColor')} Imprimir</button>
-     ${o.status === 'a_fazer' ? `<button class="btn btn-primary" onclick="ppIniciar('${o.id}')">Iniciar produção</button>` : `<button class="btn btn-primary" onclick="this.closest('.overlay').remove()">Fechar</button>`}`,
+    `${podeExec && nadaFeito && ppPodeCriar() ? `<button class="btn d-btn btn-ghost d-btn-ghost" style="margin-right:auto;color:var(--muted)" onclick="_ppCancelarUI('${o.id}')">Cancelar ordem</button>` : ''}
+     <button class="btn d-btn btn-outline" onclick="ppImprimir(${_ppJs([o.id])})">${lc('printer', 14, 'currentColor')} Imprimir</button>
+     ${o.status === 'a_fazer' ? `<button class="btn d-btn btn-primary d-btn-primary" onclick="ppIniciar('${o.id}')">Iniciar produção</button>` : `<button class="btn d-btn btn-primary d-btn-primary" onclick="this.closest('.overlay').remove()">Fechar</button>`}`,
     680);
 }
 
@@ -489,7 +489,7 @@ async function ppIniciar(id) {
 }
 
 function _ppCancelarUI(id) {
-  _estModal('ovPpCancel', 'Cancelar ordem', _estCampo('Motivo', `<input class="inp" id="ppMotivo" placeholder="ex: criada em duplicidade">`)
+  _estModal('ovPpCancel', 'Cancelar ordem', _estCampo('Motivo', `<input class="inp d-input" id="ppMotivo" placeholder="ex: criada em duplicidade">`)
     + _estDica('A requisição de insumos desta ordem, se ainda não foi entregue, também é cancelada.'),
     `_ppCancelarSalvar('${id}')`, 'Cancelar ordem', 460);
   setTimeout(() => document.getElementById('ppMotivo')?.focus(), 50);
@@ -533,26 +533,26 @@ function ppConcluirItem(linhaId) {
     corpo = `
       <div class="fm-box"><div style="font-weight:700">${_ppEsc(l.item_nome)}</div><div style="font-size:var(--text-xs);color:var(--fg-muted)">Porcionar · planejado ${_estQ(l.qtd_plan)} ${u}</div></div>
       <div class="f2">
-        ${_estCampo(`Quantidade porcionada (${u}) *`, `<input class="inp" id="ppcQtd" inputmode="decimal" value="${_estFmtInp(l.qtd_plan)}" oninput="_ppConcPorcoes()">`)}
-        ${_estCampo(`Peso da porção (${u}) *`, `<input class="inp" id="ppcPeso" inputmode="decimal" value="${peso ? _estFmtInp(peso) : ''}" oninput="_ppConcPorcoes()">`)}
+        ${_estCampo(`Quantidade porcionada (${u}) *`, `<input class="inp d-input" id="ppcQtd" inputmode="decimal" value="${_estFmtInp(l.qtd_plan)}" oninput="_ppConcPorcoes()">`)}
+        ${_estCampo(`Peso da porção (${u}) *`, `<input class="inp d-input" id="ppcPeso" inputmode="decimal" value="${peso ? _estFmtInp(peso) : ''}" oninput="_ppConcPorcoes()">`)}
       </div>
-      ${_estCampo('Porções *', `<input class="inp" id="ppcPorcoes" inputmode="numeric" value="">`, '', 'Calculado pelo peso; corrija se contou diferente.')}
-      ${_estCampo('Observação', `<input class="inp" id="ppcObs" placeholder="opcional">`)}`;
+      ${_estCampo('Porções *', `<input class="inp d-input" id="ppcPorcoes" inputmode="numeric" value="">`, '', 'Calculado pelo peso; corrija se contou diferente.')}
+      ${_estCampo('Observação', `<input class="inp d-input" id="ppcObs" placeholder="opcional">`)}`;
   } else {
     corpo = `
       <div class="fm-box"><div style="font-weight:700">${_ppEsc(l.item_nome)}</div><div style="font-size:var(--text-xs);color:var(--fg-muted)">Preparar · planejado ${_estQ(l.qtd_plan)} ${u}${it?.fichaTecnica?.rendimento_kg ? ` · a ficha rende ${_estQ(it.fichaTecnica.rendimento_kg)} ${u} por receita` : ''}</div></div>
       ${ficha.length ? `<div style="font-size:var(--text-sm);font-weight:700">Insumos usados</div>
-        <table class="tbl" style="width:100%;font-size:var(--text-sm)"><thead><tr><th style="text-align:left">Insumo</th><th style="text-align:right">Pela ficha</th><th style="text-align:right;width:140px">Usado</th></tr></thead>
+        <table class="d-table tbl" style="width:100%;font-size:var(--text-sm)"><thead><tr><th style="text-align:left">Insumo</th><th style="text-align:right">Pela ficha</th><th style="text-align:right;width:140px">Usado</th></tr></thead>
         <tbody>${ficha.map((n, k) => `<tr><td>${_ppEsc(n.nome)}<div style="font-size:var(--text-2xs);color:var(--muted)">sai de ${_ppEsc(estLocalLabel(_ppLocalConsumo(items.find(i => i.id === n.item_id) || {})))}</div></td>
           <td style="text-align:right;color:var(--muted)">${_estQ(n.qtd)} ${_ppEsc(n.unidade)}</td>
-          <td style="text-align:right"><div style="position:relative"><input class="inp" id="ppcUso${k}" inputmode="decimal" value="${_estFmtInp(n.qtd)}" oninput="_ppConcRend()" style="text-align:right;padding-right:30px">
+          <td style="text-align:right"><div style="position:relative"><input class="inp d-input" id="ppcUso${k}" inputmode="decimal" value="${_estFmtInp(n.qtd)}" oninput="_ppConcRend()" style="text-align:right;padding-right:30px">
             <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:var(--text-2xs);color:var(--muted)">${_ppEsc(n.unidade)}</span></div></td></tr>`).join('')}</tbody></table>`
       : `<div style="font-size:var(--text-sm);color:var(--warning-fg)">${lc('alert-triangle', 13, 'currentColor')} Sem ficha técnica: só a entrada do processado vai para o estoque.</div>`}
       <div class="f2">
-        ${_estCampo(`Quanto rendeu (${u}) *`, `<input class="inp" id="ppcReal" inputmode="decimal" value="" placeholder="${_estFmtInp(l.qtd_plan)}" oninput="_ppConcRend()" style="font-size:1rem;font-weight:700">`)}
+        ${_estCampo(`Quanto rendeu (${u}) *`, `<input class="inp d-input" id="ppcReal" inputmode="decimal" value="" placeholder="${_estFmtInp(l.qtd_plan)}" oninput="_ppConcRend()" style="font-size:var(--text-lg);font-weight:700">`)}
         <div id="ppcRend" style="align-self:end;padding-bottom:10px"></div>
       </div>
-      ${_estCampo('Observação', `<input class="inp" id="ppcObs" placeholder="ex: carne com muita gordura">`)}
+      ${_estCampo('Observação', `<input class="inp d-input" id="ppcObs" placeholder="ex: carne com muita gordura">`)}
       ${_estDica(`Ao confirmar: os insumos usados saem do estoque da loja e ${_ppEsc(l.item_nome)} entra nele.`)}`;
   }
   _estModal('ovPpConc', `Concluir · ${_ppEsc(l.item_nome)}`, corpo, '_ppConcSalvar()', 'Confirmar', 600, `Ordem #${o.numero} · registrado no nome de ${_ppEsc(estUsuario())}`);
@@ -653,7 +653,7 @@ function ppImprimir(ids) {
     const ficha = ppNecessidadeFicha(l.item_id, Number(l.qtd_plan));
     const it = items.find(i => i.id === l.item_id);
     return `<div class="item"><div class="ih"><span class="tp pre">PREPARAR</span><b>${esc(l.item_nome)}</b><span class="qt">${q(l.qtd_plan)} ${u}</span></div>
-      ${ficha.length ? `<table><thead><tr><th>Insumo</th><th class="r">Pela ficha</th><th class="r">Usado</th></tr></thead>
+      ${ficha.length ? `<table class="d-table"><thead><tr><th>Insumo</th><th class="r">Pela ficha</th><th class="r">Usado</th></tr></thead>
         <tbody>${ficha.map(n => `<tr><td>${esc(n.nome)}</td><td class="r">${q(n.qtd)} ${esc(n.unidade)}</td><td class="box"></td></tr>`).join('')}</tbody></table>`
         : '<div class="sem">Sem ficha técnica cadastrada</div>'}
       ${it?.ficha ? `<div class="modo"><b>Modo de preparo:</b> ${esc(it.ficha).slice(0, 600)}</div>` : ''}
@@ -719,8 +719,8 @@ function _ppAgRender(sem) {
   const somaPorUn = lista => { const m = {}; lista.forEach(x => { const u = x.l.unidade || 'un'; m[u] = (m[u] || 0) + Number(x.l.status === 'concluido' && x.l.qtd_real != null ? x.l.qtd_real : x.l.qtd_plan); }); return Object.entries(m).map(([u, v]) => `${_estQ(_estRound(v))} ${u}`).join(' + ') || '—'; };
   const totPorcoes = porc.reduce((s, x) => s + (Number(x.l.porcoes) || 0), 0);
   const rotSem = `${new Date(sem.de + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a ${new Date(sem.ate + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
-  const evt = ({ o, l }) => `<div onclick="ppAbrirOrdem('${o.id}')" style="cursor:pointer;border-radius:var(--r8);padding:6px 7px;margin-bottom:5px;background:${l.tipo === 'preparar' ? 'var(--orange-bg)' : 'var(--info-bg)'};${l.status === 'concluido' ? 'opacity:.7' : ''}">
-      <div style="display:flex;align-items:center;gap:4px;font-size:var(--text-2xs);font-weight:800;color:${l.tipo === 'preparar' ? 'var(--orange-fg)' : 'var(--info-fg)'};text-transform:uppercase">
+  const evt = ({ o, l }) => `<div onclick="ppAbrirOrdem('${o.id}')" style="cursor:pointer;border-radius:var(--radius-field);padding:6px 7px;margin-bottom:5px;background:${l.tipo === 'preparar' ? 'var(--orange-bg)' : 'var(--info-bg)'};${l.status === 'concluido' ? 'opacity:.7' : ''}">
+      <div style="display:flex;align-items:center;gap:4px;font-size:var(--text-2xs);font-weight:800;color:${l.tipo === 'preparar' ? 'var(--orange-fg)' : 'var(--info-fg)'};">
         ${lc(PP_TIPOS[l.tipo].icon, 10, 'currentColor')} ${PP_TIPOS[l.tipo].label}${l.status === 'concluido' ? ' ✓' : ''}<span style="margin-left:auto;font-weight:600;color:var(--muted)">#${o.numero}</span></div>
       <div style="font-size:var(--text-xs);font-weight:700;color:var(--text);line-height:1.25;margin-top:2px">${_ppEsc(l.item_nome)}</div>
       <div style="font-size:var(--text-2xs);color:var(--text2)">${l.tipo === 'porcionar' && l.porcoes ? `${l.porcoes} porções · ` : ''}${_estQ(l.status === 'concluido' && l.qtd_real != null ? l.qtd_real : l.qtd_plan)} ${_ppEsc(l.unidade || '')}${l.status === 'concluido' && l.concluido_por ? ` · ${_ppEsc(l.concluido_por.split(' ')[0])}` : ''}</div>
@@ -732,23 +732,23 @@ function _ppAgRender(sem) {
         <div style="font-size:var(--text-sm);color:var(--muted)">Semana de ${rotSem}</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
-        <button class="btn btn-outline btn-sm" onclick="_ppAgOffset--;renderPpAgenda()">${lc('chevron-left', 14, 'currentColor')}</button>
-        <button class="btn btn-outline btn-sm" ${_ppAgOffset === 0 ? 'disabled' : ''} onclick="_ppAgOffset=0;renderPpAgenda()">Esta semana</button>
-        <button class="btn btn-outline btn-sm" onclick="_ppAgOffset++;renderPpAgenda()">${lc('chevron-right', 14, 'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_ppAgOffset--;renderPpAgenda()">${lc('chevron-left', 14, 'currentColor')}</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" ${_ppAgOffset === 0 ? 'disabled' : ''} onclick="_ppAgOffset=0;renderPpAgenda()">Esta semana</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_ppAgOffset++;renderPpAgenda()">${lc('chevron-right', 14, 'currentColor')}</button>
       </div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-      <div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px">${_ppTipoPill('preparar')}<span style="font-size:var(--text-sm)"><b>${prep.length}</b> ite${prep.length === 1 ? 'm' : 'ns'} · ${somaPorUn(prep)}</span></div>
-      <div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px">${_ppTipoPill('porcionar')}<span style="font-size:var(--text-sm)"><b>${porc.length}</b> ite${porc.length === 1 ? 'm' : 'ns'}${totPorcoes ? ` · ${totPorcoes} porções` : ''}</span></div>
+      <div class="card d-card ds-card" style="padding:10px 14px;display:flex;align-items:center;gap:10px">${_ppTipoPill('preparar')}<span style="font-size:var(--text-sm)"><b>${prep.length}</b> ite${prep.length === 1 ? 'm' : 'ns'} · ${somaPorUn(prep)}</span></div>
+      <div class="card d-card ds-card" style="padding:10px 14px;display:flex;align-items:center;gap:10px">${_ppTipoPill('porcionar')}<span style="font-size:var(--text-sm)"><b>${porc.length}</b> ite${porc.length === 1 ? 'm' : 'ns'}${totPorcoes ? ` · ${totPorcoes} porções` : ''}</span></div>
     </div>
     <div class="pp-agenda">${dias.map(d => {
       const lista = porDia.get(d).sort((a, b) => (a.l.tipo === b.l.tipo ? 0 : a.l.tipo === 'preparar' ? -1 : 1));
       const dt = new Date(d + 'T12:00:00');
       return `<div class="pp-dia${d === hoje ? ' hoje' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <div><div style="font-size:var(--text-2xs);font-weight:800;text-transform:uppercase;color:${d === hoje ? 'var(--purple)' : 'var(--muted)'}">${dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</div>
+          <div><div style="font-size:var(--text-2xs);font-weight:800;color:${d === hoje ? 'var(--purple)' : 'var(--muted)'}">${dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</div>
             <div style="font-size:var(--text-lg);font-weight:800;color:${d === hoje ? 'var(--purple)' : 'var(--text)'}">${dt.getDate()}</div></div>
-          ${podeCriar && d >= hoje ? `<button class="btn btn-ghost btn-sm" title="Nova ordem neste dia" style="padding:4px" onclick="ppNovaOrdem({data:'${d}'})">${lc('plus', 14, 'var(--purple)')}</button>` : ''}
+          ${podeCriar && d >= hoje ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" title="Nova ordem neste dia" style="padding:4px" onclick="ppNovaOrdem({data:'${d}'})">${lc('plus', 14, 'var(--purple)')}</button>` : ''}
         </div>
         ${lista.length ? lista.map(evt).join('') : `<div style="font-size:var(--text-xs);color:var(--muted);padding:6px 0">—</div>`}
       </div>`;

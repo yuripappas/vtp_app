@@ -15,21 +15,21 @@ function renderDashboard() {
 
   const el = document.getElementById('page-dashboard');
   el.innerHTML = `
-    <div style="padding:14px ${isMobile()?'16px':'24px'} 12px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div>
-        <div style="font-size:1rem;font-weight:700;color:var(--text)">
+    <div class="ds-hero" style="margin:${isMobile()?'12px 16px 0':'16px 24px 0'};display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0">
+        <div style="font-size:var(--text-lg);font-weight:800;letter-spacing:-.01em">
           ${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}, ${nome}
         </div>
-        <div style="font-size:var(--text-xs);color:var(--muted);margin-top:1px;text-transform:capitalize">
+        <div style="font-size:var(--text-sm);opacity:.8;text-transform:capitalize">
           ${now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);font-weight:700;color:var(--purple);background:var(--surface2);border-radius:var(--r8);padding:7px 14px">
+      <div class="ds-hero-pill" style="display:flex;align-items:center;gap:6px;font-size:var(--text-sm);font-weight:700;border-radius:var(--radius-selector);padding:6px 12px">
         ${lc('activity',12,'currentColor')} Performance
         <span title="${lojaAberta ? 'Loja aberta' : 'Loja fechada'}" style="width:7px;height:7px;border-radius:50%;background:${dotCor};display:inline-block;flex-shrink:0;box-shadow:0 0 0 2px ${dotCor}33"></span>
       </div>
     </div>
-    <div id="dashContent" style="overflow-y:auto;overflow-x:hidden;padding:${isMobile()?'16px 16px 32px':'20px 24px 40px'};height:calc(100vh - 110px)"></div>
+    <div id="dashContent" style="overflow-y:auto;overflow-x:hidden;padding:${isMobile()?'16px 16px 32px':'20px 24px 40px'};height:calc(100vh - 128px)"></div>
   `;
 
   _updateSidebarBadges();
@@ -148,7 +148,7 @@ async function _renderDashPerf() {
         ${lc('alert-triangle',28,'var(--red)')}
         <div style="font-size:var(--text-md);font-weight:700;margin-top:14px;color:var(--red)">Erro ao carregar pedidos</div>
         <div style="font-size:var(--text-sm);color:var(--muted);margin-top:6px">${msg}</div>
-        <button class="btn btn-ghost btn-sm" style="margin-top:16px" onclick="_dashRefreshPerf()">${lc('refresh-cw',12,'currentColor')} Tentar novamente</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-top:16px" onclick="_dashRefreshPerf()">${lc('refresh-cw',12,'currentColor')} Tentar novamente</button>
       </div>`;
     if (_perfInterval) clearInterval(_perfInterval);
     _perfInterval = setInterval(() => {
@@ -195,11 +195,11 @@ async function _renderDashPerf() {
   const canalLabel  = c => CANAL_LABEL[c] || (c.charAt(0).toUpperCase()+c.slice(1));
   const canalCor    = c => CANAL_COR[c] || 'var(--muted)';
   const STATUS_INFO = {
-    aguardando: { l:'Aguardando', c:'var(--purple)', bg:'var(--surface)',     ic:'clock',         badgeC:'var(--warning-fg)', badgeBg:'var(--yellow-light)' },
-    em_preparo: { l:'Em preparo', c:'var(--purple)', bg:'var(--surface)',     ic:'chef-hat',      badgeC:'var(--orange-dark)', badgeBg:'var(--orange-light)' },
-    pronto:     { l:'Pronto',     c:'var(--purple)', bg:'var(--surface)',     ic:'check-circle',  badgeC:'var(--purple)', badgeBg:'var(--purple-xlight)' },
-    em_rota:    { l:'Em rota',    c:'var(--purple)', bg:'var(--surface)',     ic:'truck',         badgeC:'var(--purple)', badgeBg:'var(--purple-xlight)' },
-    entregue:   { l:'Entregues',  c:'var(--green)',  bg:'var(--green-light)', ic:'check-circle',  badgeC:'var(--green)', badgeBg:'var(--green-light)' },
+    aguardando: { l:'Aguardando', c:'var(--fg)', bg:'var(--warning-bg)',     ic:'clock',         badgeC:'var(--warning-fg)', badgeBg:'var(--yellow-light)' },
+    em_preparo: { l:'Em preparo', c:'var(--fg)', bg:'var(--warning-bg)',     ic:'chef-hat',      badgeC:'var(--orange-dark)', badgeBg:'var(--orange-light)' },
+    pronto:     { l:'Pronto',     c:'var(--fg)', bg:'var(--accent-subtle)',     ic:'check-circle',  badgeC:'var(--purple)', badgeBg:'var(--purple-xlight)' },
+    em_rota:    { l:'Em rota',    c:'var(--fg)', bg:'var(--accent-subtle)',     ic:'truck',         badgeC:'var(--purple)', badgeBg:'var(--purple-xlight)' },
+    entregue:   { l:'Entregues',  c:'var(--success-fg)',  bg:'var(--success-bg)', ic:'check-circle',  badgeC:'var(--green)', badgeBg:'var(--green-light)' },
   };
 
   // Horário de pico: maior pct na curva fixa de distribuição (ver previsao.js)
@@ -216,7 +216,7 @@ async function _renderDashPerf() {
           <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0"></span>
           atualiza em <strong id="perfCdwn" style="color:var(--text)">${_perfCountdown}s</strong>
         </span>
-        <button class="btn btn-ghost btn-xs" onclick="_dashRefreshPerf()" style="padding:3px 8px">${lc('refresh-cw',10,'currentColor')} Agora</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_dashRefreshPerf()" style="padding:3px 8px">${lc('refresh-cw',10,'currentColor')} Agora</button>
       </div>
     </div>`;
 
@@ -226,57 +226,57 @@ async function _renderDashPerf() {
   const pctRecorrente = clientesInfo.total > 0 ? clientesInfo.recorrentes.qtd / clientesInfo.total * 100 : 0;
 
   const kpiHtml = `
-    <div style="display:grid;grid-template-columns:repeat(${isMobile()?2:3},1fr);gap:10px;margin-bottom:14px">
-      <div style="background:var(--brand-purple);border-radius:var(--r14);padding:16px 18px;position:relative;overflow:hidden">
-        <div style="position:absolute;right:-10px;top:-10px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
-        <div style="margin-bottom:6px">${lc('dollar-sign',14,'rgba(255,255,255,.7)')}</div>
-        <div style="font-size:1.5rem;font-weight:900;color:#fff;line-height:1;letter-spacing:-.02em">R$${fmt(fat)}</div>
-        <div style="font-size:var(--text-2xs);color:rgba(255,255,255,.65);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Faturamento</div>
+    <div class="ds-stats ds-stats-6" style="margin-bottom:16px">
+      <div class="ds-kpi">
+        <div class="ds-kpi-deco"></div>
+        <div class="ds-kpi-ic">${lc('dollar-sign',14,'rgba(255,255,255,.7)')}</div>
+        <div class="ds-kpi-v">R$${fmt(fat)}</div>
+        <div class="ds-kpi-l">Faturamento</div>
       </div>
-      <div style="background:var(--brand-orange);border-radius:var(--r14);padding:16px 18px;position:relative;overflow:hidden">
-        <div style="position:absolute;right:-10px;top:-10px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
-        <div style="margin-bottom:6px">${lc('shopping-bag',14,'rgba(26,10,46,.5)')}</div>
-        <div style="font-size:1.5rem;font-weight:900;color:#1A0A2E;line-height:1;letter-spacing:-.02em">${total}</div>
-        <div style="font-size:var(--text-2xs);color:rgba(26,10,46,.6);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Pedidos</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-deco"></div>
+        <div class="ds-kpi-ic">${lc('shopping-bag',14,'rgba(26,10,46,.5)')}</div>
+        <div class="ds-kpi-v">${total}</div>
+        <div class="ds-kpi-l">Pedidos</div>
       </div>
-      <div style="background:var(--purple-xlight);border:1.5px solid var(--border);border-radius:var(--r14);padding:16px 18px">
-        <div style="margin-bottom:6px">${lc('tag',14,'var(--purple)')}</div>
-        <div style="font-size:1.5rem;font-weight:900;color:var(--purple);line-height:1;letter-spacing:-.02em">R$${fmt(ticket)}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Ticket médio</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-ic">${lc('tag',14,'var(--purple)')}</div>
+        <div class="ds-kpi-v">R$${fmt(ticket)}</div>
+        <div class="ds-kpi-l">Ticket médio</div>
       </div>
-      <div style="background:var(--orange-light);border:1.5px solid var(--border);border-radius:var(--r14);padding:16px 18px">
-        <div style="margin-bottom:6px">${lc('pizza',14,'var(--orange-dark)')}</div>
-        <div style="font-size:1.5rem;font-weight:900;color:var(--orange-dark);line-height:1;letter-spacing:-.02em">${fmtPz(pizzas)}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Pizzas vendidas</div>
-        <div style="font-size:var(--text-2xs);color:var(--orange-dark);margin-top:3px;font-weight:600">${fmtPz(pizzasGrande)} grandes · ${fmtPz(pizzasPequena)} pequenas</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-ic">${lc('pizza',14,'var(--orange-dark)')}</div>
+        <div class="ds-kpi-v">${fmtPz(pizzas)}</div>
+        <div class="ds-kpi-l">Pizzas vendidas</div>
+        <div class="ds-kpi-sub" style="color:var(--warning-fg)">${fmtPz(pizzasGrande)} grandes · ${fmtPz(pizzasPequena)} pequenas</div>
       </div>
-      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r14);padding:16px 18px">
-        <div style="margin-bottom:6px">${lc('bar-chart-2',14,corCmv)}</div>
-        <div style="font-size:1.5rem;font-weight:900;color:${corCmv};line-height:1;letter-spacing:-.02em">${fat>0?fmt(cmvPct)+'%':'—'}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">CMV</div>
-        <div style="font-size:var(--text-2xs);color:${corCmv};margin-top:3px;font-weight:600">${fat>0?'R$'+fmt(custoTotal)+' de custo':'sem dados no período'}</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-ic">${lc('bar-chart-2',14,corCmv)}</div>
+        <div class="ds-kpi-v" style="color:${corCmv}">${fat>0?fmt(cmvPct)+'%':'—'}</div>
+        <div class="ds-kpi-l">CMV</div>
+        <div class="ds-kpi-sub" style="color:${corCmv}">${fat>0?'R$'+fmt(custoTotal)+' de custo':'sem dados no período'}</div>
       </div>
-      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r14);padding:16px 18px">
-        <div style="margin-bottom:6px">${lc('user-check',14,'var(--green)')}</div>
-        <div style="font-size:1.5rem;font-weight:900;color:var(--green);line-height:1;letter-spacing:-.02em">${clientesInfo.total>0?fmt(pctRecorrente)+'%':'—'}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Clientes recorrentes</div>
-        <div style="font-size:var(--text-2xs);color:var(--green);margin-top:3px;font-weight:600">${clientesInfo.total>0?`${clientesInfo.novos.qtd} novos (R$${fmt(clientesInfo.novos.receita)}) · ${clientesInfo.recorrentes.qtd} recor. (R$${fmt(clientesInfo.recorrentes.receita)})`:'sem dados no período'}</div>
+      <div class="ds-kpi">
+        <div class="ds-kpi-ic">${lc('user-check',14,'var(--green)')}</div>
+        <div class="ds-kpi-v" style="color:var(--success-fg)">${clientesInfo.total>0?fmt(pctRecorrente)+'%':'—'}</div>
+        <div class="ds-kpi-l">Clientes recorrentes</div>
+        <div class="ds-kpi-sub" style="color:var(--success-fg)">${clientesInfo.total>0?`${clientesInfo.novos.qtd} novos (R$${fmt(clientesInfo.novos.receita)}) · ${clientesInfo.recorrentes.qtd} recor. (R$${fmt(clientesInfo.recorrentes.receita)})`:'sem dados no período'}</div>
       </div>
     </div>`;
 
   // Pipeline
   const pipelineHtml = `
-    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r16);overflow:hidden;margin-bottom:14px">
-      <div style="padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
+    <div style="background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-box);overflow:hidden;margin-bottom:14px">
+      <div style="padding:16px 18px 10px;display:flex;align-items:center;gap:8px">
         ${lc('git-merge',13,'var(--purple)')}
-        <span style="font-size:var(--text-sm);font-weight:700">Pipeline de pedidos</span>
+        <span style="font-size:var(--text-md);font-weight:700">Pipeline de pedidos</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(${isMobile()?3:5},1fr);border-top:1px solid var(--border)">
+      <div style="display:grid;grid-template-columns:repeat(${isMobile()?3:5},1fr);gap:10px;padding:4px 18px 18px">
         ${Object.entries(STATUS_INFO).map(([k,info],i,arr) => `
-          <div style="text-align:center;padding:16px 8px;background:${info.bg};border-right:${i<arr.length-1?'1px solid var(--border)':'none'}">
+          <div class="ds-pipe-cell" style="background:${info.bg}">
             ${lc(info.ic, 18, info.c)}
-            <div style="font-size:1.8rem;font-weight:900;color:${info.c};margin-top:4px;line-height:1">${statusCount[k]}</div>
-            <div style="font-size:var(--text-2xs);color:${info.c === 'var(--green)' ? 'var(--green)' : 'var(--muted)'};margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">${info.l}</div>
+            <div style="font-size:var(--text-2xl);font-weight:800;color:${info.c};line-height:1.1;font-variant-numeric:tabular-nums">${statusCount[k]}</div>
+            <div class="ds-pipe-l">${info.l}</div>
           </div>`).join('')}
       </div>
     </div>`;
@@ -284,29 +284,29 @@ async function _renderDashPerf() {
   // ── Tabela pedidos por hora
   const isHoje = _per('perf').modo === 'hoje';
   const tabelaHoraHtml = `
-    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r16);overflow:hidden">
-      <div style="padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-box);overflow:hidden">
+      <div style="padding:16px 18px 10px;display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px">
           ${lc('clock',13,'var(--purple)')}
-          <span style="font-size:var(--text-sm);font-weight:700">Pedidos por hora</span>
+          <span style="font-size:var(--text-md);font-weight:700">Pedidos por hora</span>
           ${!isHoje ? `<span style="font-size:var(--text-2xs);color:var(--muted);font-weight:500">soma de pedidos/pizzas e média de tempos no período</span>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;color:var(--warning-fg);background:var(--yellow-light);padding:2px 8px;border-radius:4px">${lc('zap',9,'currentColor')} Pico: ${picoH}h</span>
-          ${isHoje ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;color:var(--purple);background:var(--purple-xlight);padding:2px 8px;border-radius:4px">${lc('radio',9,'currentColor')} Agora: ${now.getHours()}h</span>` : ''}
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;color:var(--warning-fg);background:var(--yellow-light);padding:2px 8px;border-radius:var(--radius-xs)">${lc('zap',9,'currentColor')} Pico: ${picoH}h</span>
+          ${isHoje ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);font-weight:600;color:var(--purple);background:var(--purple-xlight);padding:2px 8px;border-radius:var(--radius-xs)">${lc('radio',9,'currentColor')} Agora: ${now.getHours()}h</span>` : ''}
         </div>
       </div>
       <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-xs)">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-xs)">
           <thead>
             <tr style="background:var(--surface2)">
-              <th style="padding:9px 16px;text-align:left;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Hora</th>
-              ${(_resultado && isHoje) ? `<th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Estimativa</th>` : ''}
-              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Pedidos</th>
-              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Pizzas</th>
-              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Preparo</th>
-              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Entrega</th>
-              <th style="padding:9px 16px;text-align:center;font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap">Total</th>
+              <th style="padding:9px 16px;text-align:left;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Hora</th>
+              ${(_resultado && isHoje) ? `<th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Estimativa</th>` : ''}
+              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Pedidos</th>
+              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Pizzas</th>
+              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Preparo</th>
+              <th style="padding:9px 12px;text-align:center;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Entrega</th>
+              <th style="padding:9px 16px;text-align:center;font-size:var(--text-2xs);font-weight:700;color:var(--muted);white-space:nowrap">Total</th>
             </tr>
           </thead>
           <tbody>
@@ -337,8 +337,8 @@ async function _renderDashPerf() {
                     <div style="display:flex;align-items:center;gap:6px">
                       ${isPico ? lc('zap',11,'var(--yellow)') : isNow ? lc('radio',11,'var(--purple)') : ''}
                       <span style="font-size:var(--text-sm);font-weight:${isPico||isNow?'800':'600'};color:${isPico?'var(--warning-fg)':isNow?'var(--purple)':textCol}">${h}:00</span>
-                      ${isPico ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--warning-fg);background:rgba(234,179,8,.2);padding:1px 5px;border-radius:3px">PICO</span>` : ''}
-                      ${isNow  ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--purple);background:rgba(107,33,212,.1);padding:1px 5px;border-radius:3px">AGORA</span>` : ''}
+                      ${isPico ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--warning-fg);background:rgba(234,179,8,.2);padding:1px 5px;border-radius:var(--radius-xs)">PICO</span>` : ''}
+                      ${isNow  ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--purple);background:rgba(107,33,212,.1);padding:1px 5px;border-radius:var(--radius-xs)">AGORA</span>` : ''}
                     </div>
                   </td>
                   ${(_resultado && isHoje) ? `<td style="padding:10px 12px;text-align:center">
@@ -349,8 +349,8 @@ async function _renderDashPerf() {
                       ? `<span style="color:var(--muted)">—</span>`
                       : `<div style="display:inline-flex;align-items:center;gap:5px">
                           <span style="font-size:var(--text-sm);font-weight:800;color:${realizados>=est?'var(--green)':isNow?'var(--purple)':'var(--text)'}">${realizados}</span>
-                          <div style="width:28px;height:3px;background:var(--border);border-radius:2px;overflow:hidden">
-                            <div style="height:100%;width:${est?Math.min(Math.round(realizados/est*100),100):0}%;background:${realizados>=est?'var(--green)':'var(--purple)'};border-radius:2px"></div>
+                          <div style="width:28px;height:3px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
+                            <div style="height:100%;width:${est?Math.min(Math.round(realizados/est*100),100):0}%;background:${realizados>=est?'var(--green)':'var(--purple)'};border-radius:var(--radius-xs)"></div>
                           </div>
                         </div>`}
                   </td>
@@ -370,7 +370,7 @@ async function _renderDashPerf() {
               <td style="padding:9px 16px;font-size:var(--text-sm);font-weight:800">${isHoje ? 'Total do dia' : 'Total do período'}</td>
               ${(_resultado && isHoje) ? `<td></td>` : ''}
               <td style="padding:9px 12px;text-align:center;font-size:var(--text-sm);font-weight:800">${total}</td>
-              <td style="padding:9px 12px;text-align:center;font-size:var(--text-sm);font-weight:800;color:var(--orange-dark)">${fmtPz(pizzas)}</td>
+              <td style="padding:9px 12px;text-align:center;font-size:var(--text-sm);font-weight:800;color:var(--warning-fg)">${fmtPz(pizzas)}</td>
               <td colspan="2"></td>
               <td></td>
             </tr>
@@ -382,8 +382,8 @@ async function _renderDashPerf() {
   // Lateral: canais + tempos
   const lateralHtml = `
     <div style="display:flex;flex-direction:column;gap:12px">
-      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r16);overflow:hidden">
-        <div style="padding:13px 18px;border-bottom:1px solid var(--border);font-size:var(--text-sm);font-weight:700">Canais</div>
+      <div style="background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-box);overflow:hidden">
+        <div style="padding:16px 18px 10px;font-size:var(--text-md);font-weight:700">Canais</div>
         <div>
           ${canaisData.map(c => {
             const pct = total ? Math.round(c.n/total*100) : 0;
@@ -395,26 +395,26 @@ async function _renderDashPerf() {
                     <span style="font-size:var(--text-sm);font-weight:600">${canalLabel(c.c)}</span>
                     <span style="font-size:var(--text-2xs);color:var(--muted)">${pct}% · R$${fmt(c.fat)}</span>
                   </div>
-                  <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
-                    <div style="height:100%;width:${pct}%;background:${canalCor(c.c)};border-radius:2px"></div>
+                  <div style="height:4px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
+                    <div style="height:100%;width:${pct}%;background:${canalCor(c.c)};border-radius:var(--radius-xs)"></div>
                   </div>
                 </div>
                 <div style="display:flex;gap:12px;flex-shrink:0">
                   <div style="text-align:right;min-width:38px">
                     <div style="font-size:var(--text-sm);font-weight:800">${c.n}</div>
-                    <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em">ped.</div>
+                    <div style="font-size:var(--text-2xs);color:var(--muted);">ped.</div>
                   </div>
                   <div style="text-align:right;min-width:56px">
                     <div style="font-size:var(--text-sm);font-weight:800;color:${canalCor(c.c)}">R$${fmt(c.ticket)}</div>
-                    <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em">méd.</div>
+                    <div style="font-size:var(--text-2xs);color:var(--muted);">méd.</div>
                   </div>
                 </div>
               </div>`;
           }).join('')}
         </div>
       </div>
-      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r16);overflow:hidden">
-        <div style="padding:13px 18px;border-bottom:1px solid var(--border);font-size:var(--text-sm);font-weight:700">Tempos médios</div>
+      <div style="background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-box);overflow:hidden">
+        <div style="padding:16px 18px 10px;font-size:var(--text-md);font-weight:700">Tempos médios</div>
         <div style="padding:4px 0">
           ${tmPreparo && tmEntrega ? `
             ${[['chef-hat','Preparo',tmPreparo,'var(--orange-dark)'],['truck','Entrega',tmEntrega,'var(--purple)'],['zap','Total',tmPreparo+tmEntrega,'var(--green)']].map(([ic,l,v,c]) => `
@@ -432,25 +432,25 @@ async function _renderDashPerf() {
   const nAtrasados = ativos.filter(p => _dashPedAtrasado(p)).length;
 
   const recentesHtml = `
-    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r16);overflow:hidden;margin-top:14px">
-      <div style="padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+    <div style="background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-box);overflow:hidden;margin-top:14px">
+      <div style="padding:16px 18px 10px;display:flex;align-items:center;gap:10px">
         ${lc('list',13,'var(--purple)')}
-        <span style="font-size:var(--text-sm);font-weight:700">Pedidos em aberto</span>
-        ${ativos.length ? `<span class="badge b-purple">${ativos.length}</span>` : ''}
-        ${nAtrasados ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;background:var(--red-light);color:var(--red);font-size:var(--text-2xs);font-weight:800">
+        <span style="font-size:var(--text-md);font-weight:700">Pedidos em aberto</span>
+        ${ativos.length ? `<span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary">${ativos.length}</span>` : ''}
+        ${nAtrasados ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:var(--radius-selector);background:var(--red-light);color:var(--red);font-size:var(--text-2xs);font-weight:800">
           ${lc('alert-circle',10,'currentColor')} ${nAtrasados} atrasado${nAtrasados>1?'s':''}
         </span>` : ''}
       </div>
       ${!ativos.length ? `
         <div style="text-align:center;padding:28px;color:var(--muted)">
-          ${lc('check-circle',18,'var(--green)')}<div style="font-size:var(--text-sm);margin-top:8px;color:var(--green);font-weight:600">Sem pedidos em aberto</div>
+          ${lc('check-circle',18,'var(--green)')}<div style="font-size:var(--text-sm);margin-top:8px;color:var(--success-fg);font-weight:600">Sem pedidos em aberto</div>
         </div>` : `
       <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:var(--text-xs)">
+        <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-xs)">
           <thead>
             <tr style="background:var(--surface2)">
               ${['Nº','Canal','Tipo','Status','Valor','Tempo'].map((h2,i)=>`
-                <th style="padding:8px ${i>=4?'18':'10'}px;text-align:${i>=4?'right':'left'};font-size:var(--text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">${h2}</th>
+                <th style="padding:8px ${i>=4?'18':'10'}px;text-align:${i>=4?'right':'left'};font-size:var(--text-2xs);font-weight:700;color:var(--muted)">${h2}</th>
               `).join('')}
             </tr>
           </thead>
@@ -466,16 +466,16 @@ async function _renderDashPerf() {
                   onmouseover="this.style.background='${atraso?'rgba(220,38,38,.08)':'var(--purple-xlight)'}'"
                   onmouseout="this.style.background='${rowBg}'">
                   <td style="padding:9px 10px;font-weight:800;color:${atraso?'var(--red)':'var(--purple)'}">${p.num}</td>
-                  <td style="padding:9px 10px"><span style="padding:2px 7px;border-radius:4px;background:var(--surface2);font-size:var(--text-2xs);font-weight:700">${canalLabel(p.canal)}</span></td>
+                  <td style="padding:9px 10px"><span style="padding:2px 7px;border-radius:var(--radius-xs);background:var(--surface2);font-size:var(--text-2xs);font-weight:700">${canalLabel(p.canal)}</span></td>
                   <td style="padding:9px 10px;color:var(--muted);font-size:var(--text-xs)">
                     <div style="display:flex;align-items:center;gap:4px">${p.tipo==='entrega'?lc('truck',10,'currentColor'):lc('store',10,'currentColor')} ${p.tipo==='entrega'?'Entrega':'Retirada'}</div>
                   </td>
                   <td style="padding:9px 10px">
                     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                      <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;background:${si.badgeBg};color:${si.badgeC};font-size:var(--text-xs);font-weight:700;white-space:nowrap">
+                      <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--radius-selector);background:${si.badgeBg};color:${si.badgeC};font-size:var(--text-xs);font-weight:700;white-space:nowrap">
                         ${lc(si.ic,10,si.badgeC)} ${si.l}
                       </span>
-                      ${atraso ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;background:var(--red-light);color:var(--red);font-size:var(--text-2xs);font-weight:800">
+                      ${atraso ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--radius-selector);background:var(--red-light);color:var(--red);font-size:var(--text-2xs);font-weight:800">
                         ${lc('alert-circle',9,'currentColor')} ATRASADO
                       </span>` : ''}
                     </div>

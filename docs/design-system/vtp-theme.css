@@ -1,0 +1,79 @@
+/* ============================================================
+   VTP — Tema daisyUI 5
+   Vai Ter Pizza! · Sistema de Operação
+   Roxo de marca como primária, laranja como secundária (ações
+   comerciais), lilás como acento. Raios generosos, profundidade 1.
+   Fora de @layer de propósito: vence o tema base do daisyUI.
+   ============================================================ */
+
+[data-theme="vtp"] {
+  color-scheme: light;
+
+  --color-base-100: #FFFFFF;      /* cards, painéis */
+  --color-base-200: #F8F5FF;      /* fundo da página */
+  --color-base-300: #EDE9FE;      /* bordas fortes, trilhos */
+  --color-base-content: #1A0A2E;
+
+  --color-primary: #6B21D4;       /* roxo VTP */
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #F5A800;     /* laranja VTP */
+  --color-secondary-content: #1A0A2E;
+  --color-accent: #A855F7;        /* lilás */
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #1A0A2E;       /* roxo-noite */
+  --color-neutral-content: #F5F3FF;
+
+  --color-info: #2563EB;
+  --color-info-content: #FFFFFF;
+  --color-success: #16A34A;
+  --color-success-content: #FFFFFF;
+  --color-warning: #F59E0B;
+  --color-warning-content: #1A0A2E;
+  --color-error: #DC2626;
+  --color-error-content: #FFFFFF;
+
+  --radius-selector: 1rem;        /* badges, toggles, checkbox */
+  --radius-field: 0.75rem;        /* botões, inputs, selects */
+  --radius-box: 1.25rem;          /* cards, modais, alerts */
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+[data-theme="vtp-dark"] {
+  color-scheme: dark;
+
+  --color-base-100: #1C1030;
+  --color-base-200: #130A22;
+  --color-base-300: #2A1A45;
+  --color-base-content: #EDE9FE;
+
+  --color-primary: #8B5CF6;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #F5A800;
+  --color-secondary-content: #1A0A2E;
+  --color-accent: #C084FC;
+  --color-accent-content: #1A0A2E;
+  --color-neutral: #0B0614;
+  --color-neutral-content: #EDE9FE;
+
+  --color-info: #60A5FA;
+  --color-info-content: #0B1530;
+  --color-success: #4ADE80;
+  --color-success-content: #052E16;
+  --color-warning: #FBBF24;
+  --color-warning-content: #1A0A2E;
+  --color-error: #F87171;
+  --color-error-content: #2A0505;
+
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}

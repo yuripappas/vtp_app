@@ -214,19 +214,19 @@ const _vcPct = (v, b) => b > 0 ? (v / b * 100).toLocaleString('pt-BR', { maximum
 const _vcEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function _vcKpi(t, v, sub = '', cor = 'var(--text)') {
-  return `<div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:var(--r12);padding:14px 18px">
-    <div style="font-size:var(--text-sm);font-weight:700;color:var(--text2)">${t}</div>
-    <div style="font-size:var(--text-2xl);font-weight:800;color:${cor};margin-top:4px">${v}</div>
-    ${sub ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${sub}</div>` : ''}</div>`;
+  return `<div class="ds-kpi">
+    <div class="ds-kpi-l">${t}</div>
+    <div class="ds-kpi-v" style="color:${cor}">${v}</div>
+    ${sub ? `<div class="ds-kpi-sub" style="color:var(--muted);font-weight:500">${sub}</div>` : ''}</div>`;
 }
 function _vcAvisoBackfill(s) {
-  return s.semFinanceiro ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--r8);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);margin-bottom:14px">
+  return s.semFinanceiro ? `<div style="display:flex;gap:8px;padding:10px 14px;border-radius:var(--radius-field);background:var(--warning-bg);color:var(--warning-fg);font-size:var(--text-sm);margin-bottom:14px">
     ${lc('info', 14, 'currentColor')}<div>${s.semFinanceiro} pedido(s) do período ainda sem os detalhes de taxas e descontos (estão sendo buscados no Cardápio Web). Recarregue em alguns minutos.</div></div>` : '';
 }
 function _vcFiltros(ns, fn, extra = '') {
   return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
     ${_perRenderBar(ns, fn)}${extra}
-    <button class="btn btn-outline btn-xs" style="margin-left:auto" onclick="vcRecarregar('${ns}', '${fn}')">${lc('refresh-cw', 12, 'currentColor')} Atualizar</button>
+    <button class="btn d-btn btn-outline btn-xs d-btn-xs" style="margin-left:auto" onclick="vcRecarregar('${ns}', '${fn}')">${lc('refresh-cw', 12, 'currentColor')} Atualizar</button>
   </div>`;
 }
 function vcRecarregar(ns, fn) {
@@ -256,7 +256,7 @@ let _vcChartGeral = null;
 async function renderVendasGeral() {
   const el = document.getElementById('vendasTabContent');
   if (!el) return;
-  if (!_per('vgeral').de) _perSetPresetSilencioso('vgeral', 'semana');
+  if (!_per('vgeral').de) _perSetPresetSilencioso('vgeral', 'ciclo');
   el.innerHTML = _vcFiltros('vgeral', 'renderVendasGeral') + `<div style="padding:40px;text-align:center;color:var(--muted)">${lc('refresh-cw', 18, 'currentColor')} Calculando as vendas…</div>`;
   const r = _perRange('vgeral');
   let peds;
@@ -283,14 +283,14 @@ async function renderVendasGeral() {
 
   el.innerHTML = _vcFiltros('vgeral', 'renderVendasGeral') + `
     ${_vcAvisoBackfill(tot)}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px">
+    <div class="ds-stats" style="margin-bottom:14px">
       ${_vcKpi('Faturamento', _vcR(fat), `${tot.pedidos} pedidos · ticket ${_vcR(tot.pedidos ? tot.total / tot.pedidos : 0)}`)}
       ${_vcKpi('Promoções da loja', _vcR(tot.descLoja), `${_vcPct(tot.descLoja, fat)} · plataformas pagaram ${_vcR(tot.descPlat)}`, 'var(--orange-dark)')}
       ${_vcKpi('Taxas e comissões', _vcR(tot.comissaoProd + tot.taxaPag + fix.anuncios + fix.mensalidade), `${_vcPct(tot.comissaoProd + tot.taxaPag + fix.anuncios + fix.mensalidade, fat)} · comissão, pagamento, anúncios`, 'var(--orange-dark)')}
       ${_vcKpi('Antecipação', _vcR(fix.antecipacao), 'iFood Pago e similares', fix.antecipacao ? 'var(--orange-dark)' : 'var(--text)')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
-      <div class="card" style="margin:0;padding:16px 18px">
+      <div class="card d-card ds-card" style="margin:0;padding:16px 18px">
         <div style="font-size:var(--text-lg);font-weight:800">Produto</div>
         <div style="font-size:var(--text-xs);color:var(--muted)">o que sobra das vendas dos itens</div>
         ${_vcBloco('Itens vendidos', [], tot.itens + tot.servicoLoja)}
@@ -298,7 +298,7 @@ async function renderVendasGeral() {
         ${_vcBloco('Líquido do produto', [], tot.produto, 'color:var(--info-fg)')}
         <div style="font-size:var(--text-sm);color:var(--text2)">${_vcPct(tot.produto, tot.itens + tot.servicoLoja)} do valor dos itens fica para a loja</div>
       </div>
-      <div class="card" style="margin:0;padding:16px 18px">
+      <div class="card d-card ds-card" style="margin:0;padding:16px 18px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div><div style="font-size:var(--text-lg);font-weight:800">Logística</div>
             <div style="font-size:var(--text-xs);color:var(--muted)">meta: custo até ${VC_META_LOGISTICA}% do faturamento</div></div>
@@ -310,40 +310,40 @@ async function renderVendasGeral() {
         ${_vcBloco('Resultado da logística', [], tot.logistica, `color:${tot.logistica < 0 ? 'var(--danger-fg)' : 'var(--success-fg)'}`)}
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px">
+    <div class="ds-stats" style="margin-bottom:18px">
       ${_vcKpi('CMV', _vcR(tot.cmv), `${_vcPct(tot.cmv, fat)} do faturamento`)}
       ${_vcKpi('Impostos', _vcR(tot.imposto), _vcPct(tot.imposto, fat))}
       ${_vcKpi('Resultado', _vcR(resultado), `margem ${_vcPct(resultado, fat)}`, resultado < 0 ? 'var(--danger-fg)' : 'var(--success-fg)')}
     </div>
-    <div class="card" style="margin:0 0 16px;overflow-x:auto">
-      <div style="padding:14px 16px;font-size:var(--text-md);font-weight:800;border-bottom:1.5px solid var(--border)">Por canal</div>
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-md);min-width:1100px">
+    <div class="card d-card ds-card" style="margin:0 0 16px;overflow-x:auto">
+      <div style="padding:14px 16px;font-size:var(--text-md);font-weight:800;border-bottom:1px solid var(--border)">Por canal</div>
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md);min-width:1100px">
         <thead style="background:var(--surface2)"><tr>${th('Canal', 'left')}${th('Pedidos')}${th('Faturamento')}${th('Promoções')}${th('Taxas')}${th('Produto líq.')}${th('% produto')}${th('Logística')}${th('% logística')}${th('Antecipação')}${th('CMV')}${th('Resultado')}${th('Margem')}<th></th></tr></thead>
         <tbody>${canais.map(c => { const lp = c.faturamento > 0 ? c.custoLogistica / c.faturamento * 100 : null; return `<tr style="border-top:1px solid var(--border)">
           <td style="padding:10px 12px;font-weight:700">${_vcEsc(vcNomeCanal(c.canal))}</td>
-          ${td(c.pedidos)}${td(_vcR(c.faturamento), 'font-weight:600')}${td(_vcR(-c.descLoja), 'color:var(--orange-dark)')}${td(_vcR(-c.taxas), 'color:var(--orange-dark)')}
+          ${td(c.pedidos)}${td(_vcR(c.faturamento), 'font-weight:600')}${td(_vcR(-c.descLoja), 'color:var(--warning-fg)')}${td(_vcR(-c.taxas), 'color:var(--warning-fg)')}
           ${td(_vcR(c.produto), 'font-weight:600')}${td(_vcPct(c.produto, c.itens + c.servicoLoja))}
           ${td(_vcR(-c.custoLogistica))}${td(lp === null ? '—' : lp.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%', `font-weight:700;color:${_vcCorLog(lp)}`)}
           ${td(c.fixos.antecipacao ? _vcR(-c.fixos.antecipacao) : '—', 'color:var(--text2)')}${td(_vcR(c.cmv), 'color:var(--text2)')}
           ${td(_vcR(c.resultadoFinal), `font-weight:800;color:${c.resultadoFinal < 0 ? 'var(--danger-fg)' : 'var(--success-fg)'}`)}${td(_vcPct(c.resultadoFinal, c.faturamento), 'font-weight:700')}
-          <td style="padding:10px 12px"><button class="btn btn-ghost btn-xs" onclick="_vcCanalSel='${c.canal}';_vdSetAba('canal')">Extrato ${lc('chevron-right', 12, 'currentColor')}</button></td></tr>`; }).join('')
+          <td style="padding:10px 12px"><button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_vcCanalSel='${c.canal}';_vdSetAba('canal')">Extrato ${lc('chevron-right', 12, 'currentColor')}</button></td></tr>`; }).join('')
           || `<tr><td colspan="14" style="padding:30px;text-align:center;color:var(--muted)">Sem vendas no período</td></tr>`}</tbody>
       </table>
     </div>
-    <div class="card" style="margin:0 0 16px;overflow-x:auto">
-      <div style="padding:14px 16px;border-bottom:1.5px solid var(--border)"><div style="font-size:var(--text-md);font-weight:800">Formas de pagamento</div>
+    <div class="card d-card ds-card" style="margin:0 0 16px;overflow-x:auto">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)"><div style="font-size:var(--text-md);font-weight:800">Formas de pagamento</div>
         <div style="font-size:var(--text-xs);color:var(--muted)">Taxas do site configuradas em "Configurar canal" › Site. Nos apps, a taxa é a de pagamento online da plataforma.</div></div>
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-md);min-width:760px">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md);min-width:760px">
         <thead style="background:var(--surface2)"><tr>${th('Forma', 'left')}${th('Pedidos')}${th('Faturamento')}${th('Ticket')}${th('Taxa')}${th('% efetivo')}${th('Líquido')}${th('Recebimento', 'left')}</tr></thead>
         <tbody>${formas.map(f => `<tr style="border-top:1px solid var(--border)">
           <td style="padding:10px 12px;font-weight:600">${_vcEsc(VC_PAGTO_LABEL[f.metodo] || f.metodo)}</td>
           ${td(f.pedidos)}${td(_vcR(f.valor))}${td(_vcR(f.pedidos ? f.valor / f.pedidos : 0), 'color:var(--text2)')}
-          ${td(f.taxa ? _vcR(-f.taxa) : '—', 'color:var(--orange-dark)')}${td(_vcPct(f.taxa, f.valor))}${td(_vcR(f.valor - f.taxa), 'font-weight:600')}
+          ${td(f.taxa ? _vcR(-f.taxa) : '—', 'color:var(--warning-fg)')}${td(_vcPct(f.taxa, f.valor))}${td(_vcR(f.valor - f.taxa), 'font-weight:600')}
           <td style="padding:10px 12px;color:var(--text2);font-size:var(--text-sm)">${_vcEsc(metodos[f.metodo]?.prazo || (['ifood', 'food99', 'food99_voucher'].includes(f.metodo) ? 'No repasse semanal' : ''))}</td></tr>`).join('')
           || `<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--muted)">Sem pagamentos no período</td></tr>`}</tbody>
       </table>
     </div>
-    <div class="card" style="padding:16px;margin:0">
+    <div class="card d-card ds-card" style="padding:16px;margin:0">
       <div style="font-size:var(--text-md);font-weight:800;margin-bottom:10px">Para onde vai cada real faturado, por canal</div>
       <div style="height:${Math.max(160, canais.length * 56)}px"><canvas id="vcChartGeral"></canvas></div>
     </div>`;
@@ -355,8 +355,8 @@ async function renderVendasGeral() {
   _vcChartGeral = new Chart(document.getElementById('vcChartGeral'), {
     type: 'bar',
     data: { labels: canais.map(c => vcNomeCanal(c.canal)), datasets: [
-      ds('CMV', x => x.cmv, '#B4B2A9'), ds('Promoções da loja', x => x.descLoja, cor('--chart-2', '#DC7A9E')), ds('Taxas e comissões', x => x.taxas, cor('--chart-3', '#D97706')),
-      ds('Logística', x => x.custoLogistica, '#8B8FA3'), ds('Antecipação', x => x.fixos.antecipacao, '#C4B5FD'), ds('Impostos', x => x.imposto, cor('--chart-5', '#2563EB')),
+      ds('CMV', x => x.cmv, cor('--p-neutral-500', '#A1A1A9')), ds('Promoções da loja', x => x.descLoja, cor('--chart-7', '#7C3AED')), ds('Taxas e comissões', x => x.taxas, cor('--chart-3', '#D97706')),
+      ds('Logística', x => x.custoLogistica, cor('--p-neutral-400', '#D4D4D8')), ds('Antecipação', x => x.fixos.antecipacao, cor('--chart-8', '#C084FC')), ds('Impostos', x => x.imposto, cor('--chart-2', '#2563EB')),
       ds('Resultado', x => x.resultadoFinal, cor('--chart-4', '#16A34A')),
     ] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
@@ -375,17 +375,17 @@ let _vcPedLimite = 100;
 async function renderVendasPorCanal() {
   const el = document.getElementById('vendasTabContent');
   if (!el) return;
-  if (!_per('vcanal').de) _perSetPresetSilencioso('vcanal', 'semana');
-  const chips = () => VC_CANAIS_PADRAO.map(c => { const on = _vcCanalSel === c; return `<button onclick="_vcCanalSel='${c}';_vcPedLimite=100;renderVendasPorCanal()" style="padding:7px 14px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${_vcEsc(vcNomeCanal(c))}</button>`; }).join('');
+  if (!_per('vcanal').de) _perSetPresetSilencioso('vcanal', 'ciclo');
+  const chips = () => VC_CANAIS_PADRAO.map(c => { const on = _vcCanalSel === c; return `<button onclick="_vcCanalSel='${c}';_vcPedLimite=100;renderVendasPorCanal()" style="padding:7px 14px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${_vcEsc(vcNomeCanal(c))}</button>`; }).join('');
   const c = vcCanalCfg(_vcCanalSel), mkt = c.tipo === 'marketplace';
   // Marketplaces trabalham por ciclo (seg–dom), o mesmo do extrato da plataforma
   const barra = (temExtrato = false) => mkt
     ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">${chips()}${vxCicloSelect('renderVendasPorCanal')}
-        <button class="btn btn-outline btn-xs" onclick="vcConfigurarCanal('${_vcCanalSel}')">${lc('settings', 12, 'currentColor')} Configurar canal</button>
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="vcConfigurarCanal('${_vcCanalSel}')">${lc('settings', 12, 'currentColor')} Configurar canal</button>
         ${vxBotaoAnexar(temExtrato)}
-        <button class="btn btn-outline btn-xs" style="margin-left:auto" onclick="Object.keys(_vcCache).forEach(k=>delete _vcCache[k]);renderVendasPorCanal()">${lc('refresh-cw', 12, 'currentColor')} Atualizar</button></div>`
-    : _vcFiltros('vcanal', 'renderVendasPorCanal', chips() + `<button class="btn btn-outline btn-xs" onclick="vcConfigurarCanal('${_vcCanalSel}')">${lc('settings', 12, 'currentColor')} Configurar canal</button>`);
+        <button class="btn d-btn btn-outline btn-xs d-btn-xs" style="margin-left:auto" onclick="Object.keys(_vcCache).forEach(k=>delete _vcCache[k]);renderVendasPorCanal()">${lc('refresh-cw', 12, 'currentColor')} Atualizar</button></div>`
+    : _vcFiltros('vcanal', 'renderVendasPorCanal', chips() + `<button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="vcConfigurarCanal('${_vcCanalSel}')">${lc('settings', 12, 'currentColor')} Configurar canal</button>`);
   el.innerHTML = barra() + `<div style="padding:40px;text-align:center;color:var(--muted)">${lc('refresh-cw', 18, 'currentColor')} Montando o extrato…</div>`;
   const r = mkt ? vxCicloRange(_vcCiclo) : _perRange('vcanal');
   let todos, rep = null;
@@ -420,7 +420,7 @@ async function renderVendasPorCanal() {
         -(s.custoLogPlat + s.motoboy))}
       ${_vcBloco('Serviços', [f.anuncios ? ['Anúncios', -f.anuncios, `${_vcR(_n(c.anunciosSemana))}/semana`] : null, f.mensalidade ? ['Mensalidade', -f.mensalidade, 'proporcional'] : null,
           f.antecipacao ? [`Antecipação (${pct(c.antecipacaoPct)}%)`, -f.antecipacao, c.modelo === 'ifood' ? 'iFood Pago' : ''] : null], f.total ? -f.total : undefined)}
-      <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;border-top:1.5px solid var(--text);font-weight:800;font-size:var(--text-lg)">
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;border-top:1px solid var(--text);font-weight:800;font-size:var(--text-lg)">
         <span>Valor recebido</span><span>${_vcR(s.liquidoFinal - s.motoboy)}</span></div>
       <div style="font-size:var(--text-xs);color:var(--muted)">repasse estimado ${_vcR(s.repasse - f.total)}${s.direto ? ` · ${_vcR(s.direto)} recebido direto (dinheiro na entrega)` : ''} · já descontado o motoboy próprio</div>`
     : `
@@ -430,7 +430,7 @@ async function renderVendasPorCanal() {
           .sort((a, b) => b[1].v - a[1].v).map(([m, x]) => [`${_vcEsc(VC_PAGTO_LABEL[m] || m)}`, -x.t, `${x.n} · ${_vcR(x.v)} · ${_vcPct(x.t, x.v)}${c.metodos?.[m]?.prazo ? ' · ' + _vcEsc(c.metodos[m].prazo) : ''}`]), -s.taxaPag)}
       ${_vcBloco('Logística', [['Motoboy', -s.motoboy]], -s.motoboy)}
       ${_vcBloco('Serviços', [f.mensalidade ? ['Mensalidade', -f.mensalidade] : null], f.mensalidade ? -f.mensalidade : undefined)}
-      <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;border-top:1.5px solid var(--text);font-weight:800;font-size:var(--text-lg)">
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;border-top:1px solid var(--text);font-weight:800;font-size:var(--text-lg)">
         <span>Valor recebido</span><span>${_vcR(s.liquidoFinal - s.motoboy)}</span></div>`;
 
   // Com extrato, o resultado usa o valor oficial (ou o que caiu na conta)
@@ -441,23 +441,23 @@ async function renderVendasPorCanal() {
     ${_vcAvisoBackfill(s)}
     ${mkt && !cons ? vxAvisoSemExtrato(c) : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-bottom:14px">
-      <div class="card" style="margin:0;padding:18px 20px">
+      <div class="card d-card ds-card" style="margin:0;padding:18px 20px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
           <div style="font-size:var(--text-lg);font-weight:800">Extrato ${cons ? 'oficial' : mkt ? 'estimado' : ''} · ${_vcEsc(c.nome)}
-            ${cons ? `<span class="badge b-green" style="font-size:var(--text-2xs);vertical-align:middle">do arquivo</span>` : ''}</div>
+            ${cons ? `<span class="badge d-badge d-badge-soft d-badge-sm b-green d-badge-success" style="font-size:var(--text-2xs);vertical-align:middle">do arquivo</span>` : ''}</div>
           <span style="font-size:var(--text-sm);color:var(--muted)">${s.pedidos} pedidos · ${mkt ? `${_vxDdMm(r.ini)} a ${_vxDdMm(r.fim)}` : _perLabel('vcanal')}</span></div>
         ${cons ? `<div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${cons.periodos.map(p => `${_vcEsc(p.arquivo)} · apuração ${_vcBr(p.ini)} a ${_vcBr(p.fim)}`).join('<br>')}
           ${cons.periodos[0].arquivo_path ? ` · <a href="#" onclick="vcAbrirExtrato('${_vcEsc(cons.periodos[0].arquivo_path)}');return false">abrir arquivo</a>` : ''}</div>` : ''}
         ${blocos}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="card" style="margin:0;padding:18px 20px">
+        <div class="card d-card ds-card" style="margin:0;padding:18px 20px">
           <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:6px">Produto × logística</div>
           ${_vcBloco('Líquido do produto', [['Itens − promoções − comissão − pagamento', s.produto, `${_vcPct(s.produto, s.itens + s.servicoLoja)} dos itens`, 'info']], s.produto)}
           ${_vcBloco('Logística', [['Custo', -s.custoLogistica, `${logPct === null ? '—' : logPct.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'} do faturamento · meta ${VC_META_LOGISTICA}%`],
             s.entregaRecebida ? ['Taxa de entrega cobrada', s.entregaRecebida] : null], s.logistica, `color:${s.logistica < 0 ? 'var(--danger-fg)' : 'var(--success-fg)'}`)}
         </div>
-        <div class="card" style="margin:0;padding:18px 20px">
+        <div class="card d-card ds-card" style="margin:0;padding:18px 20px">
           <div style="font-size:var(--text-lg);font-weight:800;margin-bottom:6px">Resultado do canal</div>
           ${_vcBloco('Valor recebido', cons ? [['Extrato oficial' + (rep?.valor_pago != null ? ' (caiu na conta)' : ' − antecipação estimada'), recOficial, '', 'info'], s.direto ? ['Recebido direto (dinheiro)', s.direto, '', 'info'] : null, s.motoboy ? ['Motoboy próprio', -s.motoboy, '', 'info'] : null] : [], recebido)}
           ${_vcBloco('Custos da loja', [['CMV (ficha técnica)', -s.cmv, _vcPct(s.cmv, s.faturamento)], [`Impostos (${pct(c.impostoPct)}%)`, -s.imposto]], -(s.cmv + s.imposto))}
@@ -467,9 +467,9 @@ async function renderVendasPorCanal() {
         ${cons ? vxConferencia(cons, peds, s) : ''}
       </div>
     </div>
-    <div class="card" style="margin:0;overflow-x:auto">
-      <div style="padding:14px 16px;font-size:var(--text-md);font-weight:800;border-bottom:1.5px solid var(--border)">Pedidos</div>
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);min-width:1100px">
+    <div class="card d-card ds-card" style="margin:0;overflow-x:auto">
+      <div style="padding:14px 16px;font-size:var(--text-md);font-weight:800;border-bottom:1px solid var(--border)">Pedidos</div>
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-sm);min-width:1100px">
         <thead style="background:var(--surface2)"><tr>${['Pedido', 'Data', 'Entrega', 'Pagamento', 'Itens', 'Promo loja', 'Comissão', 'Pagamento', 'Produto líq.', 'Logística', 'CMV', 'Resultado', ...(cons ? ['Repasse app', 'Repasse extrato'] : [])].map((h, i) =>
           `<th style="padding:9px 10px;text-align:${i < 4 ? 'left' : 'right'};font-size:var(--text-xs);font-weight:700;color:var(--muted);white-space:nowrap">${h}</th>`).join('')}</tr></thead>
         <tbody>${peds.slice(0, _vcPedLimite).map(p => `<tr style="border-top:1px solid var(--border)">
@@ -484,7 +484,7 @@ async function renderVendasPorCanal() {
               <td style="padding:8px 10px;text-align:right;white-space:nowrap;font-weight:700;color:${d === null ? 'var(--danger-fg)' : Math.abs(d) > 0.05 ? 'var(--warning-fg)' : 'var(--success-fg)'}" title="${d === null ? 'Pedido não está no extrato' : 'Diferença ' + _vcR(d)}">${o ? _vcR(o.v) : 'fora'}</td>`; })() : ''}
         </tr>`).join('') || `<tr><td colspan="${cons ? 14 : 12}" style="padding:30px;text-align:center;color:var(--muted)">Sem pedidos no período</td></tr>`}</tbody>
       </table>
-      ${peds.length > _vcPedLimite ? `<div style="padding:10px 16px;border-top:1.5px solid var(--border)"><button class="btn btn-ghost btn-xs" onclick="_vcPedLimite+=200;renderVendasPorCanal()">Mostrar mais (${peds.length - _vcPedLimite})</button></div>` : ''}
+      ${peds.length > _vcPedLimite ? `<div style="padding:10px 16px;border-top:1px solid var(--border)"><button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_vcPedLimite+=200;renderVendasPorCanal()">Mostrar mais (${peds.length - _vcPedLimite})</button></div>` : ''}
     </div>`;
 }
 
@@ -492,7 +492,7 @@ async function renderVendasPorCanal() {
 
 function vcConfigurarCanal(canal) {
   const c = vcCanalCfg(canal);
-  const num = (id, v, label, dica = '') => _estCampo(label, `<input class="inp" type="number" min="0" step="0.01" id="${id}" value="${v ?? 0}">`, '', dica);
+  const num = (id, v, label, dica = '') => _estCampo(label, `<input class="inp d-input" type="number" min="0" step="0.01" id="${id}" value="${v ?? 0}">`, '', dica);
   const chk = (id, on, txt) => `<label style="display:flex;align-items:center;gap:8px;font-size:var(--text-md);text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer">
     <input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="accent-color:var(--purple);width:16px;height:16px"> ${txt}</label>`;
   let corpo;
@@ -510,9 +510,9 @@ function vcConfigurarCanal(canal) {
         <div class="fm-lista-h" style="display:grid;grid-template-columns:1.3fr 80px 80px 1.3fr;gap:8px"><span>Forma</span><span>%</span><span>R$ fixo</span><span>Recebimento</span></div>
         ${Object.entries(c.metodos || {}).map(([k, m]) => `<div class="fm-lista-l" style="display:grid;grid-template-columns:1.3fr 80px 80px 1.3fr;gap:8px">
           <span>${_vcEsc(VC_PAGTO_LABEL[k] || k)}</span>
-          <input class="inp" type="number" min="0" step="0.01" data-m="${k}" data-c="pct" value="${m.pct}" style="padding:6px 8px">
-          <input class="inp" type="number" min="0" step="0.01" data-m="${k}" data-c="fixo" value="${m.fixo}" style="padding:6px 8px">
-          <input class="inp" data-m="${k}" data-c="prazo" value="${_vcEsc(m.prazo || '')}" style="padding:6px 8px" placeholder="ex: D+1"></div>`).join('')}
+          <input class="inp d-input" type="number" min="0" step="0.01" data-m="${k}" data-c="pct" value="${m.pct}" style="padding:6px 8px">
+          <input class="inp d-input" type="number" min="0" step="0.01" data-m="${k}" data-c="fixo" value="${m.fixo}" style="padding:6px 8px">
+          <input class="inp d-input" data-m="${k}" data-c="prazo" value="${_vcEsc(m.prazo || '')}" style="padding:6px 8px" placeholder="ex: D+1"></div>`).join('')}
       </div>${_estDica('Pix automático (Tuna): R$ 0,50 por pedido. Cartão online (Mercado Pago): 4,89%.')}</div>`;
   _estModal('ovVcCfg', `Configurar canal · ${_vcEsc(c.nome)}`, `${corpo}
     <div class="f2">${num('vcMensal', c.mensalidade, 'Mensalidade (R$/mês)')}${num('vcImposto', c.impostoPct, 'Impostos (%)')}</div>
@@ -618,8 +618,8 @@ async function renderVendasParidade() {
   };
   const rs = resumoCanal('site'), ri = resumoCanal('ifood'), r9 = resumoCanal('99food');
   const markup = (rc) => rs.fator > 0 && rc.fator > 0 ? (rs.fator / rc.fator - 1) * 100 : null;
-  const chip = (id, txt, n) => { const on = f.status === id; return `<button onclick="_vcParFil.status='${id}';renderVendasParidade()" style="padding:7px 14px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-    border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${txt}${n !== undefined ? ` (${n})` : ''}</button>`; };
+  const chip = (id, txt, n) => { const on = f.status === id; return `<button onclick="_vcParFil.status='${id}';renderVendasParidade()" style="padding:7px 14px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+    border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${txt}${n !== undefined ? ` (${n})` : ''}</button>`; };
   const fmtPct = v => v === null ? '—' : `${v > 0 ? '+' : ''}${v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`;
   const celCanal = x => !x ? '<td colspan="4" style="padding:9px 10px;text-align:center;color:var(--muted)">não vendido</td>' : `
     <td style="padding:9px 10px;text-align:right;white-space:nowrap">${_vcR(x.preco)}<div style="font-size:var(--text-2xs);color:var(--muted)">${_estQ(x.qtd)} un</div></td>
@@ -629,18 +629,18 @@ async function renderVendasParidade() {
 
   el.innerHTML = _vcFiltros('vpar', 'renderVendasParidade') + `
     <div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:14px;line-height:1.5">Regra: depois das promoções, comissões e taxas de pagamento, o app precisa render <strong>pelo menos o preço do site</strong> (base do CMV). A logística é avaliada à parte, na aba Geral.</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">
+    <div class="ds-stats" style="margin-bottom:14px">
       ${_vcKpi('Site', _vcPct(rs.produto, rs.itens), 'de cada R$ de item fica para a loja')}
       ${_vcKpi('iFood', _vcPct(ri.produto, ri.itens), `preço precisa ser ${fmtPct(markup(ri))} acima do site para empatar`, 'var(--orange-dark)')}
       ${_vcKpi('99Food', _vcPct(r9.produto, r9.itens), `preço precisa ser ${fmtPct(markup(r9))} acima do site para empatar`, 'var(--orange-dark)')}
     </div>
-    <div class="card" style="margin:0;overflow-x:auto">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1.5px solid var(--border)">
-        <input class="inp" id="vcParBusca" placeholder="Buscar produto…" value="${_vcEsc(f.q)}" style="flex:1;min-width:180px;max-width:280px"
+    <div class="card d-card ds-card" style="margin:0;overflow-x:auto">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)">
+        <input class="inp d-input" id="vcParBusca" placeholder="Buscar produto…" value="${_vcEsc(f.q)}" style="flex:1;min-width:180px;max-width:280px"
           oninput="_vcParFil.q=this.value;clearTimeout(window._vcPQ);window._vcPQ=setTimeout(()=>{renderVendasParidade();const b=document.getElementById('vcParBusca');b.focus();b.setSelectionRange(b.value.length,b.value.length)},250)">
         ${chip('', 'Todos', lista.length)}${chip('abaixo', '❌ Abaixo do site', lista.filter(x => x.abaixo).length)}${chip('ok', '✅ Igual ou acima', lista.filter(x => !x.abaixo && !x.semRef).length)}${chip('semref', 'Sem venda no site', lista.filter(x => x.semRef).length)}
       </div>
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);min-width:1150px">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-sm);min-width:1150px">
         <thead style="background:var(--surface2)">
           <tr><th rowspan="2" style="padding:9px 10px;text-align:left;font-size:var(--text-xs);color:var(--muted)">Produto</th>
             <th rowspan="2" style="padding:9px 10px;text-align:right;font-size:var(--text-xs);color:var(--muted)">Site<div style="font-weight:500">preço médio</div></th>
@@ -654,7 +654,7 @@ async function renderVendasParidade() {
           ${celCanal(x.canais.ifood)}${celCanal(x.canais['99food'])}</tr>`).join('')
           || `<tr><td colspan="10" style="padding:30px;text-align:center;color:var(--muted)">Nada com esses filtros</td></tr>`}</tbody>
       </table>
-      <div style="padding:10px 16px;border-top:1.5px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
+      <div style="padding:10px 16px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
         Preço = valor médio cobrado do cliente por unidade (antes das promoções). Líquido = o que sobra do produto depois de promoções, comissão e pagamento. Preço mínimo = preço que o app precisaria ter para render o mesmo que o site, com o nível atual de promoções e taxas.
         ${foraDaComparacao ? ` ${foraDaComparacao} item(ns) de combos com mais de um produto ficaram fora da comparação por produto.` : ''}</div>
     </div>`;
@@ -677,12 +677,12 @@ async function renderVendasRepasses(forcar = false) {
   const mkts = Object.entries(vcConfig()).filter(([, c]) => c.tipo === 'marketplace').map(([k]) => k);
   if (!mkts.includes(_vcRepCanal)) _vcRepCanal = mkts[0];
   const barra = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-    ${mkts.map(c => { const on = _vcRepCanal === c; return `<button onclick="_vcRepCanal='${c}';renderVendasRepasses()" style="padding:7px 14px;border-radius:99px;font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
-      border:1.5px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${_vcEsc(vcNomeCanal(c))}</button>`; }).join('')}
-    <select class="inp" style="width:auto;font-size:var(--text-sm)" onchange="_vcRepSemanas=+this.value;renderVendasRepasses()">
+    ${mkts.map(c => { const on = _vcRepCanal === c; return `<button onclick="_vcRepCanal='${c}';renderVendasRepasses()" style="padding:7px 14px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:600;font-family:inherit;cursor:pointer;
+      border:1px solid ${on ? 'var(--purple)' : 'var(--border)'};background:${on ? 'var(--purple-xlight)' : 'var(--card-bg)'};color:${on ? 'var(--purple)' : 'var(--text2)'}">${_vcEsc(vcNomeCanal(c))}</button>`; }).join('')}
+    <select class="inp d-select" style="width:auto;font-size:var(--text-sm)" onchange="_vcRepSemanas=+this.value;renderVendasRepasses()">
       ${[4, 8, 12, 26].map(n => `<option value="${n}"${n === _vcRepSemanas ? ' selected' : ''}>Últimas ${n} semanas</option>`).join('')}</select>
-    <button class="btn btn-outline btn-xs" onclick="vcConfigurarCanal('${_vcRepCanal}')">${lc('settings', 12, 'currentColor')} Configurar canal</button>
-    <button class="btn btn-outline btn-xs" style="margin-left:auto" onclick="Object.keys(_vcCache).forEach(k=>delete _vcCache[k]);renderVendasRepasses(true)">${lc('refresh-cw', 12, 'currentColor')} Atualizar</button>
+    <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="vcConfigurarCanal('${_vcRepCanal}')">${lc('settings', 12, 'currentColor')} Configurar canal</button>
+    <button class="btn d-btn btn-outline btn-xs d-btn-xs" style="margin-left:auto" onclick="Object.keys(_vcCache).forEach(k=>delete _vcCache[k]);renderVendasRepasses(true)">${lc('refresh-cw', 12, 'currentColor')} Atualizar</button>
   </div>`;
   el.innerHTML = barra + `<div style="padding:40px;text-align:center;color:var(--muted)">${lc('refresh-cw', 18, 'currentColor')} Calculando os repasses…</div>`;
 
@@ -718,39 +718,39 @@ async function renderVendasRepasses(forcar = false) {
 
   el.innerHTML = barra + `
     ${_vcAvisoBackfill(vcSomar(peds.filter(p => p.canal === _vcRepCanal)))}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px">
+    <div class="ds-stats" style="margin-bottom:14px">
       ${_vcKpi('Repasse estimado', _vcR(tot.est), `${_vcRepSemanas} semanas · pelas taxas configuradas`)}
       ${_vcKpi('Pago (extrato)', _vcR(tot.pago), 'valores informados ou importados', 'var(--info-fg)')}
       ${_vcKpi('Diferença', _vcR(tot.dif), 'pago − estimado nas semanas conferidas', Math.abs(tot.dif) > 1 ? 'var(--danger-fg)' : 'var(--success-fg)')}
       ${_vcKpi('A conferir', pendentes, 'repasses que já caíram sem valor informado', pendentes ? 'var(--warning-fg)' : 'var(--text)')}
     </div>
-    <div class="card" style="margin:0;overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:var(--text-md);min-width:1250px">
+    <div class="card d-card ds-card" style="margin:0;overflow-x:auto">
+      <table class="d-table" style="width:100%;border-collapse:collapse;font-size:var(--text-md);min-width:1250px">
         <thead style="background:var(--surface2)"><tr>${th('Semana', 'left')}${th('Repasse', 'left')}${th('Pedidos')}${th('Vendas')}${th('Promo loja')}${th('Comissão + pagamento')}${th('Logística')}${th('Serviços')}${th('Antecipação')}${th('Recebido direto')}${th('Estimado')}${th('Pago no extrato')}${th('Diferença')}${th('Extrato', 'left')}</tr></thead>
         <tbody>${_vcRepDados.map((x, k) => {
           const dif = x.pago != null ? x.pago - x.estimado : null;
           return `<tr style="border-top:1px solid var(--border);${x.aberta ? 'background:color-mix(in srgb, var(--info-bg) 35%, transparent)' : ''}">
-            <td style="padding:10px 12px;white-space:nowrap;font-weight:600">${x.ini.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a ${x.fim.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}${x.aberta ? ' <span class="badge b-purple" style="font-size:var(--text-2xs)">em andamento</span>' : ''}</td>
+            <td style="padding:10px 12px;white-space:nowrap;font-weight:600">${x.ini.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a ${x.fim.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}${x.aberta ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-purple d-badge-primary" style="font-size:var(--text-2xs)">em andamento</span>' : ''}</td>
             <td style="padding:10px 12px;white-space:nowrap;color:var(--text2)">${x.rep.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</td>
             <td style="padding:10px 12px;text-align:right">${x.t.pedidos}${x.t.semFinanceiro ? `<div style="font-size:var(--text-2xs);color:var(--warning-fg)" title="Pedidos ainda sem taxas e descontos lidos do Cardápio Web">${x.t.semFinanceiro} sem detalhe</div>` : ''}</td>
             <td style="padding:10px 12px;text-align:right;white-space:nowrap">${_vcR(x.t.itens + x.t.entregaRecebida)}</td>
-            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--orange-dark)">${_vcR(x.t.descLoja)}</td>
-            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--orange-dark)">${_vcR(x.t.comissao + x.t.taxaPag)}</td>
-            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--orange-dark)">${x.t.custoLogPlat ? _vcR(x.t.custoLogPlat) : '—'}</td>
-            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--orange-dark)">${x.fx.anuncios + x.fx.mensalidade ? _vcR(x.fx.anuncios + x.fx.mensalidade) : '—'}</td>
-            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--orange-dark)">${x.fx.antecipacao ? _vcR(x.fx.antecipacao) : '—'}</td>
+            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--warning-fg)">${_vcR(x.t.descLoja)}</td>
+            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--warning-fg)">${_vcR(x.t.comissao + x.t.taxaPag)}</td>
+            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--warning-fg)">${x.t.custoLogPlat ? _vcR(x.t.custoLogPlat) : '—'}</td>
+            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--warning-fg)">${x.fx.anuncios + x.fx.mensalidade ? _vcR(x.fx.anuncios + x.fx.mensalidade) : '—'}</td>
+            <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--warning-fg)">${x.fx.antecipacao ? _vcR(x.fx.antecipacao) : '—'}</td>
             <td style="padding:10px 12px;text-align:right;white-space:nowrap;color:var(--text2)">${x.t.direto ? _vcR(x.t.direto) : '—'}</td>
             <td style="padding:10px 12px;text-align:right;white-space:nowrap;font-weight:700">${_vcR(x.estimado)}${x.salvo?.extrato?.periodos ? `<div style="font-size:var(--text-2xs);color:var(--success-fg);font-weight:600">oficial ${_vcR(vxConsolidar(x.salvo.extrato).total)}</div>` : ''}</td>
             <td style="padding:10px 12px;text-align:right">${x.futuro ? '<span style="color:var(--muted);font-size:var(--text-sm)">a receber</span>'
-              : `<input class="inp" type="text" inputmode="decimal" value="${x.pago != null ? String(x.pago).replace('.', ',') : ''}" placeholder="R$" style="width:110px;text-align:right" onchange="vcSalvarRepasse(${k}, this.value)">`}</td>
+              : `<input class="inp d-input" type="text" inputmode="decimal" value="${x.pago != null ? String(x.pago).replace('.', ',') : ''}" placeholder="R$" style="width:110px;text-align:right" onchange="vcSalvarRepasse(${k}, this.value)">`}</td>
             <td style="padding:10px 12px;text-align:right;white-space:nowrap;font-weight:700;color:${dif === null ? 'var(--muted)' : Math.abs(dif) > 1 ? 'var(--danger-fg)' : 'var(--success-fg)'}">${dif === null ? '—' : _vcR(dif)}</td>
-            <td style="padding:10px 12px;white-space:nowrap">${x.futuro ? '' : `<label class="btn btn-ghost btn-xs" style="cursor:pointer">${lc(x.salvo?.arquivo_path ? 'check-circle' : 'upload', 12, 'currentColor')} ${x.salvo?.arquivo_path ? 'Anexado' : 'Anexar'}
+            <td style="padding:10px 12px;white-space:nowrap">${x.futuro ? '' : `<label class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" style="cursor:pointer">${lc(x.salvo?.arquivo_path ? 'check-circle' : 'upload', 12, 'currentColor')} ${x.salvo?.arquivo_path ? 'Anexado' : 'Anexar'}
               <input type="file" accept=".csv,.xlsx,.xls,.pdf,image/*" style="display:none" onchange="vcAnexarExtrato(${k}, this.files[0])"></label>
-              ${x.salvo?.arquivo_path ? `<button class="btn btn-ghost btn-xs" onclick="vcAbrirExtrato('${_vcEsc(x.salvo.arquivo_path)}')">${lc('eye', 12, 'currentColor')}</button>` : ''}`}</td>
+              ${x.salvo?.arquivo_path ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="vcAbrirExtrato('${_vcEsc(x.salvo.arquivo_path)}')">${lc('eye', 12, 'currentColor')}</button>` : ''}`}</td>
           </tr>`;
         }).join('')}</tbody>
       </table>
-      <div style="padding:10px 16px;border-top:1.5px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
+      <div style="padding:10px 16px;border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted);line-height:1.5">
         Semana de segunda a domingo; o repasse cai ${dias} dia(s) depois do domingo. Estimado = vendas − promoções − comissão − pagamento − logística da plataforma − serviços (anúncios, mensalidade) − antecipação − o que o cliente pagou direto à loja. O motoboy próprio não entra no repasse. Informe o valor que caiu (ou anexe o extrato do portal) para ver a diferença.</div>
     </div>`;
 }

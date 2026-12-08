@@ -41,7 +41,7 @@ const KDS_SVG = {
   home:    '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2.6 1.8 11.4a1 1 0 0 0 1.3 1.5L4 12.1V21a1 1 0 0 0 1 1h5v-6h4v6h5a1 1 0 0 0 1-1v-8.9l.9.8a1 1 0 0 0 1.3-1.5Z"/></svg>',
   gear:    '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.7c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.4ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>',
   user:    '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-4.4 4-7 9-7s9 2.6 9 7Z"/></svg>',
-  capacete:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12.5 4C7 4 2.5 8 2.5 13.2V17a1 1 0 0 0 1 1H15c3.6 0 6.5-2.6 6.5-6 0-4.5-4-8-9-8Zm-2 6.5h9.2c.2.5.3 1 .3 1.5a2 2 0 0 1-2 2h-7.5a1.7 1.7 0 0 1 0-3.5Z"/></svg>',
+  capacete:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path fill-rule="evenodd" d="M4.9 20C3.8 20 3 19.1 3 18v-5.4C3 7.4 7.2 3.2 12.4 3.2 17.2 3.2 21 7 21 11.8v2.9c0 .5-.1 1-.4 1.4l-1.9 2.9c-.4.6-1.1 1-1.8 1Zm7.9-11.3h7.5c.4 1 .7 2 .7 3.1v1.6h-8.2a2.35 2.35 0 0 1 0-4.7ZM6.3 8.6a7.7 7.7 0 0 1 4.6-3.3l.3 1a6.7 6.7 0 0 0-4 2.9Z"/></svg>',
   correndo:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="14.5" cy="3.8" r="2.1"/><path d="m10.4 7.2 3.6-.7c.7-.1 1.3.2 1.6.8l1.2 2.4 2.4.8a1 1 0 0 1-.6 1.9l-2.8-.9a1 1 0 0 1-.6-.5l-.6-1.2-1.3 3.4 2.4 2.1c.2.2.3.4.3.7l.4 4.6a1 1 0 0 1-2 .2l-.4-4.2-2.6-2.2-1.5 3.5a1 1 0 0 1-.7.6l-4.1 1a1 1 0 0 1-.5-1.9l3.6-.9 2.6-6.2-1.6.3-1.5 2.4a1 1 0 0 1-1.7-1l1.8-2.8c.2-.3.5-.5.7-.5Z"/></svg>',
   mesa:    '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 6h18v3H3zM5 9h2v11H5zm12 0h2v11h-2z"/></svg>',
   play:    '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/></svg>',
@@ -374,13 +374,32 @@ function _kdsConferirModal() {
   }
 }
 
+// Telas do KDS (a do aparelho é escolhida na engrenagem). Desempenho só para gestor.
+function _kdsTelasDisponiveis() {
+  const t = [['pizzaiolo', 'Pizzaiolo', 'chef-hat'], ['finalizacao', 'Finalização', 'check-check'], ['pedido', 'Pedido', 'clipboard-list']];
+  if (_kdsGestor()) t.push(['desempenho', 'Desempenho', 'activity']);
+  return t;
+}
+const _KDS_IC_TELA_CHEIA = {
+  entrar: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+  sair:   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>',
+};
+
 function _kdsHtmlTop(titulo, contadores = '') {
+  // Topo enxuto (tablet/celular): nome da tela, contadores e dois ícones — tela cheia e
+  // engrenagem. A troca de tela e os tempos ficam na engrenagem; quem é gestor vem do login.
+  const full = document.body.classList.contains('kds-full');
+  const nome = (_kdsTelasDisponiveis().find(t => t[0] === _kds.tela) || [, titulo.replace(/^KDS\s*/, '') || 'KDS'])[1];
+  const selos = contadores.replace(/<div class="kds-count (kds-count-ag|kds-count-in)"><b>(\d+)<\/b><span>([^<]+)<\/span><\/div>/g,
+    (m, c, n, l) => `<span class="kds-count d-badge d-badge-soft d-badge-lg ${c === 'kds-count-in' ? 'd-badge-warning' : 'd-badge-primary'}"><b>${n}</b> <span>${l}</span></span>`);
   return `
     <header class="kds-top">
-      <button class="kds-ico-btn" onclick="_kdsHome()" title="Início">${KDS_SVG.home}</button>
-      <div class="kds-top-title">${titulo}</div>
-      ${contadores}
-      <button class="kds-ico-btn" onclick="_kdsMenu(this)" title="Opções">${KDS_SVG.gear}</button>
+      <div class="kds-top-title">${_kdsEsc(nome)}</div>
+      <div class="kds-top-dir">
+        ${selos}
+        <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsTelaCheia(${!full});_kdsRender()" title="${full ? 'Sair da tela cheia' : 'Tela cheia'}" aria-label="${full ? 'Sair da tela cheia' : 'Tela cheia'}">${full ? _KDS_IC_TELA_CHEIA.sair : _KDS_IC_TELA_CHEIA.entrar}</button>
+        <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsMenu(this)" title="Opções do KDS" aria-label="Opções do KDS">${lc('settings', 18, 'currentColor')}</button>
+      </div>
     </header>`;
 }
 
@@ -685,16 +704,15 @@ function _kdsTelaCheia(ligar) {
 function _kdsMenu(btn) {
   document.querySelector('.kds-menu')?.remove();
   const r = btn.getBoundingClientRect();
-  const full = document.body.classList.contains('kds-full');
-  const itens = [
-    _kds.sessao && ['Sair (trocar de usuário)', '_kdsSair()'],
-    [full ? 'Sair da tela cheia' : 'Tela cheia', `_kdsTelaCheia(${!full})`],
-    _kds.tela && ['Trocar a tela deste aparelho', '_kdsEscolherTela(null)'],
-    _kdsGestor() && ['Configurar tempos', "_kdsAbrirModal({tipo:'config'})"],
-  ].filter(Boolean);
   const menu = document.createElement('div');
   menu.className = 'kds-menu';
-  menu.innerHTML = itens.map(([t, fn]) => `<button onclick="document.querySelector('.kds-menu')?.remove();${fn}">${t}</button>`).join('');
+  const fechar = "document.querySelector('.kds-menu')?.remove();";
+  menu.innerHTML = `<div class="kds-menu-sec">Tela deste aparelho</div>`
+    + _kdsTelasDisponiveis().map(([id, l, ic]) => {
+        const on = _kds.tela === id;
+        return `<button class="${on ? 'on' : ''}" onclick="${fechar}${on ? '' : `_kdsEscolherTela('${id}')`}">${lc(ic, 18, 'currentColor')}<span>${l}</span>${on ? lc('check', 16, 'currentColor') : ''}</button>`;
+      }).join('')
+    + (_kdsGestor() ? `<div class="kds-menu-div"></div><button onclick="${fechar}_kdsAbrirModal({tipo:'config'})">${lc('clock', 18, 'currentColor')}<span>Configurar tempos</span></button>` : '');
   menu.style.top = (r.bottom + 6) + 'px';
   menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
   document.body.appendChild(menu);

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="vtp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VTP × daisyUI — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.7.50/daisyui.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.7.50/themes.css" rel="stylesheet">
+<link href="vtp-theme.css" rel="stylesheet">
+<script src="../../js/icons.js"></script>
+<style>
+  /* Layout mínimo do preview — o daisyUI cuida dos componentes */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", system-ui, sans-serif; background: var(--color-base-200); color: var(--color-base-content); }
+  h1, h2, h3, p { margin: 0; }
+  .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .side { background: var(--color-base-100); border-right: 1px solid var(--color-base-300); padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; font-weight: 800; font-size: 17px; }
+  .brand-logo { width: 36px; height: 36px; border-radius: var(--radius-field); display: grid; place-items: center; background: linear-gradient(135deg, var(--color-primary), var(--color-accent) 60%, var(--color-secondary)); color: #fff; }
+  .main { min-width: 0; }
+  .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in oklab, var(--color-base-100) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-base-300); }
+  .content { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 1280px; }
+  .stats { overflow-x: auto; }
+  .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .section-title h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .6; font-weight: 700; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g-2-1 { grid-template-columns: 2fr 1fr; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .vstack { display: grid; gap: 12px; }
+  .muted { opacity: .65; }
+  .small { font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .hero-card { background: linear-gradient(120deg, var(--color-primary) 0%, color-mix(in oklab, var(--color-primary) 60%, var(--color-accent)) 55%, var(--color-secondary) 130%); color: var(--color-primary-content); border-radius: var(--radius-box); padding: 24px; position: relative; overflow: hidden; }
+  .hero-card::after { content: ''; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .kds-ticket { border-top: 6px solid var(--color-warning); }
+  .kds-ticket.late { border-top-color: var(--color-error); }
+  .kds-ticket.ok { border-top-color: var(--color-success); }
+  .ic { display: inline-flex; }
+  .stats { width: 100%; }
+  @media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0,1fr)); } .g-2-1, .g3 { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .shell { grid-template-columns: 1fr; } .side { display: none; } .g2, .g4 { grid-template-columns: 1fr; } .content { padding: 16px; } .stats { grid-auto-flow: row; } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ───────── Sidebar ───────── -->
+  <aside class="side">
+    <div class="brand"><span class="brand-logo" data-ic="pizza:20"></span> Vai Ter Pizza!</div>
+    <ul class="menu w-full" style="width:100%">
+      <li class="menu-title">Operação</li>
+      <li><a class="menu-active"><span data-ic="layout-dashboard"></span> Dashboard</a></li>
+      <li><a><span data-ic="monitor"></span> KDS <span class="badge badge-sm badge-secondary">12</span></a></li>
+      <li><a><span data-ic="message-circle"></span> Atendimento <span class="badge badge-sm badge-primary">3</span></a></li>
+      <li><a><span data-ic="clipboard-check"></span> Checklist</a></li>
+      <li class="menu-title">Gestão</li>
+      <li><a><span data-ic="package"></span> Estoque</a></li>
+      <li><a><span data-ic="shopping-cart"></span> Compras</a></li>
+      <li><a><span data-ic="pie-chart"></span> CMV</a></li>
+      <li><a><span data-ic="trending-up"></span> Vendas</a></li>
+      <li><a><span data-ic="users"></span> RH</a></li>
+      <li><a><span data-ic="wrench"></span> Manutenção</a></li>
+      <li class="menu-title">Marketing</li>
+      <li><a><span data-ic="send"></span> Campanhas</a></li>
+      <li><a><span data-ic="settings"></span> Configurações</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <!-- ───────── Topbar com controles do preview ───────── -->
+    <div class="topbar">
+      <div class="navbar" style="padding:8px 24px;gap:12px">
+        <div style="flex:1">
+          <label class="input" style="max-width:360px;width:100%">
+            <span data-ic="search" class="muted"></span>
+            <input type="search" placeholder="Buscar pedido, insumo, cliente…">
+            <kbd class="kbd kbd-sm">⌘K</kbd>
+          </label>
+        </div>
+        <select id="themeSel" class="select select-sm" style="width:auto" aria-label="Tema">
+          <optgroup label="VTP">
+            <option value="vtp" selected>VTP (claro)</option>
+            <option value="vtp-dark">VTP (escuro)</option>
+          </optgroup>
+          <optgroup label="Temas daisyUI (referência)">
+            <option>light</option><option>dark</option><option>cupcake</option><option>bumblebee</option>
+            <option>emerald</option><option>corporate</option><option>synthwave</option><option>retro</option>
+            <option>cyberpunk</option><option>valentine</option><option>halloween</option><option>garden</option>
+            <option>forest</option><option>aqua</option><option>lofi</option><option>pastel</option>
+            <option>fantasy</option><option>wireframe</option><option>black</option><option>luxury</option>
+            <option>dracula</option><option>cmyk</option><option>autumn</option><option>business</option>
+            <option>acid</option><option>lemonade</option><option>night</option><option>coffee</option>
+            <option>winter</option><option>dim</option><option>nord</option><option>sunset</option>
+            <option>caramellatte</option><option>abyss</option><option>silk</option>
+          </optgroup>
+        </select>
+        <div class="join" role="group" aria-label="Arredondamento">
+          <button class="btn btn-sm join-item" data-radius="soft">Suave</button>
+          <button class="btn btn-sm join-item btn-active" data-radius="bold">Arrojado</button>
+          <button class="btn btn-sm join-item" data-radius="square">Reto</button>
+        </div>
+        <div class="dropdown dropdown-end">
+          <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+            <div class="indicator"><span data-ic="bell:18"></span><span class="badge badge-xs badge-error indicator-item"></span></div>
+          </div>
+          <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow" style="width:260px;z-index:20;background:var(--color-base-100);border-radius:var(--radius-box)">
+            <li><a><span data-ic="alert-triangle"></span> Mussarela abaixo do mínimo</a></li>
+            <li><a><span data-ic="clock"></span> 2 pedidos atrasados no KDS</a></li>
+            <li><a><span data-ic="check-circle"></span> Checklist de abertura concluído</a></li>
+          </ul>
+        </div>
+        <div class="avatar avatar-placeholder">
+          <div class="bg-neutral text-neutral-content rounded-full" style="width:36px;border-radius:999px;background:var(--color-neutral);color:var(--color-neutral-content)"><span class="small">YP</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ───────── Hero + KPIs ───────── -->
+      <div class="hero-card">
+        <div class="row between" style="position:relative;z-index:1">
+          <div class="vstack" style="gap:6px">
+            <span class="badge badge-secondary">Loja aberta · 17h–23h</span>
+            <h1 style="font-size:28px;font-weight:800;letter-spacing:-.02em">Boa noite, Yuri 👋</h1>
+            <p style="opacity:.85">Sexta-feira · 42 pedidos até agora · pico previsto às 20h30</p>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary"><span data-ic="plus"></span> Novo pedido</button>
+            <button class="btn btn-ghost" style="color:inherit"><span data-ic="printer"></span> Imprimir resumo</button>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <div class="section-title"><h2>KPIs · stat</h2><span class="small muted">Hoje vs. sexta passada</span></div>
+        <div class="stats shadow bg-base-100" style="background:var(--color-base-100)">
+          <div class="stat">
+            <div class="stat-figure text-primary" style="color:var(--color-primary)"><span data-ic="dollar-sign:28"></span></div>
+            <div class="stat-title">Faturamento</div>
+            <div class="stat-value num">R$ 6.842</div>
+            <div class="stat-desc" style="color:var(--color-success)">↗︎ 12% vs. semana passada</div>
+          </div>
+          <div class="stat">
+            <div class="stat-figure" style="color:var(--color-secondary)"><span data-ic="shopping-bag:28"></span></div>
+            <div class="stat-title">Pedidos</div>
+            <div class="stat-value num">42</div>
+            <div class="stat-desc">Ticket médio R$ 162,90</div>
+          </div>
+          <div class="stat">
+            <div class="stat-figure" style="color:var(--color-accent)"><span data-ic="timer:28"></span></div>
+            <div class="stat-title">Tempo de preparo</div>
+            <div class="stat-value num">18 min</div>
+            <div class="stat-desc" style="color:var(--color-error)">↘︎ 3 min acima da meta</div>
+          </div>
+          <div class="stat">
+            <div class="stat-figure">
+              <div class="radial-progress" style="--value:31;--size:3.5rem;color:var(--color-primary)" role="progressbar">31%</div>
+            </div>
+            <div class="stat-title">CMV</div>
+            <div class="stat-value num">31,4%</div>
+            <div class="stat-desc">Meta: até 32%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── Tabela + painel lateral ───────── -->
+      <div class="grid g-2-1">
+        <section class="card bg-base-100 shadow-sm" style="background:var(--color-base-100)">
+          <div class="card-body">
+            <div class="row between">
+              <h3 class="card-title">Pedidos recentes</h3>
+              <div role="tablist" class="tabs tabs-box tabs-sm">
+                <a role="tab" class="tab tab-active">Todos</a>
+                <a role="tab" class="tab">Delivery</a>
+                <a role="tab" class="tab">Balcão</a>
+                <a role="tab" class="tab">iFood</a>
+              </div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="table table-zebra">
+                <thead><tr><th>#</th><th>Cliente</th><th>Canal</th><th>Status</th><th style="text-align:right">Valor</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td class="num">1842</td><td><div class="row"><div class="avatar avatar-placeholder"><div style="width:28px;border-radius:999px;background:var(--color-base-300)"><span class="small">MC</span></div></div>Mariana Costa</div></td><td><span class="badge badge-ghost badge-sm">Delivery</span></td><td><span class="badge badge-warning badge-sm">No forno</span></td><td class="num" style="text-align:right">R$ 128,00</td><td><button class="btn btn-ghost btn-xs btn-square"><span data-ic="more-horizontal"></span></button></td></tr>
+                  <tr><td class="num">1841</td><td><div class="row"><div class="avatar avatar-placeholder"><div style="width:28px;border-radius:999px;background:var(--color-base-300)"><span class="small">RA</span></div></div>Rafael Alves</div></td><td><span class="badge badge-sm" style="background:#EA1D2C;color:#fff;border:0">iFood</span></td><td><span class="badge badge-info badge-sm">Saiu p/ entrega</span></td><td class="num" style="text-align:right">R$ 94,50</td><td><button class="btn btn-ghost btn-xs btn-square"><span data-ic="more-horizontal"></span></button></td></tr>
+                  <tr><td class="num">1840</td><td><div class="row"><div class="avatar avatar-placeholder"><div style="width:28px;border-radius:999px;background:var(--color-base-300)"><span class="small">JS</span></div></div>Juliana Souza</div></td><td><span class="badge badge-ghost badge-sm">Balcão</span></td><td><span class="badge badge-success badge-sm">Entregue</span></td><td class="num" style="text-align:right">R$ 212,00</td><td><button class="btn btn-ghost btn-xs btn-square"><span data-ic="more-horizontal"></span></button></td></tr>
+                  <tr><td class="num">1839</td><td><div class="row"><div class="avatar avatar-placeholder"><div style="width:28px;border-radius:999px;background:var(--color-base-300)"><span class="small">PL</span></div></div>Pedro Lima</div></td><td><span class="badge badge-ghost badge-sm">Delivery</span></td><td><span class="badge badge-error badge-sm">Atrasado 12 min</span></td><td class="num" style="text-align:right">R$ 156,90</td><td><button class="btn btn-ghost btn-xs btn-square"><span data-ic="more-horizontal"></span></button></td></tr>
+                  <tr><td class="num">1838</td><td><div class="row"><div class="avatar avatar-placeholder"><div style="width:28px;border-radius:999px;background:var(--color-base-300)"><span class="small">AF</span></div></div>Ana Ferreira</div></td><td><span class="badge badge-ghost badge-sm">Delivery</span></td><td><span class="badge badge-primary badge-sm badge-soft">Em preparo</span></td><td class="num" style="text-align:right">R$ 88,00</td><td><button class="btn btn-ghost btn-xs btn-square"><span data-ic="more-horizontal"></span></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="row between">
+              <span class="small muted">5 de 42 pedidos</span>
+              <div class="join">
+                <button class="join-item btn btn-sm">«</button>
+                <button class="join-item btn btn-sm btn-active">1</button>
+                <button class="join-item btn btn-sm">2</button>
+                <button class="join-item btn btn-sm">3</button>
+                <button class="join-item btn btn-sm">»</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="vstack">
+          <div role="alert" class="alert alert-warning">
+            <span data-ic="alert-triangle:20"></span>
+            <div><h3 style="font-weight:700">Estoque crítico</h3><div class="small">Mussarela: 4,2 kg (mínimo 10 kg)</div></div>
+            <button class="btn btn-sm">Comprar</button>
+          </div>
+          <div role="alert" class="alert alert-success alert-soft"><span data-ic="check-circle:20"></span><span>Contagem de estoque salva.</span></div>
+          <div role="alert" class="alert alert-error alert-outline"><span data-ic="x-circle:20"></span><span>Falha ao sincronizar Cardápio Web.</span></div>
+          <div class="card bg-base-100 shadow-sm" style="background:var(--color-base-100)">
+            <div class="card-body">
+              <h3 class="card-title">Metas da noite</h3>
+              <div class="vstack small">
+                <div><div class="row between"><span>Faturamento</span><span class="num">R$ 6.842 / 9.000</span></div><progress class="progress progress-primary" value="76" max="100"></progress></div>
+                <div><div class="row between"><span>Pedidos</span><span class="num">42 / 60</span></div><progress class="progress progress-secondary" value="70" max="100"></progress></div>
+                <div><div class="row between"><span>Avaliações 5★</span><span class="num">18 / 20</span></div><progress class="progress progress-success" value="90" max="100"></progress></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ───────── KDS ───────── -->
+      <section>
+        <div class="section-title"><h2>KDS · cards de pedido</h2><span class="small muted">Montagem</span></div>
+        <div class="grid g4">
+          <div class="card bg-base-100 shadow-sm kds-ticket late" style="background:var(--color-base-100)">
+            <div class="card-body" style="gap:10px">
+              <div class="row between"><span style="font-weight:800;font-size:20px" class="num">#1839</span><span class="badge badge-error">24:10</span></div>
+              <ul class="list" style="font-size:14px">
+                <li class="list-row" style="padding:6px 0"><span class="badge badge-neutral badge-sm">G</span> Calabresa + Portuguesa</li>
+                <li class="list-row" style="padding:6px 0"><span class="badge badge-neutral badge-sm">B</span> Chocolate c/ morango</li>
+              </ul>
+              <div class="small" style="color:var(--color-error)"><b>Obs:</b> sem cebola</div>
+              <button class="btn btn-error btn-block">Pronto</button>
+            </div>
+          </div>
+          <div class="card bg-base-100 shadow-sm kds-ticket" style="background:var(--color-base-100)">
+            <div class="card-body" style="gap:10px">
+              <div class="row between"><span style="font-weight:800;font-size:20px" class="num">#1842</span><span class="badge badge-warning">14:32</span></div>
+              <ul class="list" style="font-size:14px">
+                <li class="list-row" style="padding:6px 0"><span class="badge badge-neutral badge-sm">G</span> Marguerita</li>
+                <li class="list-row" style="padding:6px 0"><span class="badge badge-neutral badge-sm">M</span> Frango c/ catupiry</li>
+              </ul>
+              <button class="btn btn-primary btn-block">Pronto</button>
+            </div>
+          </div>
+          <div class="card bg-base-100 shadow-sm kds-ticket ok" style="background:var(--color-base-100)">
+            <div class="card-body" style="gap:10px">
+              <div class="row between"><span style="font-weight:800;font-size:20px" class="num">#1843</span><span class="badge badge-success">04:05</span></div>
+              <ul class="list" style="font-size:14px">
+                <li class="list-row" style="padding:6px 0"><span class="badge badge-neutral badge-sm">G</span> Quatro queijos</li>
+              </ul>
+              <button class="btn btn-primary btn-block">Pronto</button>
+            </div>
+          </div>
+          <div class="card bg-base-100 shadow-sm" style="background:var(--color-base-100);border:2px dashed var(--color-base-300);box-shadow:none">
+            <div class="card-body" style="align-items:center;justify-content:center;text-align:center;gap:8px">
+              <span class="muted" data-ic="inbox:32"></span>
+              <h3 style="font-weight:700">Fila vazia</h3>
+              <p class="small muted">Novos pedidos aparecem aqui.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── Formulário + Atendimento ───────── -->
+      <div class="grid g2">
+        <section class="card bg-base-100 shadow-sm" style="background:var(--color-base-100)">
+          <div class="card-body">
+            <h3 class="card-title"><span data-ic="package"></span> Entrada de estoque</h3>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Item</legend>
+              <select class="select" style="width:100%"><option>Mussarela (kg)</option><option>Calabresa (kg)</option><option>Farinha 00 (kg)</option></select>
+              <div class="grid g2" style="gap:12px">
+                <div>
+                  <legend class="fieldset-legend">Quantidade</legend>
+                  <label class="input" style="width:100%"><input type="text" value="12,5" class="num"><span class="badge badge-ghost badge-sm">kg</span></label>
+                </div>
+                <div>
+                  <legend class="fieldset-legend">Custo unitário</legend>
+                  <label class="input" style="width:100%"><span class="muted">R$</span><input type="text" value="38,90" class="num"></label>
+                </div>
+              </div>
+              <legend class="fieldset-legend">Local</legend>
+              <div class="row">
+                <label class="row small"><input type="radio" name="loc" class="radio radio-primary radio-sm" checked> Câmara fria</label>
+                <label class="row small"><input type="radio" name="loc" class="radio radio-primary radio-sm"> Estoque seco</label>
+                <label class="row small"><input type="radio" name="loc" class="radio radio-primary radio-sm"> Freezer</label>
+              </div>
+              <legend class="fieldset-legend">Observação</legend>
+              <textarea class="textarea" style="width:100%" placeholder="Nota fiscal, fornecedor…"></textarea>
+              <label class="input input-error" style="width:100%;margin-top:8px"><span data-ic="hash" class="muted"></span><input type="text" value="NF-000"></label>
+              <p class="label" style="color:var(--color-error)">Número da nota inválido</p>
+              <label class="row small" style="margin-top:8px"><input type="checkbox" class="toggle toggle-primary toggle-sm" checked> Atualizar custo médio</label>
+            </fieldset>
+            <div class="card-actions" style="justify-content:flex-end">
+              <button class="btn btn-ghost">Cancelar</button>
+              <button class="btn btn-primary" onclick="showToast()"><span data-ic="save"></span> Salvar entrada</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card bg-base-100 shadow-sm" style="background:var(--color-base-100)">
+          <div class="card-body">
+            <div class="row between">
+              <h3 class="card-title"><span data-ic="message-circle"></span> Atendimento</h3>
+              <span class="status status-success"></span>
+            </div>
+            <div class="vstack" style="gap:4px">
+              <div class="chat chat-start"><div class="chat-header small">Mariana <time class="muted">20:14</time></div><div class="chat-bubble">Oi! Meu pedido já saiu?</div></div>
+              <div class="chat chat-end"><div class="chat-header small">VTP <time class="muted">20:15</time></div><div class="chat-bubble chat-bubble-primary">Oi, Mariana! Está no forno, sai em 8 minutos 🍕</div></div>
+              <div class="chat chat-start"><div class="chat-bubble">Perfeito, obrigada!</div><div class="chat-footer small muted">Visto</div></div>
+            </div>
+            <div class="join" style="width:100%">
+              <input class="input join-item" style="flex:1" placeholder="Responder…">
+              <button class="btn btn-primary join-item"><span data-ic="send"></span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ───────── Checklist / steps ───────── -->
+      <section class="card bg-base-100 shadow-sm" style="background:var(--color-base-100)">
+        <div class="card-body">
+          <h3 class="card-title"><span data-ic="clipboard-check"></span> Checklist de abertura</h3>
+          <ul class="steps" style="width:100%">
+            <li class="step step-primary">Higiene</li>
+            <li class="step step-primary">Forno</li>
+            <li class="step step-primary">Mise en place</li>
+            <li class="step">Caixa</li>
+            <li class="step">Liberar loja</li>
+          </ul>
+          <div class="grid g3" style="margin-top:8px">
+            <label class="row"><input type="checkbox" class="checkbox checkbox-primary" checked> Bancadas higienizadas</label>
+            <label class="row"><input type="checkbox" class="checkbox checkbox-primary" checked> Forno a 380 °C</label>
+            <label class="row"><input type="checkbox" class="checkbox checkbox-primary"> Troco no caixa</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── Biblioteca de componentes ───────── -->
+      <section class="card bg-base-100 shadow-sm" style="background:var(--color-base-100)">
+        <div class="card-body vstack">
+          <h3 class="card-title">Componentes base</h3>
+          <div class="small muted">Botões</div>
+          <div class="row">
+            <button class="btn btn-primary">Primário</button>
+            <button class="btn btn-secondary">Comercial</button>
+            <button class="btn btn-accent">Acento</button>
+            <button class="btn btn-neutral">Neutro</button>
+            <button class="btn">Padrão</button>
+            <button class="btn btn-outline btn-primary">Outline</button>
+            <button class="btn btn-soft btn-primary">Soft</button>
+            <button class="btn btn-ghost">Ghost</button>
+            <button class="btn btn-link">Link</button>
+            <button class="btn btn-error">Excluir</button>
+            <button class="btn btn-success" style="background:#25D366;border-color:#25D366;color:#fff"><span data-ic="message-circle"></span> WhatsApp</button>
+            <button class="btn btn-primary" disabled>Desabilitado</button>
+            <button class="btn btn-primary"><span class="loading loading-spinner loading-sm"></span> Salvando</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-xs">xs</button>
+            <button class="btn btn-primary btn-sm">sm</button>
+            <button class="btn btn-primary">md</button>
+            <button class="btn btn-primary btn-lg">lg</button>
+            <button class="btn btn-primary btn-circle"><span data-ic="plus"></span></button>
+            <button class="btn btn-square btn-ghost"><span data-ic="edit-2"></span></button>
+          </div>
+          <div class="small muted">Badges</div>
+          <div class="row">
+            <span class="badge badge-primary">Primário</span><span class="badge badge-secondary">Comercial</span>
+            <span class="badge badge-accent">Acento</span><span class="badge badge-success">Ativo</span>
+            <span class="badge badge-warning">Pendente</span><span class="badge badge-error">Cancelado</span>
+            <span class="badge badge-info">Info</span><span class="badge badge-soft badge-primary">Soft</span>
+            <span class="badge badge-outline">Outline</span><span class="badge badge-dash badge-primary">Dash</span>
+          </div>
+          <div class="small muted">Modal · toast · skeleton · tooltip</div>
+          <div class="row">
+            <button class="btn" onclick="document.getElementById('dlg').showModal()">Abrir modal</button>
+            <button class="btn" onclick="showToast()">Mostrar toast</button>
+            <div class="tooltip" data-tip="Dica rápida"><button class="btn btn-ghost">Tooltip</button></div>
+            <div class="skeleton" style="height:16px;width:140px"></div>
+            <div class="skeleton" style="height:40px;width:40px;border-radius:999px"></div>
+            <span class="loading loading-dots loading-md" style="color:var(--color-primary)"></span>
+          </div>
+          <div class="collapse collapse-arrow bg-base-200" style="background:var(--color-base-200)">
+            <input type="checkbox">
+            <div class="collapse-title" style="font-weight:600">Ficha técnica — Calabresa G</div>
+            <div class="collapse-content small">Massa 350 g · Molho 120 g · Mussarela 220 g · Calabresa 150 g · Cebola 40 g</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg" class="modal">
+  <div class="modal-box">
+    <h3 style="font-size:18px;font-weight:700">Cancelar pedido #1839?</h3>
+    <p class="muted" style="margin-top:8px">O cliente será avisado pelo WhatsApp. Essa ação não pode ser desfeita.</p>
+    <fieldset class="fieldset"><legend class="fieldset-legend">Motivo</legend><select class="select" style="width:100%"><option>Cliente desistiu</option><option>Endereço fora da área</option></select></fieldset>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-ghost">Voltar</button></form>
+      <form method="dialog"><button class="btn btn-error">Cancelar pedido</button></form>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>fechar</button></form>
+</dialog>
+
+<div class="toast toast-end" id="toastBox"></div>
+
+<script>
+  document.querySelectorAll('[data-ic]').forEach(el => {
+    const [name, size] = el.dataset.ic.split(':');
+    el.classList.add('ic');
+    el.innerHTML = typeof lc === 'function' ? lc(name, +(size || 16)) : '';
+  });
+
+  const html = document.documentElement;
+  const sel = document.getElementById('themeSel');
+  try { const t = localStorage.getItem('vtp-preview-theme'); if (t) { html.dataset.theme = t; sel.value = t; } } catch (e) {}
+  sel.addEventListener('change', () => {
+    html.dataset.theme = sel.value;
+    try { localStorage.setItem('vtp-preview-theme', sel.value); } catch (e) {}
+  });
+
+  const RADII = {
+    soft:   { '--radius-selector': '.5rem', '--radius-field': '.5rem', '--radius-box': '.75rem' },
+    bold:   { '--radius-selector': '1rem',  '--radius-field': '.75rem', '--radius-box': '1.25rem' },
+    square: { '--radius-selector': '0',     '--radius-field': '.25rem', '--radius-box': '.25rem' },
+  };
+  document.querySelectorAll('[data-radius]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-radius]').forEach(x => x.classList.remove('btn-active'));
+    b.classList.add('btn-active');
+    Object.entries(RADII[b.dataset.radius]).forEach(([k, v]) => html.style.setProperty(k, v));
+  }));
+
+  function showToast() {
+    const box = document.getElementById('toastBox');
+    const el = document.createElement('div');
+    el.className = 'alert alert-success';
+    el.innerHTML = (typeof lc === 'function' ? lc('check-circle', 18) : '') + '<span>Entrada salva com sucesso.</span>';
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 2800);
+  }
+</script>
+</body>
+</html>

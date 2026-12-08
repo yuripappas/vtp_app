@@ -1,0 +1,7 @@
+# Linhas aceitas pelo ds-guard por serem só visuais (uma por linha, sem espaços nas pontas)
+<link rel="stylesheet" href="css/daisy.css?v=1">
+<link rel="stylesheet" href="css/ds.css?v=20">
+<link rel="stylesheet" href="css/legacy.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=130">
+<link rel="stylesheet" href="css/kds.css?v=20">
+<link rel="stylesheet" href="css/gestao.css?v=7">

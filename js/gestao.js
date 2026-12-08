@@ -46,7 +46,7 @@ const GES_PRIO = [
   { id: 2, label: 'P2', nome: 'P2 · Importante' },
   { id: 3, label: 'P3', nome: 'P3 · Normal'     },
 ];
-const _GES_F_PADRAO = { q: '', status: ['a_fazer', 'em_andamento'], pessoa: '', area: '', ordem: 'status', dir: 'asc' };
+const _GES_F_PADRAO = { q: '', status: ['a_fazer', 'em_andamento'], pessoa: '', area: '', atraso: false, ordem: 'status', dir: 'asc' };
 
 const _ges = {
   aba: 'plano',
@@ -169,6 +169,15 @@ function _gesTomPrazo(a) {
   const d = _gesDias(a.prazo);
   return d < 0 ? 'atraso' : d <= 2 ? 'perto' : '';
 }
+// "atrasada 3 dias", "vence hoje", "amanhã", "em 4 dias" — só quando ajuda a decidir
+function _gesPrazoRel(a) {
+  if (!a.prazo || a.status === 'concluido') return '';
+  const d = _gesDias(a.prazo);
+  if (d < 0) return `atrasada ${-d} dia${d === -1 ? '' : 's'}`;
+  if (d === 0) return 'vence hoje';
+  if (d === 1) return 'amanhã';
+  return d <= 7 ? `em ${d} dias` : '';
+}
 function _gesSelo(area) { const a = _gArea(area); return a ? `<span class="ges-selo" data-area="${a.id}" title="${a.nome}">${a.sigla}</span>` : ''; }
 function _gesChipStatus(st) { const s = GES_STATUS.find(x => x.id === st); return `<span class="ges-st-chip" data-st="${st}">${s?.label || st}</span>`; }
 function _gesMobile() { return window.matchMedia('(max-width: 768px)').matches; }
@@ -178,7 +187,7 @@ function _gesOptUsuarios(sel, vazio = '— Sem responsável') {
     .map(u => `<option value="${u.id}" ${String(sel) === String(u.id) ? 'selected' : ''}>${_gesEsc(u.name)}</option>`).join('');
 }
 function _gesOptSubareas(sel) {
-  return GES_AREAS.map(a => `<optgroup label="${a.sigla} · ${a.nome}">${_gSubsAtivas(a.id)
+  return (sel ? '' : '<option value="" selected disabled>Escolha a sub-área</option>') + GES_AREAS.map(a => `<optgroup label="${a.sigla} · ${a.nome}">${_gSubsAtivas(a.id)
     .map(s => `<option value="${s.id}" ${sel === s.id ? 'selected' : ''}>${_gesEsc(s.nome)}</option>`).join('')}</optgroup>`).join('');
 }
 function _gesOptStatus(sel) { return GES_STATUS.map(s => `<option value="${s.id}" ${sel === s.id ? 'selected' : ''}>${s.label}</option>`).join(''); }
@@ -271,10 +280,10 @@ function _gesCarregarFiltros() {
   if (_ges.f) return;
   let f = null;
   try { f = JSON.parse(gesPref('f') || 'null'); } catch (_) { f = null; }
-  _ges.f = { ..._GES_F_PADRAO, ...(f || {}), q: '' };
+  _ges.f = { ..._GES_F_PADRAO, ...(f || {}), q: '', atraso: false };
   if (!_GES_ORDENS[_ges.f.ordem]) { _ges.f.ordem = 'status'; _ges.f.dir = 'asc'; }
 }
-function _gesSalvarFiltros() { const { q, ...resto } = _ges.f; gesPref('f', JSON.stringify(resto)); }
+function _gesSalvarFiltros() { const { q, atraso, ...resto } = _ges.f; gesPref('f', JSON.stringify(resto)); }
 function gesFiltro(k, v) { _ges.f[k] = v; _gesSalvarFiltros(); _gesRenderBody(); }
 function gesFiltroStatus(st) {
   const s = new Set(_ges.f.status);
@@ -289,7 +298,7 @@ function gesBuscar(v) {
 function gesLimparFiltros() { _ges.f = { ..._GES_F_PADRAO }; _gesSalvarFiltros(); _gesRenderBody(); }
 function _gesFiltrosAtivos() {
   const f = _ges.f, p = _GES_F_PADRAO;
-  return !!(f.q || f.pessoa || f.area || f.status.join() !== p.status.join());
+  return !!(f.q || f.pessoa || f.area || f.atraso || f.status.join() !== p.status.join());
 }
 
 // Atividades (nível de cima) que passam pelos filtros — exceto status quando semStatus
@@ -305,6 +314,7 @@ function _gesAtividadesFiltradas(semStatus = false) {
       else if (sub?.area !== f.area) return false;
     }
     if (!semStatus && f.status.length && !f.status.includes(a.status)) return false;
+    if (!semStatus && f.atraso && !gesAtrasada(a)) return false;   // o resumo continua mostrando o total
     const filhas = _gFilhas(a.id);
     if (pessoa) {
       const envolve = String(a.resp_final_id) === pessoa || _gExec(a.id).includes(pessoa)
@@ -380,8 +390,8 @@ function _gesHtmlResumo(lista) {
       <div class="ges-pa-resumo-l">
         <span class="ges-pa-resumo-tot">${lista.length} atividade${lista.length === 1 ? '' : 's'}</span>
         ${GES_STATUS.map(s => `<span class="ges-pa-resumo-it" data-st="${s.id}"><i></i>${s.label}: <b>${n(s.id)}</b></span>`).join('')}
-        ${atraso ? `<button class="ges-pa-resumo-atraso" onclick="_ges.f.ordem='prazo';_ges.f.dir='asc';_gesSalvarFiltros();_gesRenderBody()"
-          title="Ordenar por prazo">${lc('alert-circle', 13, 'currentColor')} ${atraso} atrasada${atraso === 1 ? '' : 's'}</button>` : ''}
+        ${atraso || _ges.f.atraso ? `<button class="ges-pa-resumo-atraso ${_ges.f.atraso ? 'on' : ''}" onclick="gesFiltro('atraso',!_ges.f.atraso)"
+          aria-pressed="${_ges.f.atraso}" title="${_ges.f.atraso ? 'Mostrar todas' : 'Mostrar só as atrasadas'}">${lc('alert-circle', 13, 'currentColor')} ${atraso} atrasada${atraso === 1 ? '' : 's'}${_ges.f.atraso ? ` ${lc('x', 12, 'currentColor')}` : ''}</button>` : ''}
       </div>
     </div>`;
 }
@@ -399,6 +409,8 @@ function _gesHtmlFiltros() {
         ${GES_STATUS.map(s => `<button class="ges-fchip ${f.status.includes(s.id) ? 'on' : ''}" data-st="${s.id}"
           aria-pressed="${f.status.includes(s.id)}" onclick="gesFiltroStatus('${s.id}')"><i></i>${s.label}</button>`).join('')}
       </div>
+      <button class="ges-fchip ges-fchip-eu ${f.pessoa === 'eu' ? 'on' : ''}" aria-pressed="${f.pessoa === 'eu'}"
+        onclick="gesFiltro('pessoa',_ges.f.pessoa==='eu'?'':'eu')" title="Atividades em que você é responsável ou executa">${lc('user', 14, 'currentColor')} Minhas</button>
       <select class="inp ges-sel" onchange="gesFiltro('pessoa',this.value)" aria-label="Pessoa">
         <option value="">Todas as pessoas</option>
         <option value="eu" ${f.pessoa === 'eu' ? 'selected' : ''}>Minhas atividades</option>
@@ -423,7 +435,7 @@ function _gesSubPadrao() {
   if (f.startsWith('sub:')) return f.slice(4);
   const ult = gesPref('ultSub');
   if (ult && _gSub(ult)?.ativo && (!f || _gSub(ult).area === f)) return ult;
-  return _gSubsAtivas(f || null)[0]?.id || '';
+  return f ? (_gSubsAtivas(f)[0]?.id || '') : '';   // com área filtrada, a 1ª sub-área dela; sem filtro, a pessoa escolhe
 }
 
 function _gesHtmlAddRapido() {
@@ -438,8 +450,9 @@ function _gesHtmlAddRapido() {
 }
 
 async function gesAddRapido() {
-  const txt = document.getElementById('gesAddTxt'), sub = document.getElementById('gesAddSub').value;
+  const txt = document.getElementById('gesAddTxt'), sel = document.getElementById('gesAddSub'), sub = sel.value;
   if (!txt.value.trim()) { txt.focus(); return; }
+  if (!sub) { toast('Escolha a sub-área da atividade', 'err'); sel.focus(); return; }
   gesPref('ultSub', sub);
   const v = txt.value;
   const ok = await _gesExec(() => gesApi().atividadeSalvar(null, { descritivo: v, subarea_id: sub }), 'Atividade criada');
@@ -454,8 +467,8 @@ function _gesHtmlCabecalho() {
     : `<button class="ges-pa-ord ${f.ordem === k ? 'on' : ''}" onclick="gesOrdenarPor('${k}')" aria-label="Ordenar por ${label}"
         title="Ordenar por ${label}">${label}${f.ordem === k ? lc(f.dir === 'desc' ? 'arrow-up' : 'arrow-down', 12, 'currentColor') : ''}</button>`;
   return `<div class="ges-pa-row ges-pa-cab">
-    <span></span>${col('Área', 'area')}${col('Sub-área', 'sub')}${col('Descritivo', 'desc')}${col('Status', 'status')}${col('Resp. Final', 'resp')}
-    ${col('Resp. Execução')}${col('Prazo', 'prazo')}${col('Prior.', 'prio')}${col('Links')}${col('Observação')}<span></span>
+    <span></span>${col('Área', 'area')}${col('Descritivo', 'desc')}${col('Status', 'status')}${col('Resp. Final', 'resp')}
+    ${col('Execução')}${col('Prazo', 'prazo')}${col('Prior.', 'prio')}<span></span>
   </div>`;
 }
 
@@ -485,13 +498,14 @@ function _gesHtmlLinha(a) {
     <div class="ges-pa-row ${a.status === 'concluido' ? 'concl' : ''}" data-id="${a.id}">
       <button class="ges-pa-car ${aberta ? 'on' : ''}" onclick="gesToggleAtv('${a.id}')"
         title="${filhas.length ? 'Subtarefas' : 'Adicionar subtarefa'}" aria-expanded="${aberta}">${lc('chevron-right', 16, 'currentColor')}</button>
-      ${_gesSelo(sub?.area)}
-      <span class="ges-pa-sub" title="${_gesEsc(sub?.nome)}">${_gesEsc(sub?.nome)}</span>
+      <span class="ges-pa-areasub" title="${_gesEsc(sub?.nome)}">${_gesSelo(sub?.area)}<span class="ges-pa-sub">${_gesEsc(sub?.nome)}</span></span>
       <span class="ges-pa-desc-w">
         <input class="ges-pa-desc" value="${_gesEsc(a.descritivo)}" title="${_gesEsc(a.descritivo)}" data-k="${a.id}:d" aria-label="Descritivo"
           onkeydown="if(event.key==='Enter')this.blur()" onchange="gesAtvCampo('${a.id}','descritivo',this.value)">
         ${filhas.length ? `<button class="ges-pa-prog ${fConc === filhas.length ? 'ok' : ''}" onclick="gesToggleAtv('${a.id}')"
           title="Subtarefas concluídas">${lc('check-square', 12, 'currentColor')} ${fConc}/${filhas.length}</button>` : ''}
+        ${a.observacao ? `<button class="ges-pa-ind" onclick="gesAbrirAtv('${a.id}')" title="${_gesEsc(a.observacao)}" aria-label="Ver observação">${lc('message-square', 14, 'currentColor')}</button>` : ''}
+        ${_gLinks(a.id).length ? _gesBtnLinks('atv', a.id) : ''}
       </span>
       <select class="ges-st" data-st="${a.status}" data-k="${a.id}:s" aria-label="Status"
         onchange="gesAtvCampo('${a.id}','status',this.value)">${_gesOptStatus(a.status)}</select>
@@ -499,14 +513,14 @@ function _gesHtmlLinha(a) {
         <select data-k="${a.id}:r" aria-label="Resp. Final" onchange="gesAtvCampo('${a.id}','resp_final_id',this.value||null)">${_gesOptUsuarios(a.resp_final_id, '—')}</select>
       </label>
       ${_gesBtnExec(a.id)}
-      <input type="date" class="ges-pa-prazo" data-tom="${tom}" value="${a.prazo || ''}" data-k="${a.id}:p" aria-label="Prazo"
-        title="${tom === 'atraso' ? `Atrasada ${-_gesDias(a.prazo)} dia(s)` : ''}" onchange="gesAtvCampo('${a.id}','prazo',this.value||null)">
+      <span class="ges-pa-prazo-w">
+        <input type="date" class="ges-pa-prazo" data-tom="${tom}" value="${a.prazo || ''}" data-k="${a.id}:p" aria-label="Prazo"
+          onchange="gesAtvCampo('${a.id}','prazo',this.value||null)">
+        ${_gesPrazoRel(a) ? `<span class="ges-prazo" data-tom="${tom}">${_gesPrazoRel(a)}</span>` : ''}
+      </span>
       <select class="ges-pr" data-p="${a.prioridade}" data-k="${a.id}:q" aria-label="Prioridade"
         onchange="gesAtvCampo('${a.id}','prioridade',Number(this.value))">${_gesOptPrio(a.prioridade)}</select>
-      ${_gesBtnLinks('atv', a.id)}
-      <input class="ges-pa-obs" value="${_gesEsc(a.observacao || '')}" placeholder="Adicionar observação…" data-k="${a.id}:o" aria-label="Observação"
-        title="${_gesEsc(a.observacao || '')}" onkeydown="if(event.key==='Enter')this.blur()" onchange="gesAtvCampo('${a.id}','observacao',this.value)">
-      <button class="ges-pa-abrir" onclick="gesAbrirAtv('${a.id}')" title="Abrir detalhes" aria-label="Abrir detalhes">${lc('more-horizontal', 16, 'currentColor')}</button>
+      <button class="ges-pa-abrir" onclick="gesAbrirAtv('${a.id}')" title="Detalhes: observação, links e subtarefas" aria-label="Abrir detalhes">${lc('more-horizontal', 16, 'currentColor')}</button>
     </div>
     ${aberta ? `<div class="ges-pa-filhas" id="gesFilhas-${a.id}">${_gesHtmlFilhas(a.id)}</div>` : ''}`;
 }
@@ -673,7 +687,7 @@ function _gesHtmlCard(a) {
       ${a.observacao ? `<span class="ges-pa-card-obs">${_gesEsc(a.observacao)}</span>` : ''}
       <span class="ges-pa-card-l3">
         ${_gesChipStatus(a.status)}
-        ${a.prazo ? `<span class="ges-prazo" data-tom="${tom}">${lc('calendar', 12, 'currentColor')} ${_gesData(a.prazo)}${tom === 'atraso' ? ' · atrasada' : ''}</span>` : ''}
+        ${a.prazo ? `<span class="ges-prazo" data-tom="${tom}">${lc('calendar', 12, 'currentColor')} ${_gesData(a.prazo)}${_gesPrazoRel(a) ? ' · ' + _gesPrazoRel(a) : ''}</span>` : ''}
         ${filhas.length ? `<span class="ges-prazo">${lc('check-square', 12, 'currentColor')} ${fConc}/${filhas.length}</span>` : ''}
         ${nl ? `<span class="ges-prazo">${lc('paperclip', 12, 'currentColor')} ${nl}</span>` : ''}
         <span class="ges-av-pilha ges-push">${pessoas.length ? pessoas.slice(0, 3).map(id => _gesAvatar(id, 'ges-av-sm')).join('') : _gesAvatar(null, 'ges-av-sm')}</span>
@@ -748,6 +762,7 @@ async function gesSalvarAtv(id) {
   };
   if (!id && _ges.atvExtra) Object.entries(_ges.atvExtra).forEach(([k, v]) => { if (v) d[k] = v; });
   if (!d.descritivo.trim()) { toast('Descreva a atividade', 'err'); g('gaDesc').focus(); return; }
+  if (!d.subarea_id) { toast('Escolha a sub-área', 'err'); g('gaSub').focus(); return; }
   if (!id) gesPref('ultSub', d.subarea_id);
   const ok = await _gesExec(() => gesApi().atividadeSalvar(id, d), id ? 'Atividade salva' : 'Atividade criada');
   if (ok) g('gesAtvModal')?.remove();

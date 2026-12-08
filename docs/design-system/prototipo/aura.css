@@ -1,0 +1,157 @@
+/* ============================================================
+   Protótipo VTP — camada AURA (proposta, para aprovar antes do app)
+   Brilho e borda em degradê só nos destaques: hero, faixa de KPIs,
+   ação principal e item ativo. Cards comuns continuam lisos.
+   Cores da VTP: roxo, lilás e laranja. Mais forte no tema escuro.
+   Espelho do bloco "AURA" de css/ds.css do app.
+   ============================================================ */
+
+@property --aura-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+:root, [data-theme="vtp"] {
+  --aura-1: #6B21D4; --aura-2: #A855F7; --aura-3: #F5A800;
+  --aura-grad: linear-gradient(120deg, var(--aura-1) 0%, var(--aura-2) 45%, var(--aura-3) 100%);
+  --aura-glow: 0 10px 32px -14px rgb(107 33 212 / .35);
+  --aura-glow-strong: 0 0 0 1px rgb(168 85 247 / .25), 0 14px 44px -12px rgb(107 33 212 / .45);
+}
+[data-theme="vtp-dark"] {
+  --aura-1: #8B5CF6; --aura-2: #C084FC; --aura-3: #FBBF24;
+  --aura-grad: linear-gradient(120deg, var(--aura-1) 0%, var(--aura-2) 45%, var(--aura-3) 100%);
+  --aura-glow: 0 0 0 1px rgb(192 132 252 / .14), 0 16px 48px -14px rgb(139 92 246 / .55);
+  --aura-glow-strong: 0 0 0 1px rgb(192 132 252 / .35), 0 0 32px -4px rgb(139 92 246 / .55), 0 0 72px -18px rgb(245 168 0 / .35);
+}
+
+@keyframes p-aura-giro { to { --aura-ang: 360deg; } }
+@keyframes p-aura-respira { 0%, 100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+
+/* ── Hero: orbe de aurora girando à direita ── */
+.p-hero { isolation: isolate; box-shadow: var(--aura-glow); }
+.p-hero::after {
+  right: 4%; top: 50%; translate: 0 -50%; width: 230px; height: 230px;
+  background: conic-gradient(from var(--aura-ang), var(--aura-2), var(--aura-3), #fff6, var(--aura-1), var(--aura-2));
+  -webkit-mask: radial-gradient(closest-side, transparent 58%, #000 61%, #000 66%, transparent 70%);
+          mask: radial-gradient(closest-side, transparent 58%, #000 61%, #000 66%, transparent 70%);
+  filter: blur(3px) drop-shadow(0 0 18px rgb(255 255 255 / .35)); opacity: .9; z-index: 0;
+  animation: p-aura-giro 14s linear infinite, p-aura-respira 6s ease-in-out infinite;
+}
+.p-hero::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(60% 120% at 100% 50%, rgb(245 168 0 / .28), transparent 60%),
+              radial-gradient(50% 90% at 0% 0%, rgb(255 255 255 / .14), transparent 60%);
+}
+
+/* ── Faixa de KPIs: borda em degradê VTP e brilho ── */
+.stats.p-card {
+  border-color: transparent;
+  background: linear-gradient(var(--color-base-100), var(--color-base-100)) padding-box, var(--aura-grad) border-box;
+  box-shadow: var(--aura-glow);
+}
+.stats.p-card .stat-figure {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-field);
+  background: var(--aura-grad); color: #fff !important; box-shadow: 0 6px 16px -6px rgb(107 33 212 / .55);
+}
+.stats.p-card .stat-figure svg { width: 18px; height: 18px; }
+
+/* ── Ação principal ── */
+.btn.btn-primary { border: 0; background-image: linear-gradient(120deg, var(--aura-1), var(--aura-2)); box-shadow: 0 6px 18px -8px rgb(107 33 212 / .6); }
+.btn.btn-primary:hover { box-shadow: var(--aura-glow-strong); filter: saturate(1.1); }
+
+/* ── Abas/filtros: item ativo com contorno luminoso ── */
+.tabs-box .tab-active { box-shadow: 0 0 0 1px color-mix(in oklab, var(--aura-2) 45%, transparent), 0 4px 14px -6px rgb(107 33 212 / .5); }
+
+/* ── Badge de notificação: ponto vivo ── */
+.p-top .indicator-item, .p-top .badge-error { box-shadow: 0 0 12px rgb(248 113 113 / .7); }
+
+/* ══ Só no escuro ══ */
+[data-theme="vtp-dark"] body {
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgb(107 33 212 / .22), transparent 60%),
+    radial-gradient(800px 500px at 100% 110%, rgb(245 168 0 / .10), transparent 60%),
+    var(--color-base-200);
+  background-attachment: fixed;
+}
+[data-theme="vtp-dark"] .drawer-content, [data-theme="vtp-dark"] .drawer-side > .p-side { background-color: transparent; }
+[data-theme="vtp-dark"] .p-side { background: color-mix(in oklab, var(--color-base-100) 82%, transparent); backdrop-filter: blur(12px); }
+[data-theme="vtp-dark"] .p-top { background: color-mix(in oklab, var(--color-base-100) 70%, transparent); }
+[data-theme="vtp-dark"] .p-side .menu a.menu-active {
+  background: linear-gradient(120deg, var(--aura-1), color-mix(in oklab, var(--aura-2) 70%, var(--aura-1))); color: #fff;
+  box-shadow: 0 0 0 1px rgb(192 132 252 / .35), 0 8px 24px -8px rgb(139 92 246 / .7);
+}
+[data-theme="vtp-dark"] .p-hero {
+  background: radial-gradient(120% 140% at 0% 0%, #3B1A7A 0%, #1C1030 55%, #130A22 100%); color: #F5F3FF;
+  box-shadow: var(--aura-glow-strong);
+}
+[data-theme="vtp-dark"] .p-hero::before {
+  background: radial-gradient(55% 120% at 100% 50%, rgb(192 132 252 / .30), transparent 62%),
+              radial-gradient(40% 80% at 85% 100%, rgb(251 191 36 / .18), transparent 60%);
+}
+[data-theme="vtp-dark"] .p-hero::after { opacity: 1; filter: blur(2px) drop-shadow(0 0 22px rgb(192 132 252 / .9)); }
+[data-theme="vtp-dark"] .p-card { background-color: color-mix(in oklab, var(--color-base-100) 88%, transparent); }
+[data-theme="vtp-dark"] .stats.p-card {
+  background: linear-gradient(color-mix(in oklab, var(--color-base-100) 92%, transparent), color-mix(in oklab, var(--color-base-100) 92%, transparent)) padding-box,
+              var(--aura-grad) border-box;
+}
+[data-theme="vtp-dark"] .stat-value { text-shadow: 0 0 18px rgb(192 132 252 / .25); }
+[data-theme="vtp-dark"] .kds-ped-head { background: linear-gradient(120deg, #6D28D9, #9333EA); box-shadow: 0 8px 24px -10px rgb(139 92 246 / .8); }
+
+@media (prefers-reduced-motion: reduce) { .p-hero::after { animation: none; } }
+
+/* ── KDS: topo enxuto e menu da engrenagem (telas + configurar tempos) ── */
+.p-kds-titulo { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.p-kds-bar .btn-square { width: 2.5rem; height: 2.5rem; }
+.p-kds-counts .badge { height: 2.5rem; padding: 0 14px; }
+@media (max-width: 560px) { .p-kds-counts .badge { padding: 0 12px; } .p-kds-counts .badge > :not(b) { display: none; } }
+.kds-menu { padding: 6px; min-width: 240px; box-shadow: 0 18px 48px -14px rgb(26 10 46 / .35); }
+.kds-menu-sec { padding: 8px 12px 4px; font-size: 12px; font-weight: 600; opacity: .6; }
+.kds-menu-div { height: 1px; background: var(--color-base-300); margin: 6px 4px; }
+.kds-menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.kds-menu button span { flex: 1; }
+.kds-menu button.on { background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100)); color: var(--color-primary); }
+
+/* Cabeçalho roxo cheio no escuro: número e ícone do tipo em branco para ler de longe */
+[data-theme="vtp-dark"] .kds-ped-head .kds-ped-num, [data-theme="vtp-dark"] .kds-ped-head .kds-ped-tipo, [data-theme="vtp-dark"] .kds-ped-head .kds-ped-cli svg { color: #fff; }
+/* ── KDS: aura girando no card ──
+   · roxa (Pizzaiolo) = pedido da vez: o primeiro da fila que não está cancelado
+   · vermelha (qualquer tela do KDS) = pedido cancelado
+   Atraso não ganha aura: só a bolinha vermelha ao lado dos minutos, pulsando como sonar. */
+.kds-pizzaiolo .kds-lista > .kds-ped:not(.kds-ped-cancel):not(.kds-ped:not(.kds-ped-cancel) ~ .kds-ped),
+.kds .kds-ped.kds-ped-cancel {
+  --kds-aura-a: #C084FC; --kds-aura-b: #6B21D4; --kds-aura-fundo: color-mix(in oklab, #A855F7 35%, var(--color-base-100));
+  position: relative;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--color-base-100), var(--color-base-100)) padding-box,
+    conic-gradient(from var(--aura-ang), transparent 0deg 150deg, var(--kds-aura-b) 220deg, var(--kds-aura-a) 300deg, #fff 335deg, transparent 360deg) border-box,
+    linear-gradient(var(--kds-aura-fundo), var(--kds-aura-fundo)) border-box;
+  animation: kds-aura-giro 3.2s linear infinite, kds-aura-pulso 2.4s ease-in-out infinite;
+}
+.kds .kds-ped.kds-ped-cancel {
+  --kds-aura-a: #FCA5A5; --kds-aura-b: #DC2626; --kds-aura-fundo: color-mix(in oklab, #EF4444 40%, var(--color-base-100));
+}
+@keyframes kds-aura-giro { to { --aura-ang: 360deg; } }
+@keyframes kds-aura-pulso {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in oklab, var(--kds-aura-a) 25%, transparent), 0 0 18px -6px var(--kds-aura-b); }
+  50%      { box-shadow: 0 0 0 1px color-mix(in oklab, var(--kds-aura-a) 45%, transparent), 0 0 34px -4px var(--kds-aura-b); }
+}
+
+/* Atraso: bolinha vermelha ao lado dos minutos com onda de sonar */
+.kds-ped-tempo.atraso i { position: relative; box-shadow: none; animation: kds-sonar-pisca 1.4s ease-in-out infinite; }
+.kds-ped-tempo.atraso i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--kds-vermelho, #FF1D25);
+  animation: kds-sonar 1.4s ease-out infinite; pointer-events: none; }
+@keyframes kds-sonar { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.8); opacity: 0; } }
+@keyframes kds-sonar-pisca { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kds .kds-ped, .kds-ped-tempo.atraso i, .kds-ped-tempo.atraso i::after { animation: none !important; }
+}
+
+/* Cancelado no escuro: cabeçalho vermelho cheio (o roxo é dos pedidos ativos) */
+[data-theme="vtp-dark"] .kds-ped-cancel .kds-ped-head { background: linear-gradient(120deg, #991B1B, #DC2626); box-shadow: 0 8px 24px -10px rgb(220 38 38 / .8); }
+[data-theme="vtp-dark"] .kds-ped-cancel .kds-ped-head .kds-ped-cancel-tag, [data-theme="vtp-dark"] .kds-ped-cancel .kds-ped-head .kds-ped-num, [data-theme="vtp-dark"] .kds-ped-cancel .kds-ped-head .kds-ped-tipo, [data-theme="vtp-dark"] .kds-ped-cancel .kds-ped-head .kds-ped-cli, [data-theme="vtp-dark"] .kds-ped-cancel .kds-ped-head .kds-ped-cli svg { color: #fff; }
+
+/* ── Revisão 08/12: banner sem orbe e compacto; ícone dos KPIs discreto (o número é o protagonista) ── */
+.p-hero::after { display: none !important; }
+.p-hero { padding: 14px 20px; }
+.p-hero h1 { font-size: 20px !important; }
+.stats.p-card .stat-figure { width: auto; height: auto; background: none; box-shadow: none; color: color-mix(in oklab, var(--color-base-content) 45%, transparent) !important; }
+.stats.p-card .stat-figure svg { width: 16px; height: 16px; }

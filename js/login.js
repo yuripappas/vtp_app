@@ -379,13 +379,13 @@ function abrirModalPerfil(anchorEl) {
 
   const fotoHtml  = u.foto
     ? `<img src="${u.foto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
-    : `<span style="font-size:1.4rem;font-weight:800;color:#fff">${u.name.charAt(0).toUpperCase()}</span>`;
+    : `<span style="font-size:var(--text-2xl);font-weight:800;color:var(--fg-on-brand)">${u.name.charAt(0).toUpperCase()}</span>`;
 
   const badgeHtml = isGestao
     ? `<div style="margin-top:10px">
         <span style="display:inline-flex;align-items:center;gap:4px;background:var(--purple-xlight);color:var(--purple);
-          font-size:var(--text-2xs);font-weight:800;text-transform:uppercase;letter-spacing:.7px;
-          padding:3px 9px;border-radius:var(--radius-pill)">
+          font-size:var(--text-2xs);font-weight:800;
+          padding:3px 9px;border-radius:var(--radius-selector)">
           ${lc(p.icon || 'user', 10, 'var(--purple)')} ${p.label}
         </span>
       </div>`
@@ -395,7 +395,7 @@ function abrirModalPerfil(anchorEl) {
     const color = danger ? 'var(--red)' : 'var(--fg)';
     return `<button onclick="${onclick}"
       style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;
-        background:none;border-radius:var(--radius-md);cursor:pointer;font-family:var(--font-sans);
+        background:none;border-radius:var(--radius-field);cursor:pointer;font-family:var(--font-sans);
         font-size:var(--text-sm);color:${color};text-align:left;transition:background var(--dur-fast)"
       onmouseenter="this.style.background='${danger ? 'var(--red-light)' : 'var(--bg-subtle)'}'"
       onmouseleave="this.style.background='none'">
@@ -410,8 +410,8 @@ function abrirModalPerfil(anchorEl) {
 
   wrap.innerHTML = `
     <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;
-      background:var(--surface);border:1.5px solid var(--border);
-      border-radius:var(--radius-xl);box-shadow:0 16px 48px rgba(0,0,0,.16);
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius-box);box-shadow:var(--shadow-popover);
       overflow:hidden;animation:confirmIn .18s var(--ease-out) both">
 
       <!-- Cabeçalho -->
@@ -468,8 +468,8 @@ function abrirEditarPerfil() {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-      <div style="padding:18px 22px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:400px;box-shadow:var(--shadow-popover)">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:800">
           ${lc('pencil', 16, 'var(--purple)')} Editar perfil
         </div>
@@ -482,9 +482,9 @@ function abrirEditarPerfil() {
       <!-- Avatar -->
       <div style="display:flex;flex-direction:column;align-items:center;padding:20px 22px 0">
         <div id="perfilAvatarPreview"
-          style="width:72px;height:72px;border-radius:50%;background:var(--purple);color:#fff;
-            font-size:1.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;
-            border:3px solid var(--border);box-shadow:0 4px 16px rgba(107,33,212,.2);
+          style="width:72px;height:72px;border-radius:50%;background:var(--purple);color:var(--fg-on-brand);
+            font-size:var(--text-3xl);font-weight:800;display:flex;align-items:center;justify-content:center;
+            border:3px solid var(--border);box-shadow:var(--shadow-md);
             margin-bottom:6px;cursor:pointer;position:relative"
           onclick="document.getElementById('perfilFotoInput').click()" title="Trocar foto">
           ${u.foto ? `<img src="${u.foto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : u.name.charAt(0).toUpperCase()}
@@ -500,23 +500,23 @@ function abrirEditarPerfil() {
       <div style="padding:16px 22px;display:flex;flex-direction:column;gap:12px">
         <div class="field" style="margin:0">
           <label>Nome completo</label>
-          <input type="text" id="perfilNome" class="inp" value="${u.name}" placeholder="Seu nome">
+          <input type="text" id="perfilNome" class="inp d-input" value="${u.name}" placeholder="Seu nome">
         </div>
         <div class="field" style="margin:0">
           <label>E-mail</label>
-          <input type="email" id="perfilEmail" class="inp" value="${u.email}"
+          <input type="email" id="perfilEmail" class="inp d-input" value="${u.email}"
             ${!isGestor ? 'readonly style="opacity:.6;cursor:not-allowed"' : ''}>
           ${!isGestor ? `<div style="font-size:var(--text-2xs);color:var(--fg-subtle);margin-top:3px">Só o gestor pode alterar o e-mail</div>` : ''}
         </div>
         <div class="field" style="margin:0">
           <label>Telefone</label>
-          <input type="tel" id="perfilTelefone" class="inp" value="${u.phone || ''}" placeholder="(00) 00000-0000">
+          <input type="tel" id="perfilTelefone" class="inp d-input" value="${u.phone || ''}" placeholder="(00) 00000-0000">
         </div>
       </div>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border)">
-        <button class="btn btn-ghost" onclick="document.getElementById('modalEditarPerfil').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarPerfil()">Salvar</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="document.getElementById('modalEditarPerfil').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarPerfil()">Salvar</button>
       </div>
     </div>`;
 
@@ -585,8 +585,8 @@ function abrirAlterarSenha() {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-      <div style="padding:18px 22px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:380px;box-shadow:var(--shadow-popover)">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:800">
           ${lc('key-round', 16, 'var(--purple)')} Alterar senha
         </div>
@@ -599,7 +599,7 @@ function abrirAlterarSenha() {
         <div class="field" style="margin:0">
           <label>Nova senha</label>
           <div style="position:relative">
-            <input type="password" id="perfilSenha" class="inp" placeholder="Mínimo 6 caracteres" style="padding-right:38px">
+            <input type="password" id="perfilSenha" class="inp d-input" placeholder="Mínimo 6 caracteres" style="padding-right:38px">
             <button onclick="togglePassField('perfilSenha')"
               style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--fg-subtle)">
               ${lc('eye', 16, 'currentColor')}
@@ -608,12 +608,12 @@ function abrirAlterarSenha() {
         </div>
         <div class="field" style="margin:0">
           <label>Confirmar nova senha</label>
-          <input type="password" id="perfilSenhaConf" class="inp" placeholder="Repita a senha">
+          <input type="password" id="perfilSenhaConf" class="inp d-input" placeholder="Repita a senha">
         </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border)">
-        <button class="btn btn-ghost" onclick="document.getElementById('modalAlterarSenha').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarSenha()">Salvar senha</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" onclick="document.getElementById('modalAlterarSenha').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="salvarSenha()">Salvar senha</button>
       </div>
     </div>`;
 
@@ -699,9 +699,9 @@ function _abrirModalTexto(titulo, icon, conteudoHtml) {
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px';
 
   popup.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:520px;
-      max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)">
-      <div style="padding:18px 22px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+    <div style="background:var(--surface);border-radius:var(--radius-box);width:100%;max-width:520px;
+      max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow-popover)">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
         <div style="display:flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:800">
           ${lc(icon, 16, 'var(--purple)')} ${titulo}
         </div>
@@ -715,7 +715,7 @@ function _abrirModalTexto(titulo, icon, conteudoHtml) {
         ${conteudoHtml}
       </div>
       <div style="padding:14px 22px;border-top:1px solid var(--border);flex-shrink:0">
-        <button class="btn btn-primary" style="width:100%;justify-content:center"
+        <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center"
           onclick="this.closest('[style*=inset]').remove()">Entendi</button>
       </div>
     </div>`;
@@ -732,17 +732,17 @@ function abrirEsqueciSenha() {
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:1100;display:flex;align-items:center;justify-content:center;padding:20px';
   ov.innerHTML = `
-    <div style="background:var(--surface,#fff);border-radius:16px;width:100%;max-width:360px;padding:28px 28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)" onclick="event.stopPropagation()">
-      <div style="font-size:1rem;font-weight:700;margin-bottom:6px;color:var(--text,#111)">Esqueci minha senha</div>
-      <div style="font-size:.8rem;color:var(--muted,#888);margin-bottom:18px;line-height:1.5">Digite seu e-mail cadastrado e enviaremos um link para criar uma nova senha.</div>
+    <div style="background:var(--surface,#fff);border-radius:var(--radius-box);width:100%;max-width:360px;padding:28px 28px 24px;box-shadow:var(--shadow-popover)" onclick="event.stopPropagation()">
+      <div style="font-size:var(--text-lg);font-weight:700;margin-bottom:6px;color:var(--text,#111)">Esqueci minha senha</div>
+      <div style="font-size:var(--text-sm);color:var(--muted,#888);margin-bottom:18px;line-height:1.5">Digite seu e-mail cadastrado e enviaremos um link para criar uma nova senha.</div>
       <div class="field" style="margin-bottom:14px">
         <label>E-mail</label>
-        <input class="inp" type="email" id="resetEmail" placeholder="seu@email.com" autocomplete="email">
+        <input class="inp d-input" type="email" id="resetEmail" placeholder="seu@email.com" autocomplete="email">
       </div>
-      <div id="resetMsg" style="font-size:.75rem;min-height:18px;margin-bottom:10px;text-align:center"></div>
+      <div id="resetMsg" style="font-size:var(--text-xs);min-height:18px;margin-bottom:10px;text-align:center"></div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('_ovEsqueci').remove()">Cancelar</button>
-        <button class="btn btn-primary" style="flex:1" onclick="_enviarResetSenha(this)">Enviar link</button>
+        <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="document.getElementById('_ovEsqueci').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" style="flex:1" onclick="_enviarResetSenha(this)">Enviar link</button>
       </div>
     </div>`;
   ov.id = '_ovEsqueci';
@@ -824,23 +824,23 @@ function _mostrarTelaReset(token, data) {
   if (!form) return;
   form.innerHTML = `
     <div style="text-align:center;margin-bottom:24px">
-      <div style="width:72px;height:72px;border-radius:var(--r12);overflow:hidden;margin:0 auto 12px;box-shadow:0 4px 16px rgba(107,33,212,.3)">
+      <div style="width:72px;height:72px;border-radius:var(--radius-box);overflow:hidden;margin:0 auto 12px;box-shadow:var(--shadow-md)">
         <img src="assets/logo-bg.jpg" alt="VTP360" style="width:100%;height:100%;object-fit:cover">
       </div>
-      <div style="font-size:1.1rem;font-weight:800;color:var(--text)">Nova senha</div>
-      <div style="font-size:.75rem;color:var(--muted);margin-top:3px">Defina sua nova senha de acesso</div>
+      <div style="font-size:var(--text-lg);font-weight:800;color:var(--text)">Nova senha</div>
+      <div style="font-size:var(--text-xs);color:var(--muted);margin-top:3px">Defina sua nova senha de acesso</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="field">
         <label>Nova senha</label>
-        <input class="inp" type="password" id="novaSenha" placeholder="mínimo 6 caracteres">
+        <input class="inp d-input" type="password" id="novaSenha" placeholder="mínimo 6 caracteres">
       </div>
       <div class="field">
         <label>Confirmar nova senha</label>
-        <input class="inp" type="password" id="novaSenhaConf" placeholder="repita a senha">
+        <input class="inp d-input" type="password" id="novaSenhaConf" placeholder="repita a senha">
       </div>
-      <div id="resetSenhaErr" style="font-size:.75rem;color:var(--red);min-height:18px;text-align:center"></div>
-      <button class="btn btn-primary" onclick="_salvarNovaSenha('${token}',${data.userId})" style="width:100%;justify-content:center;padding:11px">Salvar nova senha</button>
+      <div id="resetSenhaErr" style="font-size:var(--text-xs);color:var(--red);min-height:18px;text-align:center"></div>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_salvarNovaSenha('${token}',${data.userId})" style="width:100%;justify-content:center;padding:11px">Salvar nova senha</button>
     </div>`;
 }
 

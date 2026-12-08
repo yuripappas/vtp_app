@@ -26,16 +26,14 @@ window._vtpGetTab_compras = () => _cpAba;
 window._vtpSetTab_compras = v => { if (v === 'listas') v = 'cotacao'; if (CP_ABAS.some(a => a.id === v)) _cpAba = v; };
 
 function cpTabsHtml() {
-  return `<div style="display:flex;gap:2px;border-bottom:1.5px solid var(--border);padding:0 24px;background:var(--bg);flex-wrap:wrap;align-items:flex-end">
+  return `<div class="d-tabs ds-tabbar" style="padding:8px 24px 0">
     ${CP_ABAS.map(a => {
       const on = _cpAba === a.id;
       return `<button onclick="cpSetAba('${a.id}')"
-        style="display:inline-flex;align-items:center;gap:7px;padding:12px 16px 10px;border:none;background:none;cursor:pointer;font-family:inherit;
-        font-size:var(--text-md);font-weight:${on ? 700 : 500};color:${on ? 'var(--purple)' : a.breve ? 'var(--muted)' : 'var(--text2)'};
-        border-bottom:2.5px solid ${on ? 'var(--purple)' : 'transparent'};margin-bottom:-1.5px">
-        ${lc(a.icon, 15, 'currentColor')} ${a.label}${a.breve ? ' <span class="badge b-gray" style="font-size:var(--text-2xs)">em breve</span>' : ''}</button>`;
+        class="d-tab${on ? ' active' : ''}">
+        ${lc(a.icon, 15, 'currentColor')} ${a.label}${a.breve ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs)">em breve</span>' : ''}</button>`;
     }).join('')}
-    <button class="btn btn-ghost btn-sm" style="margin-left:auto;margin-bottom:6px;color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('fornecedores')">${lc('truck', 13, 'currentColor')} Fornecedores</button>
+    <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto;margin-bottom:6px;color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('fornecedores')">${lc('truck', 13, 'currentColor')} Fornecedores</button>
   </div>`;
 }
 
@@ -176,7 +174,7 @@ function cpProcChip(insumoId, chave) {
   if (!l?.length) return '';
   const ab = l.filter(x => _cpProcNivel(x.proc) === 0).length;
   return `<button type="button" onclick="_cpProcToggle(this,'${chave}')" title="Processados feitos com este insumo (só consulta)"
-    style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 9px;border-radius:99px;font-size:var(--text-2xs);font-weight:600;font-family:inherit;cursor:pointer;
+    style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 9px;border-radius:var(--radius-selector);font-size:var(--text-2xs);font-weight:600;font-family:inherit;cursor:pointer;
     border:1px solid var(--border);background:var(--surface2);color:var(--text2)"><span class="cpProcSeta">${lc('chevron-right', 11, 'currentColor')}</span>${l.length} processado${l.length > 1 ? 's' : ''}${ab ? ` · <span style="color:var(--danger-fg)">${ab} abaixo do mín.</span>` : ''}</button>`;
 }
 // Linhas extras (escondidas) logo abaixo da linha do insumo.
@@ -188,20 +186,20 @@ function cpProcLinhas(insumoId, chave, lead, resto) {
   const nomeIns = (it?.name || '').split(' (')[0].toLowerCase();
   const bg = 'background:var(--surface2)';
   const pre = lead ? `<td style="${bg}"></td>` : '';
-  const cab = `<tr class="cpProc-${chave}" style="display:none"><td colspan="${(lead ? 1 : 0) + 3 + resto}" style="${bg};padding:6px 10px 2px 26px;font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700">
+  const cab = `<tr class="cpProc-${chave}" style="display:none"><td colspan="${(lead ? 1 : 0) + 3 + resto}" style="${bg};padding:6px 10px 2px 26px;font-size:var(--text-2xs);color:var(--muted);font-weight:700">
     ${lc('corner-down-right', 11, 'currentColor')} Processados com este insumo · só consulta, não entra no sugerido</td></tr>`;
   return cab + l.map(({ proc: p, fator }) => {
     const s = _cpProcSaldo(p), n = _cpProcNivel(p), st = _CP_PROC_ST[n], pu = p.unit || 'un';
     const ref = p.ideal > 0 ? p.ideal : p.min > 0 ? p.min : 0;
-    const barra = ref > 0 ? `<div style="height:4px;border-radius:3px;background:var(--border);position:relative;margin-top:4px;min-width:60px">
-        <div style="position:absolute;left:0;top:0;bottom:0;width:${Math.max(0, Math.min(100, s / ref * 100))}%;border-radius:3px;background:${st.cor}"></div>
+    const barra = ref > 0 ? `<div style="height:4px;border-radius:var(--radius-xs);background:var(--border);position:relative;margin-top:4px;min-width:60px">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:${Math.max(0, Math.min(100, s / ref * 100))}%;border-radius:var(--radius-xs);background:${st.cor}"></div>
         ${p.min > 0 && p.ideal > 0 ? `<div style="position:absolute;left:${Math.min(100, p.min / p.ideal * 100)}%;top:-2px;bottom:-2px;width:1.5px;background:var(--text2)"></div>` : ''}</div>` : '';
     return `<tr class="cpProc-${chave}" style="display:none">${pre}
       <td style="${bg};padding:6px 10px 6px 26px"><div style="font-size:var(--text-sm);font-weight:600">${_estEsc(p.name)}</div>
         <div style="font-size:var(--text-2xs);color:var(--muted)">≈ ${_estQ(Math.max(0, s) * fator)} ${_estEsc(u)} de ${_estEsc(nomeIns)}</div></td>
       <td style="${bg};padding:6px 10px;text-align:right;white-space:nowrap;font-size:var(--text-sm)">${_estQ(s)} ${_estEsc(pu)}${barra}</td>
       <td style="${bg};padding:6px 10px;text-align:right;white-space:nowrap;font-size:var(--text-sm);color:var(--text2)">${p.min ? _estQ(p.min) : '—'} / ${p.ideal ? _estQ(p.ideal) : '—'}</td>
-      <td colspan="${resto}" style="${bg};padding:6px 10px;text-align:right">${p.min > 0 || p.ideal > 0 ? `<span class="badge ${st.cls}" style="font-size:var(--text-2xs)">${st.txt}</span>` : '<span style="font-size:var(--text-2xs);color:var(--muted)">sem mín/ideal</span>'}</td></tr>`;
+      <td colspan="${resto}" style="${bg};padding:6px 10px;text-align:right">${p.min > 0 || p.ideal > 0 ? `<span class="badge d-badge d-badge-soft d-badge-sm ${st.cls}" style="font-size:var(--text-2xs)">${st.txt}</span>` : '<span style="font-size:var(--text-2xs);color:var(--muted)">sem mín/ideal</span>'}</td></tr>`;
   }).join('');
 }
 function _cpProcToggle(btn, chave) {

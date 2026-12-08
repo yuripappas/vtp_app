@@ -155,7 +155,7 @@ async function _prevRenderDiaUnico(dataISO) {
       <div style="text-align:center;padding:60px 20px;color:var(--muted)">
         ${lc('alert-triangle',22,'var(--red)')}
         <div style="margin-top:10px;font-size:var(--text-sm)">Não foi possível carregar os pedidos (${e.message || 'erro desconhecido'}).</div>
-        <button class="btn btn-outline" style="margin-top:12px" onclick="renderPrevisao()">Tentar de novo</button>
+        <button class="btn d-btn btn-outline" style="margin-top:12px" onclick="renderPrevisao()">Tentar de novo</button>
       </div>`;
     _carregando = false;
     return;
@@ -246,7 +246,7 @@ async function _prevRenderPeriodo(inicioISO, fimISO) {
       <div style="text-align:center;padding:60px 20px;color:var(--muted)">
         ${lc('alert-triangle',22,'var(--red)')}
         <div style="margin-top:10px;font-size:var(--text-sm)">Não foi possível carregar o período (${e.message || 'erro desconhecido'}).</div>
-        <button class="btn btn-outline" style="margin-top:12px" onclick="renderPrevisao()">Tentar de novo</button>
+        <button class="btn d-btn btn-outline" style="margin-top:12px" onclick="renderPrevisao()">Tentar de novo</button>
       </div>`;
     return;
   }
@@ -282,14 +282,14 @@ function _montarLayoutPeriodo(inicioISO, fimISO, resultados) {
   document.getElementById('previsaoContent').innerHTML = `
     <div style="margin-bottom:14px">${_perRenderBar('previsao', 'renderPrevisao')}</div>
 
-    <div style="background:linear-gradient(135deg,#6B21D4,#9333EA);border-radius:var(--r12);padding:20px 22px;color:#fff;margin-bottom:16px">
-      <div style="font-size:var(--text-xs);opacity:.7;text-transform:uppercase;letter-spacing:.9px;margin-bottom:6px">Previsão de período · dados reais da operação</div>
-      <div style="font-size:1.5rem;font-weight:800">${fmtData(inicioISO)} a ${fmtData(fimISO)}</div>
+    <div style="background:linear-gradient(135deg,#6B21D4,#9333EA);border-radius:var(--radius-box);padding:20px 22px;color:var(--fg-on-brand);margin-bottom:16px">
+      <div style="font-size:var(--text-xs);opacity:.7;margin-bottom:6px">Previsão de período · dados reais da operação</div>
+      <div style="font-size:var(--text-2xl);font-weight:800">${fmtData(inicioISO)} a ${fmtData(fimISO)}</div>
       <div style="font-size:var(--text-sm);opacity:.85;margin-top:4px">${resultados.length} dias · ${validos.length} com histórico suficiente</div>
     </div>
 
     ${validos.length === 0
-      ? `<div class="card" style="padding:24px;text-align:center;color:var(--muted)">${lc('alert-triangle',18,'var(--muted)')} Nenhum dos dias do período tem histórico real ainda.</div>`
+      ? `<div class="card d-card ds-card" style="padding:24px;text-align:center;color:var(--muted)">${lc('alert-triangle',18,'var(--muted)')} Nenhum dos dias do período tem histórico real ainda.</div>`
       : `${_renderAgregadoPeriodo(agregado)}${_renderListaDias(resultados, fmtData)}`}
   `;
 }
@@ -297,39 +297,39 @@ function _montarLayoutPeriodo(inicioISO, fimISO, resultados) {
 function _renderAgregadoPeriodo(ag) {
   const topInsumos = ag.insumos.filter(i => i.qtd > 0.001).slice(0, 8);
   return `
-    <div class="card" style="margin-bottom:16px">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card" style="margin-bottom:16px">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:800">${lc('layers',16,'var(--purple)')} Total do período</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Soma de todos os dias — pra decisão de compra</div>
       </div>
       <div style="padding:16px 18px">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px">
-          <div style="background:var(--surface2);border-radius:var(--r10);padding:12px;text-align:center">
-            <div style="font-size:1.4rem;font-weight:800;color:var(--purple)">${ag.totalPedidos}</div>
-            <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Pedidos</div>
+          <div style="background:var(--surface2);border-radius:var(--radius-field);padding:12px;text-align:center">
+            <div style="font-size:var(--text-2xl);font-weight:800;color:var(--purple)">${ag.totalPedidos}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted);">Pedidos</div>
           </div>
-          <div style="background:var(--surface2);border-radius:var(--r10);padding:12px;text-align:center">
-            <div style="font-size:1.4rem;font-weight:800;color:var(--purple)">${ag.totalPizzas}</div>
-            <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Pizzas</div>
+          <div style="background:var(--surface2);border-radius:var(--radius-field);padding:12px;text-align:center">
+            <div style="font-size:var(--text-2xl);font-weight:800;color:var(--purple)">${ag.totalPizzas}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted);">Pizzas</div>
           </div>
-          <div style="background:var(--purple-xlight);border-radius:var(--r10);padding:12px;text-align:center">
-            <div style="font-size:1.4rem;font-weight:800;color:var(--purple)">${fmt(ag.totalKgMassa)}kg</div>
-            <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Massa</div>
+          <div style="background:var(--purple-xlight);border-radius:var(--radius-field);padding:12px;text-align:center">
+            <div style="font-size:var(--text-2xl);font-weight:800;color:var(--purple)">${fmt(ag.totalKgMassa)}kg</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted);">Massa</div>
           </div>
-          <div style="background:var(--surface2);border-radius:var(--r10);padding:12px;text-align:center">
-            <div style="font-size:1.4rem;font-weight:800;color:var(--text2)">${ag.totalMotoboyDias}</div>
-            <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Motoboy-dias</div>
+          <div style="background:var(--surface2);border-radius:var(--radius-field);padding:12px;text-align:center">
+            <div style="font-size:var(--text-2xl);font-weight:800;color:var(--text2)">${ag.totalMotoboyDias}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted);">Motoboy-dias</div>
           </div>
-          <div style="background:var(--surface2);border-radius:var(--r10);padding:12px;text-align:center">
-            <div style="font-size:1.2rem;font-weight:800;color:var(--text2)">R$${fmt(ag.custoEstimado)}</div>
-            <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Custo motoboy estimado</div>
+          <div style="background:var(--surface2);border-radius:var(--radius-field);padding:12px;text-align:center">
+            <div style="font-size:var(--text-xl);font-weight:800;color:var(--text2)">R$${fmt(ag.custoEstimado)}</div>
+            <div style="font-size:var(--text-2xs);color:var(--muted);">Custo motoboy estimado</div>
           </div>
         </div>
         ${topInsumos.length ? `
-        <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">Principais insumos do período</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:8px">Principais insumos do período</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           ${topInsumos.map(i => `
-            <div style="border:1.5px solid var(--border);border-radius:var(--r8);padding:8px 12px;display:flex;align-items:center;justify-content:space-between">
+            <div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:8px 12px;display:flex;align-items:center;justify-content:space-between">
               <span style="font-size:var(--text-sm)">${i.nome}</span>
               <span style="font-size:var(--text-sm);font-weight:800;color:var(--purple)">${_prevFmtQtd(i.qtd, i.unidade)}</span>
             </div>`).join('')}
@@ -340,8 +340,8 @@ function _renderAgregadoPeriodo(ag) {
 
 function _renderListaDias(resultados, fmtData) {
   return `
-    <div class="card">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:800">${lc('calendar',16,'var(--purple)')} Dia a dia</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Clique num dia pra ver o detalhe completo</div>
       </div>
@@ -358,22 +358,22 @@ function _renderListaDias(resultados, fmtData) {
               <div style="font-size:var(--text-xs);color:var(--muted)">${fmtData(r.dataISO)}</div>
             </div>
             <div style="text-align:center;min-width:70px">
-              <div style="font-size:1rem;font-weight:800;color:var(--purple)">${r.pedidos}</div>
-              <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">pedidos</div>
+              <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple)">${r.pedidos}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted);">pedidos</div>
             </div>
             <div style="text-align:center;min-width:70px">
-              <div style="font-size:1rem;font-weight:800;color:var(--purple)">${r.totPz}</div>
-              <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">pizzas</div>
+              <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple)">${r.totPz}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted);">pizzas</div>
             </div>
             <div style="text-align:center;min-width:70px">
-              <div style="font-size:1rem;font-weight:800;color:var(--purple)">${fmt(r.planoMassa.kgMassaTotal)}kg</div>
-              <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">massa</div>
+              <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple)">${fmt(r.planoMassa.kgMassaTotal)}kg</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted);">massa</div>
             </div>
             <div style="text-align:center;min-width:70px">
-              <div style="font-size:1rem;font-weight:800;color:var(--text2)">${r.motTotalDia}</div>
-              <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">motoboys</div>
+              <div style="font-size:var(--text-lg);font-weight:800;color:var(--text2)">${r.motTotalDia}</div>
+              <div style="font-size:var(--text-2xs);color:var(--muted);">motoboys</div>
             </div>
-            ${(r.fatores.promocoes||[]).length ? `<span class="chip chip-purple" style="font-size:var(--text-2xs)">${r.fatores.promocoes.length} promoção${r.fatores.promocoes.length>1?'ões':''}</span>` : ''}
+            ${(r.fatores.promocoes||[]).length ? `<span class="chip d-badge d-badge-soft d-badge-sm chip-purple d-badge-primary" style="font-size:var(--text-2xs)">${r.fatores.promocoes.length} promoção${r.fatores.promocoes.length>1?'ões':''}</span>` : ''}
             <span style="margin-left:auto;color:var(--muted)">${lc('chevron-right',16,'currentColor')}</span>
           </div>`).join('')}
       </div>
@@ -449,15 +449,15 @@ function _renderSecao1(hoje, diaSem) {
   return `
     <div>
       <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-        <div style="font-size:1.3rem;font-weight:800;color:var(--text)">${DIAS[diaSem]}, ${hoje.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</div>
+        <div style="font-size:var(--text-xl);font-weight:800;color:var(--text)">${DIAS[diaSem]}, ${hoje.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</div>
         <div style="font-size:var(--text-xs);color:var(--muted)">${rotuloDia} · dados reais da operação</div>
         ${tend !== null ? `<span style="font-size:var(--text-sm);font-weight:700;color:${tend>=0?'var(--green)':'var(--red)'}">${tend>0?'+':''}${tend}% tendência</span>` : ''}
       </div>
       ${!n ? `
-        <div style="margin-top:10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r8);padding:8px 12px;font-size:var(--text-xs);color:#92400e">
+        <div style="margin-top:10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-field);padding:8px 12px;font-size:var(--text-xs);color:#92400e">
           ${lc('alert-triangle',13,'#92400e')} Nenhum pedido de ${DIAS[diaSem]} encontrado em cw_pedidos ainda. A previsão aparece automaticamente assim que houver histórico real.
         </div>` : n < cfgPrev.semanasHistorico ? `
-        <div style="margin-top:10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r8);padding:8px 12px;font-size:var(--text-xs);color:#92400e">
+        <div style="margin-top:10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-field);padding:8px 12px;font-size:var(--text-xs);color:#92400e">
           ${lc('alert-triangle',13,'#92400e')} Só ${n} de ${cfgPrev.semanasHistorico} ${DIAS[diaSem]}s encontradas — operação ainda recente. Usando o que existe.
         </div>` : ''}
     </div>`;
@@ -470,7 +470,7 @@ function _renderMargemExtraCard() {
   const ativo  = pct > 0;
   const presets = [0, 10, 20, 30];
   return `
-    <div class="card" style="border:1.5px solid ${ativo ? 'var(--orange-dark)' : 'var(--border)'};background:${ativo ? 'var(--orange-light)' : 'var(--surface)'}">
+    <div class="card d-card ds-card" style="border:1px solid ${ativo ? 'var(--orange-dark)' : 'var(--border)'};background:${ativo ? 'var(--orange-light)' : 'var(--surface)'}">
       <div style="padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:220px">
           <div style="font-size:var(--text-sm);font-weight:800;display:flex;align-items:center;gap:6px;color:${ativo ? 'var(--orange-fg)' : 'var(--text)'}">
@@ -487,12 +487,12 @@ function _renderMargemExtraCard() {
             const sel  = pct === p;
             const cor  = p === 0 ? 'var(--purple)' : 'var(--orange-dark)';
             return `
-            <button onclick="_prevSetMargemExtra(${p})" style="padding:6px 13px;border-radius:20px;font-size:var(--text-sm);font-weight:700;cursor:pointer;border:1.5px solid ${sel?cor:'var(--border)'};background:${sel?cor:'var(--surface)'};color:${sel?'#fff':'var(--muted)'}">
+            <button onclick="_prevSetMargemExtra(${p})" style="padding:6px 13px;border-radius:var(--radius-selector);font-size:var(--text-sm);font-weight:700;cursor:pointer;border:1px solid ${sel?cor:'var(--border)'};background:${sel?cor:'var(--surface)'};color:${sel?'#fff':'var(--muted)'}">
               ${p === 0 ? 'Nenhuma' : '+' + p + '%'}
             </button>`;
           }).join('')}
           <input type="number" min="0" max="100" value="${pct}" title="Percentual personalizado"
-            style="width:56px;padding:6px;border:1.5px solid var(--border);border-radius:var(--r8);font-weight:700;text-align:center;font-size:var(--text-sm)"
+            style="width:56px;padding:6px;border:1px solid var(--border);border-radius:var(--radius-field);font-weight:700;text-align:center;font-size:var(--text-sm)"
             onchange="_prevSetMargemExtra(+this.value)">
         </div>
       </div>
@@ -508,8 +508,8 @@ function _prevSetMargemExtra(pct) {
 // ── Seção 2: Previsão de pedidos e pizzas ─────────────────────
 function _renderSecao2() {
   return `
-    <div class="card" id="secao2">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div class="card d-card ds-card" id="secao2">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div>
           <div style="font-size:var(--text-md);font-weight:800">${lc('trending-up',16,'var(--purple)')} Previsão de pedidos e pizzas</div>
           <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Baseada no histórico real · ajuste os fatores ao lado</div>
@@ -524,8 +524,8 @@ function _renderSecao2() {
 // ── Seção 3: Massas e lotes ────────────────────────────────────
 function _renderSecao3() {
   return `
-    <div class="card" id="secao3">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card" id="secao3">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:800">${lc('chef-hat',16,'var(--purple)')} Plano de massas e lotes de produção</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Quanto boleiar/abrir e em quantos lotes bater hoje</div>
       </div>
@@ -538,8 +538,8 @@ function _renderSecao3() {
 // ── Seção 3.5: Insumos porcionados ─────────────────────────────
 function _renderSecao35() {
   return `
-    <div class="card" id="secao35">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card" id="secao35">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:800">${lc('package',16,'var(--purple)')} Insumos e processados para pré-produção</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Quanto deixar porcionado/pronto pra praça da montagem</div>
       </div>
@@ -552,8 +552,8 @@ function _renderSecao35() {
 // ── Seção 4: Motoboys ─────────────────────────────────────────
 function _renderSecao4() {
   return `
-    <div class="card" id="secao4">
-      <div style="padding:16px 18px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card" id="secao4">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-md);font-weight:800">${lc('truck',16,'var(--purple)')} Previsão de motoboys</div>
         <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">Escala em 2 turnos cobrindo o pico + simulação de custo</div>
       </div>
@@ -568,15 +568,15 @@ function _renderRodape() {
   return `
     <div style="display:flex;gap:10px;flex-wrap:wrap" id="rodapePrev">
       <button onclick="confirmarPlanejamento()"
-        style="flex:1;padding:13px;background:var(--purple);color:#fff;border:none;border-radius:var(--r10);font-size:var(--text-md);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+        style="flex:1;padding:13px;background:var(--purple);color:var(--fg-on-brand);border:none;border-radius:var(--radius-field);font-size:var(--text-md);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
         ${lc('check-circle',16,'#fff')} Confirmar planejamento
       </button>
       <button onclick="enviarWATime()"
-        style="padding:13px 18px;background:#25D366;color:#fff;border:none;border-radius:var(--r10);font-size:var(--text-md);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+        style="padding:13px 18px;background:#25D366;color:var(--fg-on-brand);border:none;border-radius:var(--radius-field);font-size:var(--text-md);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
         ${lc('message-circle',16,'#fff')} Enviar WA
       </button>
       <button onclick="_prevGerarImpressao()"
-        style="padding:13px 18px;background:var(--surface);color:var(--purple);border:1.5px solid var(--purple);border-radius:var(--r10);font-size:var(--text-md);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+        style="padding:13px 18px;background:var(--surface);color:var(--purple);border:1px solid var(--purple);border-radius:var(--radius-field);font-size:var(--text-md);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
         ${lc('printer',16,'var(--purple)')} Imprimir
       </button>
     </div>`;
@@ -619,7 +619,7 @@ function _prevGerarImpressao() {
   });
   const insumosHtml = categorias.map(cat => `
     <div class="blk">
-      <div style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#9B91B8;margin-bottom:2px">${cat}</div>
+      <div style="font-size:var(--text-2xs);font-weight:800;color:#9B91B8;margin-bottom:2px">${cat}</div>
       ${porCategoria[cat].map(i => `
         <div class="row">
           <span>${i.nome}${i.isProd ? ' <span style=\"color:#6B21D4;font-size:9px\">(processado)</span>' : ''}</span>
@@ -629,9 +629,9 @@ function _prevGerarImpressao() {
 
   const horas = Object.keys(r.motoboysHora).map(Number).sort((a, b) => a - b);
   const curvaHtml = horas.map(h => `
-    <span style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 4px;border-radius:4px;background:${h===r.picoH?'#EDE9FE':'transparent'};min-width:24px">
-      <span style="font-size:7.5px;color:#9B91B8">${h}h</span>
-      <span style="font-size:10px;font-weight:800;color:${h===r.picoH?'#6B21D4':'#1a0a2e'}">${r.motoboysHora[h]}</span>
+    <span style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 4px;border-radius:var(--radius-xs);background:${h===r.picoH?'#EDE9FE':'transparent'};min-width:24px">
+      <span style="font-size:var(--text-2xs);color:#9B91B8">${h}h</span>
+      <span style="font-size:var(--text-2xs);font-weight:800;color:${h===r.picoH?'#6B21D4':'#1a0a2e'}">${r.motoboysHora[h]}</span>
     </span>`).join('');
 
   // Layout em coluna única de fluxo CSS multi-coluna (column-count), não CSS
@@ -670,21 +670,21 @@ function _prevGerarImpressao() {
       <div class="logo-text">Vai Ter Pizza!</div>
       <div class="logo-sub">Previsão Operacional · ${DIAS[diaSemana]}, ${dataFmt}</div>
     </div>
-    <div style="text-align:right;font-size:9.5px;color:#9B91B8">Gerado em ${nowStr}</div>
+    <div style="text-align:right;font-size:var(--text-2xs);color:#9B91B8">Gerado em ${nowStr}</div>
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="kpi-v">${r.pedidos}</div><div class="kpi-l">Pedidos previstos</div></div>
-    <div class="kpi"><div class="kpi-v">${r.totPz}</div><div class="kpi-l">Pizzas (${r.totGr}G+${r.totPq}P)</div></div>
-    <div class="kpi"><div class="kpi-v">${fmt(r.planoMassa.kgMassaTotal)}kg</div><div class="kpi-l">Massa total</div></div>
-    <div class="kpi"><div class="kpi-v">${r.pedDel}</div><div class="kpi-l">Pedidos delivery</div></div>
-    <div class="kpi"><div class="kpi-v">${r.motTotalDia}</div><div class="kpi-l">Motoboys no pico (${r.picoH}h)</div></div>
+    <div class="kpi d-stat ds-stat"><div class="kpi-v d-stat-value">${r.pedidos}</div><div class="kpi-l d-stat-title">Pedidos previstos</div></div>
+    <div class="kpi d-stat ds-stat"><div class="kpi-v d-stat-value">${r.totPz}</div><div class="kpi-l d-stat-title">Pizzas (${r.totGr}G+${r.totPq}P)</div></div>
+    <div class="kpi d-stat ds-stat"><div class="kpi-v d-stat-value">${fmt(r.planoMassa.kgMassaTotal)}kg</div><div class="kpi-l d-stat-title">Massa total</div></div>
+    <div class="kpi d-stat ds-stat"><div class="kpi-v d-stat-value">${r.pedDel}</div><div class="kpi-l d-stat-title">Pedidos delivery</div></div>
+    <div class="kpi d-stat ds-stat"><div class="kpi-v d-stat-value">${r.motTotalDia}</div><div class="kpi-l d-stat-title">Motoboys no pico (${r.picoH}h)</div></div>
   </div>
 
   <div class="content">
     <div class="blk">
       <div class="sec-t">Massas e lotes (+${cfgPrev.margemSeguranca}% margem${_ajustes.margemExtraPct > 0 ? ` +${_ajustes.margemExtraPct}% extra` : ''})</div>
-      <table>
+      <table class="d-table">
         <thead><tr><th>Lote</th><th>Kg massa</th><th>Grandes</th><th>Pequenas</th><th>Farinha</th></tr></thead>
         <tbody>${lotesRows}</tbody>
       </table>
@@ -695,7 +695,7 @@ function _prevGerarImpressao() {
     <div class="blk">
       <div class="sec-t">Insumos porcionados p/ pré-produção</div>
     </div>
-    ${insumosHtml || '<div class="blk" style="font-size:10px;color:#9B91B8">Nenhum insumo projetado.</div>'}
+    ${insumosHtml || '<div class="blk" style="font-size:var(--text-2xs);color:#9B91B8">Nenhum insumo projetado.</div>'}
     ${semFicha.length ? `<div class="warn">Sem ficha técnica: ${semFicha.join(', ')}</div>` : ''}
 
     <div class="blk">
@@ -734,8 +734,8 @@ function _renderPainelFatores() {
   const ehHoje = _dataRef === _prevHojeISO();
 
   return `
-    <div class="card">
-      <div style="padding:13px 15px;border-bottom:1.5px solid var(--border)">
+    <div class="card d-card ds-card">
+      <div style="padding:13px 15px;border-bottom:1px solid var(--border)">
         <div style="font-size:var(--text-sm);font-weight:800">${lc('zap',14,'var(--purple)')} Fatores do dia</div>
         <div style="font-size:var(--text-xs);color:var(--muted)">${ehHoje ? 'Ajustam a previsão em cima dos dados reais' : `Salvos pra ${new Date(_dataRef+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} — não afetam outros dias`}</div>
       </div>
@@ -777,7 +777,7 @@ function _renderPainelFatores() {
         <!-- Observação -->
         <div>
           <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:4px">${lc('edit-2',13,'var(--muted)')} Observação</div>
-          <input class="inp" id="fObs" value="${_fatores.obs}"
+          <input class="inp d-input" id="fObs" value="${_fatores.obs}"
             placeholder="ex: Copa do Mundo, Dia das Mães..."
             style="font-size:var(--text-sm);padding:6px 9px"
             oninput="_fatores.obs=this.value;saveFatoresPorData()">
@@ -785,7 +785,7 @@ function _renderPainelFatores() {
 
         <!-- Promoção de sabor: só resumo aqui (somente leitura) — editar é
              apertado demais nos 300px da sidebar, então vira modal. -->
-        <div style="border-top:1.5px solid var(--border);padding-top:13px">
+        <div style="border-top:1px solid var(--border);padding-top:13px">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
             <div style="font-size:var(--text-sm);font-weight:600">${lc('tag',14,'var(--purple)')} Promoção de sabor</div>
             <button onclick="_prevAbrirModalPromocoes()" style="background:none;border:none;color:var(--purple);cursor:pointer;font-size:var(--text-xs);font-weight:700">Gerenciar</button>
@@ -794,7 +794,7 @@ function _renderPainelFatores() {
           <div style="display:flex;flex-wrap:wrap;gap:6px">
             ${(_fatores.promocoes||[]).length === 0
               ? `<div style="font-size:var(--text-xs);color:var(--muted)">Nenhuma promoção ${ehHoje ? 'hoje' : 'nesse dia'}</div>`
-              : (_fatores.promocoes||[]).map(p => `<span class="chip chip-purple">${p.nome} +${p.boostPct}%</span>`).join('')}
+              : (_fatores.promocoes||[]).map(p => `<span class="chip d-badge d-badge-soft d-badge-sm chip-purple d-badge-primary">${p.nome} +${p.boostPct}%</span>`).join('')}
           </div>
         </div>
       </div>
@@ -826,7 +826,7 @@ function _renderModalPromocoes() {
       <div class="mb">
         <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:12px">Sobe a participação de 1 ou mais sabores na projeção de hoje — não muda o total geral de pedidos.</div>
         <div class="ft-ac-wrap" style="margin-bottom:14px">
-          <input class="inp" id="prevSaborInputModal" placeholder="Buscar sabor..."
+          <input class="inp d-input" id="prevSaborInputModal" placeholder="Buscar sabor..."
             oninput="_prevBuscarSabor(this.value)" onfocus="_prevBuscarSabor(this.value)">
           <div class="ft-ac-list" id="prevSaborDrop" style="display:none"></div>
         </div>
@@ -834,7 +834,7 @@ function _renderModalPromocoes() {
           ${_renderListaPromocoes()}
         </div>
       </div>
-      <div class="mf"><button class="btn btn-outline" onclick="closeModal('ovPromocoesPrev')">Fechar</button></div>
+      <div class="mf"><button class="btn d-btn btn-outline" onclick="closeModal('ovPromocoesPrev')">Fechar</button></div>
     </div>`;
 }
 
@@ -842,10 +842,10 @@ function _renderListaPromocoes() {
   const promos = _fatores.promocoes || [];
   if (!promos.length) return `<div style="font-size:var(--text-sm);color:var(--muted);text-align:center;padding:14px">Nenhuma promoção adicionada ainda</div>`;
   return promos.map(p => `
-    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r8)">
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-field)">
       <span style="flex:1;font-size:var(--text-sm);font-weight:600">${p.nome}</span>
       <input type="number" value="${p.boostPct}" onchange="_prevAjustarPromocao(${p.opcaoId},+this.value)"
-        style="width:60px;padding:5px 6px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-sm);font-weight:700;text-align:center">
+        style="width:60px;padding:5px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm);font-weight:700;text-align:center">
       <span style="font-size:var(--text-xs);color:var(--muted)">%</span>
       <button onclick="_prevRemoverPromocao(${p.opcaoId})" style="background:none;border:none;color:var(--red);cursor:pointer;display:flex;padding:2px">${lc('trash',15,'currentColor')}</button>
     </div>`).join('');
@@ -909,8 +909,8 @@ function _renderPainelHistorico() {
   const excluidos = _dadosSemana.length - validos.length;
   const ultimos   = [..._dadosSemana].sort((a,b) => b.data.localeCompare(a.data)).slice(0, 8);
   return `
-    <div class="card">
-      <div style="padding:13px 15px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <div class="card d-card ds-card">
+      <div style="padding:13px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
         <div style="font-size:var(--text-sm);font-weight:800">${lc('activity',14,'var(--purple)')} Últimos registros reais</div>
         <span style="font-size:var(--text-xs);color:var(--muted)">${_dadosSemana.length} reg.${excluidos ? ' · '+excluidos+' excluído'+(excluidos>1?'s':'') : ''}</span>
       </div>
@@ -928,7 +928,7 @@ function _renderPainelHistorico() {
               <div style="flex:1">
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                   <span style="font-size:var(--text-sm);font-weight:600">${new Date(h.data+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</span>
-                  ${excluido ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 5px;border-radius:8px;background:var(--surface2);color:var(--muted)">${lc('minus-circle',8,'currentColor')} Excluído</span>` : ''}
+                  ${excluido ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 5px;border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted)">${lc('minus-circle',8,'currentColor')} Excluído</span>` : ''}
                 </div>
                 ${excluido && exclusoesPrev[h.data] ? `<div style="font-size:var(--text-2xs);color:var(--muted);font-style:italic;margin-top:1px">${exclusoesPrev[h.data]}</div>` : ''}
               </div>
@@ -940,7 +940,7 @@ function _renderPainelHistorico() {
             }).join('')}
       </div>
       <div style="padding:10px 15px;border-top:1px solid var(--border)">
-        <button onclick="_abrirHistoricoReal()" style="width:100%;padding:7px;background:none;border:1.5px dashed var(--border);border-radius:var(--r8);font-size:var(--text-sm);color:var(--muted);cursor:pointer">
+        <button onclick="_abrirHistoricoReal()" style="width:100%;padding:7px;background:none;border:1.5px dashed var(--border);border-radius:var(--radius-field);font-size:var(--text-sm);color:var(--muted);cursor:pointer">
           ${lc('list',13,'var(--muted)')} Ver todos / excluir dia atípico
         </button>
       </div>
@@ -952,12 +952,12 @@ function _renderPainelAcoes() {
   return `
     <div style="display:flex;flex-direction:column;gap:8px">
       <button onclick="abrirCfgPrev2()"
-        style="width:100%;padding:9px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8);font-size:var(--text-sm);font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">
+        style="width:100%;padding:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);font-size:var(--text-sm);font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">
         ${lc('settings',14,'var(--muted)')} Parâmetros e configurações
       </button>
       ${planejamentos.length > 0 ? `
         <button onclick="verHistoricoPlanej()"
-          style="width:100%;padding:9px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r8);font-size:var(--text-sm);font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">
+          style="width:100%;padding:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);font-size:var(--text-sm);font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">
           ${lc('clipboard-list',14,'var(--muted)')} Ver planejamentos anteriores
         </button>` : ''}
     </div>`;
@@ -1194,11 +1194,11 @@ function _renderResultado2(r) {
   el.innerHTML = `
     <!-- Pedidos -->
     <div style="margin-bottom:18px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Pedidos previstos</div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Pedidos previstos</div>
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light);border-radius:var(--r12);padding:16px 22px;text-align:center">
+        <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-box);padding:16px 22px;text-align:center">
           <div style="font-size:2.4rem;font-weight:800;color:var(--purple);line-height:1">${r.pedidos}</div>
-          <div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px;text-transform:uppercase">pedidos</div>
+          <div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px;">pedidos</div>
         </div>
         <div style="flex:1">
           <div style="font-size:var(--text-sm);color:var(--text2);margin-bottom:5px">
@@ -1207,12 +1207,12 @@ function _renderResultado2(r) {
           </div>
           ${coefAtivos.length ? `
             <div style="display:flex;gap:5px;flex-wrap:wrap">
-              ${coefAtivos.map(f => `<span style="padding:2px 8px;border-radius:10px;font-size:var(--text-xs);font-weight:600;background:var(--purple-xlight);color:var(--purple)">${f}</span>`).join('')}
+              ${coefAtivos.map(f => `<span style="padding:2px 8px;border-radius:var(--radius-field);font-size:var(--text-xs);font-weight:600;background:var(--purple-xlight);color:var(--purple)">${f}</span>`).join('')}
             </div>` : `<div style="font-size:var(--text-xs);color:var(--muted)">Sem ajuste de fatores</div>`}
           <div style="margin-top:8px">
             <label style="font-size:var(--text-xs);color:var(--muted)">Ajustar manualmente:</label>
             <input type="number" value="${r.pedidos}" min="1"
-              style="margin-left:6px;width:64px;padding:3px 6px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-sm);font-weight:700;text-align:center"
+              style="margin-left:6px;width:64px;padding:3px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm);font-weight:700;text-align:center"
               onchange="_ajustes.pedidos=+this.value;saveAjustesPorData();recalcularPrevisao()">
             ${_ajustes.pedidos !== null ? `<button onclick="_ajustes.pedidos=null;saveAjustesPorData();recalcularPrevisao()" style="margin-left:5px;font-size:var(--text-xs);color:var(--purple);background:none;border:none;cursor:pointer">Resetar</button>` : ''}
           </div>
@@ -1221,8 +1221,8 @@ function _renderResultado2(r) {
     </div>
 
     <!-- Pizzas -->
-    <div style="border-top:1.5px solid var(--border);padding-top:16px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Distribuição de pizzas (mix real)</div>
+    <div style="border-top:1px solid var(--border);padding-top:16px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Distribuição de pizzas (mix real)</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
         ${_kpiPizza('Grandes Salgadas', r.grSal, '#6B21D4')}
         ${_kpiPizza('Pequenas Salgadas', r.pqSal, '#6B21D4')}
@@ -1238,16 +1238,16 @@ function _renderResultado2(r) {
 }
 
 function _kpiPizza(label, val, cor) {
-  return `<div style="border:1.5px solid var(--border);border-radius:var(--r8);padding:10px 12px;display:flex;align-items:center;justify-content:space-between">
+  return `<div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 12px;display:flex;align-items:center;justify-content:space-between">
     <span style="font-size:var(--text-xs);color:var(--text2)">${label}</span>
-    <span style="font-size:1.1rem;font-weight:800;color:${cor}">${val}</span>
+    <span style="font-size:var(--text-lg);font-weight:800;color:${cor}">${val}</span>
   </div>`;
 }
 
 function _kpiPizzaTotal(label, val, cor) {
-  return `<div style="background:var(--surface2);border-radius:var(--r8);padding:10px;text-align:center">
-    <div style="font-size:1.3rem;font-weight:800;color:${cor}">${val}</div>
-    <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;margin-top:2px">${label}</div>
+  return `<div style="background:var(--surface2);border-radius:var(--radius-field);padding:10px;text-align:center">
+    <div style="font-size:var(--text-xl);font-weight:800;color:${cor}">${val}</div>
+    <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${label}</div>
   </div>`;
 }
 
@@ -1257,16 +1257,16 @@ function _renderResultado3(r) {
   if (!el) return;
   el.innerHTML = `
     ${(_sobraOntem.gr > 0 || _sobraOntem.pq > 0) ? `
-    <div style="margin-bottom:14px;padding:9px 12px;background:var(--green-light);border:1px solid var(--green);border-radius:var(--r8);font-size:var(--text-sm);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <div style="margin-bottom:14px;padding:9px 12px;background:var(--green-light);border:1px solid var(--green);border-radius:var(--radius-field);font-size:var(--text-sm);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       ${lc('package',13,'var(--green)')} <strong>Sobra de ontem:</strong> ${_sobraOntem.gr > 0 ? _sobraOntem.gr+' grandes' : ''} ${_sobraOntem.pq > 0 ? _sobraOntem.pq+' pequenas' : ''} — já descontado da produção de hoje.
       <button onclick="_sobraOntem={gr:0,pq:0};recalcularPrevisao()" style="margin-left:auto;font-size:var(--text-xs);color:var(--muted);background:none;border:none;cursor:pointer">Ignorar</button>
     </div>` : ''}
     <!-- Massa: kg é a informação principal -->
     <div style="margin-bottom:18px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Massa a produzir hoje (com ${cfgPrev.margemSeguranca}% de margem)</div>
-      <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light);border-radius:var(--r12);padding:16px 22px;text-align:center;margin-bottom:12px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Massa a produzir hoje (com ${cfgPrev.margemSeguranca}% de margem)</div>
+      <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-box);padding:16px 22px;text-align:center;margin-bottom:12px">
         <div style="font-size:2.4rem;font-weight:800;color:var(--purple);line-height:1">${fmt(r.planoMassa.kgMassaTotal)}kg</div>
-        <div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px;text-transform:uppercase">${r.planoMassa.kgMassaGr.toFixed(2)}kg grande + ${r.planoMassa.kgMassaPq.toFixed(2)}kg pequena</div>
+        <div style="font-size:var(--text-xs);color:var(--muted);margin-top:4px;">${r.planoMassa.kgMassaGr.toFixed(2)}kg grande + ${r.planoMassa.kgMassaPq.toFixed(2)}kg pequena</div>
       </div>
       <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:8px">Quantidade de massas a boleiar</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
@@ -1276,40 +1276,40 @@ function _renderResultado3(r) {
     </div>
 
     <!-- Lotes -->
-    <div style="border-top:1.5px solid var(--border);padding-top:16px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">
+    <div style="border-top:1px solid var(--border);padding-top:16px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">
         ${r.dividir
           ? `Produção dividida em 2 lotes — projeção até as 20h (${r.pizzasAte20h}) passou de ${cfgPrev.limiteBatidaDividida} pizzas`
           : `Produção em lote único — projeção até as 20h (${r.pizzasAte20h}) dentro do limite de ${cfgPrev.limiteBatidaDividida}`}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
         ${r.lotes.map(l => `
-          <div style="border:1.5px solid var(--border);border-radius:var(--r10);overflow:hidden">
+          <div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden">
             <div style="display:flex;align-items:center;gap:0;background:var(--surface2)">
-              <div style="width:40px;height:40px;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:var(--text-sm);font-weight:800;flex-shrink:0">${l.num}</div>
+              <div style="width:40px;height:40px;background:var(--purple);color:var(--fg-on-brand);display:flex;align-items:center;justify-content:center;font-size:var(--text-sm);font-weight:800;flex-shrink:0">${l.num}</div>
               <div style="flex:1;padding:0 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
                 <div style="font-size:var(--text-sm);font-weight:700;color:var(--purple);padding:8px 0">${l.label}</div>
-                <div style="text-align:center;background:var(--purple-xlight);border-radius:var(--r6);padding:6px 10px;margin:6px 0">
-                  <div style="font-size:var(--text-2xs);color:var(--purple);text-transform:uppercase">Massa</div>
-                  <div style="font-size:1rem;font-weight:800;color:var(--purple)">${l.kgMassa}kg</div>
+                <div style="text-align:center;background:var(--purple-xlight);border-radius:var(--radius-sm);padding:6px 10px;margin:6px 0">
+                  <div style="font-size:var(--text-2xs);color:var(--purple);">Massa</div>
+                  <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple)">${l.kgMassa}kg</div>
                   <div style="display:flex;align-items:center;justify-content:center;gap:3px;margin-top:3px">
                     <input type="number" step="0.1" min="0" value="${l.kgMassa}"
                       onchange="_prevAjustarKgLote(${l.num},+this.value)"
-                      style="width:46px;padding:1px 3px;border:1px solid var(--purple-light);border-radius:4px;font-size:9px;text-align:center;color:var(--purple);font-weight:700">
-                    ${l.kgAjustado ? `<button onclick="_prevResetarKgLote(${l.num})" title="Voltar pro padrão (${l.kgMassaPadrao}kg)" style="font-size:9px;color:var(--purple);background:none;border:none;cursor:pointer;padding:0;line-height:1">↺</button>` : ''}
+                      style="width:46px;padding:1px 3px;border:1px solid var(--purple-light);border-radius:var(--radius-xs);font-size:var(--text-2xs);text-align:center;color:var(--purple);font-weight:700">
+                    ${l.kgAjustado ? `<button onclick="_prevResetarKgLote(${l.num})" title="Voltar pro padrão (${l.kgMassaPadrao}kg)" style="font-size:var(--text-2xs);color:var(--purple);background:none;border:none;cursor:pointer;padding:0;line-height:1">↺</button>` : ''}
                   </div>
                 </div>
                 <div style="text-align:center;padding:8px 0">
-                  <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Grandes</div>
-                  <div style="font-size:1rem;font-weight:800;color:var(--purple)">${l.grande}</div>
+                  <div style="font-size:var(--text-2xs);color:var(--muted);">Grandes</div>
+                  <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple)">${l.grande}</div>
                 </div>
                 <div style="text-align:center;padding:8px 0">
-                  <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Pequenas</div>
-                  <div style="font-size:1rem;font-weight:800;color:#D97706">${l.pequena}</div>
+                  <div style="font-size:var(--text-2xs);color:var(--muted);">Pequenas</div>
+                  <div style="font-size:var(--text-lg);font-weight:800;color:#D97706">${l.pequena}</div>
                 </div>
                 <div style="text-align:center;padding:8px 0">
-                  <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">Farinha</div>
-                  <div style="font-size:1rem;font-weight:800">${l.kgFar}kg</div>
+                  <div style="font-size:var(--text-2xs);color:var(--muted);">Farinha</div>
+                  <div style="font-size:var(--text-lg);font-weight:800">${l.kgFar}kg</div>
                 </div>
               </div>
             </div>
@@ -1322,26 +1322,26 @@ function _renderResultado3(r) {
 
     <!-- Insumos da própria receita da massa (farinha, sal, fermento...) -->
     ${r.planoMassa.ingredientes.length ? `
-    <div style="border-top:1.5px solid var(--border);padding-top:16px;margin-top:16px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">
+    <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">
         ${lc('beaker',13,'var(--muted)')} Insumos pra bater a massa (ficha técnica)
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         ${r.planoMassa.ingredientes.map(i => `
-          <div style="border:1.5px solid var(--border);border-radius:var(--r8);padding:8px 12px;display:flex;align-items:center;justify-content:space-between">
+          <div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:8px 12px;display:flex;align-items:center;justify-content:space-between">
             <span style="font-size:var(--text-sm)">${i.nome}</span>
             <span style="font-size:var(--text-sm);font-weight:800;color:var(--text2)">${_prevFmtQtd(i.qtd, i.unidade)}</span>
           </div>`).join('')}
       </div>
     </div>` : ''}
     ${r.planoMassa.semFicha.length ? `
-    <div style="margin-top:10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r8);padding:9px 12px;font-size:var(--text-xs);color:#92400e">
+    <div style="margin-top:10px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-field);padding:9px 12px;font-size:var(--text-xs);color:#92400e">
       ${lc('alert-triangle',13,'#92400e')} Sem ficha técnica cadastrada: ${r.planoMassa.semFicha.join(', ')}
     </div>` : ''}
 
-    <div style="margin-top:14px;border-top:1.5px solid var(--border);padding-top:12px;display:flex;align-items:center;justify-content:space-between">
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:flex;align-items:center;justify-content:space-between">
       <div style="font-size:var(--text-xs);color:var(--muted)">${lc('moon',12,'currentColor')} Ao final do dia, registre a sobra pra calibrar amanhã</div>
-      <button onclick="_abrirFechamentoDia()" style="padding:6px 12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r8);font-size:var(--text-sm);font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px">
+      <button onclick="_abrirFechamentoDia()" style="padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-field);font-size:var(--text-sm);font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px">
         ${lc('clipboard-check',13,'currentColor')} Fechar dia
       </button>
     </div>`;
@@ -1372,10 +1372,10 @@ function _prevResetarInsumo(itemId) {
 }
 
 function _kpiMassa(label, valFin, valBase, cor, campo) {
-  return `<div style="border:1.5px solid var(--border);border-radius:var(--r10);padding:12px 14px">
+  return `<div style="border:1px solid var(--border);border-radius:var(--radius-field);padding:12px 14px">
     <div style="font-size:var(--text-xs);color:var(--text2);margin-bottom:6px">${label}</div>
     <div style="display:flex;align-items:center;justify-content:space-between">
-      <div style="font-size:1.8rem;font-weight:800;color:${cor}">${valFin}</div>
+      <div style="font-size:var(--text-3xl);font-weight:800;color:${cor}">${valFin}</div>
       <div style="text-align:right">
         <div style="font-size:var(--text-2xs);color:var(--muted)">base: ${valBase}</div>
         <div style="font-size:var(--text-2xs);color:var(--muted)">+${cfgPrev.margemSeguranca}%</div>
@@ -1384,7 +1384,7 @@ function _kpiMassa(label, valFin, valBase, cor, campo) {
     <div style="margin-top:6px;display:flex;align-items:center;gap:5px">
       <span style="font-size:var(--text-xs);color:var(--muted)">Ajustar:</span>
       <input type="number" value="${valFin}" min="0"
-        style="width:58px;padding:2px 5px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-sm);font-weight:700;text-align:center"
+        style="width:58px;padding:2px 5px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-sm);font-weight:700;text-align:center"
         onchange="_ajustes.${campo}=+this.value;saveAjustesPorData();recalcularPrevisao()">
       ${_ajustes[campo] !== null ? `<button onclick="_ajustes.${campo}=null;saveAjustesPorData();recalcularPrevisao()" style="font-size:var(--text-2xs);color:var(--purple);background:none;border:none;cursor:pointer">reset</button>` : ''}
     </div>
@@ -1397,21 +1397,21 @@ function _abrirFechamentoDia() {
   popup.id = 'popupFechamento';
   popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:600;display:flex;align-items:center;justify-content:center';
   popup.innerHTML = `
-    <div style="background:white;border-radius:var(--r12);padding:22px;min-width:340px;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+    <div style="background:white;border-radius:var(--radius-box);padding:22px;min-width:340px;max-width:420px;box-shadow:var(--shadow-popover)">
       <div style="font-size:var(--text-md);font-weight:700;margin-bottom:4px">${lc('clipboard-check',16,'var(--purple)')} Fechamento do dia</div>
       <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:16px">Só a sobra de massa — as vendas já vêm automaticamente do Cardápio Web.</div>
       ${planj ? `
-      <div style="background:var(--purple-xlight);border-radius:var(--r8);padding:10px 12px;font-size:var(--text-sm);margin-bottom:14px">
+      <div style="background:var(--purple-xlight);border-radius:var(--radius-field);padding:10px 12px;font-size:var(--text-sm);margin-bottom:14px">
         <strong>Planejado nesse dia:</strong> ${planj.massas?.grandesFinal||'—'} grandes · ${planj.massas?.pequenasFinal||'—'} pequenas
       </div>` : ''}
       <div class="f2">
-        <div class="field"><label>Sobra de massa grande</label><input class="inp" type="number" id="fcSobraGr" placeholder="ex: 5" min="0" value="${planj?.sobraGr||''}"></div>
-        <div class="field"><label>Sobra de massa pequena</label><input class="inp" type="number" id="fcSobraPq" placeholder="ex: 2" min="0" value="${planj?.sobraPq||''}"></div>
+        <div class="field"><label>Sobra de massa grande</label><input class="inp d-input" type="number" id="fcSobraGr" placeholder="ex: 5" min="0" value="${planj?.sobraGr||''}"></div>
+        <div class="field"><label>Sobra de massa pequena</label><input class="inp d-input" type="number" id="fcSobraPq" placeholder="ex: 2" min="0" value="${planj?.sobraPq||''}"></div>
       </div>
-      <div class="field"><label>Observação (opcional)</label><input class="inp" id="fcObs" placeholder="ex: Forno parou às 21h..." value="${planj?.obsReal||''}"></div>
+      <div class="field"><label>Observação (opcional)</label><input class="inp d-input" id="fcObs" placeholder="ex: Forno parou às 21h..." value="${planj?.obsReal||''}"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-        <button class="btn btn-outline" onclick="document.getElementById('popupFechamento').remove()">Cancelar</button>
-        <button class="btn btn-primary" onclick="_salvarFechamentoDia()">Salvar fechamento</button>
+        <button class="btn d-btn btn-outline" onclick="document.getElementById('popupFechamento').remove()">Cancelar</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_salvarFechamentoDia()">Salvar fechamento</button>
       </div>
     </div>`;
   document.body.appendChild(popup);
@@ -1466,31 +1466,31 @@ function _renderResultado35(r) {
       ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:var(--text-sm)">${lc('info',15,'var(--muted)')} Nenhum insumo projetado — verifique se os sabores mais vendidos têm ficha técnica cadastrada.</div>`
       : categorias.map(cat => `
           <div style="margin-bottom:16px">
-            <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">${cat}</div>
+            <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:8px">${cat}</div>
             <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
               ${porCategoria[cat].map(i => {
                 const isKgL    = /^(kg|l)$/i.test(i.unidade || '');
                 const step     = isKgL ? 0.1 : 1;
                 const inputVal = isKgL ? Math.round(i.qtd * 100) / 100 : Math.ceil(i.qtd);
                 return `
-                <div style="border:1.5px solid ${i.ajustado ? 'var(--purple-light)' : 'var(--border)'};background:${i.ajustado ? 'var(--purple-xlight)' : 'transparent'};border-radius:var(--r8);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="border:1px solid ${i.ajustado ? 'var(--purple-light)' : 'var(--border)'};background:${i.ajustado ? 'var(--purple-xlight)' : 'transparent'};border-radius:var(--radius-field);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
                   <div style="display:flex;align-items:center;gap:6px;min-width:0">
                     <span style="font-size:var(--text-sm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.nome}</span>
-                    ${i.isProd ? `<span style="flex-shrink:0;font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:8px;background:var(--purple-xlight);color:var(--purple)">processado</span>` : ''}
+                    ${i.isProd ? `<span style="flex-shrink:0;font-size:var(--text-2xs);font-weight:700;padding:1px 6px;border-radius:var(--radius-sm);background:var(--purple-xlight);color:var(--purple)">processado</span>` : ''}
                   </div>
                   <div style="flex-shrink:0;display:flex;align-items:center;gap:4px">
                     <input type="number" step="${step}" min="0" value="${inputVal}"
                       onchange="_prevAjustarInsumo('${i.id}',+this.value)"
-                      style="width:62px;padding:3px 5px;border:1.5px solid ${i.ajustado ? 'var(--purple-light)' : 'var(--border)'};border-radius:4px;font-size:var(--text-sm);font-weight:800;text-align:right;color:var(--purple)">
+                      style="width:62px;padding:3px 5px;border:1px solid ${i.ajustado ? 'var(--purple-light)' : 'var(--border)'};border-radius:var(--radius-xs);font-size:var(--text-sm);font-weight:800;text-align:right;color:var(--purple)">
                     <span style="font-size:var(--text-2xs);color:var(--muted)">${i.unidade || 'un'}</span>
-                    ${i.ajustado ? `<button onclick="_prevResetarInsumo('${i.id}')" title="Voltar pro calculado (${_prevFmtQtd(i.qtdCalc, i.unidade)})" style="font-size:11px;color:var(--purple);background:none;border:none;cursor:pointer;padding:0;line-height:1">↺</button>` : ''}
+                    ${i.ajustado ? `<button onclick="_prevResetarInsumo('${i.id}')" title="Voltar pro calculado (${_prevFmtQtd(i.qtdCalc, i.unidade)})" style="font-size:var(--text-2xs);color:var(--purple);background:none;border:none;cursor:pointer;padding:0;line-height:1">↺</button>` : ''}
                   </div>
                 </div>`;
               }).join('')}
             </div>
           </div>`).join('')}
     ${semFicha.length ? `
-      <div style="margin-top:12px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--r8);padding:9px 12px;font-size:var(--text-xs);color:#92400e">
+      <div style="margin-top:12px;background:var(--yellow-light);border:1px solid var(--yellow);border-radius:var(--radius-field);padding:9px 12px;font-size:var(--text-xs);color:#92400e">
         ${lc('alert-triangle',13,'#92400e')} Sem ficha técnica cadastrada, não entra no cálculo: ${semFicha.join(', ')}
       </div>` : ''}
     <div style="margin-top:12px;font-size:var(--text-xs);color:var(--muted)">
@@ -1514,30 +1514,30 @@ function _renderResultado4(r) {
 
   el.innerHTML = `
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
-      <div style="background:var(--surface2);border-radius:var(--r10);padding:14px;text-align:center">
-        <div style="font-size:1.8rem;font-weight:800;color:var(--purple)">${r.pedDel}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;margin-top:3px">Pedidos delivery</div>
+      <div style="background:var(--surface2);border-radius:var(--radius-field);padding:14px;text-align:center">
+        <div style="font-size:var(--text-3xl);font-weight:800;color:var(--purple)">${r.pedDel}</div>
+        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px">Pedidos delivery</div>
       </div>
-      <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light);border-radius:var(--r10);padding:14px;text-align:center">
-        <div style="font-size:1.8rem;font-weight:800;color:var(--purple)">${r.motTotalDia}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;margin-top:3px">Motoboys no pico (${r.picoH}h)</div>
+      <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-field);padding:14px;text-align:center">
+        <div style="font-size:var(--text-3xl);font-weight:800;color:var(--purple)">${r.motTotalDia}</div>
+        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px">Motoboys no pico (${r.picoH}h)</div>
       </div>
-      <div style="background:var(--surface2);border-radius:var(--r10);padding:14px;text-align:center">
-        <div style="font-size:1.4rem;font-weight:800;color:var(--text2)">${r.tempoEntregaMedio != null ? r.tempoEntregaMedio+' min' : '—'}</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;margin-top:3px">Entrega real média</div>
+      <div style="background:var(--surface2);border-radius:var(--radius-field);padding:14px;text-align:center">
+        <div style="font-size:var(--text-2xl);font-weight:800;color:var(--text2)">${r.tempoEntregaMedio != null ? r.tempoEntregaMedio+' min' : '—'}</div>
+        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:3px">Entrega real média</div>
       </div>
     </div>
 
     <!-- Ajuste total do dia -->
-    <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light);border-radius:var(--r10);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-field);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
       <div>
         <div style="font-size:var(--text-xs);color:var(--muted)">Total recomendado pro dia</div>
-        <div style="font-size:1.4rem;font-weight:800;color:var(--purple)">${r.motTotalDia} motoboy${r.motTotalDia > 1 ? 's' : ''}</div>
+        <div style="font-size:var(--text-2xl);font-weight:800;color:var(--purple)">${r.motTotalDia} motoboy${r.motTotalDia > 1 ? 's' : ''}</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <span style="font-size:var(--text-xs);color:var(--muted)">Ajustar:</span>
         <input type="number" value="${r.motTotalDia}" min="0"
-          style="width:52px;padding:4px 6px;border:1.5px solid var(--border);border-radius:var(--r6);font-size:var(--text-md);font-weight:700;text-align:center"
+          style="width:52px;padding:4px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:var(--text-md);font-weight:700;text-align:center"
           onchange="_ajustes.motoboys=+this.value;saveAjustesPorData();recalcularPrevisao()">
         ${_ajustes.motoboys !== null ? `<button onclick="_ajustes.motoboys=null;saveAjustesPorData();recalcularPrevisao()" style="font-size:var(--text-xs);color:var(--purple);background:none;border:none;cursor:pointer">reset</button>` : ''}
       </div>
@@ -1547,13 +1547,13 @@ function _renderResultado4(r) {
          fixos — cada um cobre exatamente a fatia da curva que só ele
          precisa cobrir (ver prevEscalarMotoboys) -->
     <div style="margin-bottom:16px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:8px">
         ${lc('bike',12,'var(--orange-dark)')} Escala sugerida — janela individual
       </div>
       ${!r.motoboys.length ? `<div style="font-size:var(--text-sm);color:var(--muted);text-align:center;padding:10px">Nenhum motoboy necessário nesse dia.</div>` : `
       <div style="display:flex;flex-direction:column;gap:8px">
         ${r.motoboys.map(m => `
-          <div style="display:flex;align-items:center;gap:12px;border:1.5px solid var(--border);border-radius:var(--r10);padding:10px 14px">
+          <div style="display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 14px">
             <div style="width:32px;height:32px;border-radius:50%;background:var(--purple-xlight);color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:var(--text-sm);flex-shrink:0">${m.id}</div>
             <div style="flex:1;min-width:0">
               <div style="font-size:var(--text-sm);font-weight:700">${m.inicio}h – ${m.fim}h <span style="color:var(--muted);font-weight:600">(${m.horas}h)</span></div>
@@ -1570,17 +1570,17 @@ function _renderResultado4(r) {
     <!-- Simulação de custo — Moovery: garantido é PISO por motoboy (mín.
          4h), corrida só é cobrada quando passa do próprio piso dele -->
     <div style="margin-bottom:16px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:8px">
         ${lc('dollar-sign',12,'var(--green)')} Custo estimado do dia (Moovery)
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div style="background:var(--purple-xlight);border:1.5px solid var(--purple-light);border-radius:var(--r10);padding:12px 14px;text-align:center">
-          <div style="font-size:1.3rem;font-weight:800;color:var(--purple)">R$ ${fmt(r.custoEstimado)}</div>
-          <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;margin-top:2px">Estimado (piso + corridas que passam do piso)</div>
+        <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-field);padding:12px 14px;text-align:center">
+          <div style="font-size:var(--text-xl);font-weight:800;color:var(--purple)">R$ ${fmt(r.custoEstimado)}</div>
+          <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Estimado (piso + corridas que passam do piso)</div>
         </div>
-        <div style="background:var(--surface2);border-radius:var(--r10);padding:12px 14px;text-align:center">
-          <div style="font-size:1.3rem;font-weight:800;color:var(--text2)">R$ ${fmt(r.custoGarantido)}</div>
-          <div style="font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase;margin-top:2px">Piso garantido (R$${r.valorHora}/h · mín. 4h${r.diaSemana===0||r.fatores.feriado?' · dom/feriado':''})</div>
+        <div style="background:var(--surface2);border-radius:var(--radius-field);padding:12px 14px;text-align:center">
+          <div style="font-size:var(--text-xl);font-weight:800;color:var(--text2)">R$ ${fmt(r.custoGarantido)}</div>
+          <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Piso garantido (R$${r.valorHora}/h · mín. 4h${r.diaSemana===0||r.fatores.feriado?' · dom/feriado':''})</div>
         </div>
       </div>
       <div style="margin-top:8px;font-size:var(--text-xs);color:var(--muted)">
@@ -1589,11 +1589,11 @@ function _renderResultado4(r) {
     </div>
 
     <!-- Curva horária real -->
-    <div style="border-top:1.5px solid var(--border);padding-top:14px">
-      <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">
+    <div style="border-top:1px solid var(--border);padding-top:14px">
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">
         ${lc('bar-chart-2',12,'var(--purple)')} Pedidos e motoboys necessários por hora (curva real)
       </div>
-      <div style="display:flex;align-items:center;gap:8px;padding:0 0 4px;font-size:var(--text-2xs);color:var(--muted);text-transform:uppercase">
+      <div style="display:flex;align-items:center;gap:8px;padding:0 0 4px;font-size:var(--text-2xs);color:var(--muted);">
         <span style="min-width:46px">Hora</span>
         <span style="min-width:56px;text-align:right">Pedidos</span>
         <span style="flex:1"></span>
@@ -1609,11 +1609,11 @@ function _renderResultado4(r) {
           return `<div style="display:flex;align-items:center;gap:8px">
             <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted);min-width:46px">${h}h–${h+1}h</span>
             <span style="font-size:var(--text-sm);font-weight:700;color:var(--text2);min-width:56px;text-align:right">${ped}</span>
-            <div style="flex:1;height:20px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative">
-              <div style="height:100%;width:${barPct}%;background:${isPico?'var(--purple)':'var(--purple-light)'};border-radius:4px;transition:width .4s"></div>
+            <div style="flex:1;height:20px;background:var(--surface2);border-radius:var(--radius-xs);overflow:hidden;position:relative">
+              <div style="height:100%;width:${barPct}%;background:${isPico?'var(--purple)':'var(--purple-light)'};border-radius:var(--radius-xs);transition:width .4s"></div>
             </div>
             <span style="font-size:var(--text-sm);font-weight:800;color:${isPico?'var(--purple)':'var(--text2)'};min-width:28px;text-align:right">${nec}</span>
-            ${isPico ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--purple);background:var(--purple-xlight);padding:1px 5px;border-radius:5px">PICO</span>` : '<span style="min-width:36px"></span>'}
+            ${isPico ? `<span style="font-size:var(--text-2xs);font-weight:700;color:var(--purple);background:var(--purple-xlight);padding:1px 5px;border-radius:var(--radius-xs)">PICO</span>` : '<span style="min-width:36px"></span>'}
           </div>`;
         }).join('')}
       </div>
@@ -1689,11 +1689,11 @@ function _mostrarPlanejSalvo(reg) {
       <div style="font-size:var(--text-sm);color:var(--muted)">Envie o resumo do dia para o time pelo WhatsApp.</div>
     </div>
     <div class="mf">
-      <button class="btn btn-outline" onclick="closeModal('ovPlanejSalvo')">Fechar</button>
-      <button class="btn btn-wa" onclick="navigator.clipboard.writeText(window._prevWaMsg).then(()=>toast('Copiado!','ok'))">
+      <button class="btn d-btn btn-outline" onclick="closeModal('ovPlanejSalvo')">Fechar</button>
+      <button class="btn d-btn btn-wa d-btn-success" onclick="navigator.clipboard.writeText(window._prevWaMsg).then(()=>toast('Copiado!','ok'))">
         ${lc('copy',14,'#fff')} Copiar mensagem
       </button>
-      <button class="btn btn-wa" onclick="window.open('https://wa.me/?text='+encodeURIComponent(window._prevWaMsg),'_blank')">
+      <button class="btn d-btn btn-wa d-btn-success" onclick="window.open('https://wa.me/?text='+encodeURIComponent(window._prevWaMsg),'_blank')">
         ${lc('message-circle',14,'#fff')} Abrir WA
       </button>
     </div>`;
@@ -1810,18 +1810,18 @@ function _abrirHistoricoReal() {
           : lista.map(h => {
               const excluido = _prevExcluido(h.data);
               return `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r8);${excluido?'opacity:.55':''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-field);${excluido?'opacity:.55':''}">
               <div>
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                   <span style="font-size:var(--text-sm);font-weight:700">${new Date(h.data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}</span>
-                  ${excluido ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 5px;border-radius:8px;background:var(--surface2);color:var(--muted)">Excluído</span>` : ''}
+                  ${excluido ? `<span style="font-size:var(--text-2xs);font-weight:700;padding:1px 5px;border-radius:var(--radius-sm);background:var(--surface2);color:var(--muted)">Excluído</span>` : ''}
                 </div>
                 <div style="font-size:var(--text-xs);color:var(--muted)">${h.pizzas.grSal+h.pizzas.pqSal+h.pizzas.grDoc+h.pizzas.pqDoc} pizzas · delivery: ${h.pedidosDelivery}</div>
-                ${excluido ? `<input class="inp" style="margin-top:5px;font-size:var(--text-xs);padding:4px 8px" placeholder="motivo (opcional)" value="${exclusoesPrev[h.data] || ''}" onchange="_salvarMotivoExclusao('${h.data}',this.value)">` : ''}
+                ${excluido ? `<input class="inp d-input" style="margin-top:5px;font-size:var(--text-xs);padding:4px 8px" placeholder="motivo (opcional)" value="${exclusoesPrev[h.data] || ''}" onchange="_salvarMotivoExclusao('${h.data}',this.value)">` : ''}
               </div>
               <div style="display:flex;align-items:center;gap:10px">
-                <div style="font-size:1.1rem;font-weight:800;color:var(--purple)">${h.pedidos} <span style="font-size:var(--text-xs);font-weight:400;color:var(--muted)">pedidos</span></div>
-                <button onclick="_toggleExclusaoDia('${h.data}')" style="padding:5px 10px;background:${excluido?'var(--surface2)':'var(--red-light)'};border:1.5px solid ${excluido?'var(--border)':'var(--red)'};border-radius:var(--r6);font-size:var(--text-xs);font-weight:600;color:${excluido?'var(--text2)':'var(--red)'};cursor:pointer">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--purple)">${h.pedidos} <span style="font-size:var(--text-xs);font-weight:400;color:var(--muted)">pedidos</span></div>
+                <button onclick="_toggleExclusaoDia('${h.data}')" style="padding:5px 10px;background:${excluido?'var(--surface2)':'var(--red-light)'};border:1px solid ${excluido?'var(--border)':'var(--red)'};border-radius:var(--radius-sm);font-size:var(--text-xs);font-weight:600;color:${excluido?'var(--text2)':'var(--red)'};cursor:pointer">
                   ${excluido ? 'Reincluir' : 'Excluir'}
                 </button>
               </div>
@@ -1829,7 +1829,7 @@ function _abrirHistoricoReal() {
             }).join('')}
       </div>
     </div>
-    <div class="mf"><button class="btn btn-outline" onclick="closeModal('ovHistorico')">Fechar</button></div>`;
+    <div class="mf"><button class="btn d-btn btn-outline" onclick="closeModal('ovHistorico')">Fechar</button></div>`;
   document.getElementById('ovHistorico').classList.add('open');
 }
 
@@ -1872,45 +1872,45 @@ function _renderModalCfg() {
       <div class="mh"><div class="mt">${lc('settings',15,'var(--purple)')} Parâmetros de previsão</div><button class="mc" onclick="closeModal('ovCfgPrev2')">${lc("x",13,"currentColor")}</button></div>
       <div class="mb" style="display:flex;flex-direction:column;gap:0">
 
-        <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:4px 0 10px">${lc("hash",13,"currentColor")} Histórico</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:4px 0 10px">${lc("hash",13,"currentColor")} Histórico</div>
         <div class="field">
           <label>Semanas de histórico a considerar</label>
-          <input class="inp" type="number" id="cSemanas" value="${c.semanasHistorico}" min="2" max="26">
+          <input class="inp d-input" type="number" id="cSemanas" value="${c.semanasHistorico}" min="2" max="26">
           <span style="font-size:var(--text-xs);color:var(--muted)">semanas mais recentes pesam mais na média</span>
         </div>
 
-        <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:14px 0 10px">${lc("layers",14,"currentColor")} Massas e lotes</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:14px 0 10px">${lc("layers",14,"currentColor")} Massas e lotes</div>
         <div class="f2">
-          <div class="field"><label>Margem de segurança (%)</label><input class="inp" type="number" id="cMargem" value="${c.margemSeguranca}" min="0" max="50"></div>
-          <div class="field"><label>Limite p/ dividir em 2 lotes (pizzas até 20h)</label><input class="inp" type="number" id="cLimite" value="${c.limiteBatidaDividida}" min="1"></div>
+          <div class="field"><label>Margem de segurança (%)</label><input class="inp d-input" type="number" id="cMargem" value="${c.margemSeguranca}" min="0" max="50"></div>
+          <div class="field"><label>Limite p/ dividir em 2 lotes (pizzas até 20h)</label><input class="inp d-input" type="number" id="cLimite" value="${c.limiteBatidaDividida}" min="1"></div>
         </div>
 
-        <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:14px 0 10px">${lc("truck",14,"currentColor")} Motoboys</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:14px 0 10px">${lc("truck",14,"currentColor")} Motoboys</div>
         <div class="f2">
-          <div class="field"><label>Tempo médio por entrega (min)</label><input class="inp" type="number" id="cTempoEnt" value="${c.tempoMedioEntregaMin}" step="0.5" min="1"></div>
-          <div class="field"><label>Entregas/motoboy/dia (referência)</label><input class="inp" type="number" id="cEntDia" value="${c.entregasPorMotoboyDia}" min="1"></div>
+          <div class="field"><label>Tempo médio por entrega (min)</label><input class="inp d-input" type="number" id="cTempoEnt" value="${c.tempoMedioEntregaMin}" step="0.5" min="1"></div>
+          <div class="field"><label>Entregas/motoboy/dia (referência)</label><input class="inp d-input" type="number" id="cEntDia" value="${c.entregasPorMotoboyDia}" min="1"></div>
         </div>
         <div class="f2">
-          <div class="field"><label>Horário de abertura</label><input class="inp" type="number" id="cHorAbre" value="${c.horarioAbertura}" min="0" max="23"></div>
-          <div class="field"><label>Horário de fechamento</label><input class="inp" type="number" id="cHorFecha" value="${c.horarioFechamento}" min="1" max="23"></div>
+          <div class="field"><label>Horário de abertura</label><input class="inp d-input" type="number" id="cHorAbre" value="${c.horarioAbertura}" min="0" max="23"></div>
+          <div class="field"><label>Horário de fechamento</label><input class="inp d-input" type="number" id="cHorFecha" value="${c.horarioFechamento}" min="1" max="23"></div>
         </div>
         <div class="f2">
-          <div class="field"><label>Valor hora garantido — normal (R$)</label><input class="inp" type="number" id="cValHoraN" value="${c.valorHoraNormal}" step="0.5" min="0"></div>
-          <div class="field"><label>Valor hora garantido — dom/feriado (R$)</label><input class="inp" type="number" id="cValHoraF" value="${c.valorHoraDomFer}" step="0.5" min="0"></div>
+          <div class="field"><label>Valor hora garantido — normal (R$)</label><input class="inp d-input" type="number" id="cValHoraN" value="${c.valorHoraNormal}" step="0.5" min="0"></div>
+          <div class="field"><label>Valor hora garantido — dom/feriado (R$)</label><input class="inp d-input" type="number" id="cValHoraF" value="${c.valorHoraDomFer}" step="0.5" min="0"></div>
         </div>
-        <div class="field"><label>Valor médio por corrida (R$)</label><input class="inp" type="number" id="cValCorrida" value="${c.valorCorridaMedio}" step="0.1" min="0"></div>
+        <div class="field"><label>Valor médio por corrida (R$)</label><input class="inp d-input" type="number" id="cValCorrida" value="${c.valorCorridaMedio}" step="0.1" min="0"></div>
 
-        <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:14px 0 10px">${lc("message-circle",14,"currentColor")} WhatsApp do time</div>
+        <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);padding:14px 0 10px">${lc("message-circle",14,"currentColor")} WhatsApp do time</div>
         <div class="field">
           <label>Número do grupo WA (com DDI)</label>
-          <input class="inp" id="cWaGrupo" value="${c.waGrupo||''}" placeholder="5511999887766">
+          <input class="inp d-input" id="cWaGrupo" value="${c.waGrupo||''}" placeholder="5511999887766">
           <span style="font-size:var(--text-xs);color:var(--muted)">ex: 5582999887766 · sem espaços</span>
         </div>
       </div>
       <div class="mf">
-        <button class="btn btn-outline" onclick="closeModal('ovCfgPrev2')">Cancelar</button>
-        <button class="btn btn-outline btn-sm" onclick="_resetCfgPrev()" style="color:var(--red);border-color:var(--red)">Restaurar padrão</button>
-        <button class="btn btn-primary" onclick="_salvarCfgPrev()">${lc('save',14,'#fff')} Salvar</button>
+        <button class="btn d-btn btn-outline" onclick="closeModal('ovCfgPrev2')">Cancelar</button>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_resetCfgPrev()" style="color:var(--red);border-color:var(--red)">Restaurar padrão</button>
+        <button class="btn d-btn btn-primary d-btn-primary" onclick="_salvarCfgPrev()">${lc('save',14,'#fff')} Salvar</button>
       </div>
     </div>`;
 }

@@ -3,6 +3,42 @@
  * utils.js — Funções utilitárias, helpers e UI geral
  */
 
+// ds:visual — padrão dos gráficos (design system): fonte do app, texto e grade nos tokens.
+// Também é chamado ao trocar o tema (claro/escuro), para os gráficos acompanharem.
+function _dsAplicarGraficos() {
+  if (typeof Chart === 'undefined') return;
+  const _dsCss = getComputedStyle(document.documentElement), _dsV = (v, d) => _dsCss.getPropertyValue(v).trim() || d;
+  Chart.defaults.font.family = _dsV('--font-sans', 'Inter, sans-serif');
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = _dsV('--fg-subtle', '#7A6FA0');
+  Chart.defaults.borderColor = _dsV('--border', '#E4DCF5');
+  Chart.defaults.plugins.legend.labels.boxWidth = 10;
+  Chart.defaults.plugins.tooltip.backgroundColor = _dsV('--bg-inverse', '#1A0A2E');
+  Chart.defaults.plugins.tooltip.titleColor = _dsV('--fg-inverse', '#FFFFFF');
+  Chart.defaults.plugins.tooltip.bodyColor = _dsV('--fg-inverse', '#FFFFFF');
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.elements.bar.borderRadius = 4;
+  Object.values(Chart.instances || {}).forEach(c => { try { c.update('none'); } catch (e) {} });
+}
+_dsAplicarGraficos();
+
+// Tema claro/escuro (novo, aprovado): guarda a escolha no aparelho e aplica no <html>.
+function _dsTemaAtual() { return document.documentElement.dataset.theme === 'vtp-dark' ? 'escuro' : 'claro'; }
+function _dsIconeTema() {
+  const ic = lc(_dsTemaAtual() === 'escuro' ? 'sun' : 'moon', 18, 'currentColor');
+  document.querySelectorAll('.ds-theme-btn').forEach(b => { b.innerHTML = ic; b.title = _dsTemaAtual() === 'escuro' ? 'Tema claro' : 'Tema escuro'; });
+}
+function vtpAlternarTema() {
+  const escuro = _dsTemaAtual() !== 'escuro';
+  if (escuro) document.documentElement.dataset.theme = 'vtp-dark'; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('vtp-tema', escuro ? 'escuro' : 'claro'); } catch (e) {}
+  _dsIconeTema();
+  _dsAplicarGraficos();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _dsIconeTema); else _dsIconeTema();
+// ds:/visual
+
 const gst   = i => i.qty <= i.min * .4 ? 'crit' : i.qty < i.min ? 'warn' : i.qty < i.ideal ? 'warn' : 'ok';
 const gneed = i => Math.max(0, i.ideal - i.qty);
 const fmt   = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -217,11 +253,11 @@ function toggleBrandSwitcher(anchorEl) {
   // diferente do sino/config (fora do drawer), então precisa ficar por cima dele.
   wrap.style.cssText = 'position:fixed;inset:0;z-index:960';
   wrap.innerHTML = `
-    <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-xl);box-shadow:0 16px 48px rgba(0,0,0,.16);overflow:hidden">
-      <div style="padding:10px 14px;font-size:var(--text-2xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-subtle);border-bottom:1px solid var(--border)">Empresas &amp; unidades</div>
+    <div style="position:fixed;top:${top}px;left:${left}px;width:${cardW}px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);box-shadow:var(--shadow-popover);overflow:hidden">
+      <div style="padding:10px 14px;font-size:var(--text-2xs);font-weight:800;color:var(--fg-subtle);border-bottom:1px solid var(--border)">Empresas &amp; unidades</div>
       <div style="padding:8px">
-        <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-md);background:var(--accent-subtle)">
-          <div style="width:30px;height:30px;border-radius:var(--radius-md);overflow:hidden;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-field);background:var(--accent-subtle)">
+          <div style="width:30px;height:30px;border-radius:var(--radius-field);overflow:hidden;flex-shrink:0">
             <img src="${logoSrc}" style="width:100%;height:100%;object-fit:cover">
           </div>
           <div style="flex:1;min-width:0">
