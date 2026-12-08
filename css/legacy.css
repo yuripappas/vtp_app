@@ -10,5 +10,5 @@
 @layer legacy, base, components, utilities;
 
 @import url("style.css?v=130") layer(legacy);
-@import url("kds.css?v=7") layer(legacy);
+@import url("kds.css?v=8") layer(legacy);
 @import url("gestao.css?v=7") layer(legacy);
