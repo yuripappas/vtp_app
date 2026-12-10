@@ -48,7 +48,7 @@ const _ppDataBr = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('p
 const _ppTipoPill = (t, curto) => `<span class="pp-tipo ${t}" title="${PP_TIPOS[t]?.label || t}"${curto ? ' style="padding:3px 4px"' : ''}>${lc(PP_TIPOS[t]?.icon || 'chef-hat', curto ? 11 : 10, 'currentColor')}${curto ? '' : ' ' + (PP_TIPOS[t]?.label || t)}</span>`;
 
 // Insumos da ficha para produzir `qtd` (na unidade do processado) — 1 nível,
-// mesma conta do CMV: peso_g/1000 × qtd / rendimento_kg.
+// mesma conta do CMV: qtd nativa do ingrediente (ftQtdNativaPreparo) × qtd / rendimento_kg.
 function ppNecessidadeFicha(itemId, qtd) {
   const it = items.find(i => i.id === itemId);
   const ft = it?.isProd ? it.fichaTecnica : null;
@@ -57,7 +57,7 @@ function ppNecessidadeFicha(itemId, qtd) {
   const acc = new Map();
   for (const ing of ft.ingredientes) {
     if (ing.item_id == null || !(ing.peso_g > 0)) continue;
-    acc.set(ing.item_id, (acc.get(ing.item_id) || 0) + ing.peso_g / 1000 * qtd / rend);
+    acc.set(ing.item_id, (acc.get(ing.item_id) || 0) + ftQtdNativaPreparo(ing) * qtd / rend);
   }
   return [...acc].map(([id, q]) => {
     const ins = items.find(i => i.id === id);

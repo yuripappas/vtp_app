@@ -400,7 +400,7 @@ function prevExpandeMassaPorKg(kg, infoMassa) {
   for (const ing of infoMassa.ficha.ingredientes) {
     const it = items.find(i => i.id === ing.item_id);
     if (!it) continue;
-    const qtd = (ing.peso_g || 0) / 1000 * fracao;
+    const qtd = ftQtdNativaPreparo(ing, it) * fracao;
     if (!acc[it.id]) acc[it.id] = { id: it.id, nome: it.name, unidade: it.unit, qtd: 0 };
     acc[it.id].qtd += qtd;
   }

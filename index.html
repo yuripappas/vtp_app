@@ -599,7 +599,7 @@
         </div>
       </div>
       <div class="f2">
-        <div class="field"><label>Unidade</label><select class="inp d-select" id="fpUnit"><option>kg</option><option>L</option><option>un</option></select></div>
+        <div class="field"><label>Unidade</label><select class="inp d-select" id="fpUnit" onchange="_ftRecalc()"><option>kg</option><option>L</option><option>un</option></select></div>
         <div class="field"><label>Kg por porção</label><input class="inp d-input" type="number" id="fpPorcao" placeholder="ex: 0.090" step="0.001"></div>
       </div>
       <div class="f3">
@@ -629,9 +629,9 @@
 
       <div class="f2">
         <div class="field">
-          <label>Rendimento final da receita (kg)</label>
+          <label id="ftRendLabel">Rendimento final da receita (kg)</label>
           <input class="inp d-input" type="number" id="ftRendimento" placeholder="ex: 3.3" step="0.001" min="0" oninput="_ftRecalc()">
-          <span style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Peso real após preparo — usado para calcular R$/kg</span>
+          <span id="ftRendHint" style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">Peso real após preparo — usado para calcular R$/kg</span>
         </div>
         <div class="field">
           <label>Custo calculado pela ficha</label>
@@ -1256,7 +1256,7 @@
 <script src="js/icons.js?v=3"></script>
 <script src="js/db.js?v=118"></script>
 <script src="js/config.js"></script>
-<script src="js/init.js?v=321"></script>
+<script src="js/init.js?v=322"></script>
 
 <!-- Modal: Configurações da Previsão -->
 <div class="overlay" id="ovCfgPrevisao">

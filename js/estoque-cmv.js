@@ -23,7 +23,7 @@
  *
  * Duas bases (seletor na tela, _cmvBase):
  *  • 'geral' (padrão): estoque inicial/final = insumos comprados + processados
- *    contados, convertidos nos insumos de origem pela ficha (peso_g em gramas por
+ *    contados, convertidos nos insumos de origem pela ficha (ftQtdNativaPreparo, por
  *    rendimento_kg). Mede o consumo do ciclo só com contagens — não depende de
  *    lançar produção. Ex.: 10 kg de Triturada contada = 10,2 kg de Barra.
  *  • 'compras': só os insumos comprados; processados à parte, só para confronto
@@ -64,7 +64,7 @@ function estExplodirItem(itemId, qtd, acc = {}, visitados = new Set()) {
   if (!it || !ings?.length || visitados.has(it.id)) { acc[itemId] = (acc[itemId] || 0) + qtd; return acc; }
   const fracao = qtd / (it.fichaTecnica.rendimento_kg || 1);
   visitados.add(it.id);
-  for (const ing of ings) if (ing.item_id != null && ing.peso_g > 0) estExplodirItem(ing.item_id, ing.peso_g / 1000 * fracao, acc, visitados);
+  for (const ing of ings) if (ing.item_id != null && ing.peso_g > 0) estExplodirItem(ing.item_id, ftQtdNativaPreparo(ing) * fracao, acc, visitados);
   visitados.delete(it.id);
   return acc;
 }

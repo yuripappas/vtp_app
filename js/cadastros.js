@@ -804,6 +804,31 @@ let _ftPrefix = '';
 
 function _ftId(base) { return _ftPrefix + base; }
 
+// ── Unidade dos ingredientes na ficha de PROCESSADO (modo 'preparo') ──
+// Motor único da conversão: insumo cadastrado em kg/L é digitado em g/ml
+// (÷1000 para a unidade nativa); qualquer outra unidade (un, cx, g, ml…)
+// é digitada na própria unidade, sem conversão. Fichas antigas (insumos em
+// kg, peso em g) continuam iguais. Usado no custo, CMV, débito de estoque,
+// Pré-Produção e Previsão — nenhum módulo repete a conta.
+function ftInsEmMassa(ins) { return !ins || /^(kg|l)$/i.test(String(ins.unit || 'kg').trim()); }
+function ftUnidadeDigitada(ins) {
+  if (!ins) return 'g';
+  if (!ftInsEmMassa(ins)) return ins.unit || 'un';
+  return /^l$/i.test(String(ins.unit).trim()) ? 'ml' : 'g';
+}
+// Quantidade do ingrediente na unidade nativa do insumo (kg, L, un…)
+function ftQtdNativaPreparo(ing, ins) {
+  if (ins === undefined) ins = items.find(i => i.id === ing?.item_id);
+  const q = Number(ing?.peso_g) || 0;
+  return ftInsEmMassa(ins) ? q / 1000 : q;
+}
+// Custo de uma linha da ficha de processado
+function ftCustoLinhaPreparo(ing, ins) {
+  if (ins === undefined) ins = items.find(i => i.id === ing?.item_id);
+  return ins ? ftQtdNativaPreparo(ing, ins) * (Number(ins.cost) || 0) : 0;
+}
+const _ftPrecoLbl = ins => ins && ins.cost > 0 ? `R$ ${fmt(ins.cost)}/${ins.unit || 'kg'}` : '—';
+
 function _ftInit(fichaTecnica, mode = 'preparo', prefix = '') {
   _ftMode   = mode;
   _ftPrefix = prefix;
@@ -847,17 +872,18 @@ function _ftUpdateRow(idx) {
   _ftRecalc();
   // Atualiza só a linha de custo sem re-renderizar tudo (evita perder foco)
   const ins     = items.find(i => i.id === _ftRows[idx].item_id);
-  const preco   = ins ? ins.cost : 0;
-  const custo   = ins ? (_ftRows[idx].peso_g / 1000) * preco : 0;
+  const custo   = ftCustoLinhaPreparo(_ftRows[idx], ins || null);
   const custoEl = document.getElementById(`${_ftId('ftCustoLn')}-${idx}`);
   const precoEl = document.getElementById(`${_ftId('ftPrecoKg')}-${idx}`);
+  const unitEl  = document.getElementById(`${_ftId('ftUnit')}-${idx}`);
   if (custoEl) custoEl.textContent = 'R$ ' + fmt(custo);
-  if (precoEl) precoEl.textContent = 'R$ ' + fmt(preco);
+  if (precoEl) precoEl.textContent = _ftPrecoLbl(ins);
+  if (unitEl)  unitEl.textContent  = ftUnidadeDigitada(ins);
   // Atualiza totais
   const totCusto = document.getElementById(_ftId('ftTotalCusto'));
   const totPeso  = document.getElementById(_ftId('ftTotalPeso'));
   if (totCusto) totCusto.textContent = 'R$ ' + fmt(_ftCalcTotalCusto());
-  if (totPeso)  totPeso.textContent  = _ftCalcTotalPeso() + ' g';
+  if (totPeso)  totPeso.textContent  = _ftTotalPesoLbl();
 }
 
 // ── Modo 'flat' (Produto/Opção): busca de insumo por texto + qtde na
@@ -937,10 +963,7 @@ function _ftCalcTotalCusto() {
       return sum + (ins ? (row.peso_g || 0) * ins.cost : 0);
     }, 0);
   }
-  return _ftRows.reduce((sum, row) => {
-    const ins = items.find(i => i.id === row.item_id);
-    return sum + (ins ? (row.peso_g / 1000) * ins.cost : 0);
-  }, 0);
+  return _ftRows.reduce((sum, row) => sum + ftCustoLinhaPreparo(row), 0);
 }
 
 // Calcula o custo de uma ficha técnica já salva, sem depender do estado
@@ -953,8 +976,17 @@ function _calcCustoFicha(fichaTecnica) {
   }, 0);
 }
 
-function _ftCalcTotalPeso() {
-  return _ftRows.reduce((sum, r) => sum + (parseFloat(r.peso_g) || 0), 0);
+// Total da coluna de quantidade, por unidade digitada (g, ml, un…) —
+// unidades nunca são somadas aos gramas.
+function _ftTotalPesoLbl() {
+  const porU = {};
+  for (const r of _ftRows) {
+    const ins = items.find(i => i.id === r.item_id);
+    const u = ftUnidadeDigitada(ins);
+    porU[u] = (porU[u] || 0) + (parseFloat(r.peso_g) || 0);
+  }
+  const partes = Object.entries(porU).filter(([, q]) => q > 0).map(([u, q]) => `${+q.toFixed(3)} ${u}`);
+  return partes.length ? partes.join(' + ') : '0 g';
 }
 
 function _ftRecalc() {
@@ -986,9 +1018,17 @@ function _ftRecalc() {
 
   const rendimento = parseFloat(document.getElementById(_ftId('ftRendimento'))?.value) || 0;
   const custoKg    = (rendimento > 0) ? totalCusto / rendimento : 0;
+  // Rendimento e custo na unidade do próprio processado (kg, L ou un)
+  const uProc = document.getElementById('fpUnit')?.value || 'kg';
+  const rendLbl  = document.getElementById(_ftId('ftRendLabel'));
+  const rendHint = document.getElementById(_ftId('ftRendHint'));
+  if (rendLbl)  rendLbl.textContent  = `Rendimento final da receita (${uProc})`;
+  if (rendHint) rendHint.textContent = uProc === 'un'
+    ? 'Quantas unidades a receita rende — usado para calcular R$/un'
+    : `Quantidade real após preparo — usado para calcular R$/${uProc}`;
 
   if (_ftRows.length === 0) {
-    display.textContent = 'R$ 0,00/kg';
+    display.textContent = `R$ 0,00/${uProc}`;
     display.style.color = 'var(--muted)';
     display.style.background = 'var(--surface2)';
     display.style.borderColor = 'var(--border)';
@@ -1007,11 +1047,11 @@ function _ftRecalc() {
     return;
   }
 
-  display.textContent = `R$ ${fmt(custoKg)}/kg`;
+  display.textContent = `R$ ${fmt(custoKg)}/${uProc}`;
   display.style.color = 'var(--brand-purple,#6B21D4)';
   display.style.background = 'var(--purple-xlight,#EDE9FE)';
   display.style.borderColor = 'var(--brand-purple,#6B21D4)';
-  if (sub) sub.textContent = `Total: R$ ${fmt(totalCusto)} ÷ ${rendimento} kg rendimento`;
+  if (sub) sub.textContent = `Total: R$ ${fmt(totalCusto)} ÷ ${rendimento} ${uProc} rendimento`;
   if (hidden) hidden.value = custoKg.toFixed(4);
 }
 
@@ -1036,10 +1076,10 @@ function _ftRenderTable() {
 
   el.innerHTML = `
     <!-- Header -->
-    <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:6px 10px;background:var(--surface2);border-bottom:1px solid var(--border)">
+    <div style="display:grid;grid-template-columns:1fr 104px 92px 80px 28px;gap:6px;padding:6px 10px;background:var(--surface2);border-bottom:1px solid var(--border)">
       <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);">Ingrediente</span>
-      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Peso (g)</span>
-      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">R$/kg</span>
+      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Qtd</span>
+      <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Preço</span>
       <span style="font-size:var(--text-2xs);font-weight:700;color:var(--muted);text-align:right">Custo</span>
       <span></span>
     </div>
@@ -1047,8 +1087,7 @@ function _ftRenderTable() {
     <!-- Rows -->
     ${_ftRows.map((row, i) => {
       const ins   = pool.find(x => x.id === row.item_id);
-      const preco = ins ? ins.cost : 0;
-      const custo = ins ? (row.peso_g / 1000) * preco : 0;
+      const custo = ftCustoLinhaPreparo(row, ins || null);
 
       const opts = cats.map(cat => `
         <optgroup label="${cat}">
@@ -1059,18 +1098,21 @@ function _ftRenderTable() {
       `).join('');
 
       return `
-        <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:6px 10px;border-bottom:1px solid var(--border);align-items:center;background:var(--surface)">
+        <div style="display:grid;grid-template-columns:1fr 104px 92px 80px 28px;gap:6px;padding:6px 10px;border-bottom:1px solid var(--border);align-items:center;background:var(--surface)">
           <select id="${_ftId('ftItem')}-${i}" class="inp d-select" style="font-size:var(--text-xs);padding:5px 8px"
             onchange="_ftUpdateRow(${i})">
             <option value="">Selecione...</option>
             ${opts}
           </select>
-          <input type="number" id="${_ftId('ftPeso')}-${i}" class="inp d-input" value="${row.peso_g || ''}"
-            min="0" step="1" placeholder="0"
-            style="font-size:var(--text-xs);padding:5px 8px;text-align:right"
-            oninput="_ftUpdateRow(${i})">
+          <div style="display:flex;align-items:center;gap:4px">
+            <input type="number" id="${_ftId('ftPeso')}-${i}" class="inp d-input" value="${row.peso_g || ''}"
+              min="0" step="any" placeholder="0"
+              style="font-size:var(--text-xs);padding:5px 8px;text-align:right;min-width:0;flex:1"
+              oninput="_ftUpdateRow(${i})">
+            <span id="${_ftId('ftUnit')}-${i}" style="font-size:var(--text-2xs);color:var(--muted);min-width:14px">${ftUnidadeDigitada(ins)}</span>
+          </div>
           <div id="${_ftId('ftPrecoKg')}-${i}" style="font-size:var(--text-xs);text-align:right;color:var(--muted);padding:0 4px">
-            ${preco > 0 ? 'R$ ' + fmt(preco) : '—'}
+            ${_ftPrecoLbl(ins)}
           </div>
           <div id="${_ftId('ftCustoLn')}-${i}" style="font-size:var(--text-xs);font-weight:700;text-align:right;padding:0 4px;color:${custo > 0 ? 'var(--text)' : 'var(--muted)'}">
             ${custo > 0 ? 'R$ ' + fmt(custo) : '—'}
@@ -1083,9 +1125,9 @@ function _ftRenderTable() {
     }).join('')}
 
     <!-- Totals -->
-    <div style="display:grid;grid-template-columns:1fr 90px 80px 80px 28px;gap:6px;padding:7px 10px;background:var(--surface2);align-items:center">
+    <div style="display:grid;grid-template-columns:1fr 104px 92px 80px 28px;gap:6px;padding:7px 10px;background:var(--surface2);align-items:center">
       <span style="font-size:var(--text-xs);font-weight:700;color:var(--muted)">TOTAL</span>
-      <div id="${_ftId('ftTotalPeso')}" style="font-size:var(--text-xs);font-weight:700;text-align:right;color:var(--muted)">${_ftCalcTotalPeso()} g</div>
+      <div id="${_ftId('ftTotalPeso')}" style="font-size:var(--text-xs);font-weight:700;text-align:right;color:var(--muted)">${_ftTotalPesoLbl()}</div>
       <div></div>
       <div id="${_ftId('ftTotalCusto')}" style="font-size:var(--text-xs);font-weight:700;text-align:right;color:var(--purple)">R$ ${fmt(_ftCalcTotalCusto())}</div>
       <div></div>

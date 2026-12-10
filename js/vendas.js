@@ -504,10 +504,11 @@ function vendasMeiasPorDiaSemana(linhas) {
 //   • Ficha de Produto/Opção (pizza): peso_g já está na unidade nativa do
 //     item referenciado — sem conversão, só multiplica pela quantidade
 //     vendida (mult).
-//   • Ficha de Preparado: peso_g é sempre em GRAMAS, e rendimento_kg diz
+//   • Ficha de Preparado: peso_g em GRAMAS para insumo em kg/L (ml no L)
+//     e na própria unidade para os demais (un…) — ftQtdNativaPreparo; rendimento_kg diz
 //     quantos kg aquela receita rende de uma vez. A fração do lote
 //     consumida é qtd(kg) ÷ rendimento_kg, aplicada a cada ingrediente
-//     (convertido de g pra kg).
+//     (convertido pra unidade nativa do insumo).
 //
 // Preparado sem ficha técnica cadastrada não tem como cascatear — registra
 // em naoRastreado pra avisar na UI, em vez de ficar silenciosamente de
@@ -528,7 +529,7 @@ function _vExpandeItem(itemId, qtd, tamanho, acc, naoRastreado, visitados) {
   }
   const fracaoLote = qtd / (it.fichaTecnica.rendimento_kg || 1);
   visitados.add(it.id);
-  for (const sub of ings) _vExpandeItem(sub.item_id, (sub.peso_g || 0) / 1000 * fracaoLote, tamanho, acc, naoRastreado, visitados);
+  for (const sub of ings) _vExpandeItem(sub.item_id, ftQtdNativaPreparo(sub) * fracaoLote, tamanho, acc, naoRastreado, visitados);
   visitados.delete(it.id);
 }
 
