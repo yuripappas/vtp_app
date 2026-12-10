@@ -1230,7 +1230,7 @@ function renderPreparoGrid() {
     el.innerHTML = prods.map(item => {
       const ft = item.fichaTecnica;
       const ftBadge = ft?.ingredientes?.length
-        ? `<span style="font-size:var(--text-2xs);background:var(--purple-xlight);color:var(--purple);border-radius:var(--radius-xs);padding:1px 6px;font-weight:600">${ft.ingredientes.length} ing. · R$ ${fmt(item.cost)}/kg</span>`
+        ? `<span style="font-size:var(--text-2xs);background:var(--purple-xlight);color:var(--purple);border-radius:var(--radius-xs);padding:1px 6px;font-weight:600">${ft.ingredientes.length} ing. · ${ft.rendimento_kg > 0 ? `R$ ${fmt(item.cost)}/${item.unit || 'kg'}` : 'sem rendimento'}</span>`
         : `<span style="font-size:var(--text-2xs);background:var(--surface2);color:var(--muted);border-radius:var(--radius-xs);padding:1px 6px">Sem ficha</span>`;
       return `<div class="cfg-row" style="cursor:pointer" onclick="openEditPreparo(${item.id})">
         <div class="cfg-row-icon" style="background:var(--purple-xlight);color:var(--purple)">${lc('chef-hat',14,'currentColor')}</div>
