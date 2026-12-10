@@ -389,6 +389,7 @@ const _VTP_KEY_MODS = {
   'vtp_precificacao_config':   ['cmv'],
   'vtp_precificacao_combos':   ['cmv'],
   'vtp_precificacao_promos':   ['cmv'],
+  'vtp_precificacao_ofertas':  ['cmv'],
   'vtp_precificacao_reais':    ['cmv'],
   'vtp_listas':         ['compras','dashboard'],
   'vtp_suppliers':      ['compras','cadastros'],

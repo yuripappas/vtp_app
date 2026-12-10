@@ -1073,12 +1073,11 @@ function _pcFiltrosHtml() {
   </div>`;
 }
 
-// ── Subabas da Precificação: Pizzas · Combos · Promoções ─────────
-// As três usam o mesmo motor de custo (fichas do cadastro). Pizzas e Combos
-// comparam os canais; Promoções é só do site, com teto de CMV próprio.
-// Combos e Promoções ficam em js/precificacao-combos.js.
+// ── Subabas da Precificação: Pizzas · Combos e promoções ─────────
+// As duas usam o mesmo motor de custo (fichas do cadastro).
+// Combos e promoções fica em js/precificacao-ofertas.js.
 let _pcSub = 'pizzas';
-const _PC_SUBS = [['pizzas', 'pizza', 'Pizzas'], ['combos', 'package', 'Combos'], ['promos', 'gift', 'Promoções']];
+const _PC_SUBS = [['pizzas', 'pizza', 'Pizzas'], ['ofertas', 'package', 'Combos e promoções']];
 function _pcSetSub(id) { _pcSub = id; renderVendasPrecos(); }
 function _pcTetoPromo(cfg) { return (cfg || _pcConfig()).tetoPromo ?? 35; }
 function _pcEsc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -1112,8 +1111,7 @@ function renderVendasPrecos() {
     </div>
     <div id="pcSubBody"></div>`;
   const body = document.getElementById('pcSubBody');
-  if (_pcSub === 'combos' && typeof pcRenderCombos === 'function') pcRenderCombos(body);
-  else if (_pcSub === 'promos' && typeof pcRenderPromos === 'function') pcRenderPromos(body);
+  if (_pcSub === 'ofertas' && typeof pcRenderOfertas === 'function') pcRenderOfertas(body);
   else _pcRenderPizzas(body);
   _pcRefreshCfgModal();
 }
