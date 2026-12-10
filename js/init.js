@@ -22,7 +22,7 @@
     'vtp_emp_ausencias','vtp_rh_escalas','vtp_rh_presencas','vtp_rh_horasextras',
     'vtp_rh_materiais','vtp_rh_periodos','vtp_rh_config','vtp_rh_diaristas',
     'vtp_rh_avaliacoes','vtp_sabores','vtp_produtos','vtp_produtos_pizza','vtp_opcoes','vtp_cw_mapa','vtp_canais_comissao','vtp_perms','vtp_config',
-    'vtp_precificacao_config','vtp_precificacao_produtos','vtp_canais_imposto',
+    'vtp_precificacao_config','vtp_precificacao_produtos','vtp_precificacao_combos','vtp_precificacao_promos','vtp_canais_imposto',
     'vtp_movimentacoes','vtp_hist_contagens','vtp_contagensInv',
     'vtp_manut_itens','vtp_manut_cats_cfg','vtp_manut_grupos',
     'vtp_inv_locs','vtp_inv_cats','vtp_est_tipos_contagem','vtp_ck_turnos','vtp_tipos_lista',
@@ -62,13 +62,13 @@
   const APP_SCRIPTS = [
     'js/data.js', 'js/categorias.js', 'js/utils.js', 'js/cw-api.js', 'js/dashboard.js', 'js/estoque.js', 'js/estoque-saldo.js', 'js/estoque-aba.js', 'js/estoque-mov.js', 'js/estoque-req.js', 'js/estoque-entrega.js', 'js/estoque-contagem.js', 'js/estoque-cmv.js',
     'js/compras.js', 'js/cp-base.js', 'js/cp-linha.js', 'js/cp-compras.js', 'js/cp-listas.js', 'js/cp-cotacao.js', 'js/cp-pedidos.js', 'js/cp-por-insumo.js', 'js/cp-recebimento.js', 'js/relatorios.js', 'js/modules.js', 'js/pre-producao.js', 'js/previsao-dados.js', 'js/previsao.js',
-    'js/cadastros.js', 'js/vendas.js', 'js/vendas-ui.js', 'js/vendas-canais.js', 'js/vendas-extratos.js', 'js/cmv.js', 'js/configuracoes.js', 'js/desperdicio.js',
+    'js/cadastros.js', 'js/vendas.js', 'js/vendas-ui.js', 'js/precificacao-combos.js', 'js/vendas-canais.js', 'js/vendas-extratos.js', 'js/cmv.js', 'js/configuracoes.js', 'js/desperdicio.js',
     'js/checklist.js', 'js/manutencao.js', 'js/inventario.js',
     'js/rh.js', 'js/alertas.js', 'js/auditoria.js', 'js/etiquetagem.js', 'js/kds.js', 'js/kds-finalizacao.js', 'js/kds-pedido.js', 'js/gestao.js',
     'js/atendimento.js', 'js/marketing.js', 'js/crm-clientes.js', 'js/login.js',
   ];
   for (const src of APP_SCRIPTS) {
-    await loadScript(src + '?v=318');
+    await loadScript(src + '?v=319');
   }
 
   // First run: push all initialized data to Supabase

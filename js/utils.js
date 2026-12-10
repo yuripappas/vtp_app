@@ -387,6 +387,8 @@ const _VTP_KEY_MODS = {
   // antiga e, ao editar um preço, regrava a tabela inteira desatualizada.
   'vtp_precificacao_produtos': ['cmv'],
   'vtp_precificacao_config':   ['cmv'],
+  'vtp_precificacao_combos':   ['cmv'],
+  'vtp_precificacao_promos':   ['cmv'],
   'vtp_listas':         ['compras','dashboard'],
   'vtp_suppliers':      ['compras','cadastros'],
   'vtp_funcionarios':   ['rh','dashboard','configuracoes'],

@@ -851,6 +851,7 @@ function _pcRemoverPlataforma(id) {
   cfg.plataformas = cfg.plataformas.filter(x => x.id !== id);
   _pcSalvarConfig(cfg);
   renderVendasPrecos();
+  const m = document.getElementById('pcModalCfg'); if (m) m.innerHTML = _pcCfgHtml();
 }
 function _pcAbrirNovaPlataforma() {
   const ov = document.createElement('div'); ov.className = 'overlay open';
@@ -873,6 +874,7 @@ function _pcSalvarNovaPlataforma(btn) {
   _pcSalvarConfig(cfg);
   btn.closest('.overlay').remove();
   renderVendasPrecos();
+  const m = document.getElementById('pcModalCfg'); if (m) m.innerHTML = _pcCfgHtml();
 }
 
 // ── Modal: adicionar produto à tabela ───────────────────────────
@@ -1012,7 +1014,7 @@ function _pcSalvarNovoProduto(btn) {
 // ── Busca e filtros da tabela (sabor · tamanho · salgada/doce) ──
 // Filtra as linhas já renderizadas (display), sem re-render — assim o campo
 // de busca não perde o foco a cada tecla. Estado fica em memória da sessão.
-let _pcBusca = '', _pcFiltroTam = 'todos', _pcFiltroCat = 'todos';
+let _pcBusca = '', _pcFiltroTam = 'todos', _pcFiltroCat = 'todos', _pcFiltroMeta = 'todos';
 const _pcNorm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function _pcCategoriaProduto(p) {
@@ -1027,19 +1029,20 @@ function _pcAplicarFiltros() {
   linhas.forEach(tr => {
     const ok = (!q || tr.dataset.busca.includes(q))
       && (_pcFiltroTam === 'todos' || tr.dataset.tam === _pcFiltroTam)
-      && (_pcFiltroCat === 'todos' || tr.dataset.cat === _pcFiltroCat);
+      && (_pcFiltroCat === 'todos' || tr.dataset.cat === _pcFiltroCat)
+      && (_pcFiltroMeta === 'todos' || tr.dataset.meta === _pcFiltroMeta);
     tr.style.display = ok ? '' : 'none';
     if (ok) vis++;
   });
   const vazio = document.getElementById('pcVazioFiltro');
   if (vazio) vazio.style.display = linhas.length && !vis ? '' : 'none';
   const cont = document.getElementById('pcContFiltro');
-  if (cont) cont.textContent = vis === linhas.length ? '' : `· mostrando ${vis}`;
+  if (cont) cont.textContent = vis === linhas.length ? `— ${linhas.length} cadastrado${linhas.length === 1 ? '' : 's'}` : `— mostrando ${vis} de ${linhas.length}`;
 }
 
 function _pcSetBusca(v) { _pcBusca = v; _pcAplicarFiltros(); }
 function _pcSetFiltro(tipo, v) {
-  if (tipo === 'tam') _pcFiltroTam = v; else _pcFiltroCat = v;
+  if (tipo === 'tam') _pcFiltroTam = v; else if (tipo === 'meta') _pcFiltroMeta = v; else _pcFiltroCat = v;
   document.querySelectorAll(`[data-pc-filtro="${tipo}"]`).forEach(b => {
     const ativo = b.dataset.valor === v;
     b.classList.toggle('btn-primary', ativo);
@@ -1060,63 +1063,140 @@ function _pcFiltrosHtml() {
     </div>
     ${grupo('tam', _pcFiltroTam, [['todos', 'Todos'], ['grande', 'Grande'], ['pequena', 'Pequena']])}
     ${grupo('cat', _pcFiltroCat, [['todos', 'Todas'], ['salgada', 'Salgada'], ['doce', 'Doce']])}
+    ${grupo('meta', _pcFiltroMeta, [['todos', 'Todos'], ['acima', 'Acima da meta']])}
+  </div>`;
+}
+
+// ── Subabas da Precificação: Pizzas · Combos · Promoções ─────────
+// As três usam o mesmo motor de custo (fichas do cadastro). Pizzas e Combos
+// comparam os canais; Promoções é só do site, com teto de CMV próprio.
+// Combos e Promoções ficam em js/precificacao-combos.js.
+let _pcSub = 'pizzas';
+const _PC_SUBS = [['pizzas', 'pizza', 'Pizzas'], ['combos', 'package', 'Combos'], ['promos', 'gift', 'Promoções']];
+function _pcSetSub(id) { _pcSub = id; renderVendasPrecos(); }
+function _pcTetoPromo(cfg) { return (cfg || _pcConfig()).tetoPromo ?? 35; }
+function _pcEsc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+// Pill de CMV: verde até a meta, amarelo até o teto (quando há), vermelho acima.
+function _pcPillCmv(cmv, meta, teto) {
+  if (!(cmv > 0)) return `<span style="color:var(--muted)">—</span>`;
+  const cls = cmv <= meta ? 'b-green d-badge-success' : (teto && cmv <= teto) ? 'b-orange d-badge-warning' : 'b-red d-badge-error';
+  return `<span class="badge d-badge d-badge-soft d-badge-sm ${cls}" style="font-variant-numeric:tabular-nums">${fmt(cmv)}%</span>`;
+}
+function _pcKpi(label, valor, cor) {
+  return `<div class="card d-card ds-card" style="padding:10px 14px;flex:1;min-width:150px">
+    <div style="font-size:var(--text-2xs);color:var(--muted)">${label}</div>
+    <div style="font-size:var(--text-lg);font-weight:700;margin-top:2px;${cor ? 'color:' + cor : ''}">${valor}</div>
   </div>`;
 }
 
 function renderVendasPrecos() {
   const el = document.getElementById('vendasTabContent');
   if (!el) return;
+  const cfg = _pcConfig();
+  const plats = cfg.plataformas.map(p => `${_pcEsc(p.nome)} <b>${fmt(_pcTotalPlataforma(p))}%</b>`).join(' · ');
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div role="tablist" class="d-tabs d-tabs-box d-tabs-sm">
+        ${_PC_SUBS.map(([id, ic, lbl]) => `<button type="button" role="tab" class="d-tab${_pcSub === id ? ' d-tab-active' : ''}" style="gap:6px" onclick="_pcSetSub('${id}')">${lc(ic, 14, 'currentColor')} ${lbl}</button>`).join('')}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--muted);flex-wrap:wrap">
+        <span>Meta CMV <b>${fmt(cfg.metaCmvSite)}%</b> · Teto promo <b>${fmt(_pcTetoPromo(cfg))}%</b>${plats ? ' · ' + plats : ''}</span>
+        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcAbrirConfigCanais()">${lc('settings', 13, 'currentColor')} Canais e metas</button>
+      </div>
+    </div>
+    <div id="pcSubBody"></div>`;
+  const body = document.getElementById('pcSubBody');
+  if (_pcSub === 'combos' && typeof pcRenderCombos === 'function') pcRenderCombos(body);
+  else if (_pcSub === 'promos' && typeof pcRenderPromos === 'function') pcRenderPromos(body);
+  else _pcRenderPizzas(body);
+  _pcRefreshCfgModal();
+}
 
+// ── Modal: canais e metas (meta do site, teto de promo, taxas) ──
+function _pcAbrirConfigCanais() {
+  const ov = document.createElement('div'); ov.id = 'pcModalCfg'; ov.className = 'overlay open';
+  ov.innerHTML = _pcCfgHtml();
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+function _pcRefreshCfgModal() {
+  const ov = document.getElementById('pcModalCfg');
+  if (ov && !ov.contains(document.activeElement)) ov.innerHTML = _pcCfgHtml();
+}
+function _pcSetTetoPromo(v) {
+  const cfg = _pcConfig();
+  cfg.tetoPromo = parseFloat((v + '').replace(',', '.')) || 35;
+  _pcSalvarConfig(cfg);
+  renderVendasPrecos();
+}
+function _pcCfgHtml() {
+  const cfg = _pcConfig();
+  const linha = (lbl, sub, input, acao = '') => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+    <div><div style="font-weight:600;font-size:var(--text-sm)">${lbl}</div>${sub ? `<div style="font-size:var(--text-2xs);color:var(--muted)">${sub}</div>` : ''}</div>
+    <div style="display:flex;align-items:center;gap:6px">${input}%${acao}</div></div>`;
+  const inp = (val, on) => `<input type="number" class="inp d-input" value="${val}" step="0.01" onchange="${on}" style="width:84px;text-align:right;font-weight:700;padding:6px 8px">`;
+  return `<div class="modal" style="width:440px;max-width:92vw;padding:22px" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div style="font-size:var(--text-md);font-weight:700">Canais e metas</div>
+      <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="this.closest('.overlay').remove()">${lc('x', 14, 'currentColor')}</button>
+    </div>
+    <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:6px">Valem para as três subabas.</div>
+    ${linha('Meta de CMV do site', 'Colore o CMV de pizzas e combos', inp(cfg.metaCmvSite, '_pcSetMetaCmvSite(this.value)'))}
+    ${linha('Teto de CMV em promoção', 'Acima disso a promoção estoura', inp(_pcTetoPromo(cfg), '_pcSetTetoPromo(this.value)'))}
+    <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin:16px 0 0">Plataformas · percentual total</div>
+    ${cfg.plataformas.map(p => linha(_pcEsc(p.nome), 'Preço = site ÷ (1 − total%)', inp(_pcTotalPlataforma(p), `_pcSetTotalPlataforma('${p.id}',this.value)`),
+      `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcRemoverPlataforma('${p.id}')" title="Remover plataforma">${lc('trash-2', 12, 'currentColor')}</button>`)).join('')}
+    <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:12px" onclick="_pcAbrirNovaPlataforma()">${lc('plus', 13, 'currentColor')} Nova plataforma</button>
+  </div>`;
+}
+
+// ── Subaba Pizzas ─────────────────────────────────────────────────
+function _pcRenderPizzas(el) {
   const cfg = _pcConfig();
   const produtosSalvos = _pcProdutosSalvos();
+  const meta = cfg.metaCmvSite;
 
-  const platCard = (p) => {
-    const total = _pcTotalPlataforma(p);
-    return `<div class="card d-card ds-card" style="padding:14px 16px;flex:1;min-width:230px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div style="font-weight:700;font-size:var(--text-md)">${p.nome}</div>
-        <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcRemoverPlataforma('${p.id}')" title="Remover plataforma">${lc('trash-2', 12, 'currentColor')}</button>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:var(--text-sm)">
-        <label style="color:var(--muted)">Percentual total</label>
-        <div style="display:flex;align-items:center;gap:6px"><input type="number" class="inp d-input" value="${total}" step="0.01" onchange="_pcSetTotalPlataforma('${p.id}',this.value)" style="width:80px;text-align:right;font-size:var(--text-md);font-weight:700;padding:6px 8px">%</div>
-      </div>
-    </div>`;
-  };
+  const calc = produtosSalvos.map(p => ({ p, precos: _pcPrecos(p, cfg) }));
+  const comPreco = calc.filter(x => x.precos.site.preco > 0);
+  const acima = comPreco.filter(x => x.precos.site.cmv > meta).length;
+  const cmvMedio = comPreco.length ? comPreco.reduce((s, x) => s + x.precos.site.cmv, 0) / comPreco.length : 0;
+  const abaixoPlat = calc.filter(x => cfg.plataformas.some(pl => x.precos[pl.id].manual && x.precos[pl.id].diferenca < -0.005)).length;
 
-  const linhaProduto = (p) => {
-    const precos = _pcPrecos(p, cfg);
-    const corCmv = pc => pc <= 0 ? 'var(--muted)' : pc > cfg.metaCmvSite ? 'var(--red)' : 'var(--green)';
-
+  const linhaProduto = ({ p, precos }) => {
     const celulaSite = (dado) => `<td style="text-align:right;padding:8px 12px;border-bottom:1px solid var(--border)">
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px">
         <span style="font-size:var(--text-2xs);color:var(--muted)">R$</span>
         <input type="number" class="inp d-input" value="${dado.preco.toFixed(2)}" step="0.5"
           onchange="_pcSetPrecoManual(${p.id},'site',this.value)"
           style="width:78px;text-align:right;font-size:var(--text-sm);font-weight:700;padding:4px 6px">
+        <span style="min-width:58px;text-align:left">${_pcPillCmv(dado.cmv, meta)}</span>
       </div>
-      <div style="font-size:var(--text-2xs);color:${corCmv(dado.cmv)};text-align:right;margin-top:2px">${dado.preco > 0 ? `CMV ${fmt(dado.cmv)}%` : '—'}</div>
     </td>`;
 
+    // Diferença só aparece quando o preço editado à mão deixa MENOS margem que
+    // o site (alerta). Arredondar pra cima (,99) não gera nota — a borda roxa e
+    // o botão de voltar ao calculado já indicam que foi editado.
     const celulaPlataforma = (canalId, dado) => {
-      const corDif = dado.diferenca < 0 ? 'var(--red)' : 'var(--green)';
-      const sinal = dado.diferenca >= 0 ? '+' : '−';
+      const dif = dado.manual && Math.abs(dado.diferenca) >= 0.005;
+      const nota = dif && dado.diferenca < 0
+        ? `<div style="font-size:var(--text-2xs);color:var(--danger-fg);text-align:right;margin-top:2px">−R$ ${fmt(-dado.diferenca)} de margem vs. site</div>` : '';
       return `<td style="text-align:right;padding:8px 12px;border-bottom:1px solid var(--border)">
         <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">
           <span style="font-size:var(--text-2xs);color:var(--muted)">R$</span>
           <input type="number" class="inp d-input" value="${dado.preco.toFixed(2)}" step="0.5"
-            onchange="_pcSetPrecoManual(${p.id},'${canalId}',this.value)"
-            style="width:78px;text-align:right;font-size:var(--text-sm);font-weight:700;padding:4px 6px${dado.manual ? ';border-color:var(--orange-dark)' : ''}">
-          ${dado.manual ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcSetPrecoManual(${p.id},'${canalId}','')" title="Voltar ao calculado">${lc('refresh-cw', 11, 'currentColor')}</button>` : ''}
+            onchange="_pcSetPrecoManual(${p.id},'${canalId}',this.value)" title="${dado.manual ? 'Preço editado à mão' : 'Calculado pelo preço do site'}"
+            style="width:78px;text-align:right;font-size:var(--text-sm);font-weight:700;padding:4px 6px${dado.manual ? ';border-color:var(--purple)' : ''}">
+          ${dado.manual ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcSetPrecoManual(${p.id},'${canalId}','')" title="Voltar ao calculado">${lc('refresh-cw', 11, 'currentColor')}</button>` : '<span style="display:inline-block;width:24px"></span>'}
         </div>
-        <div style="font-size:var(--text-2xs);color:${corDif};text-align:right;margin-top:2px">${sinal}R$ ${fmt(Math.abs(dado.diferenca))} vs. site</div>
+        ${nota}
       </td>`;
     };
 
     const nome = _pcNomeProduto(p);
-    return `<tr data-pc="1" data-busca="${_pcNorm(nome).replace(/"/g, '')}" data-tam="${p.tipo === 'produto' ? 'outros' : p.tamanho}" data-cat="${_pcCategoriaProduto(p)}">
-      <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><b>${nome}</b></td>
-      <td style="text-align:right;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--muted)">R$ ${fmt(precos.custo)}</td>
+    const acimaMeta = precos.site.preco > 0 && precos.site.cmv > meta;
+    return `<tr data-pc="1" data-busca="${_pcNorm(nome).replace(/"/g, '')}" data-tam="${p.tipo === 'produto' ? 'outros' : p.tamanho}" data-cat="${_pcCategoriaProduto(p)}" data-meta="${acimaMeta ? 'acima' : 'ok'}">
+      <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><b>${_pcEsc(nome)}</b></td>
+      <td style="text-align:right;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--muted);white-space:nowrap">R$ ${fmt(precos.custo)}</td>
       ${celulaSite(precos.site)}
       ${cfg.plataformas.map(plat => celulaPlataforma(plat.id, precos[plat.id])).join('')}
       <td style="text-align:center;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap">
@@ -1126,30 +1206,20 @@ function renderVendasPrecos() {
     </tr>`;
   };
 
-  el.innerHTML = `
-    <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:20px">Preço de cada produto pela ficha técnica, comparado nos canais de venda. Acompanhe mês a mês se algum precisa de ajuste.</div>
+  const th = (txt, sub, alin = 'right') => `<th style="text-align:${alin};font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:10px 12px">${txt}${sub ? `<span style="display:block;font-size:var(--text-2xs);font-weight:600;color:var(--purple);text-transform:none">${sub}</span>` : ''}</th>`;
 
-    <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin-bottom:10px">Plataformas</div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px;align-items:stretch">
-      <div class="card d-card ds-card" style="padding:14px 16px;flex:1;min-width:230px;background:var(--purple-xlight,#EFE7FE);border:1.5px dashed var(--purple)">
-        <div style="font-weight:700;font-size:var(--text-md)">Site / loja própria</div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:6px">Preço do site é o do cardápio ativo — a meta de CMV só colore o CMV de cada produto.</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:var(--text-sm)">
-          <label style="color:var(--muted)">Meta de CMV</label>
-          <div style="display:flex;align-items:center;gap:6px"><input type="number" class="inp d-input" value="${cfg.metaCmvSite}" min="1" max="90" onchange="_pcSetMetaCmvSite(this.value)" style="width:70px;text-align:right;font-size:var(--text-md);padding:6px 8px">%</div>
-        </div>
-      </div>
-      ${cfg.plataformas.map(platCard).join('')}
-      <div class="card d-card ds-card" style="padding:14px 16px;min-width:150px;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--border);background:transparent;cursor:pointer" onclick="_pcAbrirNovaPlataforma()">
-        <div style="text-align:center;color:var(--muted)">
-          ${lc('plus', 18, 'currentColor')}
-          <div style="font-size:var(--text-sm);font-weight:600;margin-top:4px">Nova plataforma</div>
-        </div>
-      </div>
+  el.innerHTML = `
+    <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Preço inteiro de cada pizza pela ficha técnica, comparado nos canais de venda. Acompanhe mês a mês se algum precisa de ajuste.</div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+      ${_pcKpi('Produtos precificados', produtosSalvos.length)}
+      ${_pcKpi(`Acima da meta de ${fmt(meta)}%`, acima, acima ? 'var(--danger-fg)' : 'var(--success-fg)')}
+      ${_pcKpi('CMV médio no site', comPreco.length ? fmt(cmvMedio) + '%' : '—', cmvMedio > meta ? 'var(--danger-fg)' : '')}
+      ${_pcKpi('Plataforma com margem menor que o site', abaixoPlat, abaixoPlat ? 'var(--danger-fg)' : '')}
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);">Produtos precificados <span style="font-weight:400;text-transform:none">— ${produtosSalvos.length} cadastrado${produtosSalvos.length === 1 ? '' : 's'} <span id="pcContFiltro"></span></span></div>
+      <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);">Produtos <span style="font-weight:400;text-transform:none"><span id="pcContFiltro"></span></span></div>
       <button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="_pcAbrirModalProduto()">+ Adicionar produto</button>
     </div>
 
@@ -1159,14 +1229,14 @@ function renderVendasPrecos() {
       <div style="overflow-x:auto">
         <table class="d-table" id="pcTabela" style="width:100%;border-collapse:collapse;font-size:var(--text-sm)">
           <thead><tr style="background:var(--surface2)">
-            <th style="text-align:left;font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:10px 12px">Produto</th>
-            <th style="text-align:right;font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:10px 12px">Custo</th>
-            <th style="text-align:right;font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:10px 12px">Preço site<span style="display:block;font-size:var(--text-2xs);font-weight:700;color:var(--purple);text-transform:none">meta CMV ${fmt(cfg.metaCmvSite)}%</span></th>
-            ${cfg.plataformas.map(p => `<th style="text-align:right;font-size:var(--text-2xs);font-weight:700;color:var(--muted);padding:10px 12px">Preço ${p.nome}<span style="display:block;font-size:var(--text-2xs);font-weight:700;color:var(--purple);text-transform:none">taxa total ${fmt(_pcTotalPlataforma(p))}%</span></th>`).join('')}
+            ${th('Produto', '', 'left')}
+            ${th('Custo')}
+            ${th('Preço site · CMV', `meta ${fmt(meta)}%`)}
+            ${cfg.plataformas.map(p => th('Preço ' + _pcEsc(p.nome), `taxa total ${fmt(_pcTotalPlataforma(p))}%`)).join('')}
             <th style="padding:10px 12px"></th>
           </tr></thead>
           <tbody>
-            ${produtosSalvos.length ? produtosSalvos.map(linhaProduto).join('') : `<tr><td colspan="${4 + cfg.plataformas.length}" style="padding:24px;text-align:center;color:var(--muted)">Nenhum produto cadastrado — clique em "+ Adicionar produto" pra começar.</td></tr>`}
+            ${calc.length ? calc.map(linhaProduto).join('') : `<tr><td colspan="${4 + cfg.plataformas.length}" style="padding:24px;text-align:center;color:var(--muted)">Nenhum produto cadastrado. Use "+ Adicionar produto" para começar.</td></tr>`}
             <tr id="pcVazioFiltro" style="display:none"><td colspan="${4 + cfg.plataformas.length}" style="padding:24px;text-align:center;color:var(--muted)">Nenhum produto com esse filtro.</td></tr>
           </tbody>
         </table>
