@@ -1087,9 +1087,9 @@ function _pcPillCmv(cmv, meta, teto) {
   return `<span class="badge d-badge d-badge-soft d-badge-sm ${cls}" style="font-variant-numeric:tabular-nums">${fmt(cmv)}%</span>`;
 }
 function _pcKpi(label, valor, cor) {
-  return `<div class="card d-card ds-card" style="padding:10px 14px;flex:1;min-width:150px">
-    <div style="font-size:var(--text-2xs);color:var(--muted)">${label}</div>
-    <div style="font-size:var(--text-lg);font-weight:700;margin-top:2px;${cor ? 'color:' + cor : ''}">${valor}</div>
+  return `<div class="ds-kpi">
+    <div class="ds-kpi-l">${label}</div>
+    <div class="ds-kpi-v" style="${cor ? 'color:' + cor : ''}">${valor}</div>
   </div>`;
 }
 
@@ -1100,7 +1100,7 @@ function renderVendasPrecos() {
   const plats = cfg.plataformas.map(p => `${_pcEsc(p.nome)} <b>${fmt(_pcTotalPlataforma(p))}%</b>`).join(' · ');
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-      <div role="tablist" class="d-tabs d-tabs-box d-tabs-sm">
+      <div role="tablist" class="d-tabs d-tabs-box d-tabs-sm ds-per-tabs">
         ${_PC_SUBS.map(([id, ic, lbl]) => `<button type="button" role="tab" class="d-tab${_pcSub === id ? ' d-tab-active' : ''}" style="gap:6px" onclick="_pcSetSub('${id}')">${lc(ic, 14, 'currentColor')} ${lbl}</button>`).join('')}
       </div>
       <div style="display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--muted);flex-wrap:wrap">
@@ -1217,7 +1217,7 @@ function _pcRenderPizzas(el) {
   el.innerHTML = `
     <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Preço inteiro de cada pizza pela ficha técnica, comparado nos canais de venda. Acompanhe mês a mês se algum precisa de ajuste.</div>
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+    <div class="ds-stats" style="margin-bottom:18px">
       ${_pcKpi('Produtos precificados', produtosSalvos.length)}
       ${_pcKpi(`Acima da meta de ${fmt(meta)}%`, acima, acima ? 'var(--danger-fg)' : 'var(--success-fg)')}
       ${_pcKpi('CMV médio no site', comPreco.length ? fmt(cmvMedio) + '%' : '—', cmvMedio > meta ? 'var(--danger-fg)' : '')}

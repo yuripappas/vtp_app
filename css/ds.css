@@ -146,6 +146,18 @@ html[data-theme="vtp-dark"] [style*="background:#FFF"], html[data-theme="vtp-dar
   .grupo-tab.on { color: var(--color-base-content); background: var(--color-base-100); border-color: var(--color-base-300); box-shadow: 0 1px 2px rgb(26 10 46 / .06); font-weight: 600; }
   @media (max-width: 768px) { .grupo-tabs { padding: .5rem 12px 0; } .grupo-tab { padding: 0 .75rem; } }
 
+  /* Qualquer d-tabs-box feita com <button>: sem o cinza padrão do navegador (aparecia no tema escuro) */
+  .d-tabs-box > button.d-tab { background-color: transparent; border: 0; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .d-tabs-box > button.d-tab.d-tab-active { background-color: var(--color-base-100); color: var(--color-base-content); box-shadow: 0 1px 2px rgb(26 10 46 / .08); }
+
+  /* Grupos de filtro segmentados que alternam btn-primary/btn-ghost por JS (ex.: Precificação Todos/Grande/Pequena):
+     mesma cara do filtro padrão — fundo do grupo, ativo em pílula clara, sem roxo cheio */
+  .d-btn[data-pc-filtro] { height: 2rem; min-height: 2rem; padding: 0 12px; border: 0; box-shadow: none; background: transparent; background-image: none;
+    color: var(--fg-muted); font-weight: 600; font-size: var(--text-sm); border-radius: calc(var(--radius-field) * .8); }
+  .d-btn[data-pc-filtro]:hover { color: var(--color-base-content); }
+  .d-btn[data-pc-filtro].btn-primary {   /* só a classe que o JS alterna (btn-primary); a d-btn-primary do HTML inicial não conta */ background: var(--color-base-100); background-image: none; color: var(--color-primary);
+    box-shadow: 0 1px 2px rgb(26 10 46 / .08), 0 0 0 1px color-mix(in oklab, var(--aura-2) 35%, transparent); }
+
   /* Chips de filtro: o JS marca o ativo com .active */
   .d-btn.ds-chip { border-radius: var(--radius-selector); font-weight: 600; background: var(--color-base-100); border-color: var(--color-base-300); color: var(--fg-muted); }
   .d-btn.ds-chip:hover, .d-btn.ds-chip.active { background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100)); border-color: var(--color-primary); color: var(--color-primary); }
