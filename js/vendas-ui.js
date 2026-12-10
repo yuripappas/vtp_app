@@ -1018,7 +1018,7 @@ function _pcSalvarNovoProduto(btn) {
 // ── Busca e filtros da tabela (sabor · tamanho · salgada/doce) ──
 // Filtra as linhas já renderizadas (display), sem re-render — assim o campo
 // de busca não perde o foco a cada tecla. Estado fica em memória da sessão.
-let _pcBusca = '', _pcFiltroTam = 'todos', _pcFiltroCat = 'todos', _pcFiltroMeta = 'todos';
+let _pcBusca = '', _pcFiltroTam = 'todos', _pcFiltroCat = 'todos', _pcFiltroMeta = 'todos', _pcFiltroSim = 'todos';
 const _pcNorm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function _pcCategoriaProduto(p) {
@@ -1034,7 +1034,8 @@ function _pcAplicarFiltros() {
     const ok = (!q || tr.dataset.busca.includes(q))
       && (_pcFiltroTam === 'todos' || tr.dataset.tam === _pcFiltroTam)
       && (_pcFiltroCat === 'todos' || tr.dataset.cat === _pcFiltroCat)
-      && (_pcFiltroMeta === 'todos' || tr.dataset.meta === _pcFiltroMeta);
+      && (_pcFiltroMeta === 'todos' || tr.dataset.meta === _pcFiltroMeta)
+      && (_pcFiltroSim === 'todos' || tr.dataset.sim === _pcFiltroSim);
     tr.style.display = ok ? '' : 'none';
     if (ok) vis++;
   });
@@ -1046,7 +1047,7 @@ function _pcAplicarFiltros() {
 
 function _pcSetBusca(v) { _pcBusca = v; _pcAplicarFiltros(); }
 function _pcSetFiltro(tipo, v) {
-  if (tipo === 'tam') _pcFiltroTam = v; else if (tipo === 'meta') _pcFiltroMeta = v; else _pcFiltroCat = v;
+  if (tipo === 'tam') _pcFiltroTam = v; else if (tipo === 'meta') _pcFiltroMeta = v; else if (tipo === 'sim') _pcFiltroSim = v; else _pcFiltroCat = v;
   document.querySelectorAll(`[data-pc-filtro="${tipo}"]`).forEach(b => {
     const ativo = b.dataset.valor === v;
     b.classList.toggle('btn-primary', ativo);
@@ -1068,6 +1069,7 @@ function _pcFiltrosHtml() {
     ${grupo('tam', _pcFiltroTam, [['todos', 'Todos'], ['grande', 'Grande'], ['pequena', 'Pequena']])}
     ${grupo('cat', _pcFiltroCat, [['todos', 'Todas'], ['salgada', 'Salgada'], ['doce', 'Doce']])}
     ${grupo('meta', _pcFiltroMeta, [['todos', 'Todos'], ['acima', 'Acima da meta']])}
+    ${grupo('sim', _pcFiltroSim, [['todos', 'Todos'], ['sim', 'Só simulados']])}
   </div>`;
 }
 
@@ -1177,12 +1179,14 @@ function _pcRenderPizzas(el) {
           style="width:78px;text-align:right;font-size:var(--text-sm);font-weight:700;padding:4px 6px">
         <span style="min-width:58px;text-align:left">${_pcPillCmv(dado.cmv, meta)}</span>
       </div>
+      ${_pcLinhaNoAr(p, 'site', 'site', dado.preco, precos.custo)}
     </td>`;
 
     // Diferença só aparece quando o preço editado à mão deixa MENOS margem que
     // o site (alerta). Arredondar pra cima (,99) não gera nota — a borda roxa e
     // o botão de voltar ao calculado já indicam que foi editado.
-    const celulaPlataforma = (canalId, dado) => {
+    const celulaPlataforma = (plat, dado) => {
+      const canalId = plat.id;
       const dif = dado.manual && Math.abs(dado.diferenca) >= 0.005;
       const nota = dif && dado.diferenca < 0
         ? `<div style="font-size:var(--text-2xs);color:var(--danger-fg);text-align:right;margin-top:2px">−R$ ${fmt(-dado.diferenca)} de margem vs. site</div>` : '';
@@ -1195,16 +1199,17 @@ function _pcRenderPizzas(el) {
           ${dado.manual ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcSetPrecoManual(${p.id},'${canalId}','')" title="Voltar ao calculado">${lc('refresh-cw', 11, 'currentColor')}</button>` : '<span style="display:inline-block;width:24px"></span>'}
         </div>
         ${nota}
+        ${_pcLinhaNoAr(p, canalId, _pcCanalDaPlat(plat), dado.preco, precos.custo)}
       </td>`;
     };
 
     const nome = _pcNomeProduto(p);
     const acimaMeta = precos.site.preco > 0 && precos.site.cmv > meta;
-    return `<tr data-pc="1" data-busca="${_pcNorm(nome).replace(/"/g, '')}" data-tam="${p.tipo === 'produto' ? 'outros' : p.tamanho}" data-cat="${_pcCategoriaProduto(p)}" data-meta="${acimaMeta ? 'acima' : 'ok'}">
+    return `<tr data-pc="1" data-busca="${_pcNorm(nome).replace(/"/g, '')}" data-tam="${p.tipo === 'produto' ? 'outros' : p.tamanho}" data-cat="${_pcCategoriaProduto(p)}" data-meta="${acimaMeta ? 'acima' : 'ok'}" data-sim="${_pcProdutoSimulado(p, precos, cfg) ? 'sim' : 'nao'}">
       <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><b>${_pcEsc(nome)}</b></td>
       <td style="text-align:right;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--muted);white-space:nowrap">R$ ${fmt(precos.custo)}</td>
       ${celulaSite(precos.site)}
-      ${cfg.plataformas.map(plat => celulaPlataforma(plat.id, precos[plat.id])).join('')}
+      ${cfg.plataformas.map(plat => celulaPlataforma(plat, precos[plat.id])).join('')}
       <td style="text-align:center;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap">
         <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcAbrirModalProduto(${p.id})" title="Editar">${lc('edit-2', 13, 'currentColor')}</button>
         <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcRemoverProduto(${p.id})" title="Remover">${lc('trash-2', 13, 'currentColor')}</button>
@@ -1229,6 +1234,7 @@ function _pcRenderPizzas(el) {
       <button class="btn d-btn btn-primary d-btn-primary btn-xs d-btn-xs" onclick="_pcAbrirModalProduto()">+ Adicionar produto</button>
     </div>
 
+    ${_pcBarraNoAr(_pcContaSimulados(calc, cfg))}
     ${_pcFiltrosHtml()}
 
     <div class="card d-card ds-card" style="padding:0;overflow:hidden">
