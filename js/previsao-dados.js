@@ -205,7 +205,9 @@ function prevPctDeliveryPonderado(validos) {
 // em vez de vir de um cálculo paralelo que podia divergir.
 function prevShareSabores(validos) {
   const chaves = new Set();
-  validos.forEach(d => Object.keys(d.meiasPorSabor).forEach(k => chaves.add(k)));
+  // Sabor excluído em Configurações não entra na projeção de hoje: a
+  // participação dele é redistribuída entre os sabores que seguem no cardápio.
+  validos.forEach(d => Object.keys(d.meiasPorSabor).forEach(k => { if (!(typeof cwSaborExcluido === 'function' && cwSaborExcluido(k))) chaves.add(k); }));
   const mediaPorSabor = {};
   let totalGrande = 0, totalPequena = 0;
   chaves.forEach(k => {

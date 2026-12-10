@@ -324,7 +324,7 @@ function onDespItemChange() {
   if (!tipo || !pizzaArea) return;
 
   pizzaArea.style.display = '';
-  const sabs = sabores.filter(s => s.tipo === tipoId && s.active !== false)
+  const sabs = sabores.filter(s => s.tipo === tipoId && saborVigente(s))
                       .sort((a,b) => a.acr - b.acr || a.name.localeCompare(b.name));
   const opts = '<option value="">Selecionar sabor...</option>' +
     sabs.map(s => `<option value="${s.id}">${s.name}${s.acr > 0 ? ' (+R$'+fmt(s.acr)+')' : ''}</option>`).join('');

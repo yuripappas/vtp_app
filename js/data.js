@@ -436,6 +436,19 @@ if (!opcoes) {
 }
 let nextOpcaoId = Math.max(...(opcoes.length ? opcoes.map(o => o.id) : [0]), 0) + 1;
 
+// ── Sabor vigente = o que está em Configurações ──────────────────
+// Sabor excluído em Configurações some de toda tela de dados atuais
+// (precificação, desperdício, previsão, listas). Histórico (vendas, CMV de
+// ciclos passados, desperdícios já lançados) continua lendo o que foi gravado.
+function opcaoVigente(id) { return id != null && opcoes.some(o => o.id === id && o.active !== false); }
+// Sabor legado (vtp_sabores) vigente: ativo e com a Opção ainda cadastrada.
+function saborVigente(s) { return !!s && s.active !== false && (s.opcaoId == null || opcaoVigente(s.opcaoId)); }
+// Sabor do Cardápio Web mapeado a uma Opção que foi excluída em Configurações.
+function cwSaborExcluido(saborKey) {
+  const m = typeof _cwMapa === 'object' ? _cwMapa?.sabores?.[saborKey] : null;
+  return !!(m && m.opcaoId != null && !opcoes.some(o => o.id === m.opcaoId));
+}
+
 // ══════════════════════════════════════════════════════════════
 // PERMISSÕES
 // ══════════════════════════════════════════════════════════════

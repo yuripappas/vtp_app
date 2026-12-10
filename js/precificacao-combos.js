@@ -283,7 +283,7 @@ function pcRenderCombos(el) {
     const rem = `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcComboRemItem(${sel.id},${i})" title="Tirar do combo">${lc('trash-2', 12, 'currentColor')}</button>`;
     let corpo;
     if (it.tipo === 'pizza') {
-      const nSab = (it.sabores || []).length;
+      const nSab = info.nSabores; // só os que seguem em Configurações
       const k = `${sel.id}:${i}`, aberto = _pcComboExp.has(k);
       const ult = info.opcoes[info.opcoes.length - 1];
       const resumo = !nSab ? '<span style="color:var(--warning-fg)">Escolha os sabores que o cliente pode pedir</span>'
@@ -510,6 +510,7 @@ function _pcPromoSalvar(btn) {
   const e = _pcPromoEd;
   const nome = (document.getElementById('pcPromoNome')?.value || e.nome || '').trim();
   if (!nome) { toast('Dê um nome para a promoção', 'err'); return; }
+  e.sabores = e.sabores.filter(id => opcoes.some(o => o.id === id)); // sabor excluído em Configurações sai ao salvar
   if (!e.sabores.length) { toast('Escolha os sabores da promoção', 'err'); return; }
   if (e.tipo !== 'leve_pague' && !(e.valor > 0)) { toast('Preencha o valor da promoção', 'err'); return; }
   if (e.tipo === 'leve_pague' && e.pague >= e.leve) { toast('"Pague" precisa ser menor que "leve"', 'err'); return; }
@@ -578,7 +579,7 @@ function _pcPromoHtml() {
       <span style="font-size:var(--text-2xs);color:var(--muted)">fim em branco = sem data para acabar</span>
     </div>
     ${lbl('Sabores na promoção')}
-    <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pcPromoSabores()">${lc('list', 12, 'currentColor')} ${e.sabores.length ? `${e.sabores.length} sabor${e.sabores.length === 1 ? '' : 'es'} · editar` : 'Escolher sabores'}</button>
+    <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pcPromoSabores()">${lc('list', 12, 'currentColor')} ${r.linhas.length ? `${r.linhas.length} sabor${r.linhas.length === 1 ? '' : 'es'} · editar` : 'Escolher sabores'}</button>
     ${r.semPreco ? `<span style="font-size:var(--text-2xs);color:var(--warning-fg);margin-left:6px">${r.semPreco} sem preço na subaba Pizzas</span>` : ''}
     ${resumo}
     ${tabela}
@@ -631,7 +632,7 @@ function pcRenderPromos(el) {
       </div>
       <div style="font-weight:700;font-size:var(--text-md);margin-top:2px">${_pcEsc(pr.nome)}</div>
       <div style="font-size:var(--text-sm)">${_pcPromoRegra(pr)}</div>
-      <div style="font-size:var(--text-2xs);color:var(--muted)">${(pr.sabores || []).length} sabores · ${periodo}${pr.tipo === 'cashback' && pr.pedidoMin ? ` · pedido mín. R$ ${fmt(pr.pedidoMin)}` : ''}</div>
+      <div style="font-size:var(--text-2xs);color:var(--muted)">${r.linhas.length} sabores · ${periodo}${pr.tipo === 'cashback' && pr.pedidoMin ? ` · pedido mín. R$ ${fmt(pr.pedidoMin)}` : ''}</div>
       <div style="height:6px;background:var(--surface2);border-radius:3px;margin-top:6px;overflow:hidden">
         <div style="width:${Math.min(100, cmv / teto * 100)}%;height:6px;background:${corBarra}"></div>
       </div>

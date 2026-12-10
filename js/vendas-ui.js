@@ -753,6 +753,10 @@ function _pcProdutosSalvos() {
   return arr;
 }
 function _pcSalvarProdutos(arr) { db._set('vtp_precificacao_produtos', arr); }
+function _pcProdutoVigente(p) {
+  if (p.tipo === 'produto') return produtos.some(x => x.id === p.produtoId) || items.some(x => x.id === p.produtoId);
+  return opcaoVigente(p.sabor1Id) && (!p.sabor2Id || opcaoVigente(p.sabor2Id));
+}
 
 // A Opção já é cadastrada com o prefixo "1/2 " embutido no nome (reflete o
 // texto bruto do CW, ex.: "1/2 Calabresa") — remove pra exibir uma pizza
@@ -1153,7 +1157,9 @@ function _pcCfgHtml() {
 // ── Subaba Pizzas ─────────────────────────────────────────────────
 function _pcRenderPizzas(el) {
   const cfg = _pcConfig();
-  const produtosSalvos = _pcProdutosSalvos();
+  // Só o que segue em Configurações: pizza com sabor excluído some da lista
+  // (o registro fica guardado; volta se o sabor for recadastrado com o mesmo id).
+  const produtosSalvos = _pcProdutosSalvos().filter(_pcProdutoVigente);
   const meta = cfg.metaCmvSite;
 
   const calc = produtosSalvos.map(p => ({ p, precos: _pcPrecos(p, cfg) }));

@@ -1845,7 +1845,7 @@ function renderCadSabores() {
   PIZZA_TIPOS.forEach(t => {
     byCat[t.id] = { label: t.label, basePrice: t.basePrice, items: [] };
   });
-  sabores.forEach(s => { if (byCat[s.tipo]) byCat[s.tipo].items.push(s); });
+  sabores.forEach(s => { if (byCat[s.tipo] && (s.opcaoId == null || opcoes.some(o => o.id === s.opcaoId))) byCat[s.tipo].items.push(s); });
 
   el.innerHTML = PIZZA_TIPOS.map(tipo => {
     const cat = byCat[tipo.id];
