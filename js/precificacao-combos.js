@@ -111,34 +111,53 @@ function _pcCombos() { return db._get('vtp_precificacao_combos', []); }
 function _pcSalvarCombos(arr) { db._set('vtp_precificacao_combos', arr); }
 let _pcComboSel = null;
 
-// Custo pior/médio e preço avulso de um item do combo.
+// ── Lógica "a partir de" (igual ao Cardápio Web) ──
+// O preço do combo no site é o "a partir de": vale com o sabor MAIS BARATO de
+// cada pizza. Escolher outro sabor soma o adicional = preço da pizza inteira
+// desse sabor − preço da mais barata da lista (tudo pela subaba Pizzas).
+// Assim o CMV do combo varia de X a Y conforme o sabor escolhido.
 function _pcComboItem(it) {
   const qtd = Math.max(1, +it.qtd || 1);
   if (it.tipo === 'produto') {
     const custo = _pcCustoProduto({ tipo: 'produto', produtoId: it.produtoId });
-    return { qtd, pior: custo, medio: custo, avulso: _pcPrecoSiteProduto(it.produtoId), nome: _pcNomeProduto({ tipo: 'produto', produtoId: it.produtoId }), piorSabor: null, semPreco: 0 };
+    return { tipo: 'produto', qtd, custoBase: custo, precoAvulso: _pcPrecoSiteProduto(it.produtoId), opcoes: [], semPreco: [] };
   }
   const ids = (it.sabores || []).filter(id => opcoes.some(o => o.id === id));
-  if (!ids.length) return { qtd, pior: 0, medio: 0, avulso: null, nome: `Pizza ${it.tamanho}`, piorSabor: null, semPreco: 0 };
-  const linhas = ids.map(id => ({ id, custo: _pcCustoPizzaSabor(it.tamanho, id), preco: _pcPrecoSitePizza(it.tamanho, id) }));
-  const pior = linhas.reduce((a, b) => b.custo > a.custo ? b : a);
-  const precos = linhas.map(l => l.preco).filter(v => v != null);
+  const todos = ids.map(id => ({ id, nome: _pcNomeSabor(id), custo: _pcCustoPizzaSabor(it.tamanho, id), preco: _pcPrecoSitePizza(it.tamanho, id) }));
+  const comPreco = todos.filter(s => s.preco != null).sort((a, b) => a.preco - b.preco || a.custo - b.custo);
+  const base = comPreco[0] || null;
+  comPreco.forEach(s => { s.adicional = s.preco - base.preco; });
   return {
-    qtd, pior: pior.custo, medio: linhas.reduce((s, l) => s + l.custo, 0) / linhas.length,
-    // Referência avulsa: o sabor mais caro permitido no cardápio do site.
-    avulso: precos.length ? Math.max(...precos) : null,
-    nome: `Pizza ${it.tamanho === 'grande' ? 'Grande' : 'Pequena'}`, piorSabor: _pcNomeSabor(pior.id),
-    nSabores: ids.length, semPreco: linhas.length - precos.length,
+    tipo: 'pizza', qtd, base, opcoes: comPreco, semPreco: todos.filter(s => s.preco == null),
+    custoBase: base ? base.custo : 0, precoAvulso: base ? base.preco : null, nSabores: ids.length,
   };
+}
+// Máximo/mínimo de (custo total)/(preço a partir de + adicionais) escolhendo
+// um sabor por item (Dinkelbach — todas as unidades de um item ficam com o
+// mesmo sabor no extremo). sinal = +1 → máximo, −1 → mínimo.
+function _pcComboExtremo(itens, P, sinal) {
+  const grupos = itens.filter(x => x.tipo === 'pizza' && x.opcoes.length);
+  const fixo = itens.filter(x => x.tipo === 'produto').reduce((s, x) => s + x.custoBase * x.qtd, 0);
+  if (!(P > 0)) return null;
+  let esc = grupos.map(g => g.opcoes[0]);
+  const ratio = e => (fixo + grupos.reduce((s, g, i) => s + g.qtd * e[i].custo, 0)) / (P + grupos.reduce((s, g, i) => s + g.qtd * e[i].adicional, 0));
+  let lam = ratio(esc);
+  for (let k = 0; k < 40; k++) {
+    esc = grupos.map(g => g.opcoes.reduce((a, b) => sinal * (b.custo - lam * b.adicional) > sinal * (a.custo - lam * a.adicional) ? b : a));
+    const n = ratio(esc);
+    if (Math.abs(n - lam) < 1e-10) { lam = n; break; }
+    lam = n;
+  }
+  return { cmv: lam * 100, sabores: esc.map(s => s.nome) };
 }
 function _pcComboCalc(c, cfg) {
   const itens = (c.itens || []).map(_pcComboItem);
-  const pior = itens.reduce((s, x) => s + x.pior * x.qtd, 0);
-  const medio = itens.reduce((s, x) => s + x.medio * x.qtd, 0);
-  const faltaAvulso = itens.some(x => x.avulso == null);
-  const avulso = itens.reduce((s, x) => s + (x.avulso || 0) * x.qtd, 0);
   const site = c.precoSite > 0 ? c.precoSite : 0;
-  const out = { itens, pior, medio, avulso, faltaAvulso, site, cmv: site ? pior / site * 100 : 0, cmvMedio: site ? medio / site * 100 : 0, plats: {} };
+  const custoBase = itens.reduce((s, x) => s + x.custoBase * x.qtd, 0);
+  const faltaAvulso = itens.some(x => x.precoAvulso == null);
+  const avulso = itens.reduce((s, x) => s + (x.precoAvulso || 0) * x.qtd, 0);
+  const max = _pcComboExtremo(itens, site, 1), min = _pcComboExtremo(itens, site, -1);
+  const out = { itens, site, custoBase, avulso, faltaAvulso, cmv: site ? custoBase / site * 100 : 0, max, min, plats: {} };
   for (const plat of cfg.plataformas) {
     const total = _pcTotalPlataforma(plat);
     const calc = total < 100 ? site / (1 - total / 100) : 0;
@@ -146,6 +165,22 @@ function _pcComboCalc(c, cfg) {
     out.plats[plat.id] = { preco: manual != null ? manual : calc, manual: manual != null, diferenca: (manual != null ? manual : calc) - calc };
   }
   return out;
+}
+// CMV do combo quando TODAS as unidades do item i usam o sabor s (os demais
+// itens no sabor "a partir de").
+function _pcComboCmvCom(r, i, s) {
+  if (!r.site) return 0;
+  const it = r.itens[i];
+  const custo = r.custoBase - it.custoBase * it.qtd + s.custo * it.qtd;
+  return custo / (r.site + s.adicional * it.qtd) * 100;
+}
+const _pcComboExp = new Set();
+function _pcComboToggleExp(k) { _pcComboExp.has(k) ? _pcComboExp.delete(k) : _pcComboExp.add(k); renderVendasPrecos(); }
+function _pcFaixaCmv(r, meta) {
+  if (!r.site || !r.max) return `<span style="color:var(--muted)">—</span>`;
+  const cls = r.max.cmv <= meta ? 'b-green d-badge-success' : r.min.cmv <= meta ? 'b-orange d-badge-warning' : 'b-red d-badge-error';
+  const txt = Math.abs(r.max.cmv - r.min.cmv) < 0.005 ? `${fmt(r.min.cmv)}%` : `${fmt(r.min.cmv)}% a ${fmt(r.max.cmv)}%`;
+  return `<span class="badge d-badge d-badge-soft d-badge-sm ${cls}" style="font-variant-numeric:tabular-nums;white-space:nowrap">${txt}</span>`;
 }
 
 function _pcComboMut(id, fn) {
@@ -211,9 +246,9 @@ function pcRenderCombos(el) {
     const resumo = (c.itens || []).map(it => `${it.qtd || 1}× ${it.tipo === 'pizza' ? (it.tamanho === 'grande' ? 'grande' : 'pequena') : (it.produtoId ? _pcNomeProduto({ tipo: 'produto', produtoId: it.produtoId }) : 'produto a escolher')}`).join(' + ');
     return `<button type="button" onclick="_pcSelCombo(${c.id})" style="display:block;width:100%;text-align:left;padding:10px 12px;border:none;border-bottom:1px solid var(--border);cursor:pointer;background:${on ? 'var(--purple-xlight,#EFE7FE)' : 'transparent'};color:inherit">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <b style="font-size:var(--text-sm)">${_pcEsc(c.nome)}</b>${_pcPillCmv(r.cmv, meta)}
+        <b style="font-size:var(--text-sm)">${_pcEsc(c.nome)}</b>${_pcFaixaCmv(r, meta)}
       </div>
-      <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${_pcEsc(resumo) || 'Sem itens'}${r.site ? ` · R$ ${fmt(r.site)}` : ''}</div>
+      <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:2px">${_pcEsc(resumo) || 'Sem itens'}${r.site ? ` · a partir de R$ ${fmt(r.site)}` : ''}</div>
     </button>`;
   };
 
@@ -224,7 +259,7 @@ function pcRenderCombos(el) {
   </div>`;
 
   if (!sel) {
-    el.innerHTML = `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Monte combos com pizzas e produtos do cadastro e compare o preço nos canais. O custo usa o sabor mais caro que o cliente pode escolher.</div>
+    el.innerHTML = `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Monte combos com pizzas e produtos do cadastro e compare o preço nos canais. O preço do site é o "a partir de" (sabor mais barato); cada sabor soma o adicional da subaba Pizzas, e o CMV varia conforme a escolha.</div>
       <div class="card d-card ds-card" style="padding:32px;text-align:center">
         <div style="font-weight:700;font-size:var(--text-md)">Monte seu primeiro combo</div>
         <div style="font-size:var(--text-sm);color:var(--muted);margin:6px 0 14px">Junte pizzas e bebidas, defina o preço do site e veja o CMV e o preço em cada plataforma.</div>
@@ -241,26 +276,62 @@ function pcRenderCombos(el) {
     let corpo;
     if (it.tipo === 'pizza') {
       const nSab = (it.sabores || []).length;
+      const k = `${sel.id}:${i}`, aberto = _pcComboExp.has(k);
+      const ult = info.opcoes[info.opcoes.length - 1];
+      const resumo = !nSab ? '<span style="color:var(--warning-fg)">Escolha os sabores que o cliente pode pedir</span>'
+        : !info.base ? '<span style="color:var(--warning-fg)">Nenhum sabor marcado tem preço na subaba Pizzas</span>'
+        : `A partir de: <b>${_pcEsc(info.base.nome)}</b> (R$ ${fmt(info.base.preco)})${ult && ult.adicional > 0 ? ` · adicional até +R$ ${fmt(ult.adicional)}${info.qtd > 1 ? ' por pizza' : ''}` : ''}${info.semPreco.length ? ` · <span style="color:var(--warning-fg)">${info.semPreco.length} sem preço na subaba Pizzas (fora da conta)</span>` : ''}`;
+      const cmvs = info.opcoes.map(o => _pcComboCmvCom(r, i, o));
+      const tabela = !aberto || !info.opcoes.length ? '' : `<div style="margin-top:8px;border:1px solid var(--border);border-radius:var(--radius-field);overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:var(--text-xs);white-space:nowrap">
+            <thead><tr style="background:var(--surface2);color:var(--muted)">
+              <th style="text-align:left;padding:6px 10px;font-weight:700">Sabor</th>
+              <th style="text-align:right;padding:6px 10px;font-weight:700">Pizza no site</th>
+              <th style="text-align:right;padding:6px 10px;font-weight:700">Adicional${info.qtd > 1 ? ` ×${info.qtd}` : ''}</th>
+              <th style="text-align:right;padding:6px 10px;font-weight:700">Combo sai por</th>
+              <th style="text-align:right;padding:6px 10px;font-weight:700">Custo do sabor</th>
+              <th style="text-align:right;padding:6px 10px;font-weight:700">CMV do combo</th>
+            </tr></thead>
+            <tbody>
+              ${info.opcoes.map((o, j) => `<tr style="border-top:1px solid var(--border)">
+                <td style="padding:6px 10px">${_pcEsc(o.nome)}${j === 0 ? ' <span class="badge d-badge d-badge-soft d-badge-xs" style="font-size:var(--text-2xs)">a partir de</span>' : ''}</td>
+                <td style="text-align:right;padding:6px 10px;color:var(--muted)">R$ ${fmt(o.preco)}</td>
+                <td style="text-align:right;padding:6px 10px">${o.adicional > 0 ? `+R$ ${fmt(o.adicional * info.qtd)}` : '—'}</td>
+                <td style="text-align:right;padding:6px 10px;font-weight:600">${r.site ? 'R$ ' + fmt(r.site + o.adicional * info.qtd) : '—'}</td>
+                <td style="text-align:right;padding:6px 10px;color:var(--muted)">R$ ${fmt(o.custo)}</td>
+                <td style="text-align:right;padding:6px 10px">${_pcPillCmv(cmvs[j], meta)}</td>
+              </tr>`).join('')}
+              ${info.semPreco.map(o => `<tr style="border-top:1px solid var(--border);color:var(--muted)">
+                <td style="padding:6px 10px">${_pcEsc(o.nome)}</td><td colspan="5" style="text-align:right;padding:6px 10px;color:var(--warning-fg)">sem preço na subaba Pizzas</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      const faixaItem = cmvs.length && r.site ? `${fmt(Math.min(...cmvs))}% a ${fmt(Math.max(...cmvs))}%` : '';
       corpo = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <select class="inp d-select" style="width:auto;padding:5px 8px" onchange="_pcComboSetItem(${sel.id},${i},'tamanho',this.value)">
             <option value="grande"${it.tamanho === 'grande' ? ' selected' : ''}>Pizza grande</option>
             <option value="pequena"${it.tamanho === 'pequena' ? ' selected' : ''}>Pizza pequena</option>
           </select>
           <button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pcComboSabores(${sel.id},${i})">${lc('list', 12, 'currentColor')} ${nSab ? `${nSab} sabor${nSab === 1 ? '' : 'es'}` : 'Escolher sabores'}</button>
+          ${info.opcoes.length ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_pcComboToggleExp('${k}')">${lc(aberto ? 'chevron-up' : 'chevron-down', 12, 'currentColor')} ${aberto ? 'Esconder' : 'Ver'} CMV por sabor${faixaItem ? ` · ${faixaItem}` : ''}</button>` : ''}
         </div>
-        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px">${nSab ? `Pior caso: ${_pcEsc(info.piorSabor)} · custo médio R$ ${fmt(info.medio)}${info.semPreco ? ` · <span style="color:var(--warning-fg)">${info.semPreco} sem preço avulso na subaba Pizzas</span>` : ''}` : '<span style="color:var(--warning-fg)">Escolha os sabores que o cliente pode pedir</span>'}</div>`;
+        <div style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px">${resumo}</div>
+        ${tabela}`;
     } else {
       corpo = `<select class="inp d-select" style="width:100%;max-width:320px;padding:5px 8px" onchange="_pcComboSetItem(${sel.id},${i},'produtoId',this.value)">${_pcProdutoOptions(it.produtoId)}</select>
-        ${it.produtoId && info.avulso == null ? `<div style="font-size:var(--text-2xs);color:var(--warning-fg);margin-top:4px">Sem preço avulso na subaba Pizzas</div>` : ''}`;
+        ${it.produtoId && info.precoAvulso == null ? `<div style="font-size:var(--text-2xs);color:var(--warning-fg);margin-top:4px">Sem preço avulso na subaba Pizzas</div>` : ''}`;
     }
-    return `<div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--border)">
-      ${qtd}<div>${corpo}</div>
-      <div style="text-align:right;font-size:var(--text-sm);white-space:nowrap"><b>R$ ${fmt(info.pior * info.qtd)}</b><div style="font-size:var(--text-2xs);color:var(--muted)">custo${it.tipo === 'pizza' ? ' pior caso' : ''}</div></div>
+    return `<div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--border)">
+      ${qtd}<div style="min-width:0">${corpo}</div>
+      <div style="text-align:right;font-size:var(--text-sm);white-space:nowrap"><b>R$ ${fmt(info.custoBase * info.qtd)}</b><div style="font-size:var(--text-2xs);color:var(--muted)">custo${it.tipo === 'pizza' ? ' a partir de' : ''}</div></div>
       ${rem}
     </div>`;
   };
 
-  const desc = r.site && r.avulso ? (1 - r.site / r.avulso) * 100 : null;
+  // Sem preço avulso de algum item a comparação fica incompleta — não mostra %.
+  const desc = r.site && r.avulso && !r.faltaAvulso ? (1 - r.site / r.avulso) * 100 : null;
+  const faixaTxt = r.max && Math.abs(r.max.cmv - r.min.cmv) >= 0.005
+    ? `<div style="margin-top:4px;color:var(--muted)">Varia de ${fmt(r.min.cmv)}% (${_pcEsc(r.min.sabores.join(' + '))}) a ${fmt(r.max.cmv)}% (${_pcEsc(r.max.sabores.join(' + '))}) conforme o sabor</div>` : '';
   const canal = (titulo, preco, sub, input) => `<div class="card d-card ds-card" style="padding:12px 14px;flex:1;min-width:170px;background:var(--surface2)">
     <div style="font-size:var(--text-xs);color:var(--muted);font-weight:700">${titulo}</div>
     <div style="margin-top:6px">${input}</div>
@@ -270,8 +341,8 @@ function pcRenderCombos(el) {
     <input type="number" step="0.5" class="inp d-input" value="${val ? val.toFixed(2) : ''}" placeholder="0,00" onchange="${on}" style="width:96px;text-align:right;font-weight:700;padding:5px 8px${manual ? ';border-color:var(--purple)' : ''}"></div>`;
 
   const canais = [
-    canal('Site', r.site, r.site
-      ? `CMV ${_pcPillCmv(r.cmv, meta)} <span style="color:var(--muted)">pior caso · médio ${fmt(r.cmvMedio)}%</span>`
+    canal('Site · a partir de', r.site, r.site
+      ? `CMV ${_pcFaixaCmv(r, meta)} <span style="color:var(--muted)">· a partir de ${fmt(r.cmv)}%</span>${faixaTxt}`
       : `<span style="color:var(--muted)">Defina o preço do combo no site</span>`,
       inpPreco(r.site, `_pcComboSetPreco(${sel.id},this.value)`)),
     ...cfg.plataformas.map(pl => {
@@ -299,15 +370,15 @@ function pcRenderCombos(el) {
     </div>
 
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:10px 12px;border-radius:var(--radius-field);background:var(--surface2);font-size:var(--text-sm)">
-      <span>Custo total <b>R$ ${fmt(r.pior)}</b> <span style="color:var(--muted)">pior caso · médio R$ ${fmt(r.medio)}</span></span>
-      <span>Avulso no site <b>${r.avulso ? 'R$ ' + fmt(r.avulso) : '—'}</b>${r.faltaAvulso && r.avulso ? ' <span style="color:var(--warning-fg)">parcial</span>' : ''}${desc != null ? ` · <b style="color:${desc >= 0 ? 'var(--success-fg)' : 'var(--danger-fg)'}">${desc >= 0 ? '−' : '+'}${fmt(Math.abs(desc))}%</b> vs. avulso` : ''}</span>
+      <span>Custo a partir de <b>R$ ${fmt(r.custoBase)}</b></span>
+      <span>Avulso no site, a partir de <b>${r.avulso ? 'R$ ' + fmt(r.avulso) : '—'}</b>${r.faltaAvulso && r.avulso ? ' <span style="color:var(--warning-fg)">incompleto: falta preço de item na subaba Pizzas</span>' : ''}${desc != null ? ` · <b style="color:${desc >= 0 ? 'var(--success-fg)' : 'var(--danger-fg)'}">${desc >= 0 ? '−' : '+'}${fmt(Math.abs(desc))}%</b> vs. avulso` : ''}</span>
     </div>
 
     <div style="font-size:var(--text-xs);font-weight:700;color:var(--muted);margin:16px 0 8px">Preço por canal</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">${canais}</div>
   </div>`;
 
-  el.innerHTML = `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Monte combos com pizzas e produtos do cadastro e compare o preço nos canais. O custo usa o sabor mais caro que o cliente pode escolher.</div>
+  el.innerHTML = `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Monte combos com pizzas e produtos do cadastro e compare o preço nos canais. O preço do site é o "a partir de" (sabor mais barato); cada sabor soma o adicional da subaba Pizzas, e o CMV varia conforme a escolha.</div>
     <div style="display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:14px">${lista}${editor}</div>`;
 }
 
