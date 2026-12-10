@@ -174,6 +174,14 @@ function _pcComboCmvCom(r, i, s) {
   const custo = r.custoBase - it.custoBase * it.qtd + s.custo * it.qtd;
   return custo / (r.site + s.adicional * it.qtd) * 100;
 }
+// Margem de contribuição do combo no site com o sabor s (preço − custo dos itens).
+function _pcComboMcCom(r, i, s) {
+  if (!r.site) return null;
+  const it = r.itens[i];
+  const preco = r.site + s.adicional * it.qtd;
+  const mc = preco - (r.custoBase - it.custoBase * it.qtd + s.custo * it.qtd);
+  return { rs: mc, pct: mc / preco * 100 };
+}
 const _pcComboExp = new Set();
 function _pcComboToggleExp(k) { _pcComboExp.has(k) ? _pcComboExp.delete(k) : _pcComboExp.add(k); renderVendasPrecos(); }
 function _pcFaixaCmv(r, meta) {
@@ -291,6 +299,7 @@ function pcRenderCombos(el) {
               <th style="text-align:right;padding:6px 10px;font-weight:700">Combo sai por</th>
               <th style="text-align:right;padding:6px 10px;font-weight:700">Custo do sabor</th>
               <th style="text-align:right;padding:6px 10px;font-weight:700">CMV do combo</th>
+              <th style="text-align:right;padding:6px 10px;font-weight:700" title="Preço do combo no site − custo de todos os itens">Margem de contribuição</th>
             </tr></thead>
             <tbody>
               ${info.opcoes.map((o, j) => `<tr style="border-top:1px solid var(--border)">
@@ -300,9 +309,10 @@ function pcRenderCombos(el) {
                 <td style="text-align:right;padding:6px 10px;font-weight:600">${r.site ? 'R$ ' + fmt(r.site + o.adicional * info.qtd) : '—'}</td>
                 <td style="text-align:right;padding:6px 10px;color:var(--muted)">R$ ${fmt(o.custo)}</td>
                 <td style="text-align:right;padding:6px 10px">${_pcPillCmv(cmvs[j], meta)}</td>
+                <td style="text-align:right;padding:6px 10px">${(mc => mc ? `<b style="color:${mc.rs < 0 ? 'var(--danger-fg)' : 'inherit'}">R$ ${fmt(mc.rs)}</b> <span style="color:var(--muted)">${fmt(mc.pct)}%</span>` : '—')(_pcComboMcCom(r, i, o))}</td>
               </tr>`).join('')}
               ${info.semPreco.map(o => `<tr style="border-top:1px solid var(--border);color:var(--muted)">
-                <td style="padding:6px 10px">${_pcEsc(o.nome)}</td><td colspan="5" style="text-align:right;padding:6px 10px;color:var(--warning-fg)">sem preço na subaba Pizzas</td></tr>`).join('')}
+                <td style="padding:6px 10px">${_pcEsc(o.nome)}</td><td colspan="6" style="text-align:right;padding:6px 10px;color:var(--warning-fg)">sem preço na subaba Pizzas</td></tr>`).join('')}
             </tbody>
           </table>
         </div>`;
@@ -400,20 +410,40 @@ function _pcPromoStatus(pr) {
 function _pcPromoRegra(pr) {
   const tam = pr.tamanho === 'grande' ? 'grande' : 'pequena';
   switch (pr.tipo) {
-    case 'preco_fixo': return `Pizza ${tam} por R$ ${fmt(pr.valor || 0)}`;
+    case 'preco_fixo': return `Pizza ${tam} a partir de R$ ${fmt(pr.valor || 0)}`;
     case 'desconto':   return `${fmt(pr.valor || 0)}% off na pizza ${tam}`;
     case 'leve_pague': return `Leve ${pr.leve || 2}, pague ${pr.pague || 1} · pizza ${tam}`;
     case 'cashback':   return `${fmt(pr.valor || 0)}% de cashback · pizza ${tam}`;
   }
   return '';
 }
+// Preço fixo segue o "a partir de" do Cardápio Web: o valor vale para o sabor
+// mais barato da lista (pelo preço da pizza inteira no site); os outros somam
+// o adicional = preço cheio do sabor − preço cheio do sabor base.
+function _pcPromoBase(pr) {
+  let base = null;
+  (pr.sabores || []).forEach(id => {
+    if (!opcoes.some(o => o.id === id)) return;
+    const p = _pcPrecoSitePizza(pr.tamanho, id); if (p == null) return;
+    if (!base || p < base.preco) base = { id, preco: p };
+  });
+  return base;
+}
+// Quanto o sabor sai na promoção de preço fixo (null = sem preço no site).
+function _pcPromoPrecoSabor(pr, sid, base) {
+  const v = +pr.valor || 0, preco = _pcPrecoSitePizza(pr.tamanho, sid);
+  if (!(v > 0) || preco == null) return null;
+  if (base === undefined) base = _pcPromoBase(pr);
+  const adicional = base ? Math.max(0, preco - base.preco) : 0;
+  return { adicional, final: v + adicional };
+}
 // CMV de um sabor na promoção. null = falta preço do site para calcular.
-function _pcPromoCmvSabor(pr, sid) {
+function _pcPromoCmvSabor(pr, sid, base) {
   const custo = _pcCustoPizzaSabor(pr.tamanho, sid);
   const preco = _pcPrecoSitePizza(pr.tamanho, sid);
   const v = +pr.valor || 0;
   switch (pr.tipo) {
-    case 'preco_fixo': return v > 0 ? custo / v * 100 : null;
+    case 'preco_fixo': { const x = _pcPromoPrecoSabor(pr, sid, base); return x ? custo / x.final * 100 : null; }
     case 'desconto':   return preco && v < 100 ? custo / (preco * (1 - v / 100)) * 100 : null;
     case 'leve_pague': return preco && (pr.pague || 0) > 0 ? custo * (pr.leve || 2) / (preco * pr.pague) * 100 : null;
     case 'cashback':   return preco && v < 100 ? custo / (preco * (1 - v / 100)) * 100 : null;
@@ -421,11 +451,21 @@ function _pcPromoCmvSabor(pr, sid) {
   return null;
 }
 function _pcPromoCalc(pr) {
+  const base = pr.tipo === 'preco_fixo' ? _pcPromoBase(pr) : null;
   const linhas = (pr.sabores || []).filter(id => opcoes.some(o => o.id === id))
-    .map(id => ({ id, cmv: _pcPromoCmvSabor(pr, id) }));
+    .map(id => {
+      const x = pr.tipo === 'preco_fixo' ? _pcPromoPrecoSabor(pr, id, base) : null;
+      return { id, cmv: _pcPromoCmvSabor(pr, id, base), adicional: x ? x.adicional : null, final: x ? x.final : null };
+    });
   const com = linhas.filter(l => l.cmv != null);
   const pior = com.length ? com.reduce((a, b) => b.cmv > a.cmv ? b : a) : null;
-  return { linhas, pior, semPreco: linhas.length - com.length };
+  const melhor = com.length ? com.reduce((a, b) => b.cmv < a.cmv ? b : a) : null;
+  return { linhas, pior, melhor, base, semPreco: linhas.length - com.length };
+}
+// "28,5%" ou "28,5% a 41,2%"
+function _pcPromoFaixaTxt(r) {
+  if (!r.pior) return '';
+  return Math.abs(r.pior.cmv - r.melhor.cmv) < 0.05 ? `${fmt(r.pior.cmv)}%` : `${fmt(r.melhor.cmv)}% a ${fmt(r.pior.cmv)}%`;
 }
 
 // ── Editor (modal) ──
@@ -491,20 +531,31 @@ function _pcPromoHtml() {
   const num = (campo, val, w = 96, step = '0.5') => `<input type="number" step="${step}" class="inp d-input" value="${val || ''}" onchange="_pcPromoSet('${campo}',this.value)" style="width:${w}px;text-align:right;font-weight:700;padding:6px 8px">`;
 
   const valorCampo = {
-    preco_fixo: `<div style="display:flex;align-items:center;gap:6px">R$ ${num('valor', e.valor)}</div>`,
+    preco_fixo: `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">A partir de R$ ${num('valor', e.valor)} <span style="font-size:var(--text-2xs);color:var(--muted)">vale para o sabor mais barato; os outros somam o adicional (preço cheio − preço do mais barato)</span></div>`,
     desconto:   `<div style="display:flex;align-items:center;gap:6px">${num('valor', e.valor, 80, '1')} % de desconto sobre o preço do site</div>`,
     leve_pague: `<div style="display:flex;align-items:center;gap:6px">Leve ${num('leve', e.leve, 60, '1')} pague ${num('pague', e.pague, 60, '1')}</div>`,
     cashback:   `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${num('valor', e.valor, 80, '1')} % de cashback · pedido mínimo R$ ${num('pedidoMin', e.pedidoMin, 90)}</div>`,
   }[e.tipo];
 
-  const tabela = r.linhas.length ? `<div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-field);margin-top:8px">
-      ${r.linhas.slice().sort((a, b) => (b.cmv ?? -1) - (a.cmv ?? -1)).map(l => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border);font-size:var(--text-sm)">
-        <span>${_pcEsc(_pcNomeSabor(l.id))}</span>${l.cmv == null ? '<span style="font-size:var(--text-2xs);color:var(--warning-fg)">sem preço no site</span>' : _pcPillCmv(l.cmv, meta, teto)}
-      </div>`).join('')}
+  const fixo = e.tipo === 'preco_fixo';
+  const ordenadas = r.linhas.slice().sort(fixo
+    ? (a, b) => (a.final ?? 1e9) - (b.final ?? 1e9) || (a.cmv ?? 0) - (b.cmv ?? 0)
+    : (a, b) => (b.cmv ?? -1) - (a.cmv ?? -1));
+  const tabela = r.linhas.length ? `<div style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-field);margin-top:8px">
+      ${fixo ? `<div style="display:flex;gap:10px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--border);font-size:var(--text-2xs);color:var(--muted);background:var(--surface2)"><span style="flex:1">Sabor</span><span style="width:74px;text-align:right">Adicional</span><span style="width:78px;text-align:right">Sai por</span><span style="width:64px;text-align:right">CMV</span></div>` : ''}
+      ${ordenadas.map(l => {
+        const ehBase = fixo && l.final != null && l.adicional === 0; // empates no menor preço também são "a partir de"
+        const cmvHtml = l.cmv == null ? '<span style="font-size:var(--text-2xs);color:var(--warning-fg);white-space:nowrap">sem preço no site</span>' : _pcPillCmv(l.cmv, meta, teto);
+        return `<div style="display:flex;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border);font-size:var(--text-sm)">
+        <span style="flex:1;min-width:0">${_pcEsc(_pcNomeSabor(l.id))}${ehBase ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-blue d-badge-info">a partir de</span>' : ''}</span>
+        ${fixo ? `<span style="width:74px;text-align:right;color:var(--muted);white-space:nowrap">${l.final == null ? '—' : l.adicional > 0 ? '+R$ ' + fmt(l.adicional) : '—'}</span>
+        <span style="width:78px;text-align:right;font-weight:600;white-space:nowrap">${l.final == null ? '—' : 'R$ ' + fmt(l.final)}</span>
+        <span style="width:64px;text-align:right">${cmvHtml}</span>` : cmvHtml}
+      </div>`; }).join('')}
     </div>` : '';
 
   const resumo = r.pior ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:var(--radius-field);background:${r.pior.cmv > teto ? 'var(--danger-bg)' : 'var(--surface2)'}">
-      <span style="font-size:var(--text-sm)">CMV pior caso ${_pcPillCmv(r.pior.cmv, meta, teto)} <span style="color:var(--muted)">${_pcEsc(_pcNomeSabor(r.pior.id))} · teto ${fmt(teto)}%</span></span>
+      <span style="font-size:var(--text-sm)">CMV ${r.melhor && r.pior.id !== r.melhor.id ? `de ${_pcPillCmv(r.melhor.cmv, meta, teto)} <span style="color:var(--muted)">${_pcEsc(_pcNomeSabor(r.melhor.id))}</span> a ` : ''}${_pcPillCmv(r.pior.cmv, meta, teto)} <span style="color:var(--muted)">${_pcEsc(_pcNomeSabor(r.pior.id))} · teto ${fmt(teto)}%</span></span>
       ${estouram ? `<button class="btn d-btn btn-outline btn-xs d-btn-xs" onclick="_pcPromoTirarEstouro()">Tirar ${estouram} que estoura${estouram === 1 ? '' : 'm'} o teto</button>` : ''}
     </div>` : '';
 
@@ -585,7 +636,7 @@ function pcRenderPromos(el) {
         <div style="width:${Math.min(100, cmv / teto * 100)}%;height:6px;background:${corBarra}"></div>
       </div>
       <div style="font-size:var(--text-xs);color:${corBarra === 'var(--border)' ? 'var(--muted)' : corBarra}">
-        ${r.pior ? `CMV pior caso ${fmt(cmv)}% · teto ${fmt(teto)}%${cmv > teto ? ' · estoura' : ''}` : 'Sem preço no site para calcular'}
+        ${r.pior ? `CMV ${_pcPromoFaixaTxt(r)} · teto ${fmt(teto)}%${cmv > teto ? ' · estoura' : ''}` : 'Sem preço no site para calcular'}
         ${r.semPreco ? `<span style="color:var(--warning-fg)"> · ${r.semPreco} sem preço</span>` : ''}
       </div>
       <div style="display:flex;gap:2px;justify-content:flex-end;margin-top:4px">
@@ -603,7 +654,7 @@ function pcRenderPromos(el) {
     <span style="font-size:var(--text-2xs)">preço fixo · % off · leve X pague Y · cashback</span>
   </button>`;
 
-  el.innerHTML = `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Promoções exclusivas do site. O CMV é calculado no pior caso (sabor mais caro da lista) contra o teto de ${fmt(teto)}%.</div>
+  el.innerHTML = `<div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:14px">Promoções exclusivas do site. O CMV aparece como faixa (de um sabor a outro) e o teto de ${fmt(teto)}% é conferido no sabor de CMV mais alto. No preço fixo, o valor é o "a partir de" e os outros sabores somam o adicional.</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
       ${_pcKpi('No ar agora', noAr.length)}
       ${_pcKpi(`Estourando o teto de ${fmt(teto)}%`, estourando, estourando ? 'var(--danger-fg)' : 'var(--success-fg)')}
