@@ -1,8 +1,10 @@
 // ══════════════════════════════════════════════════════════════
 // PREÇO NO AR × SIMULAÇÃO (subaba Pizzas da Precificação)
 //
-// "No ar" = o último preço cobrado em cada canal, lido dos pedidos do
-// Cardápio Web (cw_pedidos): base do item "Pizza Grande/Pequena | Salgada/
+// "No ar" no site = o cardápio publicado no Cardápio Web (Edge Function
+// cw-catalogo); vale assim que o preço muda lá, sem esperar venda.
+// No iFood e no 99Food = o último preço cobrado, lido dos pedidos (cw_pedidos).
+// Nos dois casos: base do item "Pizza Grande/Pequena | Salgada/
 // Doce" + o adicional de cada meia (option.unit_price). Pizza inteira grande =
 // base + 2 × adicional da meia; pequena = base + adicional. Itens de combo e
 // pizzas avulsas de vitrine ("Calabresa | Pizza Tradicional") ficam de fora.
@@ -13,6 +15,37 @@ const PC_REAIS_KEY  = 'vtp_precificacao_reais';
 const PC_REAIS_DIAS = 90;
 let _pcReaisCarregando = false;
 let _pcReaisAutoTentado = false;
+
+// Preços do site, direto do cardápio. Formato igual ao dos outros canais,
+// mais `itens` (avulsos, por nome).
+async function _pcLerCardapioSite() {
+  const { data, error } = await _cwGetSbClient().functions.invoke('cw-catalogo', { body: {} });
+  if (error) throw new Error(error.message);
+  if (!data?.ok) throw new Error(data?.erro || 'resposta inválida');
+  const site = { itens: {} };
+  let achou = 0;
+  for (const it of data.itens || []) {
+    const nome = _cwNorm(it.nome);
+    const m = /^pizza\s+(grande|pequena)\b.*\|\s*pizza\s+(salgada|doce)/.exec(nome);
+    if (!m) {
+      if (it.tipo === 'regular_item' && it.preco > 0 && !it.grupos.length) site.itens[nome] = +it.preco;
+      continue;
+    }
+    const [, tam, cat] = m;
+    const t = site[tam] = site[tam] || { base: {}, adic: {} };
+    t.base[cat] = +it.preco || 0;
+    // só o grupo de sabores; os outros são ofertas de complemento
+    for (const g of it.grupos) {
+      if (!/^pizza\s+(grande|pequena)\b/.test(_cwNorm(g.nome))) continue;
+      for (const o of g.opcoes) {
+        const opc = vendasOpcaoDeSabor(_cwSaborKey(o.nome));
+        if (opc) { t.adic[opc.id] = +o.preco || 0; achou++; }
+      }
+    }
+  }
+  if (!achou) throw new Error('não encontrei as pizzas no cardápio');
+  return site;
+}
 
 function _pcReais() { return db._get(PC_REAIS_KEY, null); }
 
@@ -28,7 +61,9 @@ async function pcAtualizarReais(silencioso) {
   if (_pcReaisCarregando) return;
   _pcReaisCarregando = true;
   if (!silencioso) renderVendasPrecos();
+  let erroSite = null;
   try {
+    const site = await _pcLerCardapioSite().catch(e => { erroSite = e.message; return null; });
     const sb = _cwGetSbClient();
     const ini = new Date(Date.now() - PC_REAIS_DIAS * 864e5).toISOString();
     const pedidos = [];
@@ -45,7 +80,7 @@ async function pcAtualizarReais(silencioso) {
     for (const ped of pedidos) {
       if (ped.status === 'canceled' || ped.status === 'canceling') continue;
       const canal = _cwMapCanal(ped.sales_channel);
-      if (!['site', 'ifood', '99food'].includes(canal)) continue;
+      if (!['ifood', '99food'].includes(canal)) continue;
       for (const it of ped.items || []) {
         if (it.kind !== 'regular_item') continue;
         const nome = _cwNorm(it.name);
@@ -58,12 +93,17 @@ async function pcAtualizarReais(silencioso) {
         if (t.base[cat] == null) t.base[cat] = +it.unit_price || 0;
         for (const o of it.options || []) {
           const opc = vendasOpcaoDeSabor(_cwSaborKey(o.name));
-          if (opc && t.adic[opc.id] == null) t.adic[opc.id] = +o.unit_price || 0;
+          // sabor doce dentro de pizza salgada é complemento, não metade
+          if (opc && (opc.categoria === 'doce') === (cat === 'doce') && t.adic[opc.id] == null) t.adic[opc.id] = +o.unit_price || 0;
         }
       }
     }
-    db._set(PC_REAIS_KEY, { em: new Date().toISOString(), dias: PC_REAIS_DIAS, pedidos: pedidos.length, canais });
-    if (!silencioso) toast('Preços no ar atualizados pelos pedidos do Cardápio Web', 'ok');
+    // Cardápio fora do ar: mantém a última leitura dele, com a data dela.
+    const ant = _pcReais(), agora = new Date().toISOString();
+    canais.site = site || ant?.canais?.site || {};
+    db._set(PC_REAIS_KEY, { em: agora, siteEm: site ? agora : (ant?.siteEm || null), dias: PC_REAIS_DIAS, pedidos: pedidos.length, canais });
+    if (!silencioso && site) toast('Preços do site lidos do cardápio; iFood e 99Food, dos pedidos', 'ok');
+    if (!silencioso && !site) toast('Não deu para ler o cardápio do site: ' + erroSite, 'err');
   } catch (e) {
     if (!silencioso) toast('Não deu para ler os pedidos do Cardápio Web: ' + e.message, 'err');
   } finally {
@@ -73,18 +113,19 @@ async function pcAtualizarReais(silencioso) {
 }
 
 // Busca sozinho na primeira vez da sessão se não houver leitura ou se ela
-// tiver mais de 6 horas.
+// tiver mais de 10 minutos (a API do cardápio aceita 5 consultas por minuto).
 function _pcReaisAuto() {
   if (_pcReaisAutoTentado) return;
   _pcReaisAutoTentado = true;
   const r = _pcReais();
-  if (!r || Date.now() - new Date(r.em).getTime() > 6 * 3600e3) setTimeout(() => pcAtualizarReais(true), 50);
+  if (!r?.siteEm || Date.now() - new Date(r.em).getTime() > 10 * 60e3) setTimeout(() => pcAtualizarReais(true), 50);
 }
 
 // Preço no ar de um produto da precificação num canal ('site', 'ifood', '99food').
 // null = sem venda desse tamanho/sabor no canal dentro da janela.
 function pcPrecoNoAr(p, canal) {
   const R = _pcReais();
+  if (R && canal === 'site' && p.tipo === 'produto') return R.canais?.site?.itens?.[_cwNorm(_pcNomeProduto(p))] ?? null;
   if (!R || p.tipo !== 'pizza') return null;
   const t = R.canais?.[canal]?.[p.tamanho];
   if (!t) return null;
@@ -105,7 +146,7 @@ function _pcDifereNoAr(simulado, noAr) { return noAr != null && Math.abs(simulad
 function _pcLinhaNoAr(p, canalId, canalCw, simulado, custo) {
   const noAr = pcPrecoNoAr(p, canalCw);
   if (!_pcReais()) return '';
-  if (noAr == null) return `<div style="font-size:var(--text-2xs);color:var(--muted);text-align:right;margin-top:3px">no ar: sem venda em ${PC_REAIS_DIAS} dias</div>`;
+  if (noAr == null) return `<div style="font-size:var(--text-2xs);color:var(--muted);text-align:right;margin-top:3px">${canalId === 'site' ? 'fora do cardápio do site' : `no ar: sem venda em ${PC_REAIS_DIAS} dias`}</div>`;
   const cmv = noAr > 0 && canalId === 'site' ? ` · ${fmt(custo / noAr * 100)}%` : '';
   if (!_pcDifereNoAr(simulado, noAr)) return `<div style="font-size:var(--text-2xs);color:var(--success-fg);text-align:right;margin-top:3px">igual ao que está no ar</div>`;
   const dif = simulado - noAr;
@@ -164,9 +205,9 @@ function _pcVoltarTudoNoAr() {
 function _pcBarraNoAr(nSimulados) {
   _pcReaisAuto();
   const r = _pcReais();
-  const quando = r ? new Date(r.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : null;
-  const txt = _pcReaisCarregando ? 'Lendo os pedidos do Cardápio Web…'
-    : r ? `<b>No ar</b> = último preço cobrado em cada canal nos pedidos do Cardápio Web (${r.dias} dias) · atualizado em ${quando}`
+  const quando = r?.siteEm ? new Date(r.siteEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : null;
+  const txt = _pcReaisCarregando ? 'Lendo o cardápio do site e os pedidos…'
+    : r ? `<b>No ar</b> · Site: cardápio publicado${quando ? `, lido em ${quando}` : ' (ainda não lido)'} · iFood e 99Food: último preço cobrado nos pedidos (${r.dias} dias)`
     : 'Ainda não li os preços que estão no ar.';
   return `<div class="card d-card ds-card" style="padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between">
     <span style="font-size:var(--text-xs);color:var(--muted)">${txt}${r && nSimulados ? ` · <b style="color:var(--warning-fg)">${nSimulados} com simulação</b>` : ''}</span>
