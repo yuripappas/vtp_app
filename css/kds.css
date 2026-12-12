@@ -739,3 +739,70 @@ body.kds-full .kds-top {
   .kds-kpi > span { display: none; }
   .kds-kpi > b { width: auto; font-size: 1.05rem; padding: 0; gap: 5px; }
 }
+
+/* ── KDS Pedido · Operação (Cozinha · Motoboy · Entrega) e prazo dos canais ── */
+.kds-op { margin: 0 0 14px; padding: 12px; border-radius: var(--radius-box); border: 1px solid transparent;
+  background: linear-gradient(var(--color-base-100), var(--color-base-100)) padding-box, var(--aura-grad) border-box; box-shadow: var(--aura-glow); }
+.kds-op-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 10px; }
+.kds-op-card { border: var(--kds-borda); border-radius: var(--radius-field); padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kds-op-card h4 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--color-base-content); }
+.kds-op-card h4 svg { color: var(--color-primary); }
+.kds-op-card h4 em { margin-left: auto; font-style: normal; font-size: .78rem; font-weight: 600; color: var(--fg-muted); display: inline-flex; align-items: center; gap: 6px; }
+.kds-op-card h4 em.risco { color: var(--color-error); font-weight: 700; }
+.kds-op-cels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.kds-op-cel { background: var(--color-base-200); border-radius: calc(var(--radius-field) * .8); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kds-op-cel span { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 600; color: var(--fg-muted); white-space: nowrap; }
+.kds-op-cel b { font-size: 1.35rem; font-weight: 800; color: var(--color-base-content); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kds-op-cel.destaque { background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100)); }
+.kds-op-cel.destaque b { font-size: 1.6rem; }
+.kds-op-cel.ok b { color: var(--success-fg); }
+.kds-op-cel.alto { background: color-mix(in oklab, var(--color-error) 10%, var(--color-base-100)); }
+.kds-op-cel.alto b { color: var(--color-error); }
+.kds-op-cel.gargalo { background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); animation: kds-op-alerta 1.4s ease-in-out infinite; }
+.kds-op-cel.gargalo span, .kds-op-cel.gargalo b { color: var(--color-error); }
+@keyframes kds-op-alerta { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-error) 55%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
+.kds-op-canais { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kds-op-canal { font-size: .8rem; border-radius: var(--radius-selector); padding: 3px 12px; background: var(--color-base-200); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.kds-op-canal b { color: var(--color-base-content); margin-right: 2px; }
+.kds-op-canal.alto { background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); color: var(--color-error); font-weight: 700; }
+.kds-op-canal.alto b { color: var(--color-error); }
+@media (max-width: 900px) { .kds-op-grid { grid-template-columns: 1fr 1fr; } .kds-op-cozinha { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .kds-op-grid { grid-template-columns: 1fr; } .kds-op-cel b { font-size: 1.15rem; } .kds-op-cel.destaque b { font-size: 1.3rem; } }
+
+/* Sonar: a bolinha vermelha que pulsa (gargalo, atraso, risco) */
+.kds-sonar, .kds-pc-tempo.atraso > i { position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--color-error); flex: none; animation: kds-sonar-pisca 1.4s ease-in-out infinite; }
+.kds-sonar::after, .kds-pc-tempo.atraso > i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--color-error); animation: kds-sonar 1.4s ease-out infinite; }
+.kds-pc-tempo > i { display: none; }
+.kds-pc-tempo { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Card do pedido: sem faixa na borda; o que vai atrasar ganha a aura vermelha */
+.kds-pc { border-left: var(--kds-borda); }
+.kds-pc.kds-pc-risco {
+  --kds-aura-a: #FCA5A5; --kds-aura-b: #DC2626; --kds-aura-fundo: color-mix(in oklab, #EF4444 40%, var(--color-base-100));
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--color-base-100), var(--color-base-100)) padding-box,
+    conic-gradient(from var(--aura-ang), transparent 0deg 150deg, var(--kds-aura-b) 220deg, var(--kds-aura-a) 300deg, #fff 335deg, transparent 360deg) border-box,
+    linear-gradient(var(--kds-aura-fundo), var(--kds-aura-fundo)) border-box;
+  animation: kds-aura-giro 3.2s linear infinite, kds-aura-pulso 2.4s ease-in-out infinite;
+}
+
+/* Detalhe do pedido: prazo, cliente, endereço e pagamento */
+.kds-det-risco { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); color: var(--color-error); font-weight: 600; font-size: .9rem; }
+.kds-det-risco > span { flex: 1; }
+.kds-det-risco > a { text-decoration: none; }
+.kds-det-prazo { margin: 12px 0 0; padding: 8px 12px; border-radius: var(--radius-field); background: var(--color-base-200); font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kds-det-cli { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: .9rem; color: var(--color-base-content); }
+.kds-det-cli > div { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.kds-det-cli > div > svg + span { flex: 1; min-width: 0; }
+.kds-det-cli svg { margin-top: 3px; }
+.kds-det-cli svg { color: var(--fg-muted); flex: none; }
+.kds-det-ok, .kds-det-atr { font-size: .75rem; font-weight: 700; border-radius: var(--radius-selector); padding: 1px 8px; }
+.kds-det-ok { background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100)); color: var(--success-fg); }
+.kds-det-atr { background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); color: var(--color-error); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kds-op-cel.gargalo, .kds-sonar, .kds-sonar::after, .kds-pc-tempo.atraso > i, .kds-pc-tempo.atraso > i::after, .kds-pc.kds-pc-risco { animation: none !important; }
+  .kds-op-cel.gargalo { outline: 2px solid var(--color-error); }
+}

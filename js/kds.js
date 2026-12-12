@@ -184,6 +184,41 @@ function _kdsEntraFila(p) {
   return new Date(Math.max(criado.getTime(), new Date(ini).getTime() - antes));
 }
 
+// ── Aviso sonoro de pedido novo (todas as telas do KDS) ─────────
+// O navegador só libera som depois de um toque na tela: o primeiro toque destrava.
+let _kdsAudio = null;
+function _kdsSomLigado() { return _kdsLs('vtp_kds_som') !== false; }
+function _kdsDestravarSom() {
+  try { _kdsAudio = _kdsAudio || new (window.AudioContext || window.webkitAudioContext)(); if (_kdsAudio.state === 'suspended') _kdsAudio.resume(); } catch (_) {}
+}
+document.addEventListener('pointerdown', _kdsDestravarSom, { passive: true });
+function _kdsTocar() {
+  if (!_kdsSomLigado()) return;
+  _kdsDestravarSom();
+  if (!_kdsAudio) return;
+  const t0 = _kdsAudio.currentTime;
+  [[880, 0], [1320, .18], [880, .36], [1320, .54]].forEach(([f, d]) => {
+    const o = _kdsAudio.createOscillator(), g = _kdsAudio.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.35, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .16);
+    o.connect(g).connect(_kdsAudio.destination); o.start(t0 + d); o.stop(t0 + d + .17);
+  });
+}
+function _kdsAvisarNovos(cw) {
+  const ativos = cw.filter(p => KDS_CW_ATIVOS.includes(p.status));
+  if (!_kds.vistos) { _kds.vistos = new Set(ativos.map(p => p.id)); return; }   // 1ª carga: sem som
+  const novos = ativos.filter(p => !_kds.vistos.has(p.id) && _kdsSeg(p.cw_created_at) < 1800);
+  ativos.forEach(p => _kds.vistos.add(p.id));
+  if (!novos.length || !_kdsAtivo()) return;
+  _kdsTocar();
+  _kdsAviso(novos.length === 1 ? `Novo pedido #${novos[0].display_id}` : `${novos.length} pedidos novos`);
+}
+function _kdsAlternarSom() {
+  _kdsLs('vtp_kds_som', !_kdsSomLigado());
+  if (_kdsSomLigado()) _kdsTocar();
+  _kdsRender();
+}
+
 // ── Carga e realtime ───────────────────────────────────────────
 
 async function _kdsCarregar() {
@@ -192,7 +227,7 @@ async function _kdsCarregar() {
   try {
     const sb = _kdsDb();
     const desde = new Date(Date.now() - KDS_JANELA_H * 3600e3).toISOString();
-    const campos = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps';
+    const campos = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps,estimated_time,customer_phone,delivery_address,payments';
     const [cwRes, opsRes] = await Promise.all([
       sb.from('cw_pedidos').select(campos).or(`cw_created_at.gte.${desde},status.in.(confirmed,scheduled_confirmed)`).order('cw_created_at').limit(400),
       sb.from('kds_operadores').select('id,nome,usuario_id').order('nome'),
@@ -201,6 +236,7 @@ async function _kdsCarregar() {
     const cw = cwRes.data || [];
     _kds.operadores = opsRes.data || [];
     _kds.cw = new Map(cw.map(p => [p.id, p]));
+    _kdsAvisarNovos(cw);
 
     const lerPedidos = async () => {
       const ids = cw.map(p => p.id);
@@ -429,6 +465,7 @@ function _kdsHtmlTop(titulo, contadores = '') {
       <div class="kds-top-title">${_kdsEsc(nome)}</div>
       <div class="kds-top-dir">
         ${selos}
+        <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsAlternarSom()" title="${_kdsSomLigado() ? 'Som de pedido novo ligado' : 'Som desligado'}" aria-label="${_kdsSomLigado() ? 'Desligar som de pedido novo' : 'Ligar som de pedido novo'}">${lc(_kdsSomLigado() ? 'bell' : 'bell-off', 18, 'currentColor')}</button>
         <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsTelaCheia(${!full});_kdsRender()" title="${full ? 'Sair da tela cheia' : 'Tela cheia'}" aria-label="${full ? 'Sair da tela cheia' : 'Tela cheia'}">${full ? _KDS_IC_TELA_CHEIA.sair : _KDS_IC_TELA_CHEIA.entrar}</button>
         <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsMenu(this)" title="Opções do KDS" aria-label="Opções do KDS">${lc('settings', 18, 'currentColor')}</button>
       </div>
