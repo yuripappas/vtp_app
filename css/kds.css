@@ -903,3 +903,29 @@ body.kds-full .kds-top {
 .kds-det-prod .kds-det-it + .kds-det-it { border-top: var(--kds-borda); }
 @media (prefers-reduced-motion: reduce) { .kds-pc.kds-pc-pronto, .kds-op-cel.gargalo { animation: none !important; } }
 .kds-pedido .kds-ptabs { grid-template-columns: 1fr 1fr; }
+
+/* Card concluído: faixa com a hora e o tempo até o cliente */
+.kds-pc-fim { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: -2px 0 2px; padding: 5px 10px; border-radius: calc(var(--radius-field) * .7);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100)); color: var(--success-fg); font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kds-pc-fim > span:first-of-type { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kds-pc-fim-min { white-space: nowrap; }
+.kds-pc-fim b { font-weight: 800; }
+.kds-pc-fim.atraso { background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); color: var(--color-error); }
+.kds-pc.kds-pc-atrasou { border-color: color-mix(in oklab, var(--color-error) 45%, var(--color-base-300)); }
+
+/* Histórico: destaque do tempo total e etapas do KDS */
+.kds-det-res { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 10px; border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100)); color: var(--success-fg); }
+.kds-det-res > div { display: flex; flex-direction: column; }
+.kds-det-res b { font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+.kds-det-res span { font-size: .82rem; font-weight: 600; opacity: .85; }
+.kds-det-res.atraso { background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); color: var(--color-error); }
+.kds-det-tl li > span small { display: block; font-size: .75rem; color: var(--fg-muted); }
+.kds-det-tl li.kds i { background: var(--color-accent); width: 8px; height: 8px; }
+
+/* Totais clicáveis = filtro */
+button.kds-res-chip { border: 1px solid transparent; cursor: pointer; font-family: inherit; color: var(--color-base-content); }
+button.kds-res-chip:hover { border-color: color-mix(in oklab, var(--color-primary) 40%, transparent); }
+button.kds-res-chip.on { border-color: var(--color-primary); background: color-mix(in oklab, var(--color-primary) 16%, var(--color-base-100)); }
+button.kds-res-chip.kds-res-tot { color: var(--color-primary); }
+button.kds-res-chip.canc { color: var(--color-error); }
