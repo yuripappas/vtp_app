@@ -10,8 +10,11 @@
  * de estoque sai quando cada pizza fica pronta, com o motivo escolhido.
  *
  * Operação: médias dos últimos pedidos em cada etapa (fila, montagem,
- * pronto, espera do motoboy, rota), entregas no prazo × atrasadas e o prazo
- * de cada canal. Pedido que deve passar do prazo ganha a aura vermelha.
+ * pronto, espera do motoboy), a entrega real em faixa × a janela do app,
+ * entregas no prazo × atrasadas e o prazo de cada canal. A previsão de pronto
+ * segue o ritmo da cozinha ao vivo (montadores, montagem e forno do turno);
+ * a meta só serve de ponto de partida. Pedido que deve passar do prazo ganha
+ * a aura vermelha.
  *
  * Desempenho: produção, tempos e erros por pessoa e por sabor.
  */
@@ -22,12 +25,15 @@ const KDS_OP_N = 10;
 // Dados extras de cada tela, buscados junto com a recarga do KDS
 async function _kdsCarregarExtra(sb) {
   if (_kds.tela !== 'pedido') return;
-  const [fechados, pzs] = await Promise.all([
+  const [fechados, pzs, jor] = await Promise.all([
     sb.from('cw_pedidos').select('id,order_type,sales_channel,cw_created_at,status_timestamps,estimated_time')
       .in('status', ['closed', 'delivered', 'released', 'ready', 'waiting_to_catch'])
       .order('cw_created_at', { ascending: false }).limit(80),
-    sb.from('kds_pizzas').select('pedido_id,iniciado_em,montagem_fim_em').not('iniciado_em', 'is', null)
+    sb.from('kds_pizzas').select('pedido_id,tamanho,iniciado_em,iniciado_por,montagem_fim_em,finalizado_em').not('iniciado_em', 'is', null)
       .order('iniciado_em', { ascending: false }).limit(120),
+    // quem está com a jornada aberta na montagem agora
+    sb.from('kds_jornadas').select('operador_id').eq('posto', 'pizzaiolo').is('fim', null)
+      .gte('inicio', _kdsInicioTurno().toISOString()),
   ]);
   const pizzas = pzs.data || [];
   const faltam = [...new Set(pizzas.map(z => z.pedido_id))].filter(id => !_kds.pedidos.has(id));
@@ -36,7 +42,8 @@ async function _kdsCarregarExtra(sb) {
     const { data } = await sb.from('kds_pedidos').select('id,entra_fila_em').in('id', faltam);
     (data || []).forEach(p => filaDe.set(p.id, p.entra_fila_em));
   }
-  _kds.opBase = { fechados: fechados.data || [], pizzas, filaDe };
+  const montadores = new Set((jor.data || []).map(j => j.operador_id)).size;
+  _kds.opBase = { fechados: fechados.data || [], pizzas, filaDe, montadores };
 }
 
 function _kdsMedia(arr) { return arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null; }
@@ -100,7 +107,77 @@ function _kdsOperacao() {
     const cfgMin = lista.find(c => c.sales_channel === id && deliv(c) && c.estimated_time)?.estimated_time || null;
     prazos[id] = { cfgMin, sugestao: cfgMin && real / 60 > cfgMin + KDS_JANELA_MIN + 2 ? Math.ceil((real / 60 - KDS_JANELA_MIN) / 5) * 5 : null };
   }
-  return { fila, filaAgora, gargalo, mont, pronto, espera, rota, noPrazo, atrasado, prazos, cfg };
+  // Entrega de verdade: do pedido feito à entrega, faixa típica do turno × a janela do app
+  const totais = lista.filter(c => deliv(c) && ts(c).delivered)
+    .map(c => ({ hoje: new Date(c.cw_created_at).getTime() >= turno, s: entre(c.cw_created_at, ts(c).delivered, 300, 3 * 3600) }))
+    .filter(x => x.s != null);
+  const deHoje = totais.filter(x => x.hoje).map(x => x.s);
+  const base = deHoje.length >= 3 ? deHoje : totais.slice(0, KDS_OP_N).map(x => x.s);
+  const janela = lista.find(c => deliv(c) && c.estimated_time)?.estimated_time || null;
+  const entrega = base.length ? {
+    de: Math.round(_kdsQuantil(base, .25) / 60), ate: Math.round(_kdsQuantil(base, .75) / 60),
+    janDe: janela || cfg.metaPreparo + cfg.metaEntrega, janAte: (janela || cfg.metaPreparo + cfg.metaEntrega) + KDS_JANELA_MIN,
+  } : null;
+
+  const op = { fila, filaAgora, gargalo, mont, pronto, espera, rota, noPrazo, atrasado, prazos, cfg, entrega };
+  op.ritmo = _kdsRitmo(b, op, turno);
+  op.proj = op.ritmo.montadores ? _kdsProjetarCozinha(op.ritmo) : null;
+  return op;
+}
+
+function _kdsQuantil(a, q) { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * q))]; }
+function _kdsMediana(a) { return a.length ? _kdsQuantil(a, .5) : null; }
+
+// Ritmo da cozinha ao vivo: tempo de montagem por tamanho e de forno medidos
+// neste turno (sem dado suficiente, os últimos dias; sem eles, a meta) e
+// quantos estão montando agora. A meta só serve de ponto de partida.
+function _kdsRitmo(b, op, turno) {
+  const cfg = op.cfg, agora = Date.now();
+  const seg = (a, z, min, max) => { const s = a && z ? _kdsSeg(a, z) : -1; return s >= min && s <= max ? s : null; };
+  const hoje = b.pizzas.filter(z => new Date(z.iniciado_em).getTime() >= turno);
+  const medir = (lista, fn) => lista.map(fn).filter(s => s != null);
+  const tMont = {}; let fonte = 'meta';
+  for (const t of ['grande', 'pequena']) {
+    const h = medir(hoje.filter(z => z.tamanho === t), z => seg(z.iniciado_em, z.montagem_fim_em, 20, 1800));
+    const r = medir(b.pizzas.filter(z => z.tamanho === t), z => seg(z.iniciado_em, z.montagem_fim_em, 20, 1800));
+    if (h.length >= 3) { tMont[t] = _kdsMediana(h); fonte = 'hoje'; }
+    else if (r.length >= 3) { tMont[t] = _kdsMediana(r); if (fonte === 'meta') fonte = 'recente'; }
+    else tMont[t] = cfg.metaMontagem * 60 * (t === 'pequena' ? .8 : 1);
+  }
+  const fh = medir(hoje, z => seg(z.montagem_fim_em, z.finalizado_em, 60, 1800));
+  const fr = medir(b.pizzas, z => seg(z.montagem_fim_em, z.finalizado_em, 60, 1800));
+  const forno = fh.length >= 3 ? _kdsMediana(fh) : fr.length >= 3 ? _kdsMediana(fr)
+    : Math.max(300, (op.pronto ?? cfg.metaPreparo * 60) - (op.fila ?? 0) - (op.mont ?? tMont.grande));
+  // montando agora: jornadas abertas na montagem, quem começou pizza nos últimos 20 min ou está com uma na mão
+  const recentes = new Set(hoje.filter(z => z.iniciado_por && agora - new Date(z.iniciado_em).getTime() < 20 * 60e3).map(z => z.iniciado_por));
+  const naMao = [..._kds.pizzas.values()].filter(z => z.status === 'em_preparo').length;
+  const montadores = Math.max(b.montadores || 0, recentes.size, naMao);
+  return { tMont, forno, montadores, fonte };
+}
+
+// Quando cada pedido da fila fica pronto, no ritmo de agora: as pizzas vão para
+// o primeiro montador livre, na ordem da fila, e depois o forno.
+function _kdsProjetarCozinha(r) {
+  const agora = Date.now();
+  const dur = z => r.tMont[z.tamanho] || r.tMont.grande;
+  const falta = z => Math.max(30, dur(z) - _kdsSeg(z.iniciado_em));
+  const livre = [..._kds.pizzas.values()].filter(z => z.status === 'em_preparo').map(z => agora + falta(z) * 1000);
+  while (livre.length < r.montadores) livre.push(agora);
+  const fim = new Map();
+  for (const { ped, pizzas, cancelado } of _kdsFilaPizzaiolo()) {
+    if (cancelado) continue;
+    let pronto = 0;
+    for (const z of pizzas) {
+      if (z.status === 'em_preparo') { pronto = Math.max(pronto, agora + falta(z) * 1000); continue; }
+      if (z.status !== 'aguardando') { if (z.montagem_fim_em) pronto = Math.max(pronto, new Date(z.montagem_fim_em).getTime()); continue; }
+      livre.sort((x, y) => x - y);
+      const ini = Math.max(livre[0], agora, new Date(ped.entra_fila_em).getTime());
+      livre[0] = ini + dur(z) * 1000;
+      pronto = Math.max(pronto, livre[0]);
+    }
+    fim.set(ped.id, pronto + r.forno * 1000);
+  }
+  return fim;
 }
 
 // Previsão de entrega de um pedido em aberto, pelas médias de agora
@@ -118,17 +195,30 @@ function _kdsPrevisao(o, op) {
   const fila = op.fila ?? 300, mont = op.mont ?? 240;
   const forno = Math.max(300, (op.pronto ?? cfg.metaPreparo * 60) - fila - mont);
   const espera = op.espera ?? 300, rota = op.rota ?? cfg.metaEntrega * 60;
-  let resto = 0;
-  if (st === 'aguardando') resto = Math.max(60, fila - _kdsSeg(ped?.entra_fila_em || cw.cw_created_at)) + mont + forno;
-  else if (st === 'em_preparo') resto = mont / 2 + forno;
-  else if (st === 'finalizacao') resto = forno / 2;
-  if (cw.order_type === 'delivery') {
-    if (st === 'entrega') resto += Math.max(120, rota - _kdsSeg(ts.released));
-    else resto += espera + rota;
+  // Pronto: pela fila projetada no ritmo de agora; sem ritmo medido, pelas médias
+  const r = op.ritmo;
+  let prontoEm = null;
+  if (ped && op.proj?.has(ped.id)) prontoEm = op.proj.get(ped.id);
+  else if (st === 'finalizacao' && r) {
+    const fimMont = Math.max(0, ..._kdsPizzasDoPedido(ped?.id).map(z => z.montagem_fim_em ? new Date(z.montagem_fim_em).getTime() : 0));
+    prontoEm = Math.max(agora + 60e3, (fimMont || agora) + r.forno * 1000);
+  } else if (['aguardando', 'em_preparo', 'finalizacao'].includes(st)) {
+    let resto = 0;
+    if (st === 'aguardando') resto = Math.max(60, fila - _kdsSeg(ped?.entra_fila_em || cw.cw_created_at)) + mont + forno;
+    else if (st === 'em_preparo') resto = mont / 2 + forno;
+    else resto = forno / 2;
+    prontoEm = agora + resto * 1000;
   }
-  const previsto = agora + resto * 1000;
+  // O preparo cadastrado no app é o prazo para ficar pronto
+  const prazoPronto = new Date(cw.cw_created_at).getTime() + cfg.metaPreparo * 60e3;
+  let previsto = prontoEm ?? agora;
+  if (cw.order_type === 'delivery') {
+    if (st === 'entrega') previsto = agora + Math.max(120, rota - _kdsSeg(ts.released)) * 1000;
+    else previsto += (espera + rota) * 1000;
+  }
   const atrasado = agora > prometido;
-  return { prometido, previsto, atrasado, risco: !atrasado && previsto > prometido };
+  return { prometido, previsto, atrasado, risco: !atrasado && previsto > prometido,
+    prontoEm, prazoPronto, riscoPronto: prontoEm != null && agora <= prazoPronto && prontoEm > prazoPronto };
 }
 
 const KDS_CANAIS = [['catalog', 'Site'], ['portal', 'Portal'], ['ifood', 'iFood'], ['food99', '99Food']];
@@ -149,12 +239,18 @@ function _kdsHtmlOperacao(op, emRisco) {
       ${cel('Montando', op.mont, c.metaMontagem)}
       ${cel('Pronto', op.pronto, c.metaPreparo, ' destaque')}</div>
     <div class="kds-op-grupo"><h4>${lc('bike', 15)} Motoboy</h4>
-      ${cel('Espera', op.espera, c.metaEspera)}${cel('Concluído', op.rota, c.metaEntrega)}</div>
+      ${cel('Espera', op.espera, c.metaEspera)}${_kdsCelEntrega(op.entrega)}</div>
     <div class="kds-op-grupo"><h4>${lc('map-pin', 15)} Entrega</h4>
       <div class="kds-op-cel ok"><span>No prazo</span><b>${op.noPrazo}</b></div>
       <div class="kds-op-cel${op.atrasado ? ' alto' : ''}"><span>Atrasado</span><b>${op.atrasado}</b></div>
       ${emRisco ? `<div class="kds-op-cel alto risco"><span><i class="kds-sonar"></i>Em risco</span><b>${emRisco}</b></div>` : ''}</div>
   </section>`;
+}
+
+// Entrega: do pedido feito à entrega, faixa típica do turno (X–Y) × a janela do app
+function _kdsCelEntrega(e) {
+  if (!e) return '<div class="kds-op-cel"><span>Entrega</span><b>—</b></div>';
+  return `<div class="kds-op-cel${e.ate > e.janAte ? ' alto' : ''}" title="Tempo do pedido feito até a entrega, no turno, comparado à janela do app"><span>Entrega</span><b>${e.de === e.ate ? e.de : `${e.de}–${e.ate}`}<small>/${e.janDe}–${e.janAte} min</small></b></div>`;
 }
 
 function _kdsFiltrarPed(f) { _kds.filtroPed = _kds.filtroPed === f ? null : f; _kdsRender(); }

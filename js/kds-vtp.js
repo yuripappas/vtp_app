@@ -78,6 +78,23 @@ function _vtpSinais() {
     }
   }
 
+  // Ritmo ao vivo: pedidos que, na fila de agora, vão ficar prontos depois do preparo do app
+  const r = op.ritmo;
+  const tarde = (_kds.turnoPed || []).filter(o => !o.cw?.interno && o.prev?.riscoPronto);
+  if (r?.montadores && tarde.length) {
+    const ult = tarde.reduce((a, o) => o.prev.prontoEm > a.prev.prontoEm ? o : a);
+    const fura = Math.max(1, Math.round((ult.prev.prontoEm - ult.prev.prazoPronto) / 60e3));
+    const novo = Math.ceil((cfg.metaPreparo + fura) / 5) * 5;
+    const mMin = (r.tMont.grande / 60).toFixed(1).replace('.0', '').replace('.', ',');
+    const quem = r.montadores === 1 ? '1 montador' : `${r.montadores} montadores`;
+    out.push({
+      key: 'ritmo', n: 'alta', peso: 260 + tarde.length,
+      titulo: tarde.length === 1 ? '1 pedido vai passar do preparo' : `${tarde.length} pedidos vão passar do preparo`,
+      texto: `No ritmo de hoje (${quem}, ${mMin} min por pizza grande${r.fonte === 'meta' ? ', pela meta' : ''}), o #${_kdsEsc(ult.cw.display_id)} fica pronto às ${_kdsHora(ult.prev.prontoEm)}, ${fura} min depois dos ${cfg.metaPreparo} min de preparo. Chame mais um na montagem ou suba o preparo no app para ${novo} min.`,
+      fala: `${tarde.length === 1 ? 'Um pedido vai passar' : tarde.length + ' pedidos vão passar'} do tempo de preparo. Chame mais um na montagem ou suba o preparo para ${novo} minutos.`,
+    });
+  }
+
   // Cozinha: gargalo na fila e prazo dos canais abaixo do tempo real
   const sug = KDS_CANAIS.filter(([id]) => op.prazos?.[id]?.sugestao).map(([id, nome]) => `${nome} para ${op.prazos[id].sugestao} min`);
   if (op.gargalo) {
