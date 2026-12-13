@@ -40,8 +40,10 @@ async function _kdsCarregarExtra(sb) {
 }
 
 function _kdsMedia(arr) { return arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null; }
+// O canal promete uma janela (ex.: 19:41–19:51); atraso é passar do fim dela
+const KDS_JANELA_MIN = 10;
 function _kdsPrometidoMin(cw) {
-  if (cw.estimated_time) return cw.estimated_time;
+  if (cw.estimated_time) return cw.estimated_time + KDS_JANELA_MIN;
   const c = _kdsCfg();
   return c.metaPreparo + (cw.order_type === 'delivery' ? c.metaEntrega : 0);
 }
@@ -96,7 +98,7 @@ function _kdsOperacao() {
   const prazos = {};
   for (const id of ['catalog', 'portal', 'ifood', 'food99']) {
     const cfgMin = lista.find(c => c.sales_channel === id && deliv(c) && c.estimated_time)?.estimated_time || null;
-    prazos[id] = { cfgMin, sugestao: cfgMin && real / 60 > cfgMin + 2 ? Math.ceil(real / 60 / 5) * 5 : null };
+    prazos[id] = { cfgMin, sugestao: cfgMin && real / 60 > cfgMin + KDS_JANELA_MIN + 2 ? Math.ceil((real / 60 - KDS_JANELA_MIN) / 5) * 5 : null };
   }
   return { fila, filaAgora, gargalo, mont, pronto, espera, rota, noPrazo, atrasado, prazos, cfg };
 }
@@ -533,7 +535,7 @@ function _kdsHtmlDetalhe(o) {
   const end = _kdsEnderecoLinhas(cw.delivery_address);
   const secEntrega = entrega && !cw.interno ? _kdsSecao('map-pin', 'Endereço de entrega', `
     ${end.length ? `<div class="kds-det-end"><b>${_kdsEsc(end[0])}</b>${end.slice(1).map(l => `<span>${_kdsEsc(l)}</span>`).join('')}</div>` : ''}
-    ${prev.prometido ? `<div class="kds-det-prev"><span>Entrega prevista</span><b>${_kdsHora(prev.prometido)}</b></div>` : ''}`) : '';
+    ${prev.prometido ? `<div class="kds-det-prev"><span>Entrega prevista</span><b>${cw.estimated_time ? _kdsHora(prev.prometido - KDS_JANELA_MIN * 60e3) + ' – ' : ''}${_kdsHora(prev.prometido)}</b></div>` : ''}`) : '';
 
   const linhaPz = z => `<div class="kds-det-it${z.status === 'cancelada' ? ' off' : ''}">
       <span class="kds-det-num">${_kdsPad(z.seq)}</span>
@@ -585,7 +587,7 @@ function _kdsHtmlDetalhe(o) {
   const res = _kdsResultado(o);
   const destaque = res ? `<div class="kds-det-res${res.atraso ? ' atraso' : ''}">
       ${res.atraso ? '<i class="kds-sonar"></i>' : lc('check-circle', 18)}
-      <div><b>${res.min ? `${res.verbo} em ${res.min} min` : `${res.verbo} na hora`}</b><span>às ${_kdsHora(res.t)} · prometido ${res.prometido} min${res.atraso ? ` · atrasou ${res.atraso} min` : ''}</span></div></div>` : '';
+      <div><b>${res.min ? `${res.verbo} em ${res.min} min` : `${res.verbo} na hora`}</b><span>às ${_kdsHora(res.t)} · prometido até ${res.prometido} min${res.atraso ? ` · atrasou ${res.atraso} min` : ''}</span></div></div>` : '';
   const historico = tl.length ? _kdsSecao('history', 'Histórico', `${destaque}<ol class="kds-det-tl">${tl.map((p, i) =>
     `<li class="${p.k === 'canceled' ? 'cancel' : p.k === 'kds' ? 'kds' : ''}"><i></i><span>${p.nome}${p.por ? `<small>por ${_kdsEsc(p.por)}</small>` : ''}</span><b>${_kdsHora(p.t)}</b>${i ? `<em>+${Math.max(0, Math.round((p.t - tl[i - 1].t) / 60e3))} min</em>` : '<em></em>'}</li>`).join('')}</ol>`) : '';
 
@@ -595,7 +597,7 @@ function _kdsHtmlDetalhe(o) {
       <div><h3>Pedido #${_kdsEsc(cw.display_id)}</h3>
         <div class="kds-det-sub">${_kdsBadgeSt(st)}<span>${tipo}${canal ? ' · ' + canal : ''}${cw.external_display_id ? ' ' + _kdsEsc(cw.external_display_id) : ''} · feito às ${_kdsHora(new Date(cw.cw_created_at).getTime())}</span></div></div>
     </div>
-    ${prev.risco || prev.atrasado ? `<div class="kds-det-risco"><i class="kds-sonar"></i><span>${prev.atrasado ? 'Atrasado' : 'Vai atrasar'} · prometido ${_kdsHora(prev.prometido)}${prev.previsto ? ` · previsto ${_kdsHora(prev.previsto)}` : ''}</span>
+    ${prev.risco || prev.atrasado ? `<div class="kds-det-risco"><i class="kds-sonar"></i><span>${prev.atrasado ? 'Atrasado' : 'Vai atrasar'} · prometido até ${_kdsHora(prev.prometido)}${prev.previsto ? ` · previsto ${_kdsHora(prev.previsto)}` : ''}</span>
       ${_kdsLinkAviso(cw, prev) ? `<a class="d-btn d-btn-sm d-btn-error" href="${_kdsLinkAviso(cw, prev)}" target="_blank" rel="noopener">${lc('message-circle', 16)} Avisar cliente</a>` : ''}</div>` : ''}
     ${ag ? `<div class="kds-det-aviso">Agendado para <b>${_kdsHora(new Date(ag).getTime())}</b> · entra na fila às <b>${_kdsHora(new Date(ped?.entra_fila_em || ag).getTime())}</b></div>` : ''}
     ${cw.interno ? `<div class="kds-det-aviso">Pedido interno · ${_kdsEsc(_kdsMotivoLabel(ped.motivo))}${ped.criado_por ? ' · lançado por ' + _kdsEsc(ped.criado_por) : ''}</div>` : ''}
