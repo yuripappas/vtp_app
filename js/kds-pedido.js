@@ -265,7 +265,7 @@ function _kdsHtmlPedidoTela() {
     <div class="kds-pcols" id="kdsPcols">
       ${!_kds.carregou ? '<div class="kds-vazio" style="grid-column:1/-1">Carregando pedidos…</div>'
         : coluna('cozinha', 'Cozinha', col.cozinha) + coluna('logistica', 'Logística', col.logistica)
-          + `<section class="kds-pcol kds-pcol-det"><h3>Pedido</h3><div class="kds-pcol-lista kds-ped-painel" id="kdsPedPainel" data-kds-scroll="painel">${_kdsHtmlPainel()}</div></section>`}
+          + `<section class="kds-pcol kds-pcol-det"><h3 aria-hidden="true">&nbsp;</h3><div class="kds-pcol-lista kds-ped-painel" id="kdsPedPainel" data-kds-scroll="painel">${_kdsHtmlPainel()}</div></section>`}
     </div>
   </div>`;
 }
