@@ -426,6 +426,7 @@ function _kdsRender() {
   document.getElementById('kdsMain').innerHTML = html;
   if (_kds.tela === 'pedido' && typeof _kdsAjustarAltura === 'function') _kdsAjustarAltura();
   voltar();
+  if (typeof _vtpAtualizar === 'function') _vtpAtualizar();
   _kdsConferirModal();
   _kdsTick();
 }

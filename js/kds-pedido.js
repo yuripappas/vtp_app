@@ -227,6 +227,7 @@ function _kdsHtmlPedidoTela() {
   _kds.op = _kds.carregou ? _kdsOperacao() : null;
   turno.forEach(o => { o.prev = _kds.op ? _kdsPrevisao(o, _kds.op) : {}; });
   const emRisco = turno.filter(o => o.prev.risco).length;
+  _kds.turnoPed = turno;   // o VTP lê daqui
   const f = _kds.filtroPed;
   const todos = turno.filter(o => !f
       || (f === 'cancelados' ? o.st === 'cancelado' : o.cw.sales_channel === f && o.st !== 'cancelado'))
@@ -314,6 +315,7 @@ function _kdsRefazerColunas() {
   const voltar = _kdsGuardarScroll();
   box.innerHTML = tmp.querySelector('#kdsPcols').innerHTML;
   voltar();
+  if (typeof _vtpAtualizar === 'function') _vtpAtualizar();
   document.querySelectorAll('.kds-ptabs button span').forEach((s, i) => { s.textContent = tmp.querySelectorAll('.kds-ptabs button span')[i]?.textContent || ''; });
   _kdsTick();
 }
