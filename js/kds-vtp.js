@@ -125,7 +125,7 @@ function _vtpAtualizar() {
     _vtpAvisar(novos);
   } else if (!_vtp.iniciou) {
     _vtp.aberto = true;              // ao entrar na tela já mostra o que tem, sem som
-    _vtpAnimarUmaVez(_vtp.el, 'vtp-chegando', 550);
+    _vtpAnimarUmaVez(_vtp.el, 'vtp-chegando', 400);
   }
   _vtp.iniciou = true;
   if (!_vtp.sinais.some(s => s.key === _vtp.destaque)) _vtp.destaque = _vtp.sinais[0].key;
@@ -206,12 +206,12 @@ function _vtpPreencher() {
   if (msg !== _vtp.htmlMsg) {
     const box = _vtp.el.querySelector('.vtp-orb-msg');
     box.innerHTML = msg; _vtp.htmlMsg = msg;
-    _vtpAnimarUmaVez(box, 'vtp-troca', 500);
+    _vtpAnimarUmaVez(box, 'vtp-troca', 400);
   }
   if (corpo !== _vtp.htmlCorpo) {
     const box = _vtp.el.querySelector('.vtp-corpo');
     box.innerHTML = corpo; _vtp.htmlCorpo = corpo;
-    if (_vtp.corpoDe !== s.key) box.scrollTop = 0;   // aviso novo em destaque começa do topo
+    if (_vtp.corpoDe !== s.key) { box.scrollTop = 0; _vtpAnimarUmaVez(box, 'vtp-troca', 600); }   // aviso novo em destaque começa do topo
   }
   _vtp.corpoDe = s.key;
 }
@@ -232,14 +232,18 @@ function _vtpMostrar() {
 
 function _vtpAbrir(chegando) {
   _vtp.aberto = true;
-  if (chegando) _vtpAnimarUmaVez(_vtp.el, 'vtp-chegando', 550);
+  if (chegando) _vtpAnimarUmaVez(_vtp.el, 'vtp-chegando', 400);
   if (_vtp.sinais.length) _vtpPreencher();
   _vtpMostrar();
 }
 function _vtpFechar() {
-  _vtp.aberto = false;
   _vtpCalar();
-  _vtpMostrar();
+  const el = _vtp.el, fim = () => { _vtp.aberto = false; _vtpMostrar(); };
+  if (!el || el.hidden || !el.animate) return fim();
+  const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // saída mais rápida que a entrada
+  el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: reduz ? 'none' : 'translateX(12px)' }],
+    { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).finished.then(fim, fim);
 }
 function _vtpDestacar(key) { _vtp.destaque = key; _vtpPreencher(); }
 function _vtpVerPedido(ref) { _vtpFechar(); _kdsAbrirPed(ref); }
@@ -313,10 +317,12 @@ function _vtpAlternarVoz() {
 
 function _vtpPontos() {
   if (_vtp.pontos) return _vtp.pontos;
-  const N = 1100, P = [], g = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), a = g * i;
-    P.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+  // Malha: anéis de latitude com pontos, como um fio de luz enrolado numa esfera
+  const P = [], aneis = 34;
+  for (let i = 1; i < aneis; i++) {
+    const th = Math.PI * i / aneis, y = Math.cos(th), r = Math.sin(th);
+    const n = Math.max(8, Math.round(r * 72));
+    for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + i * .37; P.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
   }
   return (_vtp.pontos = P);
 }
@@ -331,7 +337,7 @@ function _vtpAnimar() {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!document.hidden) {
       const alta = _vtp.sinais.some(s => s.n === 'alta');
-      const alvo = _vtp.falando ? { amp: .2, spd: 1.6, hue: 285 } : alta ? { amp: .13, spd: 1, hue: 305 } : { amp: .09, spd: .75, hue: 290 };
+      const alvo = _vtp.falando ? { amp: .16, spd: 1.3, hue: 278 } : alta ? { amp: .17, spd: 1, hue: 300 } : { amp: .11, spd: .7, hue: 285 };
       const m = _vtp.m;
       m.amp += (alvo.amp - m.amp) * .04; m.spd += (alvo.spd - m.spd) * .04; m.hue += (alvo.hue - m.hue) * .04;
       _vtp.T += dt * m.spd * (lento ? .12 : 1);
@@ -350,21 +356,39 @@ function _vtpDesenhar(cv) {
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, w, h);
-  const T = _vtp.T, m = _vtp.m, R = Math.min(w, h) * .36, cx = w / 2, cy = h / 2;
-  const fala = _vtp.falando ? 1 + .45 * Math.sin(T * 7) : 1;
-  const bg = c.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
-  bg.addColorStop(0, `hsla(${m.hue},85%,55%,.2)`); bg.addColorStop(1, `hsla(${m.hue},85%,40%,0)`);
+  const escuro = document.documentElement.getAttribute('data-theme') === 'vtp-dark';
+  const T = _vtp.T, m = _vtp.m, cx = w / 2, cy = h / 2;
+  const respira = 1 + .025 * Math.sin(T * .7);
+  const R = Math.min(w, h) * .34 * respira;
+  const fala = _vtp.falando ? 1 : 0;
+
+  // brilho de fundo: halo no escuro, névoa lilás no claro
+  const bg = c.createRadialGradient(cx, cy, R * .2, cx, cy, R * 1.6);
+  bg.addColorStop(0, escuro ? `hsla(${m.hue},85%,55%,.18)` : `hsla(${m.hue},80%,70%,.16)`);
+  bg.addColorStop(1, `hsla(${m.hue},80%,60%,0)`);
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  c.globalCompositeOperation = 'lighter';
-  const ry = T * .3, cr = Math.cos(ry), sr = Math.sin(ry), ct = Math.cos(.35), st = Math.sin(.35);
+  c.globalCompositeOperation = escuro ? 'lighter' : 'source-over';
+
+  const ry = T * .22, cr = Math.cos(ry), sr = Math.sin(ry), ct = Math.cos(.42), st = Math.sin(.42);
   for (const [x, y, z] of _vtpPontos()) {
-    const n = Math.sin(x * 3 + T * 1.3) * Math.cos(y * 2.6 - T * .9) + .6 * Math.sin(z * 4.2 + T * 1.6) + .35 * Math.cos((x + y) * 5.5 - T * 2.1);
-    const k = 1 + m.amp * fala * n;
-    const x1 = x * cr - z * sr, z1 = x * sr + z * cr;
-    const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-    const d = (z2 + 1) / 2, pr = 1 / (1 - z2 * .22), s = .7 + d * 1.3;
-    c.fillStyle = `hsla(${m.hue + x1 * 40 - 15},95%,${60 + d * 15}%,${.1 + d * .75})`;
-    c.fillRect(cx + x1 * R * k * pr - s / 2, cy + y2 * R * k * pr - s / 2, s, s);
+    // ondas cruzando a superfície em direções diferentes: a forma se dobra, não só gira
+    let n = .5 * Math.sin(3.1 * x + 1.7 * y + T * 1.1)
+      + .35 * Math.sin(2.3 * y - 2.9 * z + T * .8)
+      + .25 * Math.sin(4.7 * z + 3.3 * x - T * 1.4)
+      + .12 * Math.sin(9 * x * y + T * 2.2);
+    if (fala) n += .55 * Math.sin(11 * Math.acos(y) - T * 7);      // ondulação da voz, de polo a polo
+    const k = 1 + m.amp * n;
+    const x0 = x * k, y0 = y * k * (1 + .04 * Math.sin(T * .9)), z0 = z * k;
+    const x1 = x0 * cr - z0 * sr, z1 = x0 * sr + z0 * cr;
+    const y2 = y0 * ct - z1 * st, z2 = y0 * st + z1 * ct;
+    const borda = 1 - Math.min(1, Math.abs(z2));                  // contorno brilha, centro translúcido
+    const frente = z2 > 0 ? 1 : .55;
+    const pr = 1 / (1 - z2 * .2);
+    const a = (.06 + .8 * Math.pow(borda, 1.6)) * frente;
+    const sz = .6 + borda * 1.2;
+    const hue = m.hue + x1 * 38;
+    c.fillStyle = escuro ? `hsla(${hue},92%,${62 + borda * 18}%,${a})` : `hsla(${hue},78%,${50 - borda * 10}%,${Math.min(1, a * 1.1)})`;
+    c.fillRect(cx + x1 * R * pr - sz / 2, cy + y2 * R * pr - sz / 2, sz, sz);
   }
   c.globalCompositeOperation = 'source-over';
 }
