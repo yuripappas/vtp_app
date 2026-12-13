@@ -227,7 +227,7 @@ async function _kdsCarregar() {
   try {
     const sb = _kdsDb();
     const desde = new Date(Date.now() - KDS_JANELA_H * 3600e3).toISOString();
-    const campos = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps,estimated_time,customer_phone,delivery_address,payments';
+    const campos = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps,estimated_time,customer_phone,delivery_address,payments,delivery_fee,service_fee,additional_fee,discounts';
     const [cwRes, opsRes] = await Promise.all([
       sb.from('cw_pedidos').select(campos).or(`cw_created_at.gte.${desde},status.in.(confirmed,scheduled_confirmed)`).order('cw_created_at').limit(400),
       sb.from('kds_operadores').select('id,nome,usuario_id').order('nome'),

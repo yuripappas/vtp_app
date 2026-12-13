@@ -287,25 +287,34 @@ function _kdsHtmlCardPed(o) {
 // ── Detalhe do pedido ──────────────────────────────────────────
 
 const KDS_PAG = {
-  ifood: 'Pago no iFood', food99: 'Pago na 99Food', food99_voucher: 'Cupom 99Food', pix_auto: 'Pix (pago)',
-  online_credit_card: 'Cartão online (pago)', pix: 'Pix na entrega', money: 'Dinheiro', debt_book: 'Fiado',
-  credit_card: 'Cartão na entrega', debit_card: 'Débito na entrega',
+  ifood: 'Pago no iFood', food99: 'Pago na 99Food', food99_voucher: 'Cupom 99Food', pix_auto: 'Pix online',
+  online_credit_card: 'Cartão de crédito online', pix: 'Pix na entrega', money: 'Dinheiro', debt_book: 'Fiado',
+  credit_card: 'Cartão de crédito', debit_card: 'Cartão de débito',
 };
-function _kdsPagamento(cw) {
-  const brl = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const _kdsBrl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function _kdsPagamentos(cw) {
   return (cw.payments || []).map(p => {
-    const nome = KDS_PAG[p.payment_method] || (p.payment_type === 'online' ? 'Pago online' : 'Na entrega');
-    return nome + (p.change_for ? ` · troco para ${brl(p.change_for)}` : '');
-  }).join(' + ');
+    const marca = p.card_brand ? p.card_brand[0].toUpperCase() + p.card_brand.slice(1) : '';
+    return {
+      nome: KDS_PAG[p.payment_method] || (p.payment_type === 'online' ? 'Pago online' : 'Na entrega'),
+      cartao: p.card_number ? `${marca} •••• ${p.card_number}` : marca,
+      troco: p.change_for ? `Troco para ${_kdsBrl(p.change_for)}` : '',
+      pago: p.status === 'paid' || p.payment_type === 'online',
+      total: p.total,
+    };
+  });
 }
-function _kdsEndereco(a) {
-  if (!a || typeof a !== 'object') return '';
-  return [[a.street, a.number].filter(Boolean).join(', '), a.complement, a.neighborhood].filter(Boolean).join(' · ')
-    + (a.reference ? ` — ${a.reference}` : '');
+function _kdsEnderecoLinhas(a) {
+  if (!a || typeof a !== 'object') return [];
+  const cidade = [a.city, a.state].filter(Boolean).join('/');
+  return [
+    [a.street, a.number].filter(Boolean).join(', '),
+    [a.neighborhood, cidade].filter(Boolean).join(', ') + (a.postal_code ? ` (${String(a.postal_code).replace(/^(\d{5})(\d{3})$/, '$1-$2')})` : ''),
+    a.complement, a.reference,
+  ].filter(s => s && s.trim());
 }
 function _kdsHora(ms) { return new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
 
-// Histórico do cliente: quantos pedidos e quantas entregas no prazo × atrasadas
 async function _kdsHistCliente(id) {
   _kds.hist = _kds.hist || new Map();
   if (!id || _kds.hist.has(id)) return;
@@ -318,20 +327,51 @@ async function _kdsHistCliente(id) {
     const fim = c.order_type === 'delivery' && c.status_timestamps?.delivered;
     if (fim) _kdsSeg(c.cw_created_at, fim) > _kdsPrometidoMin(c) * 60 ? atrasado++ : noPrazo++;
   }
-  _kds.hist.set(id, { pedidos: ok.length, noPrazo, atrasado });
+  const desde = ok.reduce((m, c) => Math.min(m, new Date(c.cw_created_at).getTime()), Infinity);
+  _kds.hist.set(id, { pedidos: ok.length, noPrazo, atrasado, desde: isFinite(desde) ? desde : null });
   if (_kds.modal?.tipo === 'ped-det') _kdsRefazerModal();
 }
+function _kdsClienteDesde(ms) {
+  const meses = Math.floor((Date.now() - ms) / (30.44 * 864e5));
+  return meses < 1 ? 'Cliente novo' : meses < 12 ? `Cliente há ${meses} ${meses === 1 ? 'mês' : 'meses'}` : `Cliente há ${Math.floor(meses / 12)} ano${meses >= 24 ? 's' : ''}`;
+}
 
-function _kdsLinkAviso(cw, prev) {
+function _kdsFoneFmt(f) {
+  let d = String(f || '').replace(/\D/g, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+    : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : String(f || '');
+}
+function _kdsFoneWa(cw) {
   const fone = String(cw.customer_phone || '').replace(/\D/g, '');
+  return fone ? (fone.length <= 11 ? '55' + fone : fone) : '';
+}
+function _kdsLinkAviso(cw, prev) {
+  const fone = _kdsFoneWa(cw);
   if (!fone) return '';
   const nome = String(cw.customer_name || '').split(' ')[0];
   const msg = `Oi${nome ? ', ' + nome : ''}! Aqui é da Vai Ter Pizza. Seu pedido #${cw.display_id} vai atrasar alguns minutos e deve chegar por volta das ${_kdsHora(prev.previsto || Date.now() + 10 * 60e3)}. Desculpe pela espera!`;
-  return `https://wa.me/${fone.length <= 11 ? '55' + fone : fone}?text=${encodeURIComponent(msg)}`;
+  return `https://wa.me/${fone}?text=${encodeURIComponent(msg)}`;
 }
 
 function _kdsAcharPedido(ref) {
   return _kdsPedidosTurno().find(o => (o.ped && o.ped.id === ref) || (!o.ped && 'cw-' + o.cw.id === ref));
+}
+
+const KDS_ETAPAS = [
+  ['waiting_confirmation', 'Recebido'], ['confirmed', 'Em preparo'], ['ready', 'Pronto'],
+  ['released', 'Saiu para entrega'], ['waiting_to_catch', 'Aguardando retirada'], ['delivered', 'Entregue'],
+  ['closed', 'Concluído'], ['canceled', 'Cancelado'],
+];
+function _kdsLinhaTempo(cw) {
+  const ts = cw.status_timestamps || {};
+  const pts = KDS_ETAPAS.filter(([k]) => ts[k]).map(([k, nome]) => ({ k, nome, t: new Date(ts[k]).getTime() }));
+  if (!ts.waiting_confirmation && cw.cw_created_at) pts.unshift({ k: 'criado', nome: 'Recebido', t: new Date(cw.cw_created_at).getTime() });
+  return pts.sort((a, b) => a.t - b.t);
+}
+
+function _kdsSecao(ico, titulo, corpo, extra = '') {
+  return `<section class="kds-det-sec"><h4>${lc(ico, 16)}<span>${titulo}</span>${extra}</h4>${corpo}</section>`;
 }
 
 KDS_MODAIS['ped-det'] = (m) => {
@@ -341,48 +381,92 @@ KDS_MODAIS['ped-det'] = (m) => {
   const prev = _kdsPrevisao(o, _kds.op || _kdsOperacao());
   if (cw.customer_id && !_kds.hist?.has(cw.customer_id)) _kdsHistCliente(cw.customer_id);
   const hist = _kds.hist?.get(cw.customer_id);
-  const pizzas = o.pizzas.filter(z => z.status !== 'cancelada' || z.destino);
   const nome = id => _kds.operadores.find(x => x.id === id)?.nome?.split(' ')[0] || '';
-  const stPz = z => z.status === 'cancelada'
-      ? ({ refeita: 'Refeita', reaproveitada: 'Reaproveitada em outro pedido', desperdicio: 'Desperdício' }[z.destino] || 'Cancelada')
+  const naCozinha = KDS_ST[st].col === 'cozinha';
+  const stPz = z => !z.status || (!naCozinha && z.status !== 'cancelada') ? ''
+    : z.status === 'cancelada' ? ({ refeita: 'Refeita', reaproveitada: 'Reaproveitada', desperdicio: 'Desperdício' }[z.destino] || 'Cancelada')
     : z.status === 'aguardando' ? 'Aguardando'
-    : z.status === 'em_preparo' ? `Em preparo · ${nome(z.iniciado_por)}`
-    : z.status === 'finalizacao' ? `Finalização · montada por ${nome(z.iniciado_por)}`
+    : z.status === 'em_preparo' ? `Em preparo${nome(z.iniciado_por) ? ' · ' + nome(z.iniciado_por) : ''}`
+    : z.status === 'finalizacao' ? 'Finalização'
     : `Pronta${z.finalizado_por ? ' · ' + nome(z.finalizado_por) : ''}`;
+  const pizzas = ped ? o.pizzas.filter(z => z.status !== 'cancelada' || z.destino) : _kdsExtrairPizzas(cw);
   const beb = cw.interno ? [] : _kdsBebidas(cw);
   const naFila = KDS_ST[st].col === 'cozinha' && ped;
   const ag = cw.order_timing === 'scheduled' && cw.schedule?.scheduled_date_time_start;
-  const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  return `<div class="kds-dlg">
+  const entrega = cw.order_type === 'delivery';
+  const tipo = cw.interno ? 'Interno' : entrega ? 'Delivery' : cw.order_type === 'takeout' ? 'Retirada' : 'Mesa';
+  const canal = cw.interno ? '' : cw.sales_channel === 'ifood' ? 'iFood' : cw.sales_channel === 'food99' ? '99Food' : /keeta/i.test(cw.sales_channel || '') ? 'Keeta' : 'Site';
+  const fone = _kdsFoneWa(cw);
+
+  const cliente = cw.interno ? '' : _kdsSecao('user', 'Cliente', `
+    <div class="kds-det-lin">
+      <div><b>${_kdsEsc(cw.customer_name || 'Cliente')}</b>
+        ${cw.customer_phone ? `<div class="kds-det-fone">${_kdsEsc(_kdsFoneFmt(cw.customer_phone))}${fone ? `<a href="https://wa.me/${fone}" target="_blank" rel="noopener" title="WhatsApp">${lc('message-circle', 16)}</a>` : ''}</div>` : ''}</div>
+      ${hist ? `<div class="kds-det-dir">${hist.desde ? `<span>${_kdsClienteDesde(hist.desde)}</span>` : ''}<span>${hist.pedidos} pedido${hist.pedidos === 1 ? '' : 's'}</span>
+        ${hist.noPrazo + hist.atrasado ? `<span><em class="kds-det-ok">${hist.noPrazo} no prazo</em> <em class="${hist.atrasado ? 'kds-det-atr' : 'kds-det-ok'}">${hist.atrasado} atrasado${hist.atrasado === 1 ? '' : 's'}</em></span>` : ''}</div>` : ''}
+    </div>`);
+
+  const end = _kdsEnderecoLinhas(cw.delivery_address);
+  const secEntrega = entrega && !cw.interno ? _kdsSecao('map-pin', 'Endereço de entrega', `
+    ${end.length ? `<div class="kds-det-end"><b>${_kdsEsc(end[0])}</b>${end.slice(1).map(l => `<span>${_kdsEsc(l)}</span>`).join('')}</div>` : ''}
+    ${prev.prometido ? `<div class="kds-det-prev"><span>Entrega prevista</span><b>${_kdsHora(prev.prometido)}</b></div>` : ''}`) : '';
+
+  const itens = _kdsSecao('list', 'Itens do pedido', `
+    ${pizzas.map((z, i) => `<div class="kds-det-it${z.status === 'cancelada' ? ' off' : ''}">
+        <span class="kds-det-num">${_kdsPad(z.seq || i + 1)}</span>
+        <div class="kds-det-it-info"><b>${z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena'}</b>
+          <span class="kds-det-chips">${_kdsSabores(z).map(s => `<span class="kds-chip">${_kdsEsc(s.nome)}${s.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('')}</span>
+          ${z.observacao ? `<span class="kds-pz-obs">${_kdsEsc(z.observacao)}</span>` : ''}</div>
+        ${stPz(z) ? `<em>${_kdsEsc(stPz(z))}</em>` : ''}
+      </div>`).join('')}
+    ${beb.map(b => `<div class="kds-det-it kds-det-beb"><span class="kds-det-num">${b.qtd}×</span><div class="kds-det-it-info"><b>${_kdsEsc(b.nome)}</b></div></div>`).join('')}
+    ${!pizzas.length && !beb.length ? '<div class="kds-ficha-vazia" style="padding:8px 0">Sem itens.</div>' : ''}
+    ${(cw.observation || '').trim() ? `<div class="kds-obs" style="margin-top:10px">${_kdsEsc(cw.observation)}</div>` : ''}`);
+
+  let valores = '';
+  if (cw.total != null && !cw.interno) {
+    const sub = (cw.items || []).filter(it => it.status !== 'canceled').reduce((s, it) => s + Number(it.total_price || 0), 0);
+    const quem = d => !d.sponsorship || d.sponsorship === 'merchant' ? 'da loja' : d.sponsorship === 'ifood' ? 'iFood' : /99|food99/i.test(d.sponsorship) ? '99Food' : d.sponsorship;
+    const desc = (cw.discounts || []).map(d => [d.category === 'cashback' ? 'Cashback' : d.coupon_code ? `Cupom ${d.coupon_code}` : d.coupon_name || `Desconto ${quem(d)}`, d.total]);
+    const lin = (l, v, cls = '') => `<div class="kds-det-val${cls}"><span>${l}</span><span>${v}</span></div>`;
+    valores = `<section class="kds-det-sec kds-det-vals">
+      ${lin('Subtotal', _kdsBrl(sub))}
+      ${Number(cw.delivery_fee) ? lin('Taxa de entrega', '+ ' + _kdsBrl(cw.delivery_fee)) : ''}
+      ${Number(cw.service_fee) ? lin('Taxa de serviço', '+ ' + _kdsBrl(cw.service_fee)) : ''}
+      ${Number(cw.additional_fee) ? lin('Taxa adicional', '+ ' + _kdsBrl(cw.additional_fee)) : ''}
+      ${desc.map(([l, v]) => lin(l, '− ' + _kdsBrl(v), ' kds-det-desc')).join('')}
+      ${lin('Total', _kdsBrl(cw.total), ' kds-det-tot')}
+    </section>`;
+  }
+
+  const pags = cw.interno ? [] : _kdsPagamentos(cw);
+  const pagamento = pags.length ? _kdsSecao('credit-card', 'Pagamento', pags.map(p => `<div class="kds-det-lin">
+      <div><b>${_kdsEsc(p.nome)}</b>${p.cartao ? `<span class="kds-det-sub2">${_kdsEsc(p.cartao)}</span>` : ''}${p.troco ? `<span class="kds-det-sub2">${_kdsEsc(p.troco)}</span>` : ''}</div>
+      <div class="kds-det-dir kds-det-pag"><span class="d-badge d-badge-sm ${p.pago ? 'd-badge-success' : 'd-badge-warning'} d-badge-soft">${p.pago ? 'Pago' : 'Cobrar na entrega'}</span>${p.total != null ? `<b>${_kdsBrl(p.total)}</b>` : ''}</div>
+    </div>`).join('')) : '';
+
+  const tl = cw.interno ? [] : _kdsLinhaTempo(cw);
+  const historico = tl.length ? _kdsSecao('history', 'Histórico', `<ol class="kds-det-tl">${tl.map((p, i) =>
+    `<li class="${p.k === 'canceled' ? 'cancel' : ''}"><i></i><span>${p.nome}</span><b>${_kdsHora(p.t)}</b>${i ? `<em>+${Math.max(0, Math.round((p.t - tl[i - 1].t) / 60e3))} min</em>` : '<em></em>'}</li>`).join('')}</ol>`) : '';
+
+  return `<div class="kds-dlg kds-det">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
     <div class="kds-det-head">
       <span class="kds-pc-ico">${_kdsIcoTipo(cw)}</span>
-      <div><h3>#${_kdsEsc(cw.display_id)} <span>${_kdsEsc(cw.customer_name || 'Cliente')}</span></h3>
-        <div class="kds-det-sub">${_kdsBadgeSt(st)} ${_kdsHtmlCanal(cw)} <span>${cw.total != null ? Number(cw.total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' · ' : ''}${hora(cw.cw_created_at)}</span></div></div>
+      <div><h3>Pedido #${_kdsEsc(cw.display_id)}</h3>
+        <div class="kds-det-sub">${_kdsBadgeSt(st)}<span>${tipo}${canal ? ' · ' + canal : ''}${cw.external_display_id ? ' ' + _kdsEsc(cw.external_display_id) : ''} · feito às ${_kdsHora(new Date(cw.cw_created_at).getTime())}</span></div></div>
     </div>
     ${prev.risco || prev.atrasado ? `<div class="kds-det-risco"><i class="kds-sonar"></i><span>${prev.atrasado ? 'Atrasado' : 'Vai atrasar'} · prometido ${_kdsHora(prev.prometido)}${prev.previsto ? ` · previsto ${_kdsHora(prev.previsto)}` : ''}</span>
-      ${_kdsLinkAviso(cw, prev) ? `<a class="d-btn d-btn-sm d-btn-error" href="${_kdsLinkAviso(cw, prev)}" target="_blank" rel="noopener">${lc('message-circle', 16)} Avisar cliente</a>` : ''}</div>`
-      : prev.prometido ? `<div class="kds-det-prazo">Prometido ${_kdsHora(prev.prometido)}${prev.previsto ? ` · previsto ${_kdsHora(prev.previsto)}` : ''}</div>` : ''}
-    ${cw.interno ? '' : `<div class="kds-det-cli">
-      ${hist ? `<div><b>${hist.pedidos}º pedido</b>${hist.noPrazo + hist.atrasado ? ` <span class="kds-det-ok">${hist.noPrazo} no prazo</span> <span class="${hist.atrasado ? 'kds-det-atr' : 'kds-det-ok'}">${hist.atrasado} atrasado${hist.atrasado === 1 ? '' : 's'}</span>` : ''}</div>` : ''}
-      ${cw.customer_phone ? `<div>${lc('phone', 14)}<span>${_kdsEsc(cw.customer_phone)}</span></div>` : ''}
-      ${_kdsEndereco(cw.delivery_address) ? `<div>${lc('map-pin', 14)}<span>${_kdsEsc(_kdsEndereco(cw.delivery_address))}</span></div>` : ''}
-      ${_kdsPagamento(cw) ? `<div>${lc('credit-card', 14)}<span>${_kdsEsc(_kdsPagamento(cw))}</span></div>` : ''}
-    </div>`}
-    ${ag ? `<div class="kds-det-aviso">Agendado para <b>${hora(ag)}</b> — entra na fila às <b>${hora(ped?.entra_fila_em || ag)}</b></div>` : ''}
-    ${cw.interno ? `<div class="kds-det-aviso">Pedido interno · ${_kdsEsc(_kdsMotivoLabel(ped.motivo))}${ped.criado_por ? ' · lançado por ' + _kdsEsc(ped.criado_por) : ''}. Não vai para o CW nem para vendas; sai do estoque quando cada pizza fica pronta.</div>` : ''}
-    <label class="kds-dlg-lbl">Pizzas</label>
-    ${pizzas.length ? pizzas.map(z => `<div class="kds-det-pz${z.status === 'cancelada' ? ' off' : ''}">
-        <b>${_kdsPad(z.seq)}</b><span>${z.tamanho === 'grande' ? 'Grande' : 'Pequena'} · ${_kdsEsc(_kdsSabores(z).map(s => s.nome + (s.inteira ? ' (inteira)' : '')).join(' + '))}</span><em>${_kdsEsc(stPz(z))}</em></div>`).join('')
-      : '<div class="kds-ficha-vazia" style="padding:8px 0">Sem pizza neste pedido.</div>'}
-    ${beb.length ? `<label class="kds-dlg-lbl">Bebidas e outros itens</label>${beb.map(b => `<div class="kds-det-pz"><b>${b.qtd}×</b><span>${_kdsEsc(b.nome)}</span></div>`).join('')}` : ''}
-    ${(cw.observation || '').trim() ? `<div class="kds-obs" style="margin-top:12px">${_kdsEsc(cw.observation)}</div>` : ''}
-    ${naFila ? `<label class="kds-dlg-lbl">Ordem na fila da cozinha</label>
+      ${_kdsLinkAviso(cw, prev) ? `<a class="d-btn d-btn-sm d-btn-error" href="${_kdsLinkAviso(cw, prev)}" target="_blank" rel="noopener">${lc('message-circle', 16)} Avisar cliente</a>` : ''}</div>` : ''}
+    ${ag ? `<div class="kds-det-aviso">Agendado para <b>${_kdsHora(new Date(ag).getTime())}</b> · entra na fila às <b>${_kdsHora(new Date(ped?.entra_fila_em || ag).getTime())}</b></div>` : ''}
+    ${cw.interno ? `<div class="kds-det-aviso">Pedido interno · ${_kdsEsc(_kdsMotivoLabel(ped.motivo))}${ped.criado_por ? ' · lançado por ' + _kdsEsc(ped.criado_por) : ''}</div>` : ''}
+    ${cliente}${secEntrega}${itens}${valores}${pagamento}${historico}
+    ${naFila ? `<section class="kds-det-sec"><h4>${lc('list', 16)}<span>Ordem na fila</span></h4>
       <div class="kds-det-acoes">
         <button class="kds-btn kds-btn-roxo" onclick="_kdsMoverFila('${ped.id}','topo')">Passar para o topo</button>
         <button class="kds-btn kds-btn-claro" onclick="_kdsMoverFila('${ped.id}','sobe')">${KDS_SVG.seta} Subir</button>
         <button class="kds-btn kds-btn-claro" onclick="_kdsMoverFila('${ped.id}','desce')">${KDS_SVG.seta.replace('m6 15 6-6 6 6', 'm6 9 6 6 6-6')} Descer</button>
-      </div>` : ''}
+      </div></section>` : ''}
     ${cw.interno && st === 'pronto' ? `<button class="kds-btn kds-btn-sim kds-btn-bloco" style="margin-top:16px" onclick="_kdsInternoAcao('${ped.id}','concluir')">Marcar como entregue</button>` : ''}
     ${cw.interno && _kdsGestor() && !['concluido', 'cancelado'].includes(st) ? `<button class="kds-btn-refazer" onclick="_kdsInternoAcao('${ped.id}','cancelar')">Cancelar pedido interno</button>` : ''}
   </div>`;
