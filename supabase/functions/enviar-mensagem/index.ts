@@ -193,7 +193,7 @@ Deno.serve(async (req) => {
       const upd: Record<string, unknown> = { atualizado_em: new Date().toISOString() };
       if (body.atendente_id) upd.atendente_id = body.atendente_id;
       if (convMidia?.status === 'concluida' || convMidia?.status === 'expirada') {
-        upd.status = 'em_atendimento';
+        upd.status = 'aberta';
         upd.concluida_em = null;
         upd.concluida_por_id = null;
       }
@@ -254,7 +254,7 @@ Deno.serve(async (req) => {
   const updateData: Record<string, unknown> = { atualizado_em: new Date().toISOString() };
   if (body.atendente_id) updateData.atendente_id = body.atendente_id;
   if (convAtual?.status === 'concluida' || convAtual?.status === 'expirada') {
-    updateData.status = 'em_atendimento';
+    updateData.status = 'aberta';
     updateData.concluida_em = null;
     updateData.concluida_por_id = null;
   }

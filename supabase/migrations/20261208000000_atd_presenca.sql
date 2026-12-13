@@ -2,9 +2,11 @@
 -- Atualizada a cada 30s pelo cliente; expirada automaticamente se > 2min sem heartbeat.
 
 CREATE TABLE IF NOT EXISTS atd_presenca (
-  user_id       uuid    PRIMARY KEY,
+  user_id       text    PRIMARY KEY,
   nome          text    NOT NULL,
   avatar_url    text,
+  role          text,
+  last_seen     timestamptz NOT NULL DEFAULT now(),
   atualizado_em timestamptz NOT NULL DEFAULT now()
 );
 

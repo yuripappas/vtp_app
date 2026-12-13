@@ -460,7 +460,7 @@ async function _atdCarregarConversas() {
 
   const { data, error } = await sb
     .from('atd_conversas')
-    .select('id, status, atendente_id, canal_tipo, pedido_data, atualizado_em, mensagens_nao_lidas, ultima_mensagem, ultima_msg_atendente_em, ultima_msg_cliente_em, concluida_em, bot_ativo, precisa_humano, humano_solicitado_em, atd_contatos(nome, telefone, instagram_id, avatar_url, ig_followers, ig_following, ig_posts)')
+    .select('id, status, atendente_id, canal_tipo, pedido_data, rascunho_pedido, atualizado_em, mensagens_nao_lidas, ultima_mensagem, ultima_msg_atendente_em, ultima_msg_cliente_em, concluida_em, bot_ativo, precisa_humano, humano_solicitado_em, motivo_crise, atd_contatos(nome, telefone, instagram_id, avatar_url, ig_followers, ig_following, ig_posts)')
     .in('status', statusFiltro)
     .order('atualizado_em', { ascending: false })
     .limit(viewMode === 'concluidos' ? 200 : 500);
@@ -1448,15 +1448,19 @@ function _atdRenderChat(conversa) {
 
   const isPrecisaHumano = !!conversa.precisa_humano;
 
-  // F2: banner de alerta — aparece acima das mensagens quando precisa_humano
+  // banner de alerta — aparece acima das mensagens quando precisa_humano
+  const motivoCriseLegivel = conversa.motivo_crise
+    ? conversa.motivo_crise.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+    : 'A IA identificou que este cliente precisa de atenção especial';
+  const isCrise = isPrecisaHumano && !!conversa.motivo_crise;
   const alertaBannerHtml = isPrecisaHumano ? `
-    <div id="atdAlertaHumano" style="background:#fef3c7;border-bottom:1px solid #fcd34d;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0">
-      <span style="font-size:var(--text-lg)">🚨</span>
+    <div id="atdAlertaHumano" style="background:${isCrise ? '#fee2e2' : '#fef3c7'};border-bottom:1px solid ${isCrise ? '#fca5a5' : '#fcd34d'};padding:8px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0${isCrise ? ';animation:atd-crise-pulse 1.5s ease-in-out infinite' : ''}">
+      <span style="font-size:var(--text-lg)">${isCrise ? '🚨' : '⚠️'}</span>
       <div style="flex:1;min-width:0">
-        <div style="font-size:var(--text-xs);font-weight:800;color:#92400e">Intervenção humana necessária</div>
-        <div style="font-size:var(--text-2xs);color:#b45309">A IA identificou que este cliente precisa de atenção especial</div>
+        <div style="font-size:var(--text-xs);font-weight:800;color:${isCrise ? '#991b1b' : '#92400e'}">${isCrise ? 'Situação crítica — assumir imediatamente' : 'Intervenção humana necessária'}</div>
+        <div style="font-size:var(--text-2xs);color:${isCrise ? '#b91c1c' : '#b45309'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${motivoCriseLegivel}</div>
       </div>
-      <button onclick="_atdAssumirConversa('${conversa.id}')" class="btn d-btn btn-sm d-btn-sm" style="background:#d97706;color:var(--fg-on-brand);border-color:#d97706;white-space:nowrap;flex-shrink:0">
+      <button onclick="_atdAssumirConversa('${conversa.id}')" class="btn d-btn btn-sm d-btn-sm" style="background:${isCrise ? '#dc2626' : '#d97706'};color:var(--fg-on-brand);border-color:${isCrise ? '#dc2626' : '#d97706'};white-space:nowrap;flex-shrink:0">
         ${lc('user-check', 12, '#fff')} Assumir
       </button>
     </div>` : '';

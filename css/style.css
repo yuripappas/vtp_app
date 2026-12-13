@@ -2282,3 +2282,6 @@ body:not(.vtp-omnichannel) iframe[src*="ifood"] {
 .pp-dia { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--r10); padding:8px; min-height:140px; }
 .pp-dia.hoje { border-color:var(--purple); }
 @media (max-width: 900px) { .pp-agenda { grid-template-columns:1fr; } .pp-dia { min-height:0; } }
+
+/* === VTP360 Crise === */
+@keyframes atd-crise-pulse { 0%,100% { opacity:1; } 50% { opacity:.75; } }
