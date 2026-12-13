@@ -2,9 +2,9 @@
  * VTP Compras — Vai Ter Pizza!
  * kds-pedido.js — KDS Pedido (atendente) e Desempenho (gestor)
  *
- * KDS Pedido: todos os pedidos do turno em 3 colunas — Cozinha (aguardando,
- * em preparação, finalização), Prontos e Em rota (entrega, retirada,
- * concluído, cancelado). Daqui se reordena a fila da cozinha (a mesma ordem
+ * KDS Pedido: todos os pedidos do turno em 2 colunas — Cozinha (aguardando
+ * até pronto) e Logística (entrega, retirada, concluído, cancelado) — e o
+ * pedido tocado aberto na terceira coluna. Daqui se reordena a fila da cozinha (a mesma ordem
  * que o pizzaiolo vê) e o gestor lança pedido interno (sócios, marketing,
  * cortesia…): vai só para a cozinha, nunca para o CW nem para vendas; a baixa
  * de estoque sai quando cada pizza fica pronta, com o motivo escolhido.
@@ -91,15 +91,14 @@ function _kdsOperacao() {
   }));
   const gargalo = filaAgora >= 600 || (fila != null && filaAntes != null && fila - filaAntes >= 180);
 
-  // Tempo em cada canal: o prazo do pedido mais recente × o real de agora
+  // Prazo configurado em cada canal: o do pedido mais recente × o real de agora
   const real = (pronto ?? cfg.metaPreparo * 60) + (espera ?? 0) + (rota ?? 0);
-  const canais = [['catalog', 'Site'], ['ifood', 'iFood'], ['food99', '99Food']].map(([id, nome]) => {
-    const ult = lista.find(c => c.sales_channel === id && deliv(c) && c.estimated_time);
-    const cfgMin = ult?.estimated_time || null;
-    const sugestao = Math.ceil(real / 60 / 5) * 5;
-    return { nome, cfgMin, sugestao: cfgMin && real / 60 > cfgMin + 2 ? sugestao : null };
-  });
-  return { fila, filaAgora, gargalo, mont, pronto, espera, rota, noPrazo, atrasado, canais, meta: cfg.metaPreparo };
+  const prazos = {};
+  for (const id of ['catalog', 'portal', 'ifood', 'food99']) {
+    const cfgMin = lista.find(c => c.sales_channel === id && deliv(c) && c.estimated_time)?.estimated_time || null;
+    prazos[id] = { cfgMin, sugestao: cfgMin && real / 60 > cfgMin + 2 ? Math.ceil(real / 60 / 5) * 5 : null };
+  }
+  return { fila, filaAgora, gargalo, mont, pronto, espera, rota, noPrazo, atrasado, prazos, cfg };
 }
 
 // Previsão de entrega de um pedido em aberto, pelas médias de agora
@@ -130,33 +129,42 @@ function _kdsPrevisao(o, op) {
   return { prometido, previsto, atrasado, risco: !atrasado && previsto > prometido };
 }
 
+const KDS_CANAIS = [['catalog', 'Site'], ['portal', 'Portal'], ['ifood', 'iFood'], ['food99', '99Food']];
+function _kdsCanalNome(cw) {
+  if (cw.interno) return 'Interno';
+  return (KDS_CANAIS.find(([id]) => id === cw.sales_channel) || [])[1] || (/keeta/i.test(cw.sales_channel || '') ? 'Keeta' : 'Site');
+}
+
 function _kdsHtmlOperacao(op, emRisco) {
-  const m = s => s == null ? '—' : `${Math.round(s / 60)} min`;
-  const cel = (lbl, val, cls = '') => `<div class="kds-op-cel ${cls}"><span>${lbl}</span><b>${val}</b></div>`;
-  const prontoAlto = op.pronto != null && op.pronto / 60 > op.meta;
+  const c = op.cfg;
+  const cel = (lbl, seg, meta, extra = '') => {
+    const alto = seg != null && seg / 60 > meta;
+    return `<div class="kds-op-cel${alto ? ' alto' : ''}${extra}"><span>${lbl}</span><b>${seg == null ? '—' : Math.round(seg / 60)}<small>/${meta} min</small></b></div>`;
+  };
   return `<section class="kds-op">
-    <div class="kds-op-grid">
-      <div class="kds-op-card kds-op-cozinha">
-        <h4>${lc('chef-hat', 16)} Cozinha <em>meta ${op.meta} min</em></h4>
-        <div class="kds-op-cels">
-          ${cel(`${op.gargalo ? '<i class="kds-sonar"></i>' : ''}Aguardando`, m(op.fila), op.gargalo ? 'gargalo' : '')}
-          ${cel('Montando', m(op.mont))}
-          ${cel('Pronto', m(op.pronto), 'destaque' + (prontoAlto ? ' alto' : ''))}
-        </div>
-      </div>
-      <div class="kds-op-card">
-        <h4>${lc('bike', 16)} Motoboy</h4>
-        <div class="kds-op-cels">${cel('Espera', m(op.espera))}${cel('Concluído', m(op.rota))}</div>
-      </div>
-      <div class="kds-op-card">
-        <h4>${lc('map-pin', 16)} Entrega ${emRisco ? `<em class="risco"><i class="kds-sonar"></i>${emRisco} em risco</em>` : ''}</h4>
-        <div class="kds-op-cels">${cel('No prazo', op.noPrazo, 'ok')}${cel('Atrasado', op.atrasado, op.atrasado ? 'alto' : '')}</div>
-      </div>
-    </div>
-    <div class="kds-op-canais">
-      ${op.canais.map(c => `<span class="kds-op-canal${c.sugestao ? ' alto' : ''}"><b>${c.nome}</b> ${c.cfgMin ? c.cfgMin + ' min' : '—'}${c.sugestao ? ` → ${c.sugestao} min` : ''}</span>`).join('')}
-    </div>
+    <div class="kds-op-grupo kds-op-cozinha"><h4>${lc('chef-hat', 15)} Cozinha</h4>
+      ${cel(`${op.gargalo ? '<i class="kds-sonar"></i>' : ''}Aguardando`, op.fila, c.metaFila, op.gargalo ? ' gargalo' : '')}
+      ${cel('Montando', op.mont, c.metaMontagem)}
+      ${cel('Pronto', op.pronto, c.metaPreparo, ' destaque')}</div>
+    <div class="kds-op-grupo"><h4>${lc('bike', 15)} Motoboy</h4>
+      ${cel('Espera', op.espera, c.metaEspera)}${cel('Concluído', op.rota, c.metaEntrega)}</div>
+    <div class="kds-op-grupo"><h4>${lc('map-pin', 15)} Entrega</h4>
+      <div class="kds-op-cel ok"><span>No prazo</span><b>${op.noPrazo}</b></div>
+      <div class="kds-op-cel${op.atrasado ? ' alto' : ''}"><span>Atrasado</span><b>${op.atrasado}</b></div>
+      ${emRisco ? `<div class="kds-op-cel alto risco"><span><i class="kds-sonar"></i>Em risco</span><b>${emRisco}</b></div>` : ''}</div>
   </section>`;
+}
+
+function _kdsHtmlResumo(turno, op) {
+  const ext = turno.filter(o => !o.cw.interno);
+  const validos = ext.filter(o => o.st !== 'cancelado');
+  const canc = ext.length - validos.length;
+  const chip = (nome, n, pz) => `<span class="kds-res-chip${pz?.sugestao ? ' alto' : ''}"><b>${nome}</b> ${n}${pz?.cfgMin ? `<small>${pz.cfgMin}${pz.sugestao ? '→' + pz.sugestao : ''} min</small>` : ''}</span>`;
+  return `<div class="kds-res">
+    <span class="kds-res-chip kds-res-tot"><b>Pedidos</b> ${validos.length}</span>
+    ${KDS_CANAIS.map(([id, nome]) => chip(nome, validos.filter(o => o.cw.sales_channel === id).length, op?.prazos?.[id])).join('')}
+    <span class="kds-res-chip${canc ? ' canc' : ''}"><b>Cancelados</b> ${canc}</span>
+  </div>`;
 }
 
 // ── Pedidos do turno com status e coluna ───────────────────────
@@ -204,6 +212,10 @@ function _kdsMinutos(o) {
   return { de, fim };
 }
 
+const KDS_LOGISTICA = ['entrega', 'retirada', 'concluido', 'cancelado'];
+function _kdsColPed(st) { return KDS_LOGISTICA.includes(st) ? 'logistica' : 'cozinha'; }
+function _kdsLargo() { return window.matchMedia('(min-width: 900px)').matches; }
+
 function _kdsHtmlPedidoTela() {
   const q = (_kds.busca || '').trim().toLowerCase();
   const turno = _kdsPedidosTurno();
@@ -213,39 +225,77 @@ function _kdsHtmlPedidoTela() {
   const todos = turno.filter(o => !q
     || String(o.cw.display_id ?? '').toLowerCase().includes(q.replace('#', ''))
     || String(o.cw.customer_name || '').toLowerCase().includes(q));
-  const col = { cozinha: [], prontos: [], rota: [] };
-  todos.forEach(o => col[KDS_ST[o.st].col].push(o));
-  col.cozinha.sort((a, b) => (a.st === 'agendado') - (b.st === 'agendado') || (a.ped?.prioridade ?? 9e12) - (b.ped?.prioridade ?? 9e12));
-  col.prontos.sort((a, b) => new Date(a.cw.cw_created_at) - new Date(b.cw.cw_created_at));
-  const ordemRota = ['entrega', 'retirada', 'concluido', 'cancelado'];
-  col.rota.sort((a, b) => ordemRota.indexOf(a.st) - ordemRota.indexOf(b.st) || new Date(b.cw.cw_created_at) - new Date(a.cw.cw_created_at));
-  _kds.colunaPed = _kds.colunaPed || 'cozinha';
+  const col = { cozinha: [], logistica: [] };
+  todos.forEach(o => col[_kdsColPed(o.st)].push(o));
+  const ordemCoz = st => st === 'pronto' ? 0 : st === 'agendado' ? 2 : 1;
+  col.cozinha.sort((a, b) => ordemCoz(a.st) - ordemCoz(b.st)
+    || (a.st === 'pronto' ? new Date(a.cw.cw_created_at) - new Date(b.cw.cw_created_at) : (a.ped?.prioridade ?? 9e12) - (b.ped?.prioridade ?? 9e12)));
+  col.logistica.sort((a, b) => KDS_LOGISTICA.indexOf(a.st) - KDS_LOGISTICA.indexOf(b.st) || new Date(b.cw.cw_created_at) - new Date(a.cw.cw_created_at));
+  if (!['cozinha', 'logistica'].includes(_kds.colunaPed)) _kds.colunaPed = 'cozinha';
 
   const coluna = (id, titulo, lista) => `
     <section class="kds-pcol${_kds.colunaPed === id ? ' on' : ''}">
       <h3>${titulo} <span>${lista.length}</span></h3>
-      <div class="kds-pcol-lista">${lista.length ? lista.map(_kdsHtmlCardPed).join('') : '<div class="kds-ficha-vazia">Nenhum pedido.</div>'}</div>
+      <div class="kds-pcol-lista" data-kds-scroll="${id}">${lista.length ? lista.map(_kdsHtmlCardPed).join('') : '<div class="kds-ficha-vazia">Nenhum pedido.</div>'}</div>
     </section>`;
 
   return `<div class="kds kds-pedido">
     ${_kdsHtmlTop('KDS Pedido')}
     <div class="kds-pbar">
       <div class="kds-pbar-busca">
-        <input class="kds-input" placeholder="Buscar por cliente ou pedido" value="${_kdsEsc(_kds.busca || '')}" oninput="_kds.busca=this.value;_kdsRefazerColunas()">
+        <input class="kds-input" placeholder="Buscar cliente ou pedido" value="${_kdsEsc(_kds.busca || '')}" oninput="_kds.busca=this.value;_kdsRefazerColunas()">
         ${_kdsGestor() ? `<button class="d-btn d-btn-primary" onclick="_kdsNovoInterno()">Novo pedido</button>` : ''}
       </div>
+      ${_kds.carregou ? _kdsHtmlResumo(turno, _kds.op) : ''}
     </div>
     ${_kds.op ? _kdsHtmlOperacao(_kds.op, emRisco) : ''}
     <div class="kds-ptabs">
-      ${[['cozinha', 'Cozinha', col.cozinha], ['prontos', 'Prontos', col.prontos], ['rota', 'Em rota', col.rota]].map(([id, t, l]) =>
+      ${[['cozinha', 'Cozinha', col.cozinha], ['logistica', 'Logística', col.logistica]].map(([id, t, l]) =>
         `<button class="${_kds.colunaPed === id ? 'on' : ''}" onclick="_kds.colunaPed='${id}';_kdsRender()">${t} <span>${l.length}</span></button>`).join('')}
     </div>
     <div class="kds-pcols" id="kdsPcols">
       ${!_kds.carregou ? '<div class="kds-vazio" style="grid-column:1/-1">Carregando pedidos…</div>'
-        : coluna('cozinha', 'Cozinha', col.cozinha) + coluna('prontos', 'Prontos', col.prontos) + coluna('rota', 'Em rota', col.rota)}
+        : coluna('cozinha', 'Cozinha', col.cozinha) + coluna('logistica', 'Logística', col.logistica)
+          + `<section class="kds-pcol kds-pcol-det"><h3>Pedido</h3><div class="kds-pcol-lista kds-ped-painel" id="kdsPedPainel" data-kds-scroll="painel">${_kdsHtmlPainel()}</div></section>`}
     </div>
   </div>`;
 }
+
+function _kdsHtmlPainel() {
+  const o = _kds.pedSel && _kdsAcharPedido(_kds.pedSel);
+  if (!o) return `<div class="kds-ped-painel-vazio">${lc('clipboard-list', 28)}<span>Toque num pedido para ver aqui</span></div>`;
+  return `<div class="kds-det">
+    <button class="kds-dlg-x" onclick="_kdsFecharPainel()">${KDS_SVG.x}</button>
+    ${_kdsHtmlDetalhe(o)}</div>`;
+}
+function _kdsAbrirPed(ref) {
+  if (!_kdsLargo()) return _kdsAbrirModal({ tipo: 'ped-det', ref });
+  _kds.pedSel = ref;
+  document.querySelectorAll('.kds-pc[data-ref]').forEach(b => b.classList.toggle('kds-pc-sel', b.dataset.ref === ref));
+  _kdsRefazerPainel(true);
+}
+function _kdsFecharPainel() {
+  _kds.pedSel = null;
+  document.querySelectorAll('.kds-pc-sel').forEach(b => b.classList.remove('kds-pc-sel'));
+  _kdsRefazerPainel(true);
+}
+function _kdsRefazerPainel(topo) {
+  const box = document.getElementById('kdsPedPainel');
+  if (!box) return;
+  const y = box.scrollTop;
+  box.innerHTML = _kdsHtmlPainel();
+  box.scrollTop = topo ? 0 : y;
+}
+
+// Altura fixa em tela larga: topo parado, cada coluna rola sozinha
+function _kdsAjustarAltura() {
+  const el = document.querySelector('#page-kds .kds-pedido');
+  if (!el) return;
+  if (!_kdsLargo()) { el.style.height = ''; return; }
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  el.style.height = `calc(100dvh - ${Math.max(0, top)}px${document.body.classList.contains('kds-full') ? '' : ' - 16px'})`;
+}
+window.addEventListener('resize', () => { if (_kds.tela === 'pedido') _kdsAjustarAltura(); });
 
 // Busca: redesenha só as colunas, sem perder o foco do campo
 function _kdsRefazerColunas() {
@@ -253,7 +303,9 @@ function _kdsRefazerColunas() {
   if (!box) return;
   const tmp = document.createElement('div');
   tmp.innerHTML = _kdsHtmlPedidoTela();
+  const voltar = _kdsGuardarScroll();
   box.innerHTML = tmp.querySelector('#kdsPcols').innerHTML;
+  voltar();
   document.querySelectorAll('.kds-ptabs button span').forEach((s, i) => { s.textContent = tmp.querySelectorAll('.kds-ptabs button span')[i]?.textContent || ''; });
   _kdsTick();
 }
@@ -262,22 +314,27 @@ function _kdsHtmlCardPed(o) {
   const { cw, ped, st } = o;
   const prev = o.prev || {};
   const { de, fim } = _kdsMinutos(o);
-  const limite = cw.interno ? 9999 : _kdsPrometidoMin(cw);   // vermelho só depois do prazo prometido
+  const limite = cw.interno ? 9999 : _kdsPrometidoMin(cw);
   const beb = cw.interno ? [] : _kdsBebidas(cw);
+  const ref = ped ? ped.id : 'cw-' + cw.id;
   const tempo = st === 'agendado'
     ? `<span class="kds-pc-tempo">${new Date(ped.entra_fila_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`
     : fim ? `<span class="kds-pc-tempo${prev.atrasado ? ' atraso' : ''}"><i></i>${Math.max(0, Math.round(_kdsSeg(de, fim) / 60))} min</span>`
     : `<span class="kds-pc-tempo" data-kds-desde="${de}" data-kds-fmt="pmin" data-kds-limite="${limite}"><i></i><span></span></span>`;
-  const total = cw.total != null ? `<span class="kds-pc-valor">${Number(cw.total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>` : '';
-  const nPz = o.pizzas.filter(z => z.status !== 'cancelada').length;
+  const canal = cw.interno ? _kdsHtmlCanal(cw)
+    : `<span class="kds-pc-canal kds-pc-canal-${_kdsEsc(cw.sales_channel || 'catalog')}">${_kdsCanalNome(cw)}${cw.external_display_id && ['ifood', 'food99'].includes(cw.sales_channel) ? ' ' + _kdsEsc(cw.external_display_id) : ''}</span>`;
+  const total = cw.total != null ? `<span class="kds-pc-valor">${_kdsBrl(cw.total)}</span>` : '';
+  const nPz = o.pizzas.length ? o.pizzas.filter(z => z.status !== 'cancelada').length : _kdsExtrairPizzas(cw).length;
+  const nBeb = beb.reduce((s, b) => s + b.qtd, 0);
+  const cls = 'kds-pc' + (prev.risco ? ' kds-pc-risco' : st === 'pronto' ? ' kds-pc-pronto' : '') + (_kds.pedSel === ref ? ' kds-pc-sel' : '');
   return `
-    <button class="kds-pc${prev.risco ? ' kds-pc-risco' : ''}" onclick="_kdsAbrirModal({tipo:'ped-det',ref:'${ped ? ped.id : 'cw-' + cw.id}'})">
+    <button class="${cls}" data-ref="${ref}" onclick="_kdsAbrirPed('${ref}')">
       <span class="kds-pc-ico">${_kdsIcoTipo(cw)}</span>
       <span class="kds-pc-info">
         <span class="kds-pc-l1"><b>#${_kdsEsc(cw.display_id)}</b> <span>${_kdsEsc(cw.customer_name || 'Cliente')}</span></span>
-        <span class="kds-pc-l2">${_kdsHtmlCanal(cw)}${total}</span>
+        <span class="kds-pc-l2">${canal}${total}</span>
         <span class="kds-pc-l3">${nPz ? `<span class="kds-pc-pz">${KDS_SVG.pizza.replace(/width="20" height="20"/, 'width="14" height="14"')} ${nPz}</span>` : ''}
-          ${beb.length ? `<span class="kds-pc-beb">${KDS_SVG.copo} ${beb.reduce((s, b) => s + b.qtd, 0)} bebida${beb.reduce((s, b) => s + b.qtd, 0) > 1 ? 's' : ''}</span>` : ''}
+          ${nBeb ? `<span class="kds-pc-beb">${KDS_SVG.copo} ${nBeb} bebida${nBeb > 1 ? 's' : ''}</span>` : ''}
           ${_kds.novos.has(cw.id) ? `<span class="kds-novo kds-novo-claro">Novo ${KDS_SVG.estrela}</span>` : ''}</span>
       </span>
       <span class="kds-pc-dir">${tempo}${_kdsBadgeSt(st)}</span>
@@ -330,6 +387,7 @@ async function _kdsHistCliente(id) {
   const desde = ok.reduce((m, c) => Math.min(m, new Date(c.cw_created_at).getTime()), Infinity);
   _kds.hist.set(id, { pedidos: ok.length, noPrazo, atrasado, desde: isFinite(desde) ? desde : null });
   if (_kds.modal?.tipo === 'ped-det') _kdsRefazerModal();
+  _kdsRefazerPainel();
 }
 function _kdsClienteDesde(ms) {
   const meses = Math.floor((Date.now() - ms) / (30.44 * 864e5));
@@ -374,9 +432,37 @@ function _kdsSecao(ico, titulo, corpo, extra = '') {
   return `<section class="kds-det-sec"><h4>${lc(ico, 16)}<span>${titulo}</span>${extra}</h4>${corpo}</section>`;
 }
 
+// Itens agrupados pelo produto comprado (combo, pizza avulsa, bebida); as
+// pizzas do KDS entram na mesma ordem em que o CW manda os itens.
+function _kdsItensAgrupados(cw, pizzasKds) {
+  const porSeq = new Map((pizzasKds || []).map(z => [z.seq, z]));
+  const grupos = [];
+  let seq = 0;
+  for (const it of cw.items || []) {
+    if (it.status === 'canceled') continue;
+    const subs = it.items?.length ? it.items.filter(s => s.status !== 'canceled') : [it];
+    const g = { nome: it.name, qtd: it.quantity || 1, total: it.total_price, combo: !!it.items?.length, linhas: [] };
+    for (const sub of subs) {
+      const r = typeof _vInterpretarItem === 'function' ? _vInterpretarItem(sub) : { pizzas: [], bebidas: [] };
+      const q = (it.quantity || 1) * (sub !== it ? (sub.quantity || 1) : 1);
+      for (let k = 0; k < q; k++) for (const pz of r.pizzas || []) { seq++; g.linhas.push({ z: porSeq.get(seq) || { seq, ..._kdsMontarPizza(pz, sub.observation) } }); }
+      (r.bebidas || []).forEach(b => g.linhas.push({ beb: b.nome, qtd: (b.qtd || 1) * q }));
+      if (!r.pizzas?.length && !(r.bebidas || []).length) g.linhas.push({ beb: sub.name, qtd: q });
+    }
+    grupos.push(g);
+  }
+  return grupos;
+}
+
 KDS_MODAIS['ped-det'] = (m) => {
   const o = _kdsAcharPedido(m.ref);
   if (!o) return '';
+  return `<div class="kds-dlg kds-det">
+    <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
+    ${_kdsHtmlDetalhe(o)}</div>`;
+};
+
+function _kdsHtmlDetalhe(o) {
   const { cw, ped, st } = o;
   const prev = _kdsPrevisao(o, _kds.op || _kdsOperacao());
   if (cw.customer_id && !_kds.hist?.has(cw.customer_id)) _kdsHistCliente(cw.customer_id);
@@ -391,11 +477,11 @@ KDS_MODAIS['ped-det'] = (m) => {
     : `Pronta${z.finalizado_por ? ' · ' + nome(z.finalizado_por) : ''}`;
   const pizzas = ped ? o.pizzas.filter(z => z.status !== 'cancelada' || z.destino) : _kdsExtrairPizzas(cw);
   const beb = cw.interno ? [] : _kdsBebidas(cw);
-  const naFila = KDS_ST[st].col === 'cozinha' && ped;
+  const naFila = ped && ['agendado', 'aguardando', 'em_preparo', 'finalizacao'].includes(st);
   const ag = cw.order_timing === 'scheduled' && cw.schedule?.scheduled_date_time_start;
   const entrega = cw.order_type === 'delivery';
   const tipo = cw.interno ? 'Interno' : entrega ? 'Delivery' : cw.order_type === 'takeout' ? 'Retirada' : 'Mesa';
-  const canal = cw.interno ? '' : cw.sales_channel === 'ifood' ? 'iFood' : cw.sales_channel === 'food99' ? '99Food' : /keeta/i.test(cw.sales_channel || '') ? 'Keeta' : 'Site';
+  const canal = cw.interno ? '' : _kdsCanalNome(cw);
   const fone = _kdsFoneWa(cw);
 
   const cliente = cw.interno ? '' : _kdsSecao('user', 'Cliente', `
@@ -411,16 +497,28 @@ KDS_MODAIS['ped-det'] = (m) => {
     ${end.length ? `<div class="kds-det-end"><b>${_kdsEsc(end[0])}</b>${end.slice(1).map(l => `<span>${_kdsEsc(l)}</span>`).join('')}</div>` : ''}
     ${prev.prometido ? `<div class="kds-det-prev"><span>Entrega prevista</span><b>${_kdsHora(prev.prometido)}</b></div>` : ''}`) : '';
 
+  const linhaPz = z => `<div class="kds-det-it${z.status === 'cancelada' ? ' off' : ''}">
+      <span class="kds-det-num">${_kdsPad(z.seq)}</span>
+      <div class="kds-det-it-info"><b>${z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena'}</b>
+        <span class="kds-det-chips">${_kdsSabores(z).map(s => `<span class="kds-chip">${_kdsEsc(s.nome)}${s.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('')}</span>
+        ${z.observacao ? `<span class="kds-pz-obs">${_kdsEsc(z.observacao)}</span>` : ''}</div>
+      ${stPz(z) ? `<em>${_kdsEsc(stPz(z))}</em>` : ''}
+    </div>`;
+  const linhaBeb = (nome, qtd) => `<div class="kds-det-it kds-det-beb"><span class="kds-det-num">${qtd}×</span><div class="kds-det-it-info"><b>${_kdsEsc(nome)}</b></div></div>`;
+  const linha = l => l.z ? linhaPz(l.z) : linhaBeb(l.beb, l.qtd);
+  let corpoItens;
+  if (cw.interno || !(cw.items || []).length) {
+    corpoItens = pizzas.map((z, i) => linhaPz({ ...z, seq: z.seq || i + 1 })).join('');
+  } else {
+    const grupos = _kdsItensAgrupados(cw, ped ? o.pizzas : null);
+    corpoItens = grupos.map(g => g.combo || g.qtd > 1 || g.linhas.length !== 1
+      ? `<div class="kds-det-prod"><div class="kds-det-prod-h"><b>${g.qtd > 1 ? g.qtd + '× ' : ''}${_kdsEsc(g.nome)}</b>${g.total != null ? `<span>${_kdsBrl(g.total)}</span>` : ''}</div>${g.linhas.map(linha).join('')}</div>`
+      : `<div class="kds-det-prod kds-det-prod-solo">${linha(g.linhas[0])}${g.total != null ? `<span class="kds-det-prod-preco">${_kdsBrl(g.total)}</span>` : ''}</div>`).join('');
+    const extras = ped ? o.pizzas.filter(z => z.status === 'cancelada' && z.destino) : [];
+    corpoItens += extras.map(linhaPz).join('');
+  }
   const itens = _kdsSecao('list', 'Itens do pedido', `
-    ${pizzas.map((z, i) => `<div class="kds-det-it${z.status === 'cancelada' ? ' off' : ''}">
-        <span class="kds-det-num">${_kdsPad(z.seq || i + 1)}</span>
-        <div class="kds-det-it-info"><b>${z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena'}</b>
-          <span class="kds-det-chips">${_kdsSabores(z).map(s => `<span class="kds-chip">${_kdsEsc(s.nome)}${s.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('')}</span>
-          ${z.observacao ? `<span class="kds-pz-obs">${_kdsEsc(z.observacao)}</span>` : ''}</div>
-        ${stPz(z) ? `<em>${_kdsEsc(stPz(z))}</em>` : ''}
-      </div>`).join('')}
-    ${beb.map(b => `<div class="kds-det-it kds-det-beb"><span class="kds-det-num">${b.qtd}×</span><div class="kds-det-it-info"><b>${_kdsEsc(b.nome)}</b></div></div>`).join('')}
-    ${!pizzas.length && !beb.length ? '<div class="kds-ficha-vazia" style="padding:8px 0">Sem itens.</div>' : ''}
+    ${corpoItens || '<div class="kds-ficha-vazia" style="padding:8px 0">Sem itens.</div>'}
     ${(cw.observation || '').trim() ? `<div class="kds-obs" style="margin-top:10px">${_kdsEsc(cw.observation)}</div>` : ''}`);
 
   let valores = '';
@@ -449,8 +547,7 @@ KDS_MODAIS['ped-det'] = (m) => {
   const historico = tl.length ? _kdsSecao('history', 'Histórico', `<ol class="kds-det-tl">${tl.map((p, i) =>
     `<li class="${p.k === 'canceled' ? 'cancel' : ''}"><i></i><span>${p.nome}</span><b>${_kdsHora(p.t)}</b>${i ? `<em>+${Math.max(0, Math.round((p.t - tl[i - 1].t) / 60e3))} min</em>` : '<em></em>'}</li>`).join('')}</ol>`) : '';
 
-  return `<div class="kds-dlg kds-det">
-    <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
+  return `
     <div class="kds-det-head">
       <span class="kds-pc-ico">${_kdsIcoTipo(cw)}</span>
       <div><h3>Pedido #${_kdsEsc(cw.display_id)}</h3>
@@ -468,9 +565,8 @@ KDS_MODAIS['ped-det'] = (m) => {
         <button class="kds-btn kds-btn-claro" onclick="_kdsMoverFila('${ped.id}','desce')">${KDS_SVG.seta.replace('m6 15 6-6 6 6', 'm6 9 6 6 6-6')} Descer</button>
       </div></section>` : ''}
     ${cw.interno && st === 'pronto' ? `<button class="kds-btn kds-btn-sim kds-btn-bloco" style="margin-top:16px" onclick="_kdsInternoAcao('${ped.id}','concluir')">Marcar como entregue</button>` : ''}
-    ${cw.interno && _kdsGestor() && !['concluido', 'cancelado'].includes(st) ? `<button class="kds-btn-refazer" onclick="_kdsInternoAcao('${ped.id}','cancelar')">Cancelar pedido interno</button>` : ''}
-  </div>`;
-};
+    ${cw.interno && _kdsGestor() && !['concluido', 'cancelado'].includes(st) ? `<button class="kds-btn-refazer" onclick="_kdsInternoAcao('${ped.id}','cancelar')">Cancelar pedido interno</button>` : ''}`;
+}
 
 async function _kdsMoverFila(pedId, dir) {
   const fila = _kdsPedidosTurno().filter(o => o.ped && ['aguardando', 'em_preparo', 'finalizacao'].includes(o.st))

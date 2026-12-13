@@ -85,7 +85,7 @@ function _kdsLs(chave, valor) {
   } catch (_) { return null; }
 }
 function _kdsEsc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function _kdsCfg() { return { metaPreparo: 20, metaEntrega: 40, ...((typeof getConfig === 'function' && getConfig().kds) || {}) }; }
+function _kdsCfg() { return { metaPreparo: 20, metaEntrega: 40, metaFila: 5, metaMontagem: 3, metaEspera: 5, ...((typeof getConfig === 'function' && getConfig().kds) || {}) }; }
 function _kdsGestor() { return ['gerente', 'supervisor'].includes(getCurrentUser()?.role); }
 function _kdsDispositivo() {
   let id = _kdsLs('vtp_kds_dispositivo');
@@ -403,6 +403,12 @@ function renderKds() {
 
 // A lista e o modal têm containers separados: a recarga (realtime / 20 s)
 // redesenha a lista, mas não mexe num modal com formulário (configuração) — senão apagaria o que a pessoa está digitando.
+// Recarga a cada 20 s não pode jogar a lista de volta para o topo
+function _kdsGuardarScroll() {
+  const pos = [...document.querySelectorAll('#kdsMain [data-kds-scroll]')].map(el => [el.dataset.kdsScroll, el.scrollTop]);
+  return () => pos.forEach(([k, y]) => { const el = document.querySelector(`#kdsMain [data-kds-scroll="${k}"]`); if (el) el.scrollTop = y; });
+}
+
 function _kdsRender() {
   const el = document.getElementById('page-kds');
   if (!el) return;
@@ -416,7 +422,10 @@ function _kdsRender() {
     if (!_kds.erroEntrada) _kdsEntrarUsuario();
   }
   else html = _kds.tela === 'finalizacao' ? _kdsHtmlFinalizacao() : _kds.tela === 'pedido' ? _kdsHtmlPedidoTela() : _kdsHtmlPizzaiolo();
+  const voltar = _kdsGuardarScroll();
   document.getElementById('kdsMain').innerHTML = html;
+  if (_kds.tela === 'pedido' && typeof _kdsAjustarAltura === 'function') _kdsAjustarAltura();
+  voltar();
   _kdsConferirModal();
   _kdsTick();
 }
@@ -861,30 +870,35 @@ async function _kdsEntrarUsuario() {
 
 // ── Configuração (gestor): tempos ──────────────────────────────
 
+const KDS_METAS = [
+  ['metaFila', 'Aguardando na fila', 0], ['metaMontagem', 'Montagem', 1], ['metaPreparo', 'Pronto para despacho', 1],
+  ['metaEspera', 'Espera do motoboy', 0], ['metaEntrega', 'Entrega (rota)', 0],
+];
 function _kdsHtmlConfig() {
   const c = _kdsCfg();
   return `<div class="kds-dlg" style="max-width:560px">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
-    <h3 style="margin:0 40px 14px 0;font-size:1.3rem">Tempos do KDS</h3>
+    <h3 style="margin:0 40px 14px 0;font-size:1.3rem">Metas de tempo (min)</h3>
     <div class="kds-form">
       <div class="kds-form-2">
-        <label>Tempo de preparo (min)<input class="kds-input" id="kdsCfgPrep" type="number" min="1" value="${c.metaPreparo}"></label>
-        <label>Tempo de entrega (min)<input class="kds-input" id="kdsCfgEnt" type="number" min="0" value="${c.metaEntrega}"></label>
+        ${KDS_METAS.map(([k, nome, min]) => `<label>${nome}<input class="kds-input" id="kdsCfg_${k}" type="number" min="${min}" value="${c[k]}"></label>`).join('')}
       </div>
-      <p style="color:var(--kds-lilas);font-size:.85rem;margin:0">O pedido fica com o alerta 🔴 quando passa do tempo de preparo. Os agendados entram na fila com preparo + entrega de antecedência. Ajuste aqui sempre que mudar o tempo no CW/iFood/99.</p>
-      <button class="kds-btn kds-btn-roxo kds-btn-bloco" onclick="_kdsSalvarTempos()">Salvar tempos</button>
+      <button class="kds-btn kds-btn-roxo kds-btn-bloco" onclick="_kdsSalvarTempos()">Salvar</button>
     </div>
   </div>`;
 }
 
 function _kdsSalvarTempos() {
-  const metaPreparo = parseInt(document.getElementById('kdsCfgPrep').value, 10);
-  const metaEntrega = parseInt(document.getElementById('kdsCfgEnt').value, 10);
-  if (!(metaPreparo > 0) || !(metaEntrega >= 0)) { _kdsAviso('Informe tempos válidos', 'err'); return; }
+  const novo = {};
+  for (const [k, , min] of KDS_METAS) {
+    const v = parseInt(document.getElementById('kdsCfg_' + k).value, 10);
+    if (!(v >= min)) { _kdsAviso('Informe tempos válidos', 'err'); return; }
+    novo[k] = v;
+  }
   const cfg = getConfig();
-  cfg.kds = { ...(cfg.kds || {}), metaPreparo, metaEntrega };
+  cfg.kds = { ...(cfg.kds || {}), ...novo };
   db._set('vtp_config', cfg);
-  _kdsAviso('Tempos salvos');
+  _kdsAviso('Metas salvas');
   _kdsFecharModal(); _kdsRender();
 }
 
