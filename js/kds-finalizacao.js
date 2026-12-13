@@ -42,8 +42,23 @@ function _kdsFilaFinalizacao() {
   return fila.sort((a, b) => (b.cancelado - a.cancelado) || (a.ped.prioridade - b.ped.prioridade));
 }
 
-// Pedidos do turno que já passaram pela finalização
-function _kdsHistorico() {
+// Histórico do turno, em três grupos que se liga e desliga na lista
+const KDS_HIST_GRUPOS = [
+  ['pendentes', 'Pendentes', ['aguardando', 'agendado']],
+  ['iniciados', 'Iniciados', ['em_preparo', 'finalizacao']],
+  ['concluidos', 'Concluídos', ['pronto', 'entrega', 'retirada', 'concluido', 'cancelado']],
+];
+function _kdsHistVer() { return _kds.histVer || (_kds.histVer = new Set(_kdsLs('vtp_kds_hist_ver') || ['concluidos'])); }
+function _kdsHistGrupo(st) { return (KDS_HIST_GRUPOS.find(g => g[2].includes(st)) || [])[0]; }
+function _kdsHistAlternar(g) {
+  const v = _kdsHistVer();
+  v.has(g) ? v.delete(g) : v.add(g);
+  _kdsLs('vtp_kds_hist_ver', [...v]);
+  _kdsRender(); _kdsRefazerModal();
+}
+function _kdsHistAbrir(id) { _kds.histAberto = _kds.histAberto === id ? null : id; _kdsRender(); _kdsRefazerModal(); }
+
+function _kdsHistoricoTodos() {
   const ini = _kdsInicioTurno().getTime();
   const out = [];
   for (const ped of _kds.pedidos.values()) {
@@ -51,10 +66,15 @@ function _kdsHistorico() {
     if (!cw || new Date(cw.cw_created_at).getTime() < ini) continue;
     const pizzas = _kdsPizzasDoPedido(ped.id);
     const st = _kdsStatusPedido(cw, ped, pizzas);
-    if (['aguardando', 'agendado', 'em_preparo', 'finalizacao'].includes(st)) continue;
     if (st === 'cancelado' && !pizzas.some(z => z.iniciado_em)) continue;   // nem entrou na cozinha
-    out.push({ ped, cw, st });
+    out.push({ ped, cw, st, pizzas, grupo: _kdsHistGrupo(st) });
   }
+  return out;
+}
+
+function _kdsHistorico(todos = _kdsHistoricoTodos()) {
+  const ver = _kdsHistVer();
+  const out = todos.filter(h => ver.has(h.grupo));
   const ordem = Object.keys(KDS_ST);
   return _kds.histOrdem === 'status'
     ? out.sort((a, b) => ordem.indexOf(a.st) - ordem.indexOf(b.st) || (Number(b.cw.display_id) || 0) - (Number(a.cw.display_id) || 0))
@@ -85,7 +105,7 @@ function _kdsHtmlFinalizacao() {
   const sabores = _kdsSaboresNaFila();
 
   const lista = !_kds.carregou ? '<div class="kds-vazio">Carregando pedidos…</div>'
-    : fila.length ? fila.map(_kdsHtmlPedidoFin).join('')
+    : fila.length ? fila.map(f => _kdsHtmlPedidoFin(f, f === fila.find(x => !x.cancelado))).join('')
     : `<div class="kds-vazio">${KDS_SVG.pizza.replace(/width="20" height="20"/, 'width="48" height="48"')}<b>${filtrando ? 'Nenhum pedido com esse filtro' : 'Nada para finalizar'}</b>${filtrando ? '' : 'As pizzas aparecem aqui quando o pizzaiolo termina a montagem.'}</div>`;
 
   return `<div class="kds kds-finalizacao">
@@ -98,7 +118,7 @@ function _kdsHtmlFinalizacao() {
           <button class="kds-fin-hist-btn" onclick="_kdsAbrirModal({tipo:'fin-historico'})">Histórico</button>
         </div>
         ${sabores.length ? `<div class="kds-fin-sabores">${sabores.map(n => `<button class="kds-sabor-chip${f.sabores.includes(n) ? ' on' : ''}" onclick="_kdsAlternarSabor(this.dataset.n)" data-n="${_kdsEsc(n)}">${_kdsEsc(n)}</button>`).join('')}</div>` : ''}
-        <main class="kds-lista">${lista}</main>
+        <main class="kds-lista" data-kds-scroll="fila">${lista}</main>
       </div>
       <aside class="kds-fin-hist">${_kdsHtmlHistorico()}</aside>
     </div>
@@ -106,22 +126,49 @@ function _kdsHtmlFinalizacao() {
 }
 
 function _kdsHtmlHistorico() {
-  const hist = _kdsHistorico();
+  const todos = _kdsHistoricoTodos();
+  const hist = _kdsHistorico(todos);
+  const ver = _kdsHistVer();
   return `<h3>Histórico de pedidos</h3>
     <div class="kds-hist-tabs">
       <button class="${_kds.histOrdem !== 'status' ? 'on' : ''}" onclick="_kds.histOrdem='numero';_kdsRender();_kdsRefazerModal()">Nº Pedido</button>
       <button class="${_kds.histOrdem === 'status' ? 'on' : ''}" onclick="_kds.histOrdem='status';_kdsRender();_kdsRefazerModal()">Status</button>
     </div>
-    <div class="kds-hist-lista">${hist.length ? hist.map(h => `
-      <div class="kds-hist-ln"><b>#${_kdsEsc(h.cw.display_id)}</b>${_kdsBadgeSt(h.st)}</div>`).join('')
-      : '<div class="kds-ficha-vazia">Nenhum pedido finalizado neste turno.</div>'}</div>`;
+    <div class="kds-hist-ver">${KDS_HIST_GRUPOS.map(([id, nome]) => `<button class="${ver.has(id) ? 'on' : ''}" aria-pressed="${ver.has(id)}" onclick="_kdsHistAlternar('${id}')">${nome} <b>${todos.filter(h => h.grupo === id).length}</b></button>`).join('')}</div>
+    <div class="kds-hist-lista" data-kds-scroll="hist">${hist.length ? hist.map(h => {
+      const aberto = _kds.histAberto === h.ped.id;
+      return `<div class="kds-hist-item${aberto ? ' on' : ''}">
+        <button class="kds-hist-ln" aria-expanded="${aberto}" onclick="_kdsHistAbrir('${h.ped.id}')"><b>#${_kdsEsc(h.cw.display_id)}</b>${_kdsBadgeSt(h.st)}</button>
+        ${aberto ? _kdsHtmlHistDet(h) : ''}</div>`;
+    }).join('')
+      : `<div class="kds-ficha-vazia">${ver.size ? 'Nenhum pedido neste filtro.' : 'Escolha o que mostrar acima.'}</div>`}</div>`;
 }
 
-function _kdsHtmlPedidoFin({ ped, cw, pizzas, cancelado }) {
+// Expansão do histórico: o que foi pedido, resumido, e a jornada inteira
+function _kdsHtmlHistDet(h) {
+  const { cw, ped, pizzas } = h;
+  const vivas = pizzas.filter(z => z.status !== 'cancelada');
+  const itens = [];
+  const grupos = !cw.interno && cw.items?.length && typeof _kdsItensAgrupados === 'function' ? _kdsItensAgrupados(cw, vivas) : null;
+  const pz = z => `${z.tamanho === 'pequena' ? 'P' : 'G'} · ${_kdsSabores(z).map(m => _kdsEsc(m.nome.replace(/^1\/2\s*/i, ''))).join(' + ')}`;
+  if (grupos) {
+    for (const g of grupos) for (const l of g.linhas) itens.push(l.z ? pz(l.z) : `${l.qtd > 1 ? l.qtd + '× ' : ''}${_kdsEsc(l.beb)}`);
+  } else vivas.forEach(z => itens.push(pz(z)));
+  const pts = typeof _kdsLinhaTempo === 'function' ? _kdsLinhaTempo({ ...h, pizzas: vivas }) : [];
+  const min = (a, b) => Math.max(0, Math.round((b - a) / 60e3));
+  const total = pts.length > 1 ? min(pts[0].t, pts[pts.length - 1].t) : null;
+  return `<div class="kds-hist-det">
+    <div class="kds-hist-cli">${_kdsEsc(cw.customer_name || (cw.interno ? 'Interno' : 'Cliente'))}<span>${_kdsEsc(_kdsCanalNome(cw))}${total != null ? ` · ${total} min no total` : ''}</span></div>
+    <ul class="kds-hist-itens">${itens.map(t => `<li>${t}</li>`).join('') || '<li>Sem itens</li>'}</ul>
+    <ol class="kds-hist-jor">${pts.map((p, i) => `<li><time>${_kdsHora(p.t)}</time><span>${_kdsEsc(p.nome)}${p.por ? ` <em>${_kdsEsc(p.por)}</em>` : ''}</span>${i ? `<small>+${min(pts[i - 1].t, p.t)}</small>` : '<small></small>'}</li>`).join('')}</ol>
+  </div>`;
+}
+
+function _kdsHtmlPedidoFin({ ped, cw, pizzas, cancelado }, vez = false) {
   const obs = [(cw.observation || '').trim(), ...pizzas.filter(z => z.observacao).map(z => pizzas.length > 1 ? `${_kdsPad(z.seq)} · ${z.observacao}` : z.observacao)]
     .filter(Boolean);
   return `
-    <article class="kds-ped${cancelado ? ' kds-ped-cancel' : ''}">
+    <article class="kds-ped${cancelado ? ' kds-ped-cancel' : ''}${vez ? ' kds-ped-vez' : ''}">
       <div class="kds-ped-head">
         <div class="kds-ped-l1">
           <span class="kds-ped-tipo">${_kdsIcoTipo(cw)}</span>

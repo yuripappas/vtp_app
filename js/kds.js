@@ -424,7 +424,7 @@ function _kdsRender() {
   else html = _kds.tela === 'finalizacao' ? _kdsHtmlFinalizacao() : _kds.tela === 'pedido' ? _kdsHtmlPedidoTela() : _kdsHtmlPizzaiolo();
   const voltar = _kdsGuardarScroll();
   document.getElementById('kdsMain').innerHTML = html;
-  if (_kds.tela === 'pedido' && typeof _kdsAjustarAltura === 'function') _kdsAjustarAltura();
+  if (typeof _kdsAjustarAltura === 'function') _kdsAjustarAltura();
   voltar();
   if (typeof _vtpAtualizar === 'function') _vtpAtualizar();
   _kdsConferirModal();
@@ -520,7 +520,7 @@ function _kdsHtmlPizzaiolo() {
         <div class="kds-kpi" title="Tempo montagem"><span>Tempo montagem</span><b>${KDS_SVG.chapeu} ${_kdsMmSs(perf.totalSeg)}</b></div>
       </div>
     </section>
-    <main class="kds-lista">${lista}</main>
+    <main class="kds-lista" data-kds-scroll="fila">${lista}</main>
   </div>`;
 }
 

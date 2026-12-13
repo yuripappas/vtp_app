@@ -393,14 +393,19 @@ function _kdsRefazerPainel(topo) {
 }
 
 // Altura fixa em tela larga: topo parado, cada coluna rola sozinha
+// Tela fixa na altura da janela: só as listas de cards rolam (Pedido em tela
+// larga; Pizzaiolo e Finalização a partir do tablet)
 function _kdsAjustarAltura() {
-  const el = document.querySelector('#page-kds .kds-pedido');
+  const el = document.querySelector('#page-kds .kds-pedido, #page-kds .kds-pizzaiolo, #page-kds .kds-finalizacao');
   if (!el) return;
-  if (!_kdsLargo()) { el.style.height = ''; return; }
+  const pedido = el.classList.contains('kds-pedido');
+  const fixo = pedido ? _kdsLargo() : window.innerWidth >= 700;
+  if (!pedido) el.classList.toggle('kds-fixo', fixo);
+  if (!fixo) { el.style.height = ''; return; }
   const top = el.getBoundingClientRect().top + window.scrollY;
   el.style.height = `calc(100dvh - ${Math.max(0, top)}px${document.body.classList.contains('kds-full') ? '' : ' - 16px'})`;
 }
-window.addEventListener('resize', () => { if (_kds.tela === 'pedido') _kdsAjustarAltura(); });
+window.addEventListener('resize', () => { if (['pedido', 'pizzaiolo', 'finalizacao'].includes(_kds.tela)) _kdsAjustarAltura(); });
 
 // Busca: redesenha só as colunas, sem perder o foco do campo
 function _kdsRefazerColunas() {
