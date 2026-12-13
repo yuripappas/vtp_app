@@ -468,6 +468,37 @@ function _kdsResultado(o) {
   return { t, min, prometido, atraso: min > prometido ? min - prometido : 0, verbo: cw.order_type === 'delivery' ? 'Entregue' : 'Retirado' };
 }
 
+// Onde o tempo foi gasto: cada etapa do pedido contra a meta da operação
+function _kdsEtapasPedido(o) {
+  const { cw } = o;
+  const ts = cw.status_timestamps || {};
+  const ms = v => v ? new Date(v).getTime() : null;
+  const cfg = _kdsCfg();
+  const criado = ms(cw.cw_created_at), pronto = ms(ts.ready), saiu = ms(ts.released);
+  const fim = ms(ts.delivered) || ms(ts.closed);
+  const ini = (o.pizzas || []).map(z => ms(z.iniciado_em)).filter(Boolean).sort((a, b) => a - b)[0] || null;
+  const deliv = cw.order_type === 'delivery';
+  const et = [];
+  const add = (id, nome, a, b, meta, causa) => { if (a && b && b >= a) et.push({ id, nome, min: Math.round((b - a) / 60e3), meta, causa }); };
+  if (ini && pronto) {
+    add('fila', 'Fila para começar', criado, ini, cfg.metaFila, 'Gargalo na fila: o pedido esperou para começar a ser montado');
+    add('preparo', 'Preparo', ini, pronto, Math.max(1, cfg.metaPreparo - cfg.metaFila), 'O preparo demorou (montagem, forno ou finalização)');
+  } else {
+    add('cozinha', 'Cozinha (fila + preparo)', criado, pronto, cfg.metaPreparo, 'A cozinha demorou entre receber o pedido e deixar pronto');
+  }
+  if (deliv) {
+    add('espera', 'Pronto até sair', pronto, saiu, cfg.metaEspera, 'A logística demorou a aceitar a corrida');
+    // o motoboy tem o que sobra do prazo prometido depois da cozinha e da espera
+    const metaRota = Math.max(5, _kdsPrometidoMin(cw) - cfg.metaPreparo - cfg.metaEspera);
+    add('rota', 'Motoboy até concluir', saiu, fim, metaRota, 'O motoboy demorou até concluir — possivelmente fez outras entregas no caminho');
+  } else {
+    add('retirada', 'Pronto até retirar', pronto, fim, cfg.metaEspera, 'O cliente demorou a retirar');
+  }
+  et.forEach(e => { e.excesso = Math.max(0, e.min - e.meta); });
+  const pior = et.filter(e => e.excesso > 0).sort((a, b) => b.excesso - a.excesso)[0] || null;
+  return { etapas: et, pior };
+}
+
 function _kdsSecao(ico, titulo, corpo, extra = '') {
   return `<section class="kds-det-sec"><h4>${lc(ico, 16)}<span>${titulo}</span>${extra}</h4>${corpo}</section>`;
 }
@@ -588,7 +619,15 @@ function _kdsHtmlDetalhe(o) {
   const destaque = res ? `<div class="kds-det-res${res.atraso ? ' atraso' : ''}">
       ${res.atraso ? '<i class="kds-sonar"></i>' : lc('check-circle', 18)}
       <div><b>${res.min ? `${res.verbo} em ${res.min} min` : `${res.verbo} na hora`}</b><span>às ${_kdsHora(res.t)} · prometido até ${res.prometido} min${res.atraso ? ` · atrasou ${res.atraso} min` : ''}</span></div></div>` : '';
-  const historico = tl.length ? _kdsSecao('history', 'Histórico', `${destaque}<ol class="kds-det-tl">${tl.map((p, i) =>
+  const an = res ? _kdsEtapasPedido(o) : null;
+  const onde = an && an.etapas.length ? `<div class="kds-det-onde${res.atraso ? ' atraso' : ''}">
+      ${res.atraso && an.pior ? `<p><b>Onde atrasou:</b> ${_kdsEsc(an.pior.causa)} (+${an.pior.excesso} min além da meta).</p>`
+        : res.atraso ? '<p><b>Onde atrasou:</b> nenhuma etapa passou da meta sozinha; o atraso veio da soma das etapas.</p>' : ''}
+      ${an.etapas.map(e => `<div class="kds-det-etapa${e.excesso ? ' alto' : ''}${an.pior === e && res.atraso ? ' pior' : ''}">
+        <span>${e.nome}</span><b>${e.min} min</b><small>meta ${e.meta}${e.excesso ? ` · +${e.excesso}` : ''}</small>
+        <i style="--p:${Math.min(100, Math.round(e.min / Math.max(e.meta, 1) * 50))}%"></i></div>`).join('')}
+    </div>` : '';
+  const historico = tl.length ? _kdsSecao('history', 'Histórico', `${destaque}${onde}<ol class="kds-det-tl">${tl.map((p, i) =>
     `<li class="${p.k === 'canceled' ? 'cancel' : p.k === 'kds' ? 'kds' : ''}"><i></i><span>${p.nome}${p.por ? `<small>por ${_kdsEsc(p.por)}</small>` : ''}</span><b>${_kdsHora(p.t)}</b>${i ? `<em>+${Math.max(0, Math.round((p.t - tl[i - 1].t) / 60e3))} min</em>` : '<em></em>'}</li>`).join('')}</ol>`) : '';
 
   return `
