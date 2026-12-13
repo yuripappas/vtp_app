@@ -68,7 +68,7 @@
     'js/atendimento.js', 'js/marketing.js', 'js/crm-clientes.js', 'js/login.js',
   ];
   for (const src of APP_SCRIPTS) {
-    await loadScript(src + '?v=339');
+    await loadScript(src + '?v=340');
   }
 
   // First run: push all initialized data to Supabase

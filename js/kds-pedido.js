@@ -731,7 +731,7 @@ function _kdsHtmlDetalhe(o) {
         <i style="--p:${Math.min(100, Math.round(e.min / Math.max(e.meta, 1) * 50))}%"></i></div>`).join('')}
     </div>` : '';
   const historico = tl.length ? _kdsSecao('history', 'Histórico', `${destaque}${onde}<ol class="kds-det-tl">${tl.map((p, i) =>
-    `<li class="${p.k === 'canceled' ? 'cancel' : p.k === 'kds' ? 'kds' : ''}"><i></i><span>${p.nome}${p.por ? `<small>por ${_kdsEsc(p.por)}</small>` : ''}</span><b>${_kdsHora(p.t)}</b>${i ? `<em>+${Math.max(0, Math.round((p.t - tl[i - 1].t) / 60e3))} min</em>` : '<em></em>'}</li>`).join('')}</ol>`) : '';
+    `<li class="${p.k === 'canceled' ? 'cancel' : p.k === 'kds' ? 'kds-ev' : ''}"><i></i><span>${p.nome}${p.por ? `<small>por ${_kdsEsc(p.por)}</small>` : ''}</span><b>${_kdsHora(p.t)}</b>${i ? `<em>+${Math.max(0, Math.round((p.t - tl[i - 1].t) / 60e3))} min</em>` : '<em></em>'}</li>`).join('')}</ol>`) : '';
 
   return `
     <div class="kds-det-head">

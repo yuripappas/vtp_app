@@ -921,7 +921,7 @@ body.kds-full .kds-top {
 .kds-det-res span { font-size: .82rem; font-weight: 600; opacity: .85; }
 .kds-det-res.atraso { background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100)); color: var(--color-error); }
 .kds-det-tl li > span small { display: block; font-size: .75rem; color: var(--fg-muted); }
-.kds-det-tl li.kds i { background: var(--color-accent); width: 8px; height: 8px; }
+.kds-det-tl li.kds-ev i { background: var(--color-accent); width: 8px; height: 8px; }
 
 /* Totais clicáveis = filtro */
 button.kds-res-chip { border: 1px solid transparent; cursor: pointer; font-family: inherit; color: var(--color-base-content); }
