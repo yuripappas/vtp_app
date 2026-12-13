@@ -208,7 +208,12 @@ function _vtpPreencher() {
     box.innerHTML = msg; _vtp.htmlMsg = msg;
     _vtpAnimarUmaVez(box, 'vtp-troca', 500);
   }
-  if (corpo !== _vtp.htmlCorpo) { _vtp.el.querySelector('.vtp-corpo').innerHTML = corpo; _vtp.htmlCorpo = corpo; }
+  if (corpo !== _vtp.htmlCorpo) {
+    const box = _vtp.el.querySelector('.vtp-corpo');
+    box.innerHTML = corpo; _vtp.htmlCorpo = corpo;
+    if (_vtp.corpoDe !== s.key) box.scrollTop = 0;   // aviso novo em destaque começa do topo
+  }
+  _vtp.corpoDe = s.key;
 }
 
 function _vtpMostrar() {
