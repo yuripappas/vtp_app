@@ -342,7 +342,9 @@ function renderRelatorios() {
     { id:'operacional', label:'Operacional',        icon:'activity'         },
     { id:'precos',      label:'Variação de Preços', icon:'trending-up'      },
     { id:'auditoria',   label:'Auditoria',          icon:'shield-check'     },
-  ];
+  ].filter(t => temPerm(t.id === 'auditoria' ? 'Relatórios: Auditoria' : 'Relatórios'));
+  if (!tabs.length) { el.innerHTML = '<div class="empty">Seu acesso não inclui nenhuma aba de Relatórios.</div>'; return; }
+  if (!tabs.some(t => t.id === window._relTab)) window._relTab = tabs[0].id;
 
   el.innerHTML = `
     <div class="rel-print-header" style="display:none;padding:16px 24px 0;border-bottom:2px solid #000;margin-bottom:16px">

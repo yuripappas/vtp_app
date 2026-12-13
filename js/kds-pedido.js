@@ -349,7 +349,7 @@ function _kdsHtmlPedidoTela() {
     <div class="kds-pbar">
       <div class="kds-pbar-busca">
         <input class="kds-input" placeholder="Buscar cliente ou pedido" value="${_kdsEsc(_kds.busca || '')}" oninput="_kds.busca=this.value;_kdsRefazerColunas()">
-        ${_kdsGestor() ? `<button class="d-btn d-btn-primary" onclick="_kdsNovoInterno()">Novo pedido</button>` : ''}
+        ${_kdsPode('Pedido interno') ? `<button class="d-btn d-btn-primary" onclick="_kdsNovoInterno()">Novo pedido</button>` : ''}
       </div>
       ${_kds.carregou ? _kdsHtmlResumo(turno, _kds.op) : ''}
     </div>
@@ -751,7 +751,7 @@ function _kdsHtmlDetalhe(o) {
         <button class="kds-btn kds-btn-claro" onclick="_kdsMoverFila('${ped.id}','desce')">${KDS_SVG.seta.replace('m6 15 6-6 6 6', 'm6 9 6 6 6-6')} Descer</button>
       </div></section>` : ''}
     ${cw.interno && st === 'pronto' ? `<button class="kds-btn kds-btn-sim kds-btn-bloco" style="margin-top:16px" onclick="_kdsInternoAcao('${ped.id}','concluir')">Marcar como entregue</button>` : ''}
-    ${cw.interno && _kdsGestor() && !['concluido', 'cancelado'].includes(st) ? `<button class="kds-btn-refazer" onclick="_kdsInternoAcao('${ped.id}','cancelar')">Cancelar pedido interno</button>` : ''}`;
+    ${cw.interno && _kdsPode('Pedido interno') && !['concluido', 'cancelado'].includes(st) ? `<button class="kds-btn-refazer" onclick="_kdsInternoAcao('${ped.id}','cancelar')">Cancelar pedido interno</button>` : ''}`;
 }
 
 async function _kdsMoverFila(pedId, dir) {
@@ -786,7 +786,7 @@ function _kdsSaboresAtivos() {
 }
 
 function _kdsNovoInterno() {
-  if (!_kdsGestor()) return _kdsAviso('Só gestores lançam pedido interno', 'err');
+  if (!_kdsPode('Pedido interno')) return _kdsAviso('Seu acesso não permite lançar pedido interno', 'err');
   _kdsAbrirModal({ tipo: 'ped-novo', motivo: 'marketing', descricao: '', obs: '', pizzas: [{ tamanho: 'grande', s1: '', s2: '' }] });
 }
 

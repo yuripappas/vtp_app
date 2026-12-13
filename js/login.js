@@ -47,24 +47,27 @@ const MOD_PERM_LABEL = {
   preproducao:   'Pré-produção',
   ppagenda:      'Pré-produção',
   desperdicio:   'Desperdício',
-  compras:       'Compras',
-  vendas:        'Vendas',
-  cmv:           'CMV',
+  compras:       ['Compras', 'Compras: Cotação', 'Compras: Recebimento'],
+  vendas:        () => _permDoModulo('vendas'),
+  cmv:           () => _permDoModulo('cmv'),
   previsao:      'Previsão',
-  configuracoes: 'Configurações',
-  relatorios:    'Relatórios',
+  configuracoes: () => [..._permDoModulo('configuracoes'), 'Fornecedores'],
+  relatorios:    ['Relatórios', 'Relatórios: Auditoria'],
+  auditoria:     'Relatórios: Auditoria',
   checklist:     ['Checklist Meu', 'Checklist'],
   manutencao:    'Manutenção',
   inventario:    'Inventário',
   alertas:       'Alertas',
-  rh:            'RH',
+  rh:            () => _permDoModulo('rh'),
   etiquetagem:   'Etiquetagem',
+  kds:           ['KDS: Pizzaiolo', 'KDS: Finalização', 'KDS: Pedido', 'KDS: Desempenho'],
   gestao:        ['Gestão: Plano de Ação', 'Gestão: Raio X', 'Gestão: Processos'],
 };
 
 // Retorna true/false se o módulo tem label mapeado, ou null se não mapeado (sem opinião)
 function _hasModPerm(perms, mod) {
-  const label = MOD_PERM_LABEL[mod];
+  let label = MOD_PERM_LABEL[mod];
+  if (typeof label === 'function') label = label();
   if (!label) return null;
   return Array.isArray(label) ? label.some(l => perms.includes(l)) : perms.includes(label);
 }
@@ -290,6 +293,21 @@ function canAccess(mod) {
   const viaPerms = _hasModPerm(perms, mod);
   if (viaPerms !== null) return viaPerms;
   return (MODULE_PERMISSIONS[mod] || []).includes(user.role);
+}
+
+// Sub-permissão do usuário logado (ids de PERM_TREE em data.js). Lê o cadastro
+// atual, então mudanças em Configurações › Usuários valem sem novo login.
+function temPerm(perm) {
+  const sessao = getCurrentUser();
+  if (!sessao) return false;
+  const user = (typeof users !== 'undefined' && users.find(u => u.id === sessao.id)) || sessao;
+  return getUserPerms(user).includes(perm);
+}
+
+// Abas de um módulo que o usuário pode ver: mapa aba → permissão (aba sem
+// entrada no mapa é livre).
+function abasPermitidas(abas, mapa) {
+  return abas.filter(a => !mapa[a.id] || temPerm(mapa[a.id]));
 }
 
 // ══════════════════════════════════════════════════════════════

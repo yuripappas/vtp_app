@@ -483,7 +483,7 @@ function _pdExcluir() {
 }
 
 async function _pdAprovar() {
-  if (!_clPodeAprovar()) return toast('Só gerente ou supervisor aprova', 'err');
+  if (!_clPodeAprovar()) return toast('Seu acesso não permite aprovar compras', 'err');
   const a = _pdAtual;
   const comentario = document.getElementById('pdComentario')?.value.trim() || null;
   if (![...a.linhas.values()].some(x => x.marcado && x.nAprov > 0)) return toast('Todos os itens foram cortados: devolva o pedido em vez de aprovar', 'err');
@@ -496,7 +496,7 @@ async function _pdAprovar() {
 }
 
 async function _pdDevolver() {
-  if (!_clPodeAprovar()) return toast('Só gerente ou supervisor devolve', 'err');
+  if (!_clPodeAprovar()) return toast('Seu acesso não permite devolver compras', 'err');
   const comentario = document.getElementById('pdComentario')?.value.trim();
   if (!comentario) return toast('Escreva o que precisa mudar antes de devolver', 'err');
   try {
@@ -766,7 +766,7 @@ async function _pdSalvarCot(enviar) {
 }
 
 async function _pdAprovarCot() {
-  if (!_clPodeAprovar()) return toast('Só gerente ou supervisor aprova', 'err');
+  if (!_clPodeAprovar()) return toast('Seu acesso não permite aprovar compras', 'err');
   const a = _pdAtual;
   if (!a.linhas.some(l => !l.indisp && l.nAprov > 0)) return toast('Todos os itens foram cortados: devolva o pedido em vez de aprovar', 'err');
   const comentario = document.getElementById('pdComentario')?.value.trim() || null;
@@ -781,7 +781,7 @@ async function _pdAprovarCot() {
 }
 
 async function _pdDevolverCot() {
-  if (!_clPodeAprovar()) return toast('Só gerente ou supervisor devolve', 'err');
+  if (!_clPodeAprovar()) return toast('Seu acesso não permite devolver compras', 'err');
   const comentario = document.getElementById('pdComentario')?.value.trim();
   if (!comentario) return toast('Escreva o que precisa renegociar antes de devolver', 'err');
   try {

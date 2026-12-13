@@ -15,7 +15,7 @@
 let _clDados = null;   // { listas, itens: Map listaId → [linhas] }
 let _clAtual = null;   // editor aberto
 
-const _clPodeAprovar = () => ['gerente', 'supervisor'].includes((typeof getCurrentUser === 'function' ? getCurrentUser() : null)?.role);
+const _clPodeAprovar = () => typeof temPerm === 'function' && temPerm('Aprovação de compras');
 const _clAtivo = l => !l.removido_em;
 
 async function _clCarregar() {
@@ -412,7 +412,7 @@ function _clExcluir() {
 
 // ── Aprovar / devolver ──
 async function _clAprovar() {
-  if (!_clPodeAprovar()) return toast('Só gerente ou supervisor aprova', 'err');
+  if (!_clPodeAprovar()) return toast('Seu acesso não permite aprovar compras', 'err');
   const a = _clAtual;
   const comentario = document.getElementById('clComentario')?.value.trim() || null;
   const marcadas = [...a.linhas.values()].filter(x => x.marcado);
@@ -429,7 +429,7 @@ async function _clAprovar() {
 }
 
 async function _clDevolver() {
-  if (!_clPodeAprovar()) return toast('Só gerente ou supervisor devolve', 'err');
+  if (!_clPodeAprovar()) return toast('Seu acesso não permite devolver compras', 'err');
   const comentario = document.getElementById('clComentario')?.value.trim();
   if (!comentario) return toast('Escreva o que precisa mudar antes de devolver', 'err');
   try {

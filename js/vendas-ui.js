@@ -17,6 +17,8 @@ const _VD_ABAS = [
   { id: 'paridade', icon: 'trending-up', label: 'Paridade com o site' },
   { id: 'produtos', icon: 'pie-chart',   label: 'Curva ABC'  },
 ];
+const _VD_ABA_PERM = { geral: 'Vendas', canal: 'Vendas: Por canal', repasses: 'Vendas: Repasses', paridade: 'Vendas: Paridade com o site', produtos: 'Vendas: Curva ABC' };
+const _vdAbas = () => abasPermitidas(_VD_ABAS, _VD_ABA_PERM);
 window._vtpGetTab_vendas = () => _vdTab;
 window._vtpSetTab_vendas = v => { if (_VD_ABAS.some(a => a.id === v)) _vdTab = v; };
 let _vdCanal   = '';   // '' = todos
@@ -34,10 +36,12 @@ function renderVendas() {
   const el = document.getElementById('vendasContent');
   if (!el) return;
   const cm = document.getElementById('cmvContent'); if (cm) cm.innerHTML = ''; // evita #vendasTabContent duplicado
-  if (!_VD_ABAS.some(a => a.id === _vdTab)) _vdTab = 'geral';
+  const abas = _vdAbas();
+  if (!abas.some(a => a.id === _vdTab)) _vdTab = abas[0]?.id || 'geral';
   _setPageTitle('Vendas');
+  if (!abas.length) { el.innerHTML = '<div class="empty">Seu acesso não inclui nenhuma aba de Vendas.</div>'; return; }
   el.innerHTML = `<div class="d-tabs ds-tabbar" style="margin-bottom:16px">
-      ${_VD_ABAS.map(a => { const on = _vdTab === a.id; return `<button onclick="_vdSetAba('${a.id}')"
+      ${abas.map(a => { const on = _vdTab === a.id; return `<button onclick="_vdSetAba('${a.id}')"
         class="d-tab${on ? ' active' : ''}">${lc(a.icon, 15, 'currentColor')} ${a.label}</button>`; }).join('')}
     </div>
     <div id="vendasTabContent"></div>`;
@@ -45,6 +49,7 @@ function renderVendas() {
 }
 
 function _vdSetAba(id) {
+  if (!_vdAbas().some(a => a.id === id)) return toast('Acesso não permitido para seu perfil', 'err');
   _vdTab = id;
   if (typeof _vtpPushRoute === 'function') _vtpPushRoute('vendas');
   renderVendas();

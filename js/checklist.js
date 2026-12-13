@@ -175,9 +175,9 @@ function _ckEsc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
+// Equipe, modelos e painel (sub-permissão 'Checklist' em Configurações › Usuários)
 function _ckIsGestor() {
-  const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  return u?.role === 'gerente' || u?.role === 'supervisor';
+  return typeof temPerm === 'function' && temPerm('Checklist');
 }
 
 function _ckTurnos() {

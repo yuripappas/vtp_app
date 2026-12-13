@@ -23,6 +23,15 @@ const _CFG_SECTIONS = [
   { id:'etiquetagem',  icon:'tag',        label:'Etiquetagem'    },
 ];
 
+// Permissão de cada seção (Configurações › Usuários › Configurações)
+const _CFG_SECAO_PERM = {
+  empresa: 'Configurações: Empresa', usuarios: 'Gerenciar usuários',
+  insumos: 'Configurações: Cadastros', preparo: 'Configurações: Cadastros', produtos: 'Configurações: Cadastros',
+  servicos: 'Configurações: Cadastros', fornecedores: 'Fornecedores',
+  modulos: 'Configurações: Personalização', integracoes: 'Configurações: Integrações', etiquetagem: 'Configurações: Etiquetagem',
+};
+const _cfgSecoes = () => abasPermitidas(_CFG_SECTIONS, _CFG_SECAO_PERM);
+
 // Seções que usam o DOM transplant do page-cadastros
 const _CFG_CAD_SECTIONS = new Set(['insumos','fornecedores','preparo','produtos','servicos']);
 
@@ -61,13 +70,23 @@ function renderConfiguracoes() {
 }
 
 function _initCfgNav() {
+  const pode = new Set(_cfgSecoes().map(s => s.id));
   _CFG_SECTIONS.forEach(s => {
     const btn = document.getElementById(`cfgNav-${s.id}`);
-    if (btn) btn.innerHTML = `${lc(s.icon, 14, 'currentColor')} ${s.label}`;
+    if (btn) { btn.innerHTML = `${lc(s.icon, 14, 'currentColor')} ${s.label}`; btn.style.display = pode.has(s.id) ? '' : 'none'; }
   });
 }
 
 function setCfgSection(section) {
+  const secoes = _cfgSecoes();
+  if (!secoes.some(s => s.id === section)) {
+    if (!secoes.length) {
+      const vazio = document.getElementById('cfgSectionContent');
+      if (vazio) vazio.innerHTML = '<div class="empty">Seu acesso não inclui nenhuma seção de Configurações.</div>';
+      return;
+    }
+    section = secoes[0].id;
+  }
   const wasCad = _CFG_CAD_SECTIONS.has(_cfgSection);
   const isCad  = _CFG_CAD_SECTIONS.has(section);
 
@@ -1895,200 +1914,67 @@ function abrirCadastroNaConfig(tab) {
 
 // ── Aba Usuários ──────────────────────────────────────────────
 
-// Todos os IDs de permissão (folhas da árvore) — mantido para compatibilidade
-const _CFG_ALL_PERMS = [
-  'Ver Dashboard','Omnichannel','Marketing','Estoque','Estoque: Contagem Diária','Estoque: Contagem Semanal','Estoque: Movimentações','Estoque: Editar movimentações','Estoque: Atender requisições',
-  'Pré-produção','Pré-produção: Criar ordens','Desperdício','Previsão','Compras','Aprovação de compras','Fornecedores','Relatórios',
-  'Checklist Meu','Checklist','Manutenção','Inventário','RH','Performance','Vendas','CMV','Alertas',
-  'Gestão: Plano de Ação','Gestão: Raio X','Gestão: Processos',
-  'Gerenciar usuários','Configurações',
-];
+// ── Árvore de permissões (módulo → sub-permissões) ────────────
+// O catálogo é PERM_TREE (js/data.js). Cada módulo tem um interruptor; os
+// módulos com mais de uma sub-permissão mostram as subs abaixo dele.
+// Desligar o módulo desliga tudo; ligar liga tudo; ligar uma sub liga o módulo.
+let _cfgMid = 0; // instância única por modal
+const _cfgAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
-// Árvore hierárquica de permissões — espelha os módulos existentes no sidebar
-const _CFG_PERMS_TREE = [
-  { id:'Ver Dashboard',      label:'Dashboard',           icon:'layout-dashboard' },
-  { id:'Omnichannel',        label:'Omnichannel',         icon:'message-circle'  },
-  { id:'Marketing',          label:'Marketing',           icon:'trending-up'     },
-  { id:'_estoque',           label:'Estoque',             icon:'package',
-    sub:[
-      { id:'Estoque',                    label:'Visualizar e editar'        },
-      { id:'Estoque: Contagem Diária',   label:'Contagem diária'            },
-      { id:'Estoque: Contagem Semanal',  label:'Contagem semanal'           },
-      { id:'Estoque: Movimentações',     label:'Registrar movimentações'    },
-      { id:'Estoque: Editar movimentações', label:'Editar e excluir movimentações' },
-      { id:'Estoque: Atender requisições',  label:'Atender requisições (entregar insumos)' },
-    ]},
-  { id:'_preproducao',       label:'Pré-produção',        icon:'chef-hat',
-    sub:[
-      { id:'Pré-produção',              label:'Ver e executar ordens · agenda' },
-      { id:'Pré-produção: Criar ordens', label:'Criar e cancelar ordens'        },
-    ]},
-  { id:'Desperdício',        label:'Desperdício',         icon:'trash-2'         },
-  { id:'Previsão',           label:'Previsão do dia',     icon:'trending-up'     },
-  { id:'_compras',           label:'Compras',             icon:'shopping-cart',
-    sub:[
-      { id:'Compras',               label:'Criar e gerenciar listas' },
-      { id:'Aprovação de compras',  label:'Aprovar compras'          },
-    ]},
-  { id:'Fornecedores',       label:'Fornecedores',        icon:'truck'           },
-  { id:'Relatórios',         label:'Relatórios',          icon:'bar-chart-2'     },
-  { id:'_checklist',         label:'Checklist',           icon:'check-square',
-    sub:[
-      { id:'Checklist Meu', label:'Ver meu checklist'                    },
-      { id:'Checklist',     label:'Equipe, templates e dashboard'         },
-    ]},
-  { id:'Etiquetagem',        label:'Etiquetagem',         icon:'tag'             },
-  { id:'_gestao',            label:'Gestão',              icon:'target',
-    sub:[
-      { id:'Gestão: Plano de Ação', label:'Plano de Ação' },
-      { id:'Gestão: Raio X',        label:'Raio X'        },
-      { id:'Gestão: Processos',     label:'Processos'     },
-    ]},
-  { id:'Manutenção',         label:'Manutenção',          icon:'wrench'          },
-  { id:'Inventário',         label:'Inventário',          icon:'layers'          },
-  { id:'RH',                 label:'RH',                  icon:'users'           },
-  { id:'Performance',        label:'Performance',         icon:'trending-up'     },
-  { id:'Vendas',             label:'Vendas',              icon:'dollar-sign'     },
-  { id:'CMV',                label:'CMV',                 icon:'pie-chart'       },
-  { id:'Alertas',            label:'Alertas',             icon:'bell'            },
-  { id:'Gerenciar usuários', label:'Gerenciar usuários',  icon:'user-cog'        },
-  { id:'Configurações',      label:'Configurações',       icon:'settings'        },
-];
-
-// ── Toggle helpers ────────────────────────────────────────────
-const _cfgSafe = s => s.replace(/[^a-zA-Z0-9]/g,'_');
-let   _cfgMid  = 0; // instância única por modal — evita conflito de IDs
-
-// Toggle individual (com checkbox oculto)
-function _cfgMakeTgl(m, sid, on, grp) {
-  const gAttr = grp ? ` data-grp="${m}|${grp}"` : '';
-  return `<div id="pt-${m}-${sid}" onclick="_cfgTglItem(${m},'${sid}')"${gAttr}
-    style="position:relative;width:42px;height:24px;border-radius:var(--radius-field);flex-shrink:0;
-    background:${on?'var(--purple)':'#CBD5E1'};cursor:pointer;transition:background .18s;user-select:none">
-    <div id="pd-${m}-${sid}" style="position:absolute;top:3px;left:${on?'21px':'3px'};
-      width:18px;height:18px;background:var(--bg-elevated);border-radius:50%;pointer-events:none;
-      transition:left .18s;box-shadow:var(--shadow-sm)"></div>
-    <input type="checkbox" id="pc-${m}-${sid}" ${on?'checked':''} style="display:none">
-  </div>`;
-}
-
-// Toggle de grupo (sem checkbox — visual derivado dos filhos)
-function _cfgMakeGrpTgl(m, g, allOn) {
-  return `<div id="pgt-${m}-${g}" onclick="_cfgTglGroup(${m},'${g}')"
-    style="position:relative;width:42px;height:24px;border-radius:var(--radius-field);flex-shrink:0;
-    background:${allOn?'var(--purple)':'#CBD5E1'};cursor:pointer;transition:background .18s;user-select:none">
-    <div id="pgd-${m}-${g}" style="position:absolute;top:3px;left:${allOn?'21px':'3px'};
-      width:18px;height:18px;background:var(--bg-elevated);border-radius:50%;pointer-events:none;
-      transition:left .18s;box-shadow:var(--shadow-sm)"></div>
-  </div>`;
-}
-
-// Clique num toggle individual
-function _cfgTglItem(m, sid) {
-  const cb  = document.getElementById('pc-'+m+'-'+sid);
-  const div = document.getElementById('pt-'+m+'-'+sid);
-  const dot = document.getElementById('pd-'+m+'-'+sid);
-  if (!cb || !div || !dot) return;
-  cb.checked = !cb.checked;
-  div.style.background = cb.checked ? 'var(--purple)' : '#CBD5E1';
-  dot.style.left = cb.checked ? '21px' : '3px';
-  const grpAttr = div.dataset.grp; // "m|groupSafe"
-  if (grpAttr) {
-    const g      = grpAttr.split('|')[1];
-    _cfgSyncGroup(m, g);
-    // Se ligou um filho, garante que o acordeão está aberto
-    const subsEl = document.getElementById('ps-'+m+'-'+g);
-    if (subsEl && cb.checked) subsEl.style.display = 'block';
-    // Se desligou o último filho, fecha o acordeão
-    const node   = _CFG_PERMS_TREE.find(n => _cfgSafe(n.id) === g);
-    if (subsEl && node?.sub) {
-      const anyOn = node.sub.some(s => document.getElementById('pc-'+m+'-'+_cfgSafe(s.id))?.checked);
-      if (!anyOn) subsEl.style.display = 'none';
-    }
-  }
-}
-
-// Clique no toggle de grupo: liga/desliga todos os filhos + acordeão
-function _cfgTglGroup(m, g) {
-  const node = _CFG_PERMS_TREE.find(n => _cfgSafe(n.id) === g);
-  if (!node?.sub) return;
-  const allOn = node.sub.every(s => document.getElementById('pc-'+m+'-'+_cfgSafe(s.id))?.checked);
-  const newVal = !allOn;
-  node.sub.forEach(s => {
-    const sid = _cfgSafe(s.id);
-    const cb  = document.getElementById('pc-'+m+'-'+sid);
-    const div = document.getElementById('pt-'+m+'-'+sid);
-    const dot = document.getElementById('pd-'+m+'-'+sid);
-    if (cb)  cb.checked  = newVal;
-    if (div) div.style.background = newVal ? 'var(--purple)' : '#CBD5E1';
-    if (dot) dot.style.left       = newVal ? '21px' : '3px';
-  });
-  // Atualiza visual do toggle pai
-  const pDiv = document.getElementById('pgt-'+m+'-'+g);
-  const pDot = document.getElementById('pgd-'+m+'-'+g);
-  if (pDiv) pDiv.style.background = newVal ? 'var(--purple)' : '#CBD5E1';
-  if (pDot) pDot.style.left       = newVal ? '21px' : '3px';
-  // Acordeão
-  const subsEl = document.getElementById('ps-'+m+'-'+g);
-  if (subsEl) subsEl.style.display = newVal ? 'block' : 'none';
-}
-
-// Atualiza o toggle pai com base no estado dos filhos
-function _cfgSyncGroup(m, g) {
-  const node = _CFG_PERMS_TREE.find(n => _cfgSafe(n.id) === g);
-  if (!node?.sub) return;
-  const allOn = node.sub.every(s => document.getElementById('pc-'+m+'-'+_cfgSafe(s.id))?.checked);
-  const pDiv = document.getElementById('pgt-'+m+'-'+g);
-  const pDot = document.getElementById('pgd-'+m+'-'+g);
-  if (pDiv) pDiv.style.background = allOn ? 'var(--purple)' : '#CBD5E1';
-  if (pDot) pDot.style.left       = allOn ? '21px' : '3px';
-}
-
-// ── Renderiza árvore de permissões (modo edição) ──────────────
-function _cfgRenderPermTree(currentPerms, m) {
-  return _CFG_PERMS_TREE.map(node => {
-    if (node.sub) {
-      const g      = _cfgSafe(node.id);
-      const anyOn  = node.sub.some(s => currentPerms.includes(s.id));
-      const allOn  = node.sub.every(s => currentPerms.includes(s.id));
-      return `
-      <div style="background:var(--surface2);border-radius:var(--radius-field);overflow:hidden;margin-bottom:4px">
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;
-          ${anyOn ? 'border-bottom:1px solid var(--border)' : ''}">
-          <div style="width:28px;height:28px;border-radius:var(--radius-sm);background:var(--purple-xlight);
-            display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            ${lc(node.icon||'circle',14,'var(--purple)')}
-          </div>
-          <span style="flex:1;font-size:var(--text-sm);font-weight:700">${node.label}</span>
-          ${_cfgMakeGrpTgl(m, g, allOn)}
-        </div>
-        <div id="ps-${m}-${g}" style="display:${anyOn ? 'block' : 'none'}">
-          ${node.sub.map(sub => {
-            const sid = _cfgSafe(sub.id);
-            const on  = currentPerms.includes(sub.id);
-            return `
-            <div style="display:flex;align-items:center;gap:10px;padding:9px 14px 9px 52px;
-              border-bottom:1px solid var(--border)">
-              <span style="flex:1;font-size:var(--text-sm);color:var(--text)">${sub.label}</span>
-              ${_cfgMakeTgl(m, sid, on, g)}
-            </div>`;
-          }).join('')}
-        </div>
-      </div>`;
-    }
-    const sid = _cfgSafe(node.id);
-    const on  = currentPerms.includes(node.id);
-    return `
-    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);
-      border-radius:var(--radius-field);margin-bottom:4px">
-      <div style="width:28px;height:28px;border-radius:var(--radius-sm);background:var(--purple-xlight);
-        display:flex;align-items:center;justify-content:center;flex-shrink:0">
-        ${lc(node.icon||'circle',14,'var(--purple)')}
-      </div>
-      <span style="flex:1;font-size:var(--text-sm);font-weight:700">${node.label}</span>
-      ${_cfgMakeTgl(m, sid, on, null)}
+function _cfgRenderPermTree(currentPerms) {
+  const tem = new Set(currentPerms || []);
+  return `<div class="perm-tree">${PERM_TREE.map(node => {
+    const ids   = node.sub.map(x => x.id);
+    const n     = ids.filter(id => tem.has(id)).length;
+    const unico = ids.length === 1;
+    return `<div class="perm-mod${n ? ' on' : ''}" data-mod="${node.id}">
+      <label class="perm-mod-head">
+        <span class="perm-mod-ic">${lc(node.icon || 'circle', 15, 'currentColor')}</span>
+        <span class="perm-mod-nome">${node.label}</span>
+        ${unico ? '' : `<span class="perm-mod-cont">${n}/${ids.length}</span>`}
+        <input type="checkbox" class="d-toggle d-toggle-primary d-toggle-sm" data-perm-mod="${node.id}"
+          ${unico ? `data-perm="${_cfgAttr(ids[0])}"` : ''} ${n ? 'checked' : ''}
+          ${n && n < ids.length ? 'data-parcial="1"' : ''} onchange="_cfgPermMod(this)" aria-label="${node.label}">
+      </label>
+      ${unico ? '' : `<div class="perm-subs" role="group" aria-label="${node.label}">${node.sub.map(x => `
+        <label class="perm-sub"><span>${x.label}</span>
+          <input type="checkbox" class="d-toggle d-toggle-primary d-toggle-xs" data-perm="${_cfgAttr(x.id)}"
+            ${tem.has(x.id) ? 'checked' : ''} onchange="_cfgPermSub(this)"></label>`).join('')}</div>`}
     </div>`;
-  }).join('');
+  }).join('')}</div>`;
+}
+
+// Estado parcial (algumas subs ligadas) só existe via JS: chamar depois de inserir no DOM
+function _cfgPermInit(root) {
+  root?.querySelectorAll('[data-parcial]').forEach(i => { i.indeterminate = true; });
+}
+
+function _cfgPermSync(mod) {
+  const cbMod = mod.querySelector('[data-perm-mod]');
+  const subs  = [...mod.querySelectorAll('.perm-sub input')];
+  if (!subs.length) { mod.classList.toggle('on', cbMod.checked); return; }
+  const n = subs.filter(i => i.checked).length;
+  cbMod.checked       = n > 0;
+  cbMod.indeterminate = n > 0 && n < subs.length;
+  mod.classList.toggle('on', n > 0);
+  const cont = mod.querySelector('.perm-mod-cont');
+  if (cont) cont.textContent = `${n}/${subs.length}`;
+}
+
+function _cfgPermMod(cb) {
+  const mod = cb.closest('.perm-mod');
+  mod.querySelectorAll('.perm-sub input').forEach(i => { i.checked = cb.checked; });
+  _cfgPermSync(mod);
+}
+
+function _cfgPermSub(cb) { _cfgPermSync(cb.closest('.perm-mod')); }
+
+// Ids ligados na árvore + o que a lista original tinha fora do catálogo
+// (nada que o modal não mostra é apagado ao salvar)
+function _cfgPermColetar(root, original = []) {
+  const ligadas = [...root.querySelectorAll('.perm-tree input[data-perm]:checked')].map(i => i.dataset.perm);
+  const fora    = (original || []).filter(p => !PERM_IDS.includes(p) && p !== 'Configurações' && p !== 'RH');
+  return [...new Set([...ligadas, ...fora])];
 }
 
 function _renderCfgUsuarios() {
@@ -2097,7 +1983,9 @@ function _renderCfgUsuarios() {
 
   const profilesHtml = Object.entries(PERMS).map(([role, p]) => {
     const isLocked = !p.mutavel;
-    const cnt      = p.perms.length;
+    const efetivas = getPerfilPerms(role);
+    const cnt      = efetivas.filter(x => PERM_IDS.includes(x)).length;
+    const mods     = PERM_TREE.filter(n => n.sub.some(x => efetivas.includes(x.id)));
     const inUse    = users.some(u => u.role === role);
     return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-box);padding:14px 16px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
@@ -2124,8 +2012,8 @@ function _renderCfgUsuarios() {
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:4px">
-        ${p.perms.slice(0,5).map(perm => `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);background:${p.bg||'var(--surface2)'};color:${p.color||'var(--muted)'};font-weight:600;white-space:nowrap">${perm}</span>`).join('')}
-        ${cnt > 5 ? `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);background:var(--surface2);color:var(--muted)">+${cnt-5}</span>` : ''}
+        ${mods.slice(0,5).map(n => `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);background:${p.bg||'var(--surface2)'};color:${p.color||'var(--muted)'};font-weight:600;white-space:nowrap">${n.label}</span>`).join('')}
+        ${mods.length > 5 ? `<span style="font-size:var(--text-2xs);padding:2px 6px;border-radius:var(--radius-xs);background:var(--surface2);color:var(--muted)">+${mods.length-5}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -2208,7 +2096,7 @@ function _renderCfgUsuarios() {
 function _cfgEditarPerfil(role) {
   const p = PERMS[role]; if (!p) return;
   const m = ++_cfgMid;
-  const treeHtml = _cfgRenderPermTree(p.perms, m);
+  const treeHtml = _cfgRenderPermTree(getPerfilPerms(role));
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `
     <div class="modal" style="width:440px;padding:0" onclick="event.stopPropagation()">
@@ -2222,7 +2110,7 @@ function _cfgEditarPerfil(role) {
         </div>
         <button onclick="this.closest('.overlay').remove()" style="background:none;border:none;cursor:pointer">${lc('x',18,'var(--muted)')}</button>
       </div>
-      <div style="padding:12px 14px;max-height:460px;overflow-y:auto">
+      <div id="pfTree-${m}" style="padding:12px 14px;max-height:460px;overflow-y:auto">
         ${treeHtml}
       </div>
       <div style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--border)">
@@ -2232,21 +2120,14 @@ function _cfgEditarPerfil(role) {
     </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
   document.body.appendChild(ov);
+  _cfgPermInit(ov);
 }
 
 function _cfgSalvarPerfil(role, btn, m) {
-  const novas = [];
-  _CFG_PERMS_TREE.forEach(node => {
-    if (node.sub) {
-      node.sub.forEach(sub => {
-        if (document.getElementById('pc-'+m+'-'+_cfgSafe(sub.id))?.checked) novas.push(sub.id);
-      });
-    } else {
-      if (document.getElementById('pc-'+m+'-'+_cfgSafe(node.id))?.checked) novas.push(node.id);
-    }
-  });
+  const novas = _cfgPermColetar(document.getElementById('pfTree-'+m), PERMS[role].perms);
   if (!novas.length) { toast('Selecione ao menos uma permissão', 'err'); return; }
   PERMS[role].perms = novas;
+  PERMS[role].v     = PERMS_V;
   savePerms();
   btn.closest('.overlay').remove();
   _renderCfgUsuarios();
@@ -2286,7 +2167,7 @@ function _cfgExcluirPerfil(role) {
 
 function _cfgNovoPerfil() {
   const m = ++_cfgMid;
-  const treeHtml = _cfgRenderPermTree([], m);
+  const treeHtml = _cfgRenderPermTree([]);
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `
     <div class="modal" style="width:440px;padding:0" onclick="event.stopPropagation()">
@@ -2300,7 +2181,7 @@ function _cfgNovoPerfil() {
           <input class="inp d-input" id="npNome-${m}" placeholder="ex: Supervisor de Vendas">
         </div>
         <div style="font-size:var(--text-xs);font-weight:800;color:var(--text2);margin-bottom:8px">Permissões</div>
-        ${treeHtml}
+        <div id="pfTree-${m}">${treeHtml}</div>
       </div>
       <div style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--border)">
         <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
@@ -2319,18 +2200,10 @@ function _cfgCriarPerfil(m, btn) {
   if (!key)       { toast('Nome inválido', 'err'); return; }
   if (PERMS[key]) { toast('Já existe um perfil com esse nome', 'err'); return; }
 
-  const perms = [];
-  _CFG_PERMS_TREE.forEach(node => {
-    if (node.sub) {
-      node.sub.forEach(sub => {
-        if (document.getElementById('pc-'+m+'-'+_cfgSafe(sub.id))?.checked) perms.push(sub.id);
-      });
-    } else {
-      if (document.getElementById('pc-'+m+'-'+_cfgSafe(node.id))?.checked) perms.push(node.id);
-    }
-  });
+  const perms = _cfgPermColetar(document.getElementById('pfTree-'+m));
+  if (!perms.length) { toast('Selecione ao menos uma permissão', 'err'); return; }
 
-  PERMS[key] = { label: nome, icon: 'user', color: 'var(--muted)', bg: 'var(--surface2)', mutavel: true, perms };
+  PERMS[key] = { label: nome, icon: 'user', color: 'var(--muted)', bg: 'var(--surface2)', mutavel: true, perms, v: PERMS_V };
   savePerms();
   btn.closest('.overlay').remove();
   _renderCfgUsuarios();
@@ -2361,11 +2234,8 @@ function _cfgAbrirModalUsuario(id) {
     ['ativo','Ativo'], ['ferias','Férias'], ['afastado','Afastado'], ['inativo','Inativo'],
   ].map(([k, v]) => `<option value="${k}" ${(u?.empStatus||'ativo')===k?'selected':''}>${v}</option>`).join('');
 
-  const currentPerms = typeof getUserPerms === 'function'
-    ? getUserPerms(u || { role:'comprador', perms: null })
-    : (PERMS[u?.role||'comprador']?.perms || []);
-
-  const treeHtml = _cfgRenderPermTree(currentPerms, m);
+  const currentPerms = getUserPerms(u || { role:'comprador', perms: null });
+  const treeHtml = _cfgRenderPermTree(currentPerms);
 
   const pRole = PERMS[u?.role || 'comprador'] || {};
   const avatarBg    = pRole.bg    || 'var(--surface2)';
@@ -2452,6 +2322,7 @@ function _cfgAbrirModalUsuario(id) {
     </div>`;
   ov.onclick = e => { if (e.target===ov) ov.remove(); };
   document.body.appendChild(ov);
+  _cfgPermInit(ov);
   setTimeout(() => document.getElementById('uNome-'+m)?.focus(), 60);
 }
 
@@ -2460,7 +2331,8 @@ function _cfgAplicarPerfilUsuario(m) {
   if (!role || !PERMS[role]) return;
   const container = document.getElementById('uPermTree-'+m);
   if (!container) return;
-  container.innerHTML = _cfgRenderPermTree(PERMS[role].perms || [], m);
+  container.innerHTML = _cfgRenderPermTree(getPerfilPerms(role));
+  _cfgPermInit(container);
   toast(`Permissões de "${PERMS[role].label}" carregadas`, 'ok');
 }
 
@@ -2478,18 +2350,10 @@ function _cfgSalvarUsuario(id, m, btn) {
 
   const role = document.getElementById('uPerfil-'+m)?.value || 'comprador';
 
-  const perms = [];
-  _CFG_PERMS_TREE.forEach(node => {
-    if (node.sub) {
-      node.sub.forEach(sub => {
-        if (document.getElementById('pc-'+m+'-'+_cfgSafe(sub.id))?.checked) perms.push(sub.id);
-      });
-    } else {
-      if (document.getElementById('pc-'+m+'-'+_cfgSafe(node.id))?.checked) perms.push(node.id);
-    }
-  });
+  const original = id != null ? (users.find(u => u.id === id)?.perms || getPerfilPerms(role)) : [];
+  const perms    = _cfgPermColetar(document.getElementById('uPermTree-'+m), original);
 
-  const profilePerms  = PERMS[role]?.perms || [];
+  const profilePerms  = getPerfilPerms(role);
   const permsEqualProfile = perms.length === profilePerms.length &&
     perms.every(p => profilePerms.includes(p));
   // Só armazena override se diferente do perfil
@@ -2509,12 +2373,12 @@ function _cfgSalvarUsuario(id, m, btn) {
   const isActive = empFields.empStatus !== 'inativo';
   if (id != null) {
     const idx = users.findIndex(u => u.id === id);
-    if (idx >= 0) users[idx] = { ...users[idx], name: nome, email, role, perms: finalPerms, ...empFields, active: isActive };
+    if (idx >= 0) users[idx] = { ...users[idx], name: nome, email, role, perms: finalPerms, permsV: finalPerms ? PERMS_V : undefined, ...empFields, active: isActive };
     if (pass) saveUserPassword(id, pass);
     toast(`"${nome}" atualizado!`, 'ok');
   } else {
     const newId = nextUid++;
-    users.push({ id: newId, name: nome, email, role, active: true, perms: finalPerms, ...empFields });
+    users.push({ id: newId, name: nome, email, role, active: true, perms: finalPerms, permsV: finalPerms ? PERMS_V : undefined, ...empFields });
     saveUserPassword(newId, pass);
     // Envia email de boas-vindas
     fetch('https://yuridisrupy.app.n8n.cloud/webhook/vtp-email', {

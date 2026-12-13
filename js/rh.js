@@ -137,18 +137,24 @@ function _rhGetDomingoAlerts() {
 // RENDER PRINCIPAL
 // ══════════════════════════════════════════════════════════════
 
+const _RH_ABAS = [
+  { id: 'escala',      icon: 'calendar',    label: 'Escala'      },
+  { id: 'geral',       icon: 'users',       label: 'Diaristas'   },
+  { id: 'indicadores', icon: 'bar-chart-2', label: 'Indicadores' },
+];
+const _RH_ABA_PERM = { escala: 'RH: Escala', geral: 'RH: Diaristas', indicadores: 'RH: Indicadores' };
+const _rhAbas = () => abasPermitidas(_RH_ABAS, _RH_ABA_PERM);
+
 function renderRh() {
   if (!_rhSemana) _rhSemana = _rhIsoWeek();
+  const abas = _rhAbas();
+  if (abas.length && !abas.some(a => a.id === _rhTab)) _rhTab = abas[0].id;
 
   const el = document.getElementById('page-rh');
   el.innerHTML = `
 <div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
   <div class="d-tabs ds-tabbar" style="padding:8px 24px 0;flex-shrink:0">
-    ${[
-      ['escala',      'calendar',    'Escala'     ],
-      ['geral',       'users',       'Diaristas'  ],
-      ['indicadores', 'bar-chart-2', 'Indicadores'],
-    ].map(([id, icon, label]) => `
+    ${abas.map(({ id, icon, label }) => `
     <button onclick="setRhTab('${id}')" id="rhTab-${id}"
       class="d-tab${_rhTab===id?' active':''}">
       ${lc(icon,13,'currentColor')} ${label}
@@ -161,6 +167,7 @@ function renderRh() {
 }
 
 function setRhTab(tab) {
+  if (!_rhAbas().some(a => a.id === tab)) return toast('Acesso não permitido para seu perfil', 'err');
   _rhTab = tab;
   document.querySelectorAll('[id^="rhTab-"]').forEach(b => {
     const t = b.id.replace('rhTab-','');
@@ -171,6 +178,11 @@ function setRhTab(tab) {
 }
 
 function _renderRhTabContent() {
+  if (!_rhAbas().some(a => a.id === _rhTab)) {
+    const c = document.getElementById('rhContent');
+    if (c) c.innerHTML = '<div class="empty">Seu acesso não inclui nenhuma aba do RH.</div>';
+    return;
+  }
   if      (_rhTab === 'escala')      _renderRhEscala();
   else if (_rhTab === 'indicadores') _renderRhIndicadores();
   else if (_rhTab === 'geral')       _renderRhGeral();

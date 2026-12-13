@@ -21,6 +21,8 @@ const _CMV_ABAS = [
   { id: 'precos',    icon: 'tag',         label: 'Precificação'       },
 ];
 let _cmvAba = 'ciclo';
+const _CMV_ABA_PERM = { ciclo: 'CMV', projetado: 'CMV: Projetado', consumo: 'CMV: Consumo de insumos', precos: 'CMV: Precificação' };
+const _cmvAbas = () => abasPermitidas(_CMV_ABAS, _CMV_ABA_PERM);
 window._vtpGetTab_cmv = () => _cmvAba;
 window._vtpSetTab_cmv = v => { if (_CMV_ABAS.some(a => a.id === v)) _cmvAba = v; };
 
@@ -28,11 +30,13 @@ function renderCMVModulo() {
   const el = document.getElementById('cmvContent');
   if (!el) return;
   const vc = document.getElementById('vendasContent'); if (vc) vc.innerHTML = '';
-  if (!_CMV_ABAS.some(a => a.id === _cmvAba)) _cmvAba = 'ciclo';
+  const abas = _cmvAbas();
+  if (!abas.some(a => a.id === _cmvAba)) _cmvAba = abas[0]?.id || 'ciclo';
   _setPageTitle('CMV');
+  if (!abas.length) { el.innerHTML = '<div class="empty">Seu acesso não inclui nenhuma aba do CMV.</div>'; return; }
   el.innerHTML = `<div style="padding:20px 24px">
     <div class="d-tabs ds-tabbar" style="margin-bottom:16px">
-      ${_CMV_ABAS.map(a => { const on = _cmvAba === a.id; return `<button onclick="_cmvSetAba('${a.id}')"
+      ${abas.map(a => { const on = _cmvAba === a.id; return `<button onclick="_cmvSetAba('${a.id}')"
         class="d-tab${on ? ' active' : ''}">${lc(a.icon, 15, 'currentColor')} ${a.label}</button>`; }).join('')}
     </div>
     <div id="cmvAbaBody"></div></div>`;
@@ -46,6 +50,7 @@ function renderCMVModulo() {
 }
 
 function _cmvSetAba(id) {
+  if (!_cmvAbas().some(a => a.id === id)) return toast('Acesso não permitido para seu perfil', 'err');
   _cmvAba = id;
   if (typeof _vtpPushRoute === 'function') _vtpPushRoute('cmv');
   renderCMVModulo();

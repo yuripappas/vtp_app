@@ -86,7 +86,10 @@ function _kdsLs(chave, valor) {
 }
 function _kdsEsc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function _kdsCfg() { return { metaPreparo: 20, metaEntrega: 40, metaFila: 5, metaMontagem: 3, metaEspera: 5, ...((typeof getConfig === 'function' && getConfig().kds) || {}) }; }
-function _kdsGestor() { return ['gerente', 'supervisor'].includes(getCurrentUser()?.role); }
+// Sub-permissões do KDS (Configurações › Usuários › KDS)
+const _KDS_PERM_TELA = { pizzaiolo: 'KDS: Pizzaiolo', finalizacao: 'KDS: Finalização', pedido: 'KDS: Pedido', desempenho: 'KDS: Desempenho' };
+const _kdsPode     = perm => typeof temPerm === 'function' && temPerm('KDS: ' + perm);
+const _kdsPodeTela = t => typeof temPerm === 'function' && temPerm(_KDS_PERM_TELA[t]);
 function _kdsDispositivo() {
   let id = _kdsLs('vtp_kds_dispositivo');
   if (!id) { id = 'tab-' + Math.random().toString(36).slice(2, 8); _kdsLs('vtp_kds_dispositivo', id); }
@@ -414,7 +417,7 @@ function _kdsRender() {
   if (!el) return;
   if (!document.getElementById('kdsMain')) el.innerHTML = '<div id="kdsMain"></div><div id="kdsModal"></div>';
   let html;
-  if (_kds.tela === 'desempenho' && !_kdsGestor()) _kds.tela = null;
+  if (_kds.tela && !_kdsPodeTela(_kds.tela)) _kds.tela = null;
   if (!_kds.tela) html = _kdsHtmlTelas();
   else if (_kds.tela === 'desempenho') html = _kdsHtmlDesempenho();
   else if (!_kds.sessao || _kds.sessao.posto !== _kds.tela) {
@@ -455,8 +458,8 @@ function _kdsConferirModal() {
 // Telas do KDS (a do aparelho é escolhida na engrenagem). Desempenho só para gestor.
 function _kdsTelasDisponiveis() {
   const t = [['pizzaiolo', 'Pizzaiolo', 'chef-hat'], ['finalizacao', 'Finalização', 'check-check'], ['pedido', 'Pedido', 'clipboard-list']];
-  if (_kdsGestor()) t.push(['desempenho', 'Desempenho', 'activity']);
-  return t;
+  t.push(['desempenho', 'Desempenho', 'activity']);
+  return t.filter(x => _kdsPodeTela(x[0]));
 }
 const _KDS_IC_TELA_CHEIA = {
   entrar: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
@@ -487,10 +490,10 @@ function _kdsHtmlTelas() {
     ${_kdsHtmlTop('KDS')}
     <p style="text-align:center;color:var(--kds-lilas);margin:6px 0 18px">Qual tela este aparelho vai mostrar?</p>
     <div class="kds-telas">
-      <button class="kds-tela" onclick="_kdsEscolherTela('pizzaiolo')"><b>KDS Pizzaiolo</b><span>Fila de pizzas para montar, ficha técnica e performance de cada pizzaiolo.</span></button>
-      <button class="kds-tela" onclick="_kdsEscolherTela('finalizacao')"><b>KDS Finalização</b><span>Pizzas saindo do forno: finalizar, cortar, embalar e liberar o pedido.</span></button>
-      <button class="kds-tela" onclick="_kdsEscolherTela('pedido')"><b>KDS Pedido</b><span>Fila completa, reordenação, pedidos internos e capacidade da cozinha.</span></button>
-      ${_kdsGestor() ? `<button class="kds-tela" onclick="_kdsEscolherTela('desempenho')"><b>Desempenho</b><span>Produção, tempos e erros de cada pessoa e de cada sabor.</span></button>` : ''}
+      ${_kdsPodeTela('pizzaiolo') ? `<button class="kds-tela" onclick="_kdsEscolherTela('pizzaiolo')"><b>KDS Pizzaiolo</b><span>Fila de pizzas para montar, ficha técnica e performance de cada pizzaiolo.</span></button>` : ''}
+      ${_kdsPodeTela('finalizacao') ? `<button class="kds-tela" onclick="_kdsEscolherTela('finalizacao')"><b>KDS Finalização</b><span>Pizzas saindo do forno: finalizar, cortar, embalar e liberar o pedido.</span></button>` : ''}
+      ${_kdsPodeTela('pedido') ? `<button class="kds-tela" onclick="_kdsEscolherTela('pedido')"><b>KDS Pedido</b><span>Fila completa, reordenação, pedidos internos e capacidade da cozinha.</span></button>` : ''}
+      ${_kdsPodeTela('desempenho') ? `<button class="kds-tela" onclick="_kdsEscolherTela('desempenho')"><b>Desempenho</b><span>Produção, tempos e erros de cada pessoa e de cada sabor.</span></button>` : ''}
     </div>
   </div>`;
 }
@@ -629,7 +632,7 @@ function _kdsHtmlModal() {
   }
   if (m.tipo === 'montagem' && z && cw) return fundo(_kdsHtmlMontagem(z, cw));
   if (m.tipo === 'ficha' && z) return fundo(_kdsHtmlFicha(z, m.meia));
-  if (m.tipo === 'config')    return fundo(_kdsHtmlConfig());
+  if (m.tipo === 'config' && _kdsPode('Configurar tempos')) return fundo(_kdsHtmlConfig());
   // modais das outras telas (kds-finalizacao.js, kds-pedido.js)
   const html = KDS_MODAIS[m.tipo]?.(m, z, cw);
   return html ? fundo(html) : '';
@@ -711,7 +714,7 @@ function _kdsTocarPizza(id) {
     _kdsAbrirModal({ tipo: 'iniciar', pizzaId: id });
   } else if (z.status === 'em_preparo') {
     if (z.iniciado_por === _kds.sessao?.operador_id) _kdsAbrirModal({ tipo: 'montagem', pizzaId: id });
-    else if (_kdsGestor()) _kdsAbrirModal({ tipo: 'gestor-pizza', pizzaId: id });
+    else if (_kdsPode('Pizza de outra pessoa')) _kdsAbrirModal({ tipo: 'gestor-pizza', pizzaId: id });
     else _kdsAviso(`Essa pizza já está com ${_kds.operadores.find(o => o.id === z.iniciado_por)?.nome || 'outro pizzaiolo'} — peça a um gestor para assumir`, 'err');
   }
 }
@@ -781,7 +784,7 @@ function _kdsDuracao(seg) {
 }
 
 async function _kdsGestorPizza(id, acao) {
-  if (!_kdsGestor()) return _kdsAviso('Só gestores podem mexer na pizza de outra pessoa', 'err');
+  if (!_kdsPode('Pizza de outra pessoa')) return _kdsAviso('Seu acesso não permite mexer na pizza de outra pessoa', 'err');
   const z = _kds.pizzas.get(id);
   const de = _kds.operadores.find(o => o.id === z?.iniciado_por)?.nome || '?';
   const { data, error } = await _kdsDb().rpc('kds_gestor_pizza', { p_pizza: id, p_operador: _kds.sessao.operador_id, p_acao: acao });
@@ -811,7 +814,9 @@ function _kdsOcultarCancelado(pedidoId) {
 
 // ── Tela, sessão e menu ────────────────────────────────────────
 
-function _kdsEscolherTela(t) { _kds.tela = t; _kdsLs('vtp_kds_tela', t); _kdsRender(); _kdsCarregar(); }
+function _kdsEscolherTela(t) {
+  if (!_kdsPodeTela(t)) return _kdsAviso('Seu acesso não permite esta tela', 'err');
+  _kds.tela = t; _kdsLs('vtp_kds_tela', t); _kdsRender(); _kdsCarregar(); }
 
 function _kdsHome() {
   if (document.body.classList.contains('kds-full')) { _kdsTelaCheia(false); return; }
@@ -837,7 +842,7 @@ function _kdsMenu(btn) {
         const on = _kds.tela === id;
         return `<button class="${on ? 'on' : ''}" onclick="${fechar}${on ? '' : `_kdsEscolherTela('${id}')`}">${lc(ic, 18, 'currentColor')}<span>${l}</span>${on ? lc('check', 16, 'currentColor') : ''}</button>`;
       }).join('')
-    + (_kdsGestor() ? `<div class="kds-menu-div"></div><button onclick="${fechar}_kdsAbrirModal({tipo:'config'})">${lc('clock', 18, 'currentColor')}<span>Configurar tempos</span></button>` : '');
+    + (_kdsPode('Configurar tempos') ? `<div class="kds-menu-div"></div><button onclick="${fechar}_kdsAbrirModal({tipo:'config'})">${lc('clock', 18, 'currentColor')}<span>Configurar tempos</span></button>` : '');
   menu.style.top = (r.bottom + 6) + 'px';
   menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
   document.body.appendChild(menu);

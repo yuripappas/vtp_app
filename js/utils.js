@@ -322,7 +322,7 @@ function _handleNavConfiguracoes() {
   // atual de _cfgSection (a seção anterior); goModule('configuracoes') roda
   // primeiro pra manter a seção atual intacta na comparação.
   _openMobileSubmenu(
-    _CFG_SECTIONS.map(item => ({
+    (typeof _cfgSecoes === 'function' ? _cfgSecoes() : _CFG_SECTIONS).map(item => ({
       ...item,
       action: `goModule('configuracoes'); setCfgSection('${item.id}'); _cfgManterSubmenu();`
     })),

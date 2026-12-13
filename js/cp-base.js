@@ -22,22 +22,27 @@ const CP_ABAS = [
 ];
 
 let _cpAba = 'compras';
+const _CP_ABA_PERM = { compras: 'Compras', cotacao: 'Compras: Cotação', recebimento: 'Compras: Recebimento' };
+const _cpAbas = () => abasPermitidas(CP_ABAS, _CP_ABA_PERM);
 window._vtpGetTab_compras = () => _cpAba;
 window._vtpSetTab_compras = v => { if (v === 'listas') v = 'cotacao'; if (CP_ABAS.some(a => a.id === v)) _cpAba = v; };
 
 function cpTabsHtml() {
+  const abas = _cpAbas();
+  if (abas.length && !abas.some(a => a.id === _cpAba)) _cpAba = abas[0].id;
   return `<div class="d-tabs ds-tabbar" style="padding:8px 24px 0">
-    ${CP_ABAS.map(a => {
+    ${abas.map(a => {
       const on = _cpAba === a.id;
       return `<button onclick="cpSetAba('${a.id}')"
         class="d-tab${on ? ' active' : ''}">
         ${lc(a.icon, 15, 'currentColor')} ${a.label}${a.breve ? ' <span class="badge d-badge d-badge-soft d-badge-sm b-gray d-badge-neutral" style="font-size:var(--text-2xs)">em breve</span>' : ''}</button>`;
     }).join('')}
-    <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto;margin-bottom:6px;color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('fornecedores')">${lc('truck', 13, 'currentColor')} Fornecedores</button>
+    ${temPerm('Fornecedores') ? `<button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" style="margin-left:auto;margin-bottom:6px;color:var(--muted)" onclick="goModule('configuracoes');setCfgTab('fornecedores')">${lc('truck', 13, 'currentColor')} Fornecedores</button>` : ''}
   </div>`;
 }
 
 function cpSetAba(aba) {
+  if (!_cpAbas().some(a => a.id === aba)) return toast('Acesso não permitido para seu perfil', 'err');
   _cpAba = aba;
   renderComprasLayout();
 }
@@ -46,7 +51,10 @@ function cpSetAba(aba) {
 function cpRenderAba() {
   const el = document.getElementById('cpSectionContent');
   if (!el) return;
-  const aba = CP_ABAS.find(a => a.id === _cpAba) || CP_ABAS[0];
+  const abas = _cpAbas();
+  const aba = abas.find(a => a.id === _cpAba) || abas[0];
+  if (!aba) { el.innerHTML = '<div class="empty">Seu acesso não inclui nenhuma aba de Compras.</div>'; return; }
+  _cpAba = aba.id;
   if (aba.breve) {  // (nenhuma aba em construção no momento)
     el.innerHTML = `<div style="padding:60px 24px;text-align:center;color:var(--muted);font-size:var(--text-md)">
       ${lc(aba.icon, 28, 'var(--muted)')}<div style="font-size:var(--text-lg);font-weight:800;color:var(--text);margin:10px 0 4px">${aba.label}</div>

@@ -44,10 +44,7 @@ const _CTG_COLUNAS = [
 ];
 const _CTG_ATIVAS = ['pendente', 'andamento', 'revisao', 'concluida'];
 
-const _ctgPodeAprovar = () => {
-  const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  return ['gerente', 'supervisor'].includes(u?.role);
-};
+const _ctgPodeAprovar = () => typeof temPerm === 'function' && temPerm('Estoque: Aprovar contagens');
 const _ctgEhCmv = c => c?.tipo_id === 'cmv';
 const _ctgDataLonga = iso => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 const _ctgDataBr = iso => new Date(iso).toLocaleDateString('pt-BR');
@@ -268,7 +265,7 @@ function _ctgPainelCiclo() {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div style="font-size:var(--text-sm);color:${podeFechar ? 'var(--success-fg)' : 'var(--text2)'}">${msg}</div>
       <button class="btn d-btn ${podeFechar ? 'btn-primary d-btn-primary' : 'btn-outline'}" ${podeFechar && pode ? '' : 'disabled'} onclick="estFecharCiclo()"
-        title="${pode ? '' : 'Só gerente ou supervisor conclui o ciclo'}">${lc('check-circle', 14, 'currentColor')} Concluir ciclo</button>
+        title="${pode ? '' : 'Só quem aprova contagens conclui o ciclo'}">${lc('check-circle', 14, 'currentColor')} Concluir ciclo</button>
     </div>`;
 }
 
@@ -411,7 +408,7 @@ const _ctgLinhaItem = (contagemId, it, extra = {}) => ({
 // ── Excluir rodada ────────────────────────────────────────────
 
 function estExcluirRodada() {
-  if (!_ctgPodeAprovar()) return toast('Só gerente ou supervisor exclui uma rodada', 'err');
+  if (!_ctgPodeAprovar()) return toast('Só quem aprova contagens exclui uma rodada', 'err');
   const porLote = {};
   _ctgDados.contagens.filter(c => ['pendente', 'andamento', 'revisao', 'concluida'].includes(c.status))
     .forEach(c => { (porLote[c.lote || c.id] ||= []).push(c); });
@@ -508,7 +505,7 @@ async function _ctgAplicar(cards) {
 }
 
 function estFecharCiclo() {
-  if (!_ctgPodeAprovar()) return toast('Só gerente ou supervisor conclui o ciclo', 'err');
+  if (!_ctgPodeAprovar()) return toast('Só quem aprova contagens conclui o ciclo', 'err');
   const ciclo = _ctgCicloAtual();
   const rodada = _ctgRodadaCmv();
   if (!rodada.length || rodada.some(c => !['concluida', 'aplicada'].includes(c.status))) return toast('Conclua a revisão de todos os locais antes', 'err');
@@ -1084,7 +1081,7 @@ function _ctgRenderRevisao(el) {
     <div class="card d-card ds-card" style="padding:6px 8px;margin:0 0 14px;overflow-x:auto">${corpo}</div>
     <div class="card d-card ds-card" style="padding:14px 18px;margin:0;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
       <button class="btn d-btn btn-outline" onclick="_ctgVoltarEdicao()">${lc('rotate-ccw', 14, 'currentColor')} Voltar para edição</button>
-      <button class="btn d-btn btn-primary d-btn-primary" ${pode && !naoConf ? '' : 'disabled'} title="${pode ? '' : 'Só gerente ou supervisor conclui a revisão'}" onclick="_ctgConcluirRevisao()">${lc('check-circle', 14, '#fff')} Concluir revisão</button>
+      <button class="btn d-btn btn-primary d-btn-primary" ${pode && !naoConf ? '' : 'disabled'} title="${pode ? '' : 'Só quem aprova contagens conclui a revisão'}" onclick="_ctgConcluirRevisao()">${lc('check-circle', 14, '#fff')} Concluir revisão</button>
     </div>`;
   if (A.editRev) { const row = A.itens.find(i => i.id === A.editRev); if (row) _ctgAtualizarTotais(row); }
 }
@@ -1106,7 +1103,7 @@ async function _ctgVoltarEdicao() {
 }
 
 async function _ctgConcluirRevisao() {
-  if (!_ctgPodeAprovar()) return toast('Só gerente ou supervisor conclui a revisão', 'err');
+  if (!_ctgPodeAprovar()) return toast('Só quem aprova contagens conclui a revisão', 'err');
   const c = _ctgAtual.c, user = estUsuario();
   try {
     toast('Aplicando ao estoque…', 'info');
@@ -1118,7 +1115,7 @@ async function _ctgConcluirRevisao() {
 
 // Card revisado antes da regra "concluir = aplicar" (status 'concluida')
 async function _ctgAplicarAgora() {
-  if (!_ctgPodeAprovar()) return toast('Só gerente ou supervisor aplica ao estoque', 'err');
+  if (!_ctgPodeAprovar()) return toast('Só quem aprova contagens aplica ao estoque', 'err');
   try {
     toast('Aplicando ao estoque…', 'info');
     await _ctgAplicar([_ctgAtual.c]);

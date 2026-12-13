@@ -452,54 +452,152 @@ function cwSaborExcluido(saborKey) {
 // ══════════════════════════════════════════════════════════════
 // PERMISSÕES
 // ══════════════════════════════════════════════════════════════
+// Catálogo único: módulo → sub-permissões. O modal de Configurações › Usuários
+// desenha esta árvore e as telas checam os mesmos ids com temPerm(). Ids antigos
+// ('Estoque', 'Vendas', 'Checklist Meu'...) foram mantidos para não mexer no que
+// já está gravado; os novos seguem 'Módulo: Sub'.
+const PERM_TREE = [
+  { id: 'dashboard',     label: 'Dashboard',     icon: 'layout-dashboard', sub: [
+    { id: 'Ver Dashboard', label: 'Ver dashboard' } ]},
+  { id: 'omnichannel',   label: 'Omnichannel',   icon: 'message-circle', sub: [
+    { id: 'Omnichannel', label: 'Acessar' } ]},
+  { id: 'vendas',        label: 'Vendas',        icon: 'dollar-sign', sub: [
+    { id: 'Vendas',                      label: 'Geral' },
+    { id: 'Vendas: Por canal',           label: 'Por canal' },
+    { id: 'Vendas: Repasses',            label: 'Repasses' },
+    { id: 'Vendas: Paridade com o site', label: 'Paridade com o site' },
+    { id: 'Vendas: Curva ABC',           label: 'Curva ABC' } ]},
+  { id: 'cmv',           label: 'CMV',           icon: 'pie-chart', sub: [
+    { id: 'CMV',                     label: 'CMV do ciclo' },
+    { id: 'CMV: Projetado',          label: 'CMV projetado' },
+    { id: 'CMV: Consumo de insumos', label: 'Consumo de insumos' },
+    { id: 'CMV: Precificação',       label: 'Precificação' } ]},
+  { id: 'estoque',       label: 'Estoque',       icon: 'package', sub: [
+    { id: 'Estoque',                       label: 'Ver e editar o estoque' },
+    { id: 'Estoque: Contagem Diária',      label: 'Contagem diária' },
+    { id: 'Estoque: Contagem Semanal',     label: 'Contagem semanal' },
+    { id: 'Estoque: Aprovar contagens',    label: 'Aprovar contagens' },
+    { id: 'Estoque: Movimentações',        label: 'Registrar movimentações' },
+    { id: 'Estoque: Editar movimentações', label: 'Editar e excluir movimentações' },
+    { id: 'Estoque: Atender requisições',  label: 'Atender requisições' } ]},
+  { id: 'compras',       label: 'Compras',       icon: 'shopping-cart', sub: [
+    { id: 'Compras',              label: 'Compras' },
+    { id: 'Compras: Cotação',     label: 'Cotação' },
+    { id: 'Compras: Recebimento', label: 'Recebimento' },
+    { id: 'Aprovação de compras', label: 'Aprovar e devolver compras' },
+    { id: 'Fornecedores',         label: 'Cadastro de fornecedores' } ]},
+  { id: 'preproducao',   label: 'Pré-produção',  icon: 'chef-hat', sub: [
+    { id: 'Previsão',                         label: 'Previsão do dia' },
+    { id: 'Pré-produção',                     label: 'Ordens e agenda' },
+    { id: 'Pré-produção: Criar ordens',       label: 'Criar e cancelar ordens' },
+    { id: 'Desperdício',                      label: 'Desperdício' },
+    { id: 'Desperdício: Excluir lançamentos', label: 'Excluir desperdício' } ]},
+  { id: 'etiquetagem',   label: 'Etiquetagem',   icon: 'tag', sub: [
+    { id: 'Etiquetagem',            label: 'Imprimir e validades' },
+    { id: 'Etiquetagem: Produção',  label: 'Produção' },
+    { id: 'Etiquetagem: Cadastros', label: 'Cadastros' } ]},
+  { id: 'kds',           label: 'KDS',           icon: 'monitor', sub: [
+    { id: 'KDS: Pizzaiolo',             label: 'Pizzaiolo' },
+    { id: 'KDS: Finalização',           label: 'Finalização' },
+    { id: 'KDS: Pedido',                label: 'Pedido' },
+    { id: 'KDS: Desempenho',            label: 'Desempenho' },
+    { id: 'KDS: Configurar tempos',     label: 'Configurar tempos' },
+    { id: 'KDS: Pedido interno',        label: 'Lançar pedido interno' },
+    { id: 'KDS: Pizza de outra pessoa', label: 'Mexer na pizza de outra pessoa' } ]},
+  { id: 'checklist',     label: 'Checklist',     icon: 'check-square', sub: [
+    { id: 'Checklist Meu', label: 'Meu checklist' },
+    { id: 'Checklist',     label: 'Equipe, modelos e painel' } ]},
+  { id: 'rh',            label: 'RH',            icon: 'users', sub: [
+    { id: 'RH: Escala',      label: 'Escala' },
+    { id: 'RH: Diaristas',   label: 'Diaristas' },
+    { id: 'RH: Indicadores', label: 'Indicadores' } ]},
+  { id: 'marketing',     label: 'Marketing',     icon: 'trending-up', sub: [
+    { id: 'Marketing', label: 'Acessar' } ]},
+  { id: 'patrimonio',    label: 'Patrimônio',    icon: 'layers', sub: [
+    { id: 'Inventário', label: 'Inventário' },
+    { id: 'Manutenção', label: 'Manutenção' } ]},
+  { id: 'gestao',        label: 'Gestão',        icon: 'target', sub: [
+    { id: 'Gestão: Plano de Ação', label: 'Plano de Ação' },
+    { id: 'Gestão: Raio X',        label: 'Raio X' },
+    { id: 'Gestão: Processos',     label: 'Processos' } ]},
+  { id: 'relatorios',    label: 'Relatórios',    icon: 'bar-chart-2', sub: [
+    { id: 'Relatórios',            label: 'Relatórios' },
+    { id: 'Relatórios: Auditoria', label: 'Auditoria' } ]},
+  { id: 'alertas',       label: 'Alertas',       icon: 'bell', sub: [
+    { id: 'Alertas', label: 'Acessar' } ]},
+  { id: 'configuracoes', label: 'Configurações', icon: 'settings', sub: [
+    { id: 'Configurações: Empresa',        label: 'Empresa' },
+    { id: 'Gerenciar usuários',            label: 'Usuários e perfis' },
+    { id: 'Configurações: Cadastros',      label: 'Insumos, processados, produtos e serviços' },
+    { id: 'Configurações: Personalização', label: 'Personalização' },
+    { id: 'Configurações: Integrações',    label: 'Integrações' },
+    { id: 'Configurações: Etiquetagem',    label: 'Etiquetagem' } ]},
+];
+const PERM_IDS = PERM_TREE.flatMap(n => n.sub.map(s => s.id));
+const _permDoModulo = id => (PERM_TREE.find(n => n.id === id)?.sub || []).map(s => s.id);
+
+// Formato das listas: v 2 = lista explícita (salva pelo modal novo). Listas
+// antigas (sem v) são lidas por _permsLegado, que dá as permissões novas a
+// quem já tinha o acesso equivalente — ninguém perde nada e não depende de
+// migração no banco rodar antes do app.
+const PERMS_V = 2;
+const _PERM_ROLES_GESTOR = ['gerente', 'supervisor'];
+const _PERM_ROLES_KDS    = ['gerente', 'supervisor', 'comprador', 'funcionario'];
+function _permsLegado(lista, role) {
+  const s   = new Set(lista || []);
+  const ger = _PERM_ROLES_GESTOR.includes(role);
+  const dar = (cond, ids) => { if (cond) ids.forEach(p => s.add(p)); };
+  dar(s.has('Vendas'),     _permDoModulo('vendas'));
+  dar(s.has('CMV'),        _permDoModulo('cmv'));
+  dar(s.has('Compras'),    ['Compras: Cotação', 'Compras: Recebimento']);
+  // a página de Auditoria (#auditoria) era aberta por gestor/supervisor mesmo sem Relatórios
+  dar(s.has('Relatórios') || ger, ['Relatórios: Auditoria']);
+  if (s.has('RH')) { s.delete('RH'); dar(true, _permDoModulo('rh')); }
+  // Regras que antes eram só pelo perfil (gestor/supervisor)
+  dar(ger, ['Estoque: Aprovar contagens', 'Desperdício: Excluir lançamentos']);
+  dar(_PERM_ROLES_KDS.includes(role), ['KDS: Pizzaiolo', 'KDS: Finalização', 'KDS: Pedido']);
+  dar(ger, ['KDS: Desempenho', 'KDS: Configurar tempos', 'KDS: Pedido interno', 'KDS: Pizza de outra pessoa']);
+  // Interruptores que não valiam nada passam a refletir a regra antiga
+  if (s.has('Checklist') && !ger) { s.delete('Checklist'); s.add('Checklist Meu'); }
+  if (ger && (s.has('Checklist Meu') || s.has('Checklist'))) s.add('Checklist');
+  if (ger) s.add('Aprovação de compras'); else s.delete('Aprovação de compras');
+  // Configurações: um acesso só vira um por seção (Usuários e Fornecedores ficavam dentro dela)
+  const cfg = s.has('Configurações');
+  s.delete('Configurações');
+  ['Gerenciar usuários', 'Fornecedores'].forEach(p => s.delete(p));
+  dar(cfg, [..._permDoModulo('configuracoes'), 'Fornecedores']);
+  return [...s];
+}
+const _PERMS_TODAS  = [...PERM_IDS];
+const _PERMS_GESTOR_FORA = ['Gerenciar usuários', 'Configurações: Empresa', 'Configurações: Cadastros',
+  'Configurações: Personalização', 'Configurações: Integrações', 'Configurações: Etiquetagem', 'Estoque: Atender requisições'];
+
 let PERMS = {
   gerente: {
-    label: 'Gestor', icon: 'crown', color: '#6B21D4', bg: '#EDE9FE', mutavel: false,
-    perms: [
-      'Ver Dashboard','Omnichannel',
-      'Estoque','Estoque: Contagem Diária','Estoque: Contagem Semanal','Estoque: Movimentações','Estoque: Editar movimentações','Estoque: Atender requisições',
-      'Pré-produção','Pré-produção: Criar ordens','Desperdício','Previsão',
-      'Compras','Aprovação de compras',
-      'Fornecedores','Relatórios',
-      'Checklist Meu','Checklist',
-      'Manutenção','Inventário','RH','Performance',
-      'Vendas','CMV','Alertas',
-      'Gerenciar usuários','Configurações',
-      'Etiquetagem','Etiquetagem: Produção','Etiquetagem: Cadastros',
-      'Gestão: Plano de Ação','Gestão: Raio X','Gestão: Processos',
-    ]
+    label: 'Gestor', icon: 'crown', color: '#6B21D4', bg: '#EDE9FE', mutavel: false, v: PERMS_V,
+    perms: [..._PERMS_TODAS],
   },
   supervisor: {
-    label: 'Supervisor', icon: 'key', color: '#D97706', bg: '#FEF3C7', mutavel: true,
-    perms: [
-      'Ver Dashboard','Omnichannel',
-      'Estoque','Estoque: Contagem Diária','Estoque: Contagem Semanal','Estoque: Movimentações','Estoque: Editar movimentações',
-      'Pré-produção','Pré-produção: Criar ordens','Desperdício','Previsão',
-      'Compras','Aprovação de compras',
-      'Fornecedores','Relatórios',
-      'Checklist Meu','Checklist',
-      'Manutenção','Inventário','RH','Performance',
-      'Vendas','CMV','Alertas',
-      'Etiquetagem','Etiquetagem: Produção','Etiquetagem: Cadastros',
-      'Gestão: Plano de Ação','Gestão: Raio X','Gestão: Processos',
-    ]
+    label: 'Supervisor', icon: 'key', color: '#D97706', bg: '#FEF3C7', mutavel: true, v: PERMS_V,
+    perms: _PERMS_TODAS.filter(p => !_PERMS_GESTOR_FORA.includes(p) && p !== 'Fornecedores'),
   },
   comprador: {
-    label: 'Comprador', icon: 'shopping-cart', color: '#16A34A', bg: '#DCFCE7', mutavel: true,
+    label: 'Comprador', icon: 'shopping-cart', color: '#16A34A', bg: '#DCFCE7', mutavel: true, v: PERMS_V,
     perms: [
       'Ver Dashboard','Omnichannel',
       'Estoque','Estoque: Contagem Diária','Estoque: Contagem Semanal','Estoque: Movimentações',
       'Pré-produção','Previsão',
-      'Compras',
+      'Compras','Compras: Cotação','Compras: Recebimento',
       'Fornecedores',
-      'Checklist Meu','Checklist',
+      'Checklist Meu',
       'Inventário','Alertas',
       'Etiquetagem','Etiquetagem: Produção',
+      'KDS: Pizzaiolo','KDS: Finalização','KDS: Pedido',
     ]
   },
   funcionario: {
-    label: 'Funcionário', icon: 'user', color: '#3B82F6', bg: '#EFF6FF', mutavel: true,
-    perms: ['Ver Dashboard','Omnichannel','Checklist Meu','Etiquetagem']
+    label: 'Funcionário', icon: 'user', color: '#3B82F6', bg: '#EFF6FF', mutavel: true, v: PERMS_V,
+    perms: ['Ver Dashboard','Omnichannel','Checklist Meu','Etiquetagem','KDS: Pizzaiolo','KDS: Finalização','KDS: Pedido']
   },
 };
 (function() {
@@ -507,7 +605,7 @@ let PERMS = {
   if (!s) return;
   Object.keys(s).forEach(k => {
     if (PERMS[k]) {
-      if (s[k].perms) PERMS[k].perms = s[k].perms;
+      if (s[k].perms) { PERMS[k].perms = s[k].perms; PERMS[k].v = s[k].v; }
       if (PERMS[k].mutavel !== false && s[k].label) PERMS[k].label = s[k].label;
     } else if (s[k]?.label && s[k]?.perms) {
       PERMS[k] = {
@@ -517,6 +615,7 @@ let PERMS = {
         bg:      s[k].bg    || 'var(--surface2)',
         mutavel: true,
         perms:   s[k].perms,
+        v:       s[k].v,
       };
     }
   });
@@ -576,14 +675,21 @@ let PERMS = {
 // feita direto no banco (migration 20261107220000), não aqui no carregamento.
 const savePerms = () => db._set('vtp_perms',
   Object.fromEntries(Object.entries(PERMS).map(([k, v]) => [k, {
-    label: v.label, icon: v.icon, color: v.color, bg: v.bg, mutavel: v.mutavel, perms: v.perms,
+    label: v.label, icon: v.icon, color: v.color, bg: v.bg, mutavel: v.mutavel, perms: v.perms, v: v.v,
   }]))
 );
 
 // Retorna permissões do usuário: usa override individual se existir, senão as do perfil
+// (listas antigas, sem v 2, passam por _permsLegado)
 function getUserPerms(user) {
-  if (user?.perms && Array.isArray(user.perms)) return user.perms;
-  return PERMS[user?.role]?.perms || [];
+  if (user?.perms && Array.isArray(user.perms))
+    return user.permsV === PERMS_V ? user.perms : _permsLegado(user.perms, user?.role);
+  return getPerfilPerms(user?.role);
+}
+function getPerfilPerms(role) {
+  const p = PERMS[role];
+  if (!p?.perms) return [];
+  return p.v === PERMS_V ? p.perms : _permsLegado(p.perms, role);
 }
 
 // ══════════════════════════════════════════════════════════════

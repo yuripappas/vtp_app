@@ -119,8 +119,7 @@ function renderDesperdicio() {
     : `<div style="padding:24px;text-align:center;color:var(--muted);font-size:var(--text-sm)">${lc('check-circle',16,'var(--green)')} Nenhum desperdício registrado</div>`;
 
   // ── Lista de registros ──
-  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  const podeExcluir = user?.role === 'gerente' || user?.role === 'supervisor';
+  const podeExcluir = typeof temPerm === 'function' && temPerm('Desperdício: Excluir lançamentos');
 
   document.getElementById('despLista').innerHTML = filt.length
     ? `<div style="display:flex;flex-direction:column;gap:8px">
@@ -447,9 +446,8 @@ function saveDesp() {
 }
 
 function deleteDesperdicios(id) {
-  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  if (user?.role !== 'gerente' && user?.role !== 'supervisor') {
-    toast('Apenas gerentes e supervisores podem excluir registros', 'err');
+  if (!(typeof temPerm === 'function' && temPerm('Desperdício: Excluir lançamentos'))) {
+    toast('Seu acesso não permite excluir desperdício', 'err');
     return;
   }
   vtpConfirm({
