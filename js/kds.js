@@ -314,6 +314,7 @@ async function _kdsCarregar() {
       _kds.perf = { feitas: durs.length, mediaSeg: durs.length ? total / durs.length : 0, totalSeg: total };
     }
     _kds.carregou = true;
+    _kdsCwConferirProntos();
   } catch (e) {
     console.warn('[kds] carregar', e);
     if (!_kds.carregou) _kdsAviso('Não foi possível carregar os pedidos do KDS', 'err');
@@ -983,18 +984,50 @@ async function _kdsBaixaEstoque(z, tipo, obs) {
   }
 }
 
-// Avisa o CW que o pedido ficou pronto (agendado passa por "em preparo" antes)
-async function _kdsCwPronto(cwId) {
+// Avisa o CW que o pedido ficou pronto. Não confia no status guardado (pode
+// estar atrasado, ex.: ainda "waiting_confirmation" no aceite automático):
+// tenta "prepared" e, se o CW recusar, passa por "em preparo" e tenta de novo.
+// Nunca falha calado — a Finalização sempre vê se o CW recebeu ou não.
+async function _kdsCwPronto(cwId, { silencioso = false } = {}) {
   const cw = _kds.cw.get(cwId);
-  if (!cw || !['confirmed', 'scheduled_confirmed'].includes(cw.status)) return;
-  const chamar = acao => _kdsDb().functions.invoke('cw-status', { body: { order_id: cwId, acao } }).then(({ data }) => data);
+  if (cw && !KDS_CW_ATIVOS.includes(cw.status)) return true;   // já saiu da cozinha no CW
+  _kds.cwAvisado = _kds.cwAvisado || new Map();
+  _kds.cwAvisado.set(cwId, Date.now());
+  const num = cw?.display_id ?? '';
+  const chamar = acao => _kdsDb().functions.invoke('cw-status', { body: { order_id: cwId, acao } })
+    .then(({ data, error }) => { if (error) throw error; return data || {}; });
   try {
-    if (cw.status === 'scheduled_confirmed') await chamar('start_preparation');
-    const r = await chamar('prepared');
-    if (r && !r.ok) throw new Error(r.erro || r.detalhe || 'CW recusou');
-    _kdsAviso(`Pedido #${cw.display_id} pronto — avisado no Cardápio Web`);
+    let r = await chamar('prepared');
+    if (!r.ok) {
+      const ini = await chamar('start_preparation');
+      r = await chamar('prepared');
+      if (!r.ok) throw new Error(r.erro || ini.erro || 'CW recusou');
+    }
+    if (cw) cw.status = 'ready';
+    _kdsAviso(`Pedido #${num} pronto — avisado no Cardápio Web`);
+    return true;
   } catch (e) {
-    console.warn('[kds] CW prepared', e);
-    _kdsAviso(`Pedido #${cw.display_id} pronto, mas o Cardápio Web não aceitou — marque como pronto lá`, 'err');
+    console.warn('[kds] CW prepared', cwId, e);
+    if (!silencioso) _kdsAviso(`Pedido #${num} pronto, mas o Cardápio Web não aceitou — marque como pronto lá`, 'err');
+    return false;
+  }
+}
+
+// Rede de segurança (só a tela de Finalização): pedido com todas as pizzas
+// prontas no KDS e ainda ativo no CW há mais de 20 s é avisado de novo, no
+// máximo 1 vez por minuto — cobre internet que caiu ou tablet fechado na hora.
+function _kdsCwConferirProntos() {
+  if (_kds.tela !== 'finalizacao' || !_kds.sessao) return;
+  _kds.cwAvisado = _kds.cwAvisado || new Map();
+  const porPed = new Map();
+  for (const z of _kds.pizzas.values()) (porPed.get(z.pedido_id) || porPed.set(z.pedido_id, []).get(z.pedido_id)).push(z);
+  for (const [pid, zs] of porPed) {
+    const ped = _kds.pedidos.get(pid);
+    const cw = ped?.cw_pedido_id && _kds.cw.get(ped.cw_pedido_id);
+    if (!cw || ped.cancelado_em || !['confirmed', 'scheduled_confirmed', 'waiting_confirmation'].includes(cw.status)) continue;
+    if (!zs.some(z => z.status === 'pronto') || zs.some(z => ['aguardando', 'em_preparo', 'finalizacao'].includes(z.status))) continue;
+    const ult = Math.max(...zs.map(z => new Date(z.finalizado_em || 0).getTime()));
+    if (Date.now() - ult < 20e3 || Date.now() - (_kds.cwAvisado.get(cw.id) || 0) < 60e3) continue;
+    _kdsCwPronto(cw.id, { silencioso: true });
   }
 }

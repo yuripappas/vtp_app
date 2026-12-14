@@ -137,13 +137,7 @@ function _vInterpretarItem(it) {
   }
 
   // Opções soltas de combo (sem option_group_id pra parear as metades) —
-  // sabor "inteiro" (sem "1/2") vira 1 pizza própria; metades usam uma fila
-  // de "pendentes" (pizzas com só 1 metade, aguardando a 2ª) em vez de fechar
-  // por "2 chaves distintas" — combos com pizzas IDÊNTICAS costumam vir como
-  // "1/2 X" quantity:2 + "1/2 Y" quantity:2 (2 pizzas X+Y), não como 2 opções
-  // repetidas; fechar por chave distinta jogava as 2 pizzas numa só (ex.:
-  // {calabresa:2, frango:2} = 4 meias numa "pizza" só, em vez de 2 pizzas
-  // com 2 meias cada).
+  // sabor "inteiro" (sem "1/2") vira 1 pizza própria; metades: ver abaixo.
   // Tamanho: quando o nome do item menciona os dois ("02 Pizzas Grandes +
   // 01 Pizza Doce Pequena Grátis | Combo Galera"), o padrão observado é
   // meio a meio = grande e sabor único = pequena (a pizza "grátis"/bônus
@@ -154,15 +148,14 @@ function _vInterpretarItem(it) {
     const tamMetade  = temAmbos ? 'grande' : _vTam(nomeItem);
     const tamInteira = temAmbos ? 'pequena' : _vTam(nomeItem);
 
-    // Processa sabores com quantity MAIOR primeiro — se um sabor se repete
-    // em 2 pizzas (quantity:2) mas aparece DEPOIS de sabores quantity:1 na
-    // lista, fechar na ordem de chegada casava os quantity:1 entre si e
-    // deixava as 2 unidades do repetido sem par (2 pizzas com só 1 metade
-    // cada, em vez de cada uma completando um dos outros sabores). Ordenar
-    // por quantity desc garante que o sabor repetido abre as "vagas" antes
-    // dos sabores únicos chegarem pra preenchê-las.
-    const metades  = soltas.filter(o => /^\s*1\/2\b/.test(o.name || ''))
-                           .sort((a, b) => (b.quantity || 1) - (a.quantity || 1));
+    // Metades soltas (combo do iFood/99 vem sem option_group_id, então o CW
+    // não diz qual meia vai com qual). Regra da loja, igual à comanda do CW:
+    // "2 1/2 Calabresa" = 1 pizza INTEIRA de Calabresa (as 2 metades são do
+    // mesmo sabor). Cada par vira uma inteira; a meia que sobra (quantity
+    // ímpar) casa com a próxima meia que sobrar, na ordem em que o pedido
+    // lista. Ex.: 2× Calabresa, 1× Lombinho, 1× Frango → Calabresa inteira +
+    // Lombinho/Frango. O total de meias por sabor (CMV) não muda.
+    const metades   = soltas.filter(o => /^\s*1\/2\b/.test(o.name || ''));
     const inteiras2 = soltas.filter(o => !/^\s*1\/2\b/.test(o.name || ''));
 
     for (const o of inteiras2) {
@@ -171,33 +164,22 @@ function _vInterpretarItem(it) {
       }
     }
 
-    let pendentes = []; // pizzas com só 1 metade, aguardando a 2ª
+    let pendente = null; // pizza com só 1 metade, aguardando a 2ª
     for (const o of metades) {
-      let n = o.quantity || 1;
-      while (n > 0 && pendentes.length) {
-        const p = pendentes.shift();
-        _vAddMeia(p.meias, o.name, 1);
-        n--;
-      }
-      while (n > 0) {
+      const q = o.quantity || 1;
+      for (let i = 0; i < Math.floor(q / 2); i++) {
         const p = { tamanho: tamMetade, meias: {} };
-        _vAddMeia(p.meias, o.name, 1);
-        pizzas.push(p);
-        pendentes.push(p);
-        n--;
+        _vAddMeia(p.meias, o.name, _vUnidadesInteira(tamMetade));
+        if (Object.keys(p.meias).length) pizzas.push(p);
       }
-    }
-
-    // Sobrou pendente sem par de sabor diferente — acontece quando o MESMO
-    // sabor vem repetido como "1/2 X" quantity:2 sozinho (pizza inteira de
-    // 1 sabor só, sem nenhum outro sabor no item pra completar como meio a
-    // meio). Mescla os que sobraram 2 a 2 em vez de deixá-los órfãos com só
-    // 1 meia cada.
-    while (pendentes.length >= 2) {
-      const a = pendentes.shift();
-      const b = pendentes.shift();
-      for (const [k, v] of Object.entries(b.meias)) a.meias[k] = (a.meias[k] || 0) + v;
-      pizzas = pizzas.filter(p => p !== b);
+      if (q % 2) {
+        if (pendente) { _vAddMeia(pendente.meias, o.name, 1); pendente = null; }
+        else {
+          const p = { tamanho: tamMetade, meias: {} };
+          _vAddMeia(p.meias, o.name, 1);
+          if (Object.keys(p.meias).length) { pizzas.push(p); pendente = p; }
+        }
+      }
     }
   }
 
