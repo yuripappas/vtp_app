@@ -206,7 +206,7 @@ function _kdsHtmlPizzaFin(z, cancelado) {
     ico = KDS_SVG.play; st = 'Pendente';
   }
   const nome = (z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena') + (z.refeita_de ? ' <span class="kds-tag-refazer">Refeita</span>' : '');
-  const chips = _kdsSabores(z).map(m => `<span class="kds-chip">${_kdsEsc(m.nome)}${m.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('');
+  const chips = _kdsSabores(z).map(_kdsChip).join('');
   const fin = ['finalizacao', 'em_preparo'].includes(z.status) && !cancelado ? _kdsIngredFinalizacao(z) : [];
   return `
     <button class="${cls}" onclick="_kdsTocarPizzaFin('${z.id}')">

@@ -675,7 +675,7 @@ function _kdsHtmlDetalhe(o) {
   const linhaPz = z => `<div class="kds-det-it${z.status === 'cancelada' ? ' off' : ''}">
       <span class="kds-det-num kds-det-num-pz" title="Pizza ${_kdsPad(z.seq)} do pedido"><small>Pizza</small>${_kdsPad(z.seq)}</span>
       <div class="kds-det-it-info"><b>${z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena'}</b>
-        <span class="kds-det-chips">${_kdsSabores(z).map(s => `<span class="kds-chip">${_kdsEsc(s.nome)}${s.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('')}</span>
+        <span class="kds-det-chips">${_kdsSabores(z).map(_kdsChip).join('')}</span>
         ${z.observacao ? `<span class="kds-pz-obs">${_kdsEsc(z.observacao)}</span>` : ''}</div>
       ${stPz(z) ? `<em>${_kdsEsc(stPz(z))}</em>` : ''}
     </div>`;

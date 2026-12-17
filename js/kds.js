@@ -146,7 +146,8 @@ function _kdsMontarPizza(pz, obs) {
   const meias = [];
   for (const [key, n] of Object.entries(pz.meias || {})) {
     const opc = typeof vendasOpcaoDeSabor === 'function' ? vendasOpcaoDeSabor(key) : null;
-    for (let i = 0; i < n; i++) meias.push({ opcao_id: opc?.id ?? null, nome: _kdsNomeSabor(opc?.nome || key), categoria: opc?.categoria || null });
+    const nome = _kdsNomeSabor(opc?.nome || (typeof _vNomeDe === 'object' && _vNomeDe[key]) || key);
+    for (let i = 0; i < n; i++) meias.push({ opcao_id: opc?.id ?? null, nome, categoria: opc?.categoria || null });
   }
   const max = pz.tamanho === 'grande' ? 2 : 1;
   const usadas = meias.slice(0, max);
@@ -569,6 +570,14 @@ function _kdsHtmlPedido({ ped, cw, pizzas, cancelado }) {
     </article>`;
 }
 
+// Sabor que o motor não achou no cadastro (opcao_id vazio): a pizza aparece
+// com o nome que veio do pedido e um aviso — sem foto e sem ficha técnica.
+function _kdsSemCadastro(m) { return !!m && m.opcao_id == null; }
+function _kdsChip(m) {
+  const sem = _kdsSemCadastro(m);
+  return `<span class="kds-chip${sem ? ' kds-chip-sem' : ''}"${sem ? ' title="Sabor sem cadastro no sistema: confira no pedido"' : ''}>${_kdsEsc(m.nome)}${m.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}${sem ? '<span class="kds-chip-aviso">sem cadastro</span>' : ''}</span>`;
+}
+
 function _kdsSabores(z) {
   const m = z.meias || [];
   if (m.length === 2 && m[0].nome === m[1].nome) return [{ ...m[0], inteira: true }];
@@ -594,7 +603,7 @@ function _kdsHtmlPizza(z, cw, cancelado) {
     if (cancelado) cls += ' kds-pz-bloq';
   }
   const nome = (z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena') + (z.refeita_de ? ' <span class="kds-tag-refazer">Refazer</span>' : '');
-  const chips = _kdsSabores(z).map(m => `<span class="kds-chip">${_kdsEsc(m.nome)}${m.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('');
+  const chips = _kdsSabores(z).map(_kdsChip).join('');
   return `
     <button class="${cls}" onclick="_kdsTocarPizza('${z.id}')">
       <span class="kds-pz-num">${_kdsPad(z.seq)}</span>
@@ -642,7 +651,7 @@ function _kdsHtmlModal() {
 function _kdsFotoMeia(meia, lado) {
   const arq = meia?.opcao_id != null ? KDS_FOTOS[meia.opcao_id] : null;
   const img = arq ? `<img src="assets/sabores/${arq}.webp" alt="${_kdsEsc(meia.nome)}">`
-                  : `<span class="kds-foto-vazia">${_kdsEsc(meia?.nome || '')}</span>`;
+                  : `<span class="kds-foto-vazia">${_kdsEsc(meia?.nome || '')}${_kdsSemCadastro(meia) ? '<em>sem cadastro</em>' : ''}</span>`;
   return `<button class="kds-foto-meia kds-foto-${lado}" onclick="_kdsAbrirModal({tipo:'ficha',pizzaId:_kds.modal.pizzaId,meia:${lado === 'dir' ? 1 : 0}})">${img}</button>`;
 }
 
@@ -661,7 +670,8 @@ function _kdsHtmlMontagem(z, cw) {
     <div class="kds-foto${meio ? ' meio' : ''}">
       ${meio ? _kdsFotoMeia(meias[0], 'esq') + _kdsFotoMeia(meias[1], 'dir') : _kdsFotoMeia(meias[0], 'esq').replace('kds-foto-esq', 'kds-foto-inteira')}
     </div>
-    <p class="kds-foto-dica">Toque no sabor para ver a ficha técnica</p>
+    ${meias.some(_kdsSemCadastro) ? `<div class="kds-mont-aviso">${lc('alert-triangle', 18)}<span><b>Sabor sem cadastro no sistema.</b> Sem foto e sem ficha técnica: confira o pedido e monte pelo nome.</span></div>`
+      : '<p class="kds-foto-dica">Toque no sabor para ver a ficha técnica</p>'}
     ${obs.length ? `<div class="kds-mont-obs"><span>Observação</span><b>${obs.map(_kdsEsc).join('<br>')}</b></div>` : ''}
     <button class="kds-btn-montagem" onclick="_kdsAbrirModal({tipo:'finalizar',pizzaId:'${z.id}'})">${KDS_SVG.check} Finalizar montagem</button>
     <div class="kds-mont-timer" data-kds-desde="${z.iniciado_em}"></div>

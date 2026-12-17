@@ -27,16 +27,49 @@
 
 // ── Interpretação estrutural ───────────────────────────────────
 
-function _vTam(str) { return /grande/i.test(str) ? 'grande' : 'pequena'; }
+// Tamanho: "grande" ou "8 fatias/pedaços" = grande (2 meias); o resto
+// ("pequena", "4 fatias", "broto", sem tamanho) = pequena (1 sabor).
+function _vTam(str) { return /grande|\b8\s*(fatias?|peda[cç]os?)/i.test(str || '') ? 'grande' : 'pequena'; }
+
+// Regra da loja: NUNCA esconder uma pizza. Nome com cara de pizza (pizza,
+// fatias, pedaços, broto) entra como pizza mesmo com sabor sem cadastro —
+// aparece na cozinha com o nome que veio e um aviso "sem cadastro", em vez
+// de virar bebida e sumir da fila.
+function _vPizzaPeloNome(nome) { return /\bpizzas?\b|\bfatias?\b|\bpeda[cç]os?\b|\bbroto/i.test(nome || ''); }
+function _vGrupoDeSabor(g) {
+  return _vPizzaPeloNome(g) && /sabor|salgad|doce|inteira|metade|1\/2|escolh/i.test(g)
+    && !/borda|adicion|extra|bebida|refri|molho|massa/i.test(g);
+}
 
 // Nº de "meias porções" que uma pizza INTEIRA de 1 sabor só vale — regra de
 // negócio: grande sempre soma 2 (meio a meio 1+1, ou inteira do mesmo sabor
 // 2x); pequena sempre soma 1 (nunca é dividida, é sempre 1 sabor só).
 function _vUnidadesInteira(tamanho) { return tamanho === 'grande' ? 2 : 1; }
 
+// Chave do sabor sem as palavras de tamanho; sem sabor nenhum no nome
+// ("Pizza Grande") vira "sabor nao informado" — a pizza aparece mesmo assim.
+// Nome legível de cada chave (com acento e maiúsculas, como veio do CW) —
+// a cozinha vê "Brigadeiro Gourmet", não "brigadeiro gourmet".
+const _vNomeDe = {};
+function _vGuardarNome(key, nome) {
+  if (!key || _vNomeDe[key]) return;
+  const n = String(nome || '').replace(/^\s*1\/2\s*/i, '').split('|')[0]
+    .replace(/^\s*pizza\s+(de\s+)?/i, '').replace(/\s*\(\s*\d+\s*(fatias?|peda[cç]os?)\s*\)/gi, '')
+    .replace(/\s+[-–]\s*(pizza\b.*)?$/i, '').replace(/\b(grande|pequena|broto)\b/gi, '').replace(/\s+/g, ' ').trim();
+  _vNomeDe[key] = n || (key === 'sabor nao informado' ? 'Sabor não informado' : key);
+}
+function _vChaveSabor(nome) {
+  const k = _cwSaborKey(nome).replace(/\b(grande|pequena|broto|\d+\s*(fatias?|pedacos?))\b/g, ' ')
+    .replace(/[()]/g, ' ').replace(/\s+[-–]\s*$/, '').replace(/\s+/g, ' ').trim();
+  const key = k || 'sabor nao informado';
+  _vGuardarNome(key, nome);
+  return key;
+}
+
 function _vAddMeia(meias, nome, q) {
   const k = _cwSaborKey(nome);
   if (!k || /^(grande|pequena)\b/.test(k) || /pedaco/.test(k)) return;
+  _vGuardarNome(k, nome);
   meias[k] = (meias[k] || 0) + (q || 1);
 }
 
@@ -91,8 +124,14 @@ function _vInterpretarItem(it) {
         const key = _cwSaborKey(o.name);
         if (key) for (let i = 0; i < (o.quantity || 1); i++) inteiras.push({ tamanho, meias: { [key]: _vUnidadesInteira(tamanho) } });
       }
+    } else if (g && (_vGrupoDeSabor(g) || _vSaborCadastrado(o.name))) {
+      // Grupo de sabor fora do padrão "Pizza Grande | Pizza Salgada"
+      // (ex.: "Escolha o sabor da pizza doce") — cada grupo é uma pizza.
+      const gid = 'g-' + (o.option_group_id ?? g);
+      if (!porGrupo[gid]) porGrupo[gid] = { tamanho: _vTam(g + ' ' + (it.name || '')), meias: {} };
+      _vAddMeia(porGrupo[gid].meias, o.name, o.quantity);
     } else if (!g) {
-      if (_vSaborCadastrado(o.name)) soltas.push(o);
+      if (_vSaborCadastrado(o.name) || _vPizzaPeloNome(o.name)) soltas.push(o);
       else bebidas.push({ nome: o.name, qtd: o.quantity || 1 });
     }
   }
@@ -159,8 +198,11 @@ function _vInterpretarItem(it) {
     const inteiras2 = soltas.filter(o => !/^\s*1\/2\b/.test(o.name || ''));
 
     for (const o of inteiras2) {
+      // a própria opção pode dizer o tamanho ("Pizza De Banana Nevada - (4 Fatias)")
+      const tam = /grande|pequena|fatia|peda[cç]o|broto/i.test(o.name || '') ? _vTam(o.name) : tamInteira;
+      const key = _vChaveSabor(o.name);
       for (let i = 0; i < (o.quantity || 1); i++) {
-        pizzas.push({ tamanho: tamInteira, meias: { [_cwSaborKey(o.name)]: _vUnidadesInteira(tamInteira) } });
+        pizzas.push({ tamanho: tam, meias: { [key]: _vUnidadesInteira(tam) } });
       }
     }
 
@@ -187,12 +229,12 @@ function _vInterpretarItem(it) {
   // nome. Raro, mas existe pizza de sabor único sem "|" nem opção nenhuma
   // (ex.: "Pizza Nutella", preço 0, aninhada em outro item) — antes de
   // assumir bebida de revenda, tenta casar o nome com um sabor cadastrado.
-  if (!pizzas.length && !opts.length && !sizeOpt
-      && !/combo|promo|pizza\s+(grande|pequena)/i.test(it.name || '')
-      && !/\|\s*pizza/i.test(it.name || '')) {
-    if (_vSaborCadastrado(it.name)) {
+  if (!pizzas.length && !soltas.length && !sizeOpt && !/combo|promo/i.test(it.name || '')
+      && (!opts.length || _vPizzaPeloNome(it.name))) {
+    if (_vSaborCadastrado(it.name) || _vPizzaPeloNome(it.name)) {
       const tamanho = _vTam(it.name || '');
-      pizzas = [{ tamanho, meias: { [_cwSaborKey(it.name)]: _vUnidadesInteira(tamanho) } }];
+      pizzas = [{ tamanho, meias: { [_vChaveSabor(it.name)]: _vUnidadesInteira(tamanho) } }];
+      bebidas.length = 0; // opções desse item (se houver) não eram bebidas: eram ele mesmo
     } else {
       bebidas.push({ nome: it.name, qtd: it.quantity || 1 });
     }
