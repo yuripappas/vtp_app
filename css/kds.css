@@ -791,7 +791,7 @@ body.kds-full .kds-top {
 .kds-det-end b { color: var(--color-base-content); font-weight: 600; }
 .kds-det-prev { display: flex; justify-content: space-between; margin-top: 10px; padding: 8px 12px; border-radius: var(--radius-field); background: var(--color-base-200); font-size: .9rem; }
 .kds-det-prev b { font-variant-numeric: tabular-nums; }
-.kds-det-it { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; }
+.kds-det-it { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; }
 .kds-det-it + .kds-det-it { border-top: var(--kds-borda); }
 .kds-det-num { width: 36px; height: 36px; border-radius: 50%; background: var(--color-base-200); color: var(--fg-muted); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; }
 .kds-det-it-info { border-left: var(--kds-borda); padding-left: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
@@ -1071,3 +1071,13 @@ body.kds-full .kds.kds-fixo { min-height: 0; }
   .kds-hist-det { animation: none; }
   .kds-hist-ver button:active, .kds-hist-item .kds-hist-ln:active { transform: none; }
 }
+
+/* Itens do pedido: número da pizza ≠ quantidade de bebida */
+.kds-det-num-pz { width: 46px; height: 40px; border-radius: 10px; flex-direction: column; gap: 0; line-height: 1;
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100)); color: var(--color-primary); font-size: 1rem; font-weight: 800; }
+.kds-det-num-pz small { font-size: .56rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .8; margin-bottom: 2px; }
+.kds-det-prod:not(.kds-det-prod-solo) .kds-det-num-pz { background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100)); }
+.kds-det-num-beb { width: 46px; height: 32px; border-radius: 10px; background: transparent; color: var(--fg-muted); }
+.kds-det-prod:not(.kds-det-prod-solo) .kds-det-num-beb { background: transparent; }
+.kds-det-num-beb svg { width: 16px; height: 16px; }
+.kds-det-it > em.kds-det-qtd { font-size: .85rem; font-weight: 700; color: var(--color-base-content); font-variant-numeric: tabular-nums; }

@@ -2143,11 +2143,15 @@ function _cwNorm(s) {
 //   "Quatro Queijos"            → "quatro queijos"
 //   "Sonho de Valsa | Pizza Doce" → "sonho de valsa"
 //   "Pizza de Calabresa"        → "calabresa"
+//   "Pizza de Calabresa - Pizza Tradicional" → "calabresa"   (itens novos do iFood)
+//   "Pizza De Banana Nevada - (4 Fatias)"    → "banana nevada"
 function _cwSaborKey(nome) {
   return _cwNorm(nome)
     .replace(/^1\/2\s+/, '')
     .replace(/\s*\|\s*pizza.*$/, '')
     .replace(/^pizza\s+(de\s+)?/, '')
+    .replace(/\s*\(\s*\d+\s*(fatias?|pedacos?)\s*\)/g, '')     // "(4 Fatias)", "(8 pedaços)"
+    .replace(/\s+[-–]\s*(pizza\b.*)?$/, '')                      // " - Pizza Tradicional/Doce/Salgada", " -" que sobrou
     .trim();
 }
 
@@ -2157,7 +2161,7 @@ function _cwSaborKey(nome) {
 // resolve — então casamos por semelhança de tokens + tolerância a
 // grafia, com um pequeno dicionário de sinônimos culinários.
 const _CW_SINONIMOS = { catupiry: 'catupiry', cremoso: 'catupiry', requeijao: 'catupiry', creme: 'catupiry' };
-const _CW_STOP = new Set(['de','e','com','ao','a','o','da','do','na','no','ou','em','1','2','meia','inteira','pizza','sabor','antartica','antarctica']);
+const _CW_STOP = new Set(['de','e','com','ao','a','o','da','do','na','no','ou','em','1','2','meia','inteira','pizza','sabor','gourmet','tradicional','antartica','antarctica']);
 function _cwCanonTok(t) { return _CW_SINONIMOS[t] || t; }
 function _cwTokens(s) {
   return _cwSaborKey(s).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)

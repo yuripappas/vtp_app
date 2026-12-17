@@ -299,7 +299,7 @@ function _kdsBebidas(cw) {
     for (const sub of subs) {
       const r = typeof _vInterpretarItem === 'function' ? _vInterpretarItem(sub) : { pizzas: [], bebidas: [] };
       const q = (it.quantity || 1) * (sub !== it ? (sub.quantity || 1) : 1);
-      (r.bebidas || []).forEach(b => out.push({ nome: b.nome, qtd: (b.qtd || 1) * q }));
+      (r.bebidas || []).forEach(b => out.push({ nome: b.nome, qtd: (b.qtd || 1) * (b.nome === sub.name ? (sub !== it ? (it.quantity || 1) : 1) : q) }));
       if (!r.pizzas?.length && !(r.bebidas || []).length) out.push({ nome: sub.name, qtd: q });
     }
   }
@@ -620,7 +620,8 @@ function _kdsItensAgrupados(cw, pizzasKds) {
       const r = typeof _vInterpretarItem === 'function' ? _vInterpretarItem(sub) : { pizzas: [], bebidas: [] };
       const q = (it.quantity || 1) * (sub !== it ? (sub.quantity || 1) : 1);
       for (let k = 0; k < q; k++) for (const pz of r.pizzas || []) { seq++; g.linhas.push({ z: porSeq.get(seq) || { seq, ..._kdsMontarPizza(pz, sub.observation) } }); }
-      (r.bebidas || []).forEach(b => g.linhas.push({ beb: b.nome, qtd: (b.qtd || 1) * q }));
+      // bebida do próprio item já vem com a quantidade dele; opção de bebida vem por unidade
+      (r.bebidas || []).forEach(b => g.linhas.push({ beb: b.nome, qtd: (b.qtd || 1) * (b.nome === sub.name ? (sub !== it ? (it.quantity || 1) : 1) : q) }));
       if (!r.pizzas?.length && !(r.bebidas || []).length) g.linhas.push({ beb: sub.name, qtd: q });
     }
     grupos.push(g);
@@ -672,20 +673,23 @@ function _kdsHtmlDetalhe(o) {
     ${prev.prometido ? `<div class="kds-det-prev"><span>Entrega prevista</span><b>${cw.estimated_time ? _kdsHora(prev.prometido - KDS_JANELA_MIN * 60e3) + ' – ' : ''}${_kdsHora(prev.prometido)}</b></div>` : ''}`) : '';
 
   const linhaPz = z => `<div class="kds-det-it${z.status === 'cancelada' ? ' off' : ''}">
-      <span class="kds-det-num">${_kdsPad(z.seq)}</span>
+      <span class="kds-det-num kds-det-num-pz" title="Pizza ${_kdsPad(z.seq)} do pedido"><small>Pizza</small>${_kdsPad(z.seq)}</span>
       <div class="kds-det-it-info"><b>${z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena'}</b>
         <span class="kds-det-chips">${_kdsSabores(z).map(s => `<span class="kds-chip">${_kdsEsc(s.nome)}${s.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}</span>`).join('')}</span>
         ${z.observacao ? `<span class="kds-pz-obs">${_kdsEsc(z.observacao)}</span>` : ''}</div>
       ${stPz(z) ? `<em>${_kdsEsc(stPz(z))}</em>` : ''}
     </div>`;
-  const linhaBeb = (nome, qtd) => `<div class="kds-det-it kds-det-beb"><span class="kds-det-num">${qtd}×</span><div class="kds-det-it-info"><b>${_kdsEsc(nome)}</b></div></div>`;
+  // Item que não vai para a cozinha (bebida etc.): ícone no lugar do número
+  // da pizza e a quantidade escrita por extenso, à direita — "01" é sempre a
+  // pizza, nunca quantidade.
+  const linhaBeb = (nome, qtd) => `<div class="kds-det-it kds-det-beb"><span class="kds-det-num kds-det-num-beb" aria-hidden="true">${KDS_SVG.copo}</span><div class="kds-det-it-info"><b>${_kdsEsc(nome)}</b></div><em class="kds-det-qtd">${qtd} un.</em></div>`;
   const linha = l => l.z ? linhaPz(l.z) : linhaBeb(l.beb, l.qtd);
   let corpoItens;
   if (cw.interno || !(cw.items || []).length) {
     corpoItens = pizzas.map((z, i) => linhaPz({ ...z, seq: z.seq || i + 1 })).join('');
   } else {
     const grupos = _kdsItensAgrupados(cw, ped ? o.pizzas : null);
-    corpoItens = grupos.map(g => g.combo || g.qtd > 1 || g.linhas.length !== 1
+    corpoItens = grupos.map(g => g.combo || g.linhas.length !== 1
       ? `<div class="kds-det-prod"><div class="kds-det-prod-h"><b>${g.qtd > 1 ? g.qtd + '× ' : ''}${_kdsEsc(g.nome)}</b>${g.total != null ? `<span>${_kdsBrl(g.total)}</span>` : ''}</div>${g.linhas.map(linha).join('')}</div>`
       : `<div class="kds-det-prod kds-det-prod-solo">${linha(g.linhas[0])}${g.total != null ? `<span class="kds-det-prod-preco">${_kdsBrl(g.total)}</span>` : ''}</div>`).join('');
     const extras = ped ? o.pizzas.filter(z => z.status === 'cancelada' && z.destino) : [];
