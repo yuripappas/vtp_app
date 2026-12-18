@@ -271,7 +271,7 @@ function _kdsCelEntrega(e) {
 
 function _kdsFiltrarPed(f) { _kds.filtroPed = _kds.filtroPed === f ? null : f; _kdsRender(); }
 function _kdsHtmlResumo(turno, op) {
-  const ext = turno.filter(o => !o.cw.interno);
+  const ext = turno.filter(o => !o.cw.interno && !o.antigo);
   const validos = ext.filter(o => o.st !== 'cancelado');
   const canc = ext.length - validos.length;
   const f = _kds.filtroPed || null;
@@ -285,26 +285,133 @@ function _kdsHtmlResumo(turno, op) {
 }
 
 // ── Pedidos do turno com status e coluna ───────────────────────
+// O dia do pedido é o da CHEGADA (turno das 6h às 6h), nunca o da finalização.
+// Pedido de outro dia só aparece hoje se ainda estiver ativo no CW (agendado,
+// por exemplo): vem com a data no card e fora da contagem. Pizza esquecida de
+// pedido já encerrado continua na Finalização, para ser concluída lá.
 
 function _kdsPedidosTurno() {
   const ini = _kdsInicioTurno().getTime();
   const porCw = new Map([..._kds.pedidos.values()].filter(p => p.cw_pedido_id).map(p => [p.cw_pedido_id, p]));
   const out = [];
   for (const cw of _kds.cw.values()) {
+    const antigo = new Date(cw.cw_created_at).getTime() < ini;
+    if (antigo && !KDS_CW_ATIVOS.includes(cw.status)) continue;
     const ped = porCw.get(cw.id) || null;
-    const ativo = KDS_CW_ATIVOS.includes(cw.status);
     const pizzas = ped ? _kdsPizzasDoPedido(ped.id) : [];
-    const aberta = pizzas.some(z => ['em_preparo', 'finalizacao'].includes(z.status));   // pizza aberta nunca some
-    if (!ativo && !aberta && new Date(cw.cw_created_at).getTime() < ini) continue;
-    out.push({ ped, cw, pizzas, st: _kdsStatusPedido(cw, ped, pizzas) });
+    out.push({ ped, cw, pizzas, antigo, st: _kdsStatusPedido(cw, ped, pizzas) });
   }
   for (const ped of _kds.pedidos.values()) {
     if (ped.origem !== 'interno') continue;
+    const antigo = new Date(ped.created_at).getTime() < ini;
+    if (antigo && (ped.cancelado_em || ped.concluido_em)) continue;
     const cw = _kdsCwDe(ped);
     const pizzas = _kdsPizzasDoPedido(ped.id);
-    out.push({ ped, cw, pizzas, st: _kdsStatusPedido(cw, ped, pizzas) });
+    out.push({ ped, cw, pizzas, antigo, st: _kdsStatusPedido(cw, ped, pizzas) });
   }
   return out;
+}
+
+// ── Histórico: os pedidos de um dia anterior, pela chegada ─────
+// A operação de hoje segue viva por baixo (som, VTP, recarga). Sem toque na
+// tela por 5 min o aparelho volta sozinho para hoje.
+
+const KDS_DIA_VOLTA_MS = 5 * 60e3;
+function _kdsDiaIso(d) { return `${d.getFullYear()}-${_kdsPad(d.getMonth() + 1)}-${_kdsPad(d.getDate())}`; }
+function _kdsHojeIso() { return _kdsDiaIso(_kdsInicioTurno()); }
+function _kdsDiaData(iso) { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d, 6); }
+function _kdsDiaNome(iso) {
+  return _kdsDiaData(iso).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '').replace(/^./, c => c.toUpperCase());
+}
+function _kdsDiaPassar(n) {
+  const d = _kdsDiaData(_kds.dia || _kdsHojeIso()); d.setDate(d.getDate() + n);
+  _kdsVerDia(_kdsDiaIso(d));
+}
+
+async function _kdsVerDia(iso) {
+  const hoje = _kdsHojeIso();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '') || iso >= hoje) iso = null;
+  if (iso === (_kds.dia || null)) return;
+  _kds.dia = iso; _kds.diaPed = null; _kds.diaOp = null; _kds.diaErro = false;
+  _kds.pedSel = null; _kds.filtroPed = null;
+  if (iso && typeof _vtp === 'object') _vtp.aberto = false;   // só volta a abrir se surgir aviso novo
+  _kdsDiaToque();
+  _kdsRender();
+  if (!iso) return;
+  try {
+    const ini = _kdsDiaData(iso), fim = new Date(ini); fim.setDate(fim.getDate() + 1);
+    const sb = _kdsDb(), de = ini.toISOString(), ate = fim.toISOString();
+    const [cwR, intR] = await Promise.all([
+      sb.from('cw_pedidos').select(KDS_CW_CAMPOS).gte('cw_created_at', de).lt('cw_created_at', ate).order('cw_created_at').limit(1000),
+      sb.from('kds_pedidos').select('*').eq('origem', 'interno').gte('created_at', de).lt('created_at', ate),
+    ]);
+    if (cwR.error || intR.error) throw cwR.error || intR.error;
+    const cws = cwR.data || [];
+    const pedR = cws.length ? await sb.from('kds_pedidos').select('*').in('cw_pedido_id', cws.map(c => c.id)) : { data: [] };
+    if (pedR.error) throw pedR.error;
+    const peds = [...(pedR.data || []), ...(intR.data || [])];
+    const pzR = peds.length ? await sb.from('kds_pizzas').select('*').in('pedido_id', peds.map(p => p.id)).order('seq').limit(1000) : { data: [] };
+    if (pzR.error) throw pzR.error;
+    if (_kds.dia !== iso) return;   // trocou de dia enquanto carregava
+    const pzDe = id => (pzR.data || []).filter(z => z.pedido_id === id);
+    const monta = (cw, ped) => {
+      const pizzas = ped ? pzDe(ped.id) : [];
+      return { ped, cw, pizzas, st: _kdsStatusPedido(cw, ped, pizzas) };
+    };
+    _kds.diaPed = [
+      ...cws.map(cw => monta(cw, peds.find(p => p.cw_pedido_id === cw.id) || null)),
+      ...(intR.data || []).map(p => monta(_kdsCwDe(p), p)),
+    ];
+    _kds.diaOp = _kdsOperacaoDia(_kds.diaPed);
+    _kds.diaPed.forEach(o => { o.prev = _kdsPrevisao(o, _kds.diaOp); });
+  } catch (e) {
+    console.warn('[kds] dia', e);
+    if (_kds.dia !== iso) return;
+    _kds.diaErro = true;
+  }
+  if (_kdsAtivo() && _kds.tela === 'pedido') _kdsRender();
+}
+
+// Volta para hoje: aparelho esquecido num dia antigo esconderia os pedidos novos
+function _kdsDiaToque() {
+  clearTimeout(_kds.diaTimer);
+  if (_kds.dia) _kds.diaTimer = setTimeout(() => _kdsVerDia(null), KDS_DIA_VOLTA_MS);
+}
+['pointerdown', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { if (_kds.dia) _kdsDiaToque(); }, { passive: true }));
+
+// Médias do dia escolhido, nas mesmas etapas da operação ao vivo
+function _kdsOperacaoDia(lista) {
+  const cfg = _kdsCfg();
+  const ent = (a, z, min, max) => { const s = a && z ? _kdsSeg(a, z) : -1; return s >= min && s <= max ? s : null; };
+  const med = fn => _kdsMedia(lista.filter(o => o.st !== 'cancelado').map(fn).filter(s => s != null));
+  const ts = o => o.cw.status_timestamps || {}, deliv = o => o.cw.order_type === 'delivery';
+  const iniciou = o => o.pizzas.map(z => z.iniciado_em).filter(Boolean).sort()[0];
+  const entregues = lista.filter(o => deliv(o) && o.st === 'concluido' && ts(o).delivered);
+  const tot = entregues.map(o => ent(o.cw.cw_created_at, ts(o).delivered, 300, 3 * 3600)).filter(s => s != null);
+  const jan = lista.filter(o => deliv(o) && o.cw.estimated_time).pop()?.cw.estimated_time || cfg.metaPreparo + cfg.metaEntrega;
+  // mesma régua das duas listas: todo pedido concluído, pelo horário que o card mostra
+  const fechados = lista.filter(o => _kdsResultado(o));
+  const atrasado = fechados.filter(o => _kdsResultado(o)?.atraso).length;
+  return {
+    cfg, gargalo: false, filaAgora: 0, atrasado, noPrazo: fechados.length - atrasado,
+    fila: med(o => ent(o.ped?.entra_fila_em, iniciou(o), 0, 3 * 3600)),
+    mont: _kdsMedia(lista.flatMap(o => o.pizzas).map(z => ent(z.iniciado_em, z.montagem_fim_em, 20, 1800)).filter(s => s != null)),
+    pronto: med(o => ent(o.cw.cw_created_at, ts(o).ready, 60, 7200)),
+    espera: med(o => deliv(o) ? ent(ts(o).ready, ts(o).released, 0, 7200) : null),
+    rota: med(o => deliv(o) ? ent(ts(o).released, ts(o).delivered, 60, 7200) : null),
+    entrega: tot.length ? { de: Math.round(_kdsQuantil(tot, .25) / 60), ate: Math.round(_kdsQuantil(tot, .75) / 60), janDe: jan, janAte: jan + KDS_JANELA_MIN } : null,
+  };
+}
+
+function _kdsHtmlDia() {
+  const hoje = _kdsHojeIso(), dia = _kds.dia || hoje;
+  return `<div class="kds-dia${_kds.dia ? ' passado' : ''}" role="group" aria-label="Dia dos pedidos">
+    <button class="kds-dia-seta" onclick="_kdsDiaPassar(-1)" aria-label="Dia anterior" title="Dia anterior">${lc('chevron-left', 18)}</button>
+    <label class="kds-dia-data" title="Escolher o dia">${lc('calendar', 16)}<span>${_kds.dia ? _kdsDiaNome(dia) : 'Hoje'}</span>
+      <input type="date" value="${dia}" max="${hoje}" aria-label="Escolher o dia" onclick="try{this.showPicker()}catch(_){}" onchange="if(this.value)_kdsVerDia(this.value)"></label>
+    <button class="kds-dia-seta" onclick="_kdsDiaPassar(1)" ${_kds.dia ? '' : 'disabled'} aria-label="Próximo dia" title="Próximo dia">${lc('chevron-right', 18)}</button>
+    ${_kds.dia ? '<button class="d-btn d-btn-sm d-btn-primary kds-dia-hoje" onclick="_kdsVerDia(null)">Voltar para hoje</button>' : ''}
+  </div>`;
 }
 
 function _kdsBebidas(cw) {
@@ -340,19 +447,26 @@ function _kdsHtmlPedidoTela() {
   _kds.op = _kds.carregou ? _kdsOperacao() : null;
   turno.forEach(o => { o.prev = _kds.op ? _kdsPrevisao(o, _kds.op) : {}; });
   const emRisco = turno.filter(o => o.prev.risco).length;
-  _kds.turnoPed = turno;   // o VTP lê daqui
+  _kds.turnoPed = turno;   // o VTP lê daqui (sempre hoje, mesmo vendo outro dia)
+  const passado = !!_kds.dia;
+  const base = passado ? _kds.diaPed || [] : turno;
   const f = _kds.filtroPed;
-  const todos = turno.filter(o => !f
+  const todos = base.filter(o => !f
       || (f === 'cancelados' ? o.st === 'cancelado' : o.cw.sales_channel === f && o.st !== 'cancelado'))
     .filter(o => !q
     || String(o.cw.display_id ?? '').toLowerCase().includes(q.replace('#', ''))
     || String(o.cw.customer_name || '').toLowerCase().includes(q));
   const col = { cozinha: [], logistica: [] };
-  todos.forEach(o => col[_kdsColPed(o.st)].push(o));
+  // Dia anterior: o que deu errado de um lado, o que saiu no prazo do outro
+  todos.forEach(o => col[passado ? (o.st === 'cancelado' || _kdsResultado(o)?.atraso ? 'cozinha' : 'logistica') : _kdsColPed(o.st)].push(o));
   const ordemCoz = st => st === 'pronto' ? 0 : st === 'agendado' ? 2 : 1;
   col.cozinha.sort((a, b) => ordemCoz(a.st) - ordemCoz(b.st)
     || (a.st === 'pronto' ? new Date(a.cw.cw_created_at) - new Date(b.cw.cw_created_at) : (a.ped?.prioridade ?? 9e12) - (b.ped?.prioridade ?? 9e12)));
   col.logistica.sort((a, b) => KDS_LOGISTICA.indexOf(a.st) - KDS_LOGISTICA.indexOf(b.st) || new Date(b.cw.cw_created_at) - new Date(a.cw.cw_created_at));
+  if (passado) Object.values(col).forEach(l => l.sort((a, b) => (a.st === 'cancelado') - (b.st === 'cancelado') || new Date(b.cw.cw_created_at) - new Date(a.cw.cw_created_at)));
+  // dia sem os horários gravados não afirma que foi no prazo
+  const nomes = passado ? { cozinha: 'Atrasados e cancelados', logistica: col.logistica.every(_kdsResultado) ? 'No prazo' : 'Concluídos' } : { cozinha: 'Cozinha', logistica: 'Logística' };
+  const pronto = passado ? !!_kds.diaPed : _kds.carregou;
   if (!['cozinha', 'logistica'].includes(_kds.colunaPed)) _kds.colunaPed = 'cozinha';
 
   const coluna = (id, titulo, lista) => `
@@ -361,23 +475,24 @@ function _kdsHtmlPedidoTela() {
       <div class="kds-pcol-lista" data-kds-scroll="${id}">${lista.length ? lista.map(_kdsHtmlCardPed).join('') : '<div class="kds-ficha-vazia">Nenhum pedido.</div>'}</div>
     </section>`;
 
-  return `<div class="kds kds-pedido">
+  return `<div class="kds kds-pedido${passado ? ' kds-passado' : ''}">
     ${_kdsHtmlTop('KDS Pedido')}
     <div class="kds-pbar">
       <div class="kds-pbar-busca">
         <input class="kds-input" placeholder="Buscar cliente ou pedido" value="${_kdsEsc(_kds.busca || '')}" oninput="_kds.busca=this.value;_kdsRefazerColunas()">
-        ${_kdsPode('Pedido interno') ? `<button class="d-btn d-btn-primary" onclick="_kdsNovoInterno()">Novo pedido</button>` : ''}
+        ${_kdsHtmlDia()}
+        ${!passado && _kdsPode('Pedido interno') ? `<button class="d-btn d-btn-primary" onclick="_kdsNovoInterno()">Novo pedido</button>` : ''}
       </div>
-      ${_kds.carregou ? _kdsHtmlResumo(turno, _kds.op) : ''}
+      ${pronto ? _kdsHtmlResumo(base, passado ? null : _kds.op) : ''}
     </div>
-    ${_kds.op ? _kdsHtmlOperacao(_kds.op, emRisco) : ''}
+    ${passado ? (_kds.diaOp ? _kdsHtmlOperacao(_kds.diaOp, 0) : '') : _kds.op ? _kdsHtmlOperacao(_kds.op, emRisco) : ''}
     <div class="kds-ptabs">
-      ${[['cozinha', 'Cozinha', col.cozinha], ['logistica', 'Logística', col.logistica]].map(([id, t, l]) =>
+      ${[['cozinha', nomes.cozinha, col.cozinha], ['logistica', nomes.logistica, col.logistica]].map(([id, t, l]) =>
         `<button class="${_kds.colunaPed === id ? 'on' : ''}" onclick="_kds.colunaPed='${id}';_kdsRender()">${t} <span>${l.length}</span></button>`).join('')}
     </div>
     <div class="kds-pcols" id="kdsPcols">
-      ${!_kds.carregou ? '<div class="kds-vazio" style="grid-column:1/-1">Carregando pedidos…</div>'
-        : coluna('cozinha', 'Cozinha', col.cozinha) + coluna('logistica', 'Logística', col.logistica)
+      ${!pronto ? `<div class="kds-vazio" style="grid-column:1/-1">${passado && _kds.diaErro ? 'Não foi possível carregar este dia. Verifique a internet e escolha o dia de novo.' : 'Carregando pedidos…'}</div>`
+        : coluna('cozinha', nomes.cozinha, col.cozinha) + coluna('logistica', nomes.logistica, col.logistica)
           + `<section class="kds-pcol kds-pcol-det"><h3 aria-hidden="true">&nbsp;</h3><div class="kds-pcol-lista kds-ped-painel" id="kdsPedPainel" data-kds-scroll="painel">${_kdsHtmlPainel()}</div></section>`}
     </div>
   </div>`;
@@ -468,6 +583,7 @@ function _kdsHtmlCardPed(o) {
         <span class="kds-pc-l2">${canal}${total}</span>
         <span class="kds-pc-l3">${nPz ? `<span class="kds-pc-pz">${KDS_SVG.pizza.replace(/width="20" height="20"/, 'width="14" height="14"')} ${nPz}</span>` : ''}
           ${nBeb ? `<span class="kds-pc-beb">${KDS_SVG.copo} ${nBeb} bebida${nBeb > 1 ? 's' : ''}</span>` : ''}
+          ${o.antigo ? `<span class="kds-pc-antigo">Chegou ${new Date(cw.cw_created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>` : ''}
           ${_kds.novos.has(cw.id) ? `<span class="kds-novo kds-novo-claro">Novo ${KDS_SVG.estrela}</span>` : ''}</span>
       </span>
       <span class="kds-pc-dir">${res ? '' : tempo}${_kdsBadgeSt(st)}</span>
@@ -546,7 +662,8 @@ function _kdsLinkAviso(cw, prev) {
 }
 
 function _kdsAcharPedido(ref) {
-  return _kdsPedidosTurno().find(o => (o.ped && o.ped.id === ref) || (!o.ped && 'cw-' + o.cw.id === ref));
+  const eh = o => (o.ped && o.ped.id === ref) || (!o.ped && 'cw-' + o.cw.id === ref);
+  return (_kds.dia && _kds.diaPed?.find(eh)) || _kdsPedidosTurno().find(eh);
 }
 
 const KDS_ETAPAS = [
@@ -669,7 +786,7 @@ function _kdsHtmlDetalhe(o) {
     : `Pronta${z.finalizado_por ? ' · ' + nome(z.finalizado_por) : ''}`;
   const pizzas = ped ? o.pizzas.filter(z => z.status !== 'cancelada' || z.destino) : _kdsExtrairPizzas(cw);
   const beb = cw.interno ? [] : _kdsBebidas(cw);
-  const naFila = ped && ['agendado', 'aguardando', 'em_preparo', 'finalizacao'].includes(st);
+  const naFila = ped && !_kds.dia && ['agendado', 'aguardando', 'em_preparo', 'finalizacao'].includes(st);
   const ag = cw.order_timing === 'scheduled' && cw.schedule?.scheduled_date_time_start;
   const entrega = cw.order_type === 'delivery';
   const tipo = cw.interno ? 'Interno' : entrega ? 'Delivery' : cw.order_type === 'takeout' ? 'Retirada' : 'Mesa';
@@ -890,8 +1007,9 @@ async function _kdsCarregarDesempenho() {
   const [de, ate] = _kdsPeriodo();
   _kds.desemp = null; _kdsRender();
   const { data, error } = await _kdsDb().from('kds_pizzas')
-    .select('meias,tipo,status,destino,iniciado_em,iniciado_por,montagem_fim_em,finalizado_em,finalizado_por,descartado_por,refeita_de')
-    .gte('iniciado_em', de.toISOString()).lt('iniciado_em', ate.toISOString()).limit(5000);
+    .select('meias,tipo,status,destino,iniciado_em,iniciado_por,montagem_fim_em,finalizado_em,finalizado_por,descartado_por,refeita_de,kds_pedidos!inner(created_at)')
+    .not('iniciado_em', 'is', null)   // o dia é o da chegada do pedido, não o da montagem
+    .gte('kds_pedidos.created_at', de.toISOString()).lt('kds_pedidos.created_at', ate.toISOString()).limit(5000);
   if (error) { _kdsAviso('Não foi possível carregar o desempenho', 'err'); return; }
   const { data: ops } = await _kdsDb().from('kds_operadores').select('id,nome');
   _kds.operadores = ops || _kds.operadores;
