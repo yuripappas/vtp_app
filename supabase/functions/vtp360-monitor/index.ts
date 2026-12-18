@@ -5,6 +5,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { CW_API_BASE } from '../_shared/cw-pedido.ts';
+import { decidirAviso, textoDemora } from './decisao.ts';
 
 Deno.serve(async (req) => {
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -40,10 +41,6 @@ Deno.serve(async (req) => {
       if (!res.ok) continue;
       const pedido = await res.json();
 
-      // Pedidos já entregues ou cancelados — ignora
-      const statusFinal = ['delivered', 'closed', 'canceled'];
-      if (statusFinal.includes(pedido.status)) continue;
-
       const agora = Date.now();
       const prazoEstimado = pedido.estimated_delivery_time
         ? new Date(pedido.estimated_delivery_time).getTime()
@@ -52,12 +49,13 @@ Deno.serve(async (req) => {
       if (!prazoEstimado) continue;
 
       const minutosFaltando = (prazoEstimado - agora) / 60000;
+      const acao = decidirAviso(pedido, minutosFaltando);
+      if (!acao) continue;
       const nomeCliente = (conv as any).atd_contatos?.nome?.split(' ')[0] ?? null;
       const saudacao = nomeCliente ? `, ${nomeCliente}` : '';
 
       // ── CRISE: motoboy sumido (20+ min além do prazo, ainda não entregue) ─
-      const statusEmRota = ['released', 'waiting_to_catch'];
-      if (statusEmRota.includes(pedido.status) && minutosFaltando < -20) {
+      if (acao === 'crise') {
         // Verifica se já escalou (evita escalada dupla)
         const { data: convAtual } = await sb
           .from('atd_conversas').select('precisa_humano, motivo_crise').eq('id', conv.id).single();
@@ -87,8 +85,7 @@ Deno.serve(async (req) => {
       }
 
       // ── AVISO PROATIVO: falta 1 minuto para o prazo e pedido ainda não saiu ─
-      const statusPreparando = ['confirmed', 'scheduled_confirmed', 'waiting_waiter_confirmation', 'ready'];
-      if (statusPreparando.includes(pedido.status) && minutosFaltando <= 1 && minutosFaltando > -5) {
+      if (acao === 'demora') {
         // Verifica se já enviou aviso de atraso nessa conversa (evita spam)
         const { data: jaAvisou } = await sb
           .from('atd_mensagens')
@@ -108,7 +105,7 @@ Deno.serve(async (req) => {
         });
 
         await _enviarMensagem(SUPABASE_URL, SERVICE_KEY, conv.id,
-          `Oi${saudacao}, pedimos desculpas! Tivemos uma demanda maior aqui hoje. Seu pedido chega por volta de ${novoHorario}. Obrigado pela paciência!`
+          textoDemora(pedido, saudacao, novoHorario)
         );
         avisos++;
       }
