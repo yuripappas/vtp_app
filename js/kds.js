@@ -231,7 +231,7 @@ async function _kdsCarregar() {
   try {
     const sb = _kdsDb();
     const desde = new Date(Date.now() - KDS_JANELA_H * 3600e3).toISOString();
-    const campos = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps,estimated_time,customer_phone,delivery_address,payments,delivery_fee,service_fee,additional_fee,discounts';
+    const campos = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps,estimated_time,delivered_by,customer_phone,delivery_address,payments,delivery_fee,service_fee,additional_fee,discounts';
     const [cwRes, opsRes] = await Promise.all([
       sb.from('cw_pedidos').select(campos).or(`cw_created_at.gte.${desde},status.in.(confirmed,scheduled_confirmed)`).order('cw_created_at').limit(400),
       sb.from('kds_operadores').select('id,nome,usuario_id').order('nome'),
@@ -575,13 +575,14 @@ function _kdsHtmlPedido({ ped, cw, pizzas, cancelado }) {
 function _kdsSemCadastro(m) { return !!m && m.opcao_id == null; }
 function _kdsChip(m) {
   const sem = _kdsSemCadastro(m);
-  return `<span class="kds-chip${sem ? ' kds-chip-sem' : ''}"${sem ? ' title="Sabor sem cadastro no sistema: confira no pedido"' : ''}>${_kdsEsc(m.nome)}${m.inteira ? '<span class="kds-chip-inteira">inteira</span>' : ''}${sem ? '<span class="kds-chip-aviso">sem cadastro</span>' : ''}</span>`;
+  return `<span class="kds-chip${sem ? ' kds-chip-sem' : ''}"${sem ? ' title="Sabor sem cadastro no sistema: confira no pedido"' : ''}>${_kdsEsc(m.nome)}${sem ? '<span class="kds-chip-aviso">sem cadastro</span>' : ''}</span>`;
 }
 
+// Pizza grande é sempre 2 meias porções, mesmo de um sabor só (Calabresa |
+// Calabresa): a ficha técnica é por 1/2 porção, então cada metade tem a sua.
 function _kdsSabores(z) {
   const m = z.meias || [];
-  if (m.length === 2 && m[0].nome === m[1].nome) return [{ ...m[0], inteira: true }];
-  return m;
+  return z.tamanho === 'grande' && m.length === 1 ? [m[0], m[0]] : m;
 }
 
 function _kdsHtmlPizza(z, cw, cancelado) {
@@ -657,15 +658,15 @@ function _kdsFotoMeia(meia, lado) {
 
 function _kdsHtmlMontagem(z, cw) {
   const total = _kdsPizzasDoPedido(z.pedido_id).filter(x => x.status !== 'cancelada').length;
-  const meias = z.meias || [];
-  const meio = meias.length === 2 && meias[0].nome !== meias[1].nome;
-  const abas = meio ? meias : meias.slice(0, 1);
+  const meias = _kdsSabores(z);
+  const meio = meias.length === 2;
+  const abas = meias;
   const obs = [z.observacao, (cw.observation || '').trim()].filter(Boolean);
   return `<div class="kds-dlg">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()" title="Voltar para a lista">${KDS_SVG.x}</button>
     <div class="kds-mont-head"><h3>${z.tamanho === 'grande' ? 'Pizza Grande' : 'Pizza Pequena'}</h3><span>#${_kdsEsc(cw.display_id)} <small>${z.seq}/${total}</small></span></div>
     <div class="kds-mont-tabs${abas.length === 1 ? ' um' : ''}">
-      ${abas.map((mm, i) => `<button class="kds-mont-tab" onclick="_kdsAbrirModal({tipo:'ficha',pizzaId:'${z.id}',meia:${i}})">${_kdsEsc(mm.nome)}${!meio && z.tamanho === 'grande' ? ' · inteira' : ''}</button>`).join('')}
+      ${abas.map((mm, i) => `<button class="kds-mont-tab" onclick="_kdsAbrirModal({tipo:'ficha',pizzaId:'${z.id}',meia:${i}})">${_kdsEsc(mm.nome)}</button>`).join('')}
     </div>
     <div class="kds-foto${meio ? ' meio' : ''}">
       ${meio ? _kdsFotoMeia(meias[0], 'esq') + _kdsFotoMeia(meias[1], 'dir') : _kdsFotoMeia(meias[0], 'esq').replace('kds-foto-esq', 'kds-foto-inteira')}
@@ -691,7 +692,7 @@ function _kdsQtd(r, ins) {
 }
 
 function _kdsHtmlFicha(z, idx) {
-  const meia = (z.meias || [])[idx || 0];
+  const meia = _kdsSabores(z)[idx || 0];
   const opc = meia?.opcao_id != null && typeof opcoes !== 'undefined' ? opcoes.find(o => o.id === meia.opcao_id) : null;
   const ings = opc?.fichaTecnica?.ingredientes?.filter(r => r.item_id) || [];
   const linhas = ings.map((r, i) => {

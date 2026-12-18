@@ -55,6 +55,18 @@ function _kdsPrometidoMin(cw) {
   return c.metaPreparo + (cw.order_type === 'delivery' ? c.metaEntrega : 0);
 }
 
+// Retirada (e mesa): o relógio da operação para quando o pedido fica pronto —
+// o tempo que o cliente leva para buscar não é nosso e não conta como atraso.
+// Devolve a hora em que ficou pronto, ou null se ainda não ficou.
+function _kdsProntoMs(cw, pizzas) {
+  if (cw.interno || cw.order_type === 'delivery') return null;
+  const ts = cw.status_timestamps || {};
+  const cwMs = [ts.ready, ts.waiting_to_catch].filter(Boolean).map(t => new Date(t).getTime());
+  if (cwMs.length) return Math.min(...cwMs);
+  const vivas = (pizzas || []).filter(z => z.status !== 'cancelada');
+  return vivas.length && vivas.every(z => z.finalizado_em) ? Math.max(...vivas.map(z => new Date(z.finalizado_em).getTime())) : null;
+}
+
 // Cozinha (fila, montagem, pronto), motoboy (espera, rota) e entregas do turno
 function _kdsOperacao() {
   const b = _kds.opBase || { fechados: [], pizzas: [], filaDe: new Map() };
@@ -187,6 +199,10 @@ function _kdsPrevisao(o, op) {
   const cfg = _kdsCfg();
   const prometido = new Date(cw.cw_created_at).getTime() + _kdsPrometidoMin(cw) * 60e3;
   const ts = cw.status_timestamps || {};
+  const retPronto = _kdsProntoMs(cw, o.pizzas);
+  if (retPronto && st === 'concluido') return { prometido, atrasado: retPronto > prometido };
+  // Pronto esperando o cliente: nada mais a prever nem a alertar
+  if (retPronto && ['pronto', 'retirada'].includes(st)) return { prometido };
   if (st === 'concluido') {
     const fim = ts.delivered || ts.closed;
     return { prometido, atrasado: !!fim && new Date(fim).getTime() > prometido };
@@ -307,7 +323,8 @@ function _kdsBebidas(cw) {
 }
 
 function _kdsMinutos(o) {
-  const fim = ['concluido', 'cancelado'].includes(o.st)
+  const retPronto = o.st === 'cancelado' ? null : ['concluido', 'pronto', 'retirada'].includes(o.st) ? _kdsProntoMs(o.cw, o.pizzas) : null;
+  const fim = retPronto ? new Date(retPronto).toISOString() : ['concluido', 'cancelado'].includes(o.st)
     ? (o.cw.status_timestamps?.[o.cw.status] || o.ped?.concluido_em || o.ped?.cancelado_em) : null;
   const de = o.st === 'agendado' || o.ped?.origem === 'interno' ? (o.ped?.entra_fila_em || o.cw.cw_created_at) : o.cw.cw_created_at;
   return { de, fim };
@@ -439,7 +456,8 @@ function _kdsHtmlCardPed(o) {
   const nBeb = beb.reduce((s, b) => s + b.qtd, 0);
   const res = _kdsResultado(o);
   const cls = 'kds-pc' + (prev.risco ? ' kds-pc-risco' : st === 'pronto' ? ' kds-pc-pronto' : '') + (_kds.pedSel === ref ? ' kds-pc-sel' : '') + (res?.atraso ? ' kds-pc-atrasou' : '');
-  const faixa = res ? `<span class="kds-pc-fim${res.atraso ? ' atraso' : ''}">${res.atraso ? '<i class="kds-sonar"></i>' : lc('check-circle', 14)}
+  const espCliente = ['pronto', 'retirada'].includes(st) ? _kdsProntoMs(cw, o.pizzas) : null;
+  const faixa = espCliente ? `<span class="kds-pc-fim">${lc('check-circle', 14)}<span>Pronto às <b>${_kdsHora(espCliente)}</b></span><span class="kds-pc-fim-min">Aguardando cliente</span></span>` : res ? `<span class="kds-pc-fim${res.atraso ? ' atraso' : ''}">${res.atraso ? '<i class="kds-sonar"></i>' : lc('check-circle', 14)}
       <span>${res.verbo} às <b>${_kdsHora(res.t)}</b></span>${res.min ? `<span class="kds-pc-fim-min"><b>${res.min} min</b>${res.atraso ? ` · atrasou ${res.atraso} min` : ''}</span>` : ''}</span>` : '';
   return `
     <button class="${cls}" data-ref="${ref}" onclick="_kdsAbrirPed('${ref}')">
@@ -558,17 +576,18 @@ function _kdsLinhaTempo(o) {
   return pts.sort((a, b) => a.t - b.t);
 }
 
-// Pedido terminado: quando chegou ao cliente e quanto levou desde o pedido
+// Pedido terminado: quando chegou ao cliente (ou ficou pronto, na retirada) e
+// quanto levou desde o pedido
 function _kdsResultado(o) {
   const { cw, st } = o;
   if (st !== 'concluido' || cw.interno) return null;
   const ts = cw.status_timestamps || {};
-  const fim = ts.delivered || ts.closed;
+  const fim = _kdsProntoMs(cw, o.pizzas) || ts.delivered || ts.closed;
   if (!fim) return null;
   const t = new Date(fim).getTime();
   const min = Math.max(0, Math.round((t - new Date(cw.cw_created_at).getTime()) / 60e3));
   const prometido = _kdsPrometidoMin(cw);
-  return { t, min, prometido, atraso: min > prometido ? min - prometido : 0, verbo: cw.order_type === 'delivery' ? 'Entregue' : 'Retirado' };
+  return { t, min, prometido, atraso: min > prometido ? min - prometido : 0, verbo: cw.order_type === 'delivery' ? 'Entregue' : 'Pronto' };
 }
 
 // Onde o tempo foi gasto: cada etapa do pedido contra a meta da operação
@@ -577,7 +596,7 @@ function _kdsEtapasPedido(o) {
   const ts = cw.status_timestamps || {};
   const ms = v => v ? new Date(v).getTime() : null;
   const cfg = _kdsCfg();
-  const criado = ms(cw.cw_created_at), pronto = ms(ts.ready), saiu = ms(ts.released);
+  const criado = ms(cw.cw_created_at), pronto = _kdsProntoMs(cw, o.pizzas) || ms(ts.ready), saiu = ms(ts.released);
   const fim = ms(ts.delivered) || ms(ts.closed);
   const ini = (o.pizzas || []).map(z => ms(z.iniciado_em)).filter(Boolean).sort((a, b) => a - b)[0] || null;
   const deliv = cw.order_type === 'delivery';
@@ -594,9 +613,7 @@ function _kdsEtapasPedido(o) {
     // o motoboy tem o que sobra do prazo prometido depois da cozinha e da espera
     const metaRota = Math.max(5, _kdsPrometidoMin(cw) - cfg.metaPreparo - cfg.metaEspera);
     add('rota', 'Motoboy até concluir', saiu, fim, metaRota, 'O motoboy demorou até concluir — possivelmente fez outras entregas no caminho');
-  } else {
-    add('retirada', 'Pronto até retirar', pronto, fim, cfg.metaEspera, 'O cliente demorou a retirar');
-  }
+  }   // retirada: termina no pronto (a espera do cliente não é etapa nossa)
   et.forEach(e => { e.excesso = Math.max(0, e.min - e.meta); });
   const pior = et.filter(e => e.excesso > 0).sort((a, b) => b.excesso - a.excesso)[0] || null;
   return { etapas: et, pior };

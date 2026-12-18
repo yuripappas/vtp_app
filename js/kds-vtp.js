@@ -3,7 +3,8 @@
  * kds-vtp.js — VTP, o cérebro da operação, no KDS Pedido
  *
  * Fica de olho nos pedidos do turno e avisa o que precisa ser feito:
- * pedido pronto parado, pedido que pode atrasar, gargalo na cozinha (com o
+ * chamar o motoboy quando a última pizza vai para o forno, pedido pronto
+ * parado, pedido que pode atrasar, gargalo na cozinha (com o
  * prazo sugerido por canal) e montagem mais lenta que o normal.
  *
  * Tudo é calculado aqui, com os dados que o KDS já carrega (sem IA, sem custo).
@@ -16,7 +17,7 @@
 const _vtp = {
   el: null, chip: null, aberto: false, iniciou: false,
   vistos: new Set(), resolvidos: new Set(), desde: {}, sinais: [], destaque: null,
-  falando: false, ultimaFala: 0, raf: 0, T: 0, m: { amp: .06, spd: .5, hue: 268 }, pontos: null,
+  falando: false, fala: null, filaFala: [], ultimaFala: 0, raf: 0, T: 0, m: { amp: .06, spd: .5, hue: 268 }, pontos: null,
   htmlMsg: '', htmlCorpo: '',
 };
 
@@ -40,6 +41,24 @@ function _vtpSinais() {
     const ref = o.ped ? o.ped.id : 'cw-' + cw.id;
     const num = _kdsEsc(cw.display_id);
     const ts = cw.status_timestamps || {};
+
+    // Última pizza montada: enquanto passa no forno o motoboy já pode vir.
+    // Fica até sair para entrega; pronto além da meta, vale o aviso de baixo.
+    const vivas = (o.pizzas || []).filter(z => z.status !== 'cancelada');
+    const daLoja = !cw.delivered_by || cw.delivered_by === 'merchant';   // entrega do iFood/99 já vem com motoboy deles
+    const esperou = st === 'pronto' && ts.ready && Math.round(_kdsSeg(ts.ready) / 60) >= cfg.metaEspera;
+    if (cw.order_type === 'delivery' && daLoja && ['finalizacao', 'pronto'].includes(st) && !esperou
+        && vivas.length && vivas.every(z => z.montagem_fim_em)) {
+      const t = Math.max(...vivas.map(z => new Date(z.montagem_fim_em).getTime()));
+      const pr = st === 'finalizacao' && o.prev?.prontoEm;
+      out.push({
+        key: 'moto:' + cw.id, n: 'alta', peso: 290 + (Date.now() - t) / 60e3, desde: t, ref, moto: cw.display_id, ok: 'Já chamei',
+        titulo: `Chame o motoboy do #${num}`,
+        texto: st === 'pronto' ? 'O pedido já está pronto. Chame o motoboy agora.'
+          : `${vivas.length > 1 ? `As ${vivas.length} pizzas já foram` : 'A pizza já foi'} para o forno${pr ? `, pronto por volta das ${_kdsHora(pr)}` : ''}. Chame agora para ele chegar na hora.`,
+        fala: `Pedido ${cw.display_id} no forno. Pode chamar o motoboy.`,
+      });
+    }
 
     // Pronto e parado esperando o motoboy
     if (st === 'pronto' && cw.order_type === 'delivery' && ts.ready) {
@@ -211,8 +230,9 @@ function _vtpPreencher() {
     <span class="vtp-msg-hora">${ha(Math.floor((Date.now() - _vtp.desde[s.key]) / 60e3))}</span>`;
   const acoes = [];
   if (s.wa) acoes.push(`<a class="vtp-btn vtp-btn-p" href="${_kdsEsc(s.wa)}" target="_blank" rel="noopener">${lc('message-circle', 16)} Avisar no WhatsApp</a>`);
-  if (s.ref) acoes.push(`<button class="vtp-btn${s.wa ? '' : ' vtp-btn-p'}" onclick="_vtpVerPedido('${_kdsEsc(s.ref)}')">Ver pedido</button>`);
-  acoes.push(`<button class="vtp-btn vtp-btn-q" onclick="_vtpResolvido('${_kdsEsc(s.key)}')">Resolvido</button>`);
+  if (s.ok) acoes.push(`<button class="vtp-btn vtp-btn-p" onclick="_vtpResolvido('${_kdsEsc(s.key)}')">${_kdsEsc(s.ok)}</button>`);
+  if (s.ref) acoes.push(`<button class="vtp-btn${s.wa || s.ok ? '' : ' vtp-btn-p'}" onclick="_vtpVerPedido('${_kdsEsc(s.ref)}')">Ver pedido</button>`);
+  if (!s.ok) acoes.push(`<button class="vtp-btn vtp-btn-q" onclick="_vtpResolvido('${_kdsEsc(s.key)}')">Resolvido</button>`);
   const outros = _vtp.sinais.filter(x => x.key !== s.key);
   const corpo = `
     <p class="vtp-texto">${s.texto}</p>
@@ -282,19 +302,28 @@ function _vtpParar() {
 
 function _vtpAvisar(novos) {
   if (!_kdsSomLigado() || !_kdsAtivo()) return;
-  _vtpSom();
-  const urg = novos.filter(s => s.n === 'alta');
-  if (!urg.length || !_vtpVozLigada() || !window.speechSynthesis) return;
+  // Motoboy: toque próprio e nunca se perde — se o VTP já está falando, espera a vez
+  const moto = novos.filter(s => s.moto != null);
+  _vtpSom(moto.length > 0);
+  if (!_vtpVozLigada() || !window.speechSynthesis) return;
+  if (moto.length) {
+    const nums = moto.map(s => s.moto);
+    const txt = nums.length === 1 ? moto[0].fala
+      : `Pedidos ${nums.slice(0, -1).join(', ')} e ${nums[nums.length - 1]} no forno. Pode chamar os motoboys.`;
+    if (_vtp.falando) _vtp.filaFala.push(txt); else setTimeout(() => _vtpFalar(txt), 900);
+  }
+  const urg = novos.filter(s => s.n === 'alta' && s.moto == null);
+  if (!urg.length || moto.length) return;
   if (Date.now() - _vtp.ultimaFala < 45e3 && _vtp.falando) return;
   const txt = urg[0].fala + (urg.length > 1 ? ` E mais ${urg.length - 1} aviso${urg.length > 2 ? 's' : ''}.` : '');
   setTimeout(() => _vtpFalar(txt), 700);
 }
 
-function _vtpSom() {
+function _vtpSom(moto) {
   _kdsDestravarSom();
   if (!_kdsAudio) return;
   const t0 = _kdsAudio.currentTime;
-  [[659, 0], [988, .16]].forEach(([f, d]) => {
+  (moto ? [[784, 0], [784, .18], [1175, .36]] : [[659, 0], [988, .16]]).forEach(([f, d]) => {
     const o = _kdsAudio.createOscillator(), g = _kdsAudio.createGain();
     o.type = 'triangle'; o.frequency.value = f;
     g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.22, t0 + d + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5);
@@ -310,13 +339,19 @@ function _vtpFalar(txt) {
     u.lang = 'pt-BR'; u.rate = 1.02;
     const v = s.getVoices().find(x => (x.lang || '').toLowerCase().startsWith('pt-br')) || s.getVoices().find(x => (x.lang || '').toLowerCase().startsWith('pt'));
     if (v) u.voice = v;
-    const fim = () => { _vtp.falando = false; _vtpTitulo(); };
+    const fim = () => {
+      if (_vtp.fala !== u) return;   // fala cancelada por outra
+      _vtp.fala = null; _vtp.falando = false; _vtpTitulo();
+      if (_vtp.filaFala.length) _vtpFalar(_vtp.filaFala.shift());
+    };
+    _vtp.fala = u;
     u.onend = fim; u.onerror = fim;
     _vtp.falando = true; _vtp.ultimaFala = Date.now(); _vtpTitulo();
     s.speak(u);
   } catch (_) { _vtp.falando = false; }
 }
 function _vtpCalar() {
+  _vtp.filaFala = []; _vtp.fala = null;
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
   _vtp.falando = false; _vtpTitulo();
 }

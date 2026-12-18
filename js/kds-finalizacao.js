@@ -156,9 +156,10 @@ function _kdsHtmlHistDet(h) {
   } else vivas.forEach(z => itens.push(pz(z)));
   const pts = typeof _kdsLinhaTempo === 'function' ? _kdsLinhaTempo({ ...h, pizzas: vivas }) : [];
   const min = (a, b) => Math.max(0, Math.round((b - a) / 60e3));
-  const total = pts.length > 1 ? min(pts[0].t, pts[pts.length - 1].t) : null;
+  const retPronto = typeof _kdsProntoMs === 'function' ? _kdsProntoMs(cw, vivas) : null;   // retirada: conta até ficar pronto
+  const total = pts.length > 1 ? min(pts[0].t, retPronto || pts[pts.length - 1].t) : null;
   return `<div class="kds-hist-det">
-    <div class="kds-hist-cli">${_kdsEsc(cw.customer_name || (cw.interno ? 'Interno' : 'Cliente'))}<span>${_kdsEsc(_kdsCanalNome(cw))}${total != null ? ` · ${total} min no total` : ''}</span></div>
+    <div class="kds-hist-cli">${_kdsEsc(cw.customer_name || (cw.interno ? 'Interno' : 'Cliente'))}<span>${_kdsEsc(_kdsCanalNome(cw))}${total != null ? ` · ${total} min ${retPronto ? 'até ficar pronto' : 'no total'}` : ''}</span></div>
     <ul class="kds-hist-itens">${itens.map(t => `<li>${t}</li>`).join('') || '<li>Sem itens</li>'}</ul>
     <ol class="kds-hist-jor">${pts.map((p, i) => `<li><time>${_kdsHora(p.t)}</time><span>${_kdsEsc(p.nome)}${p.por ? ` <em>${_kdsEsc(p.por)}</em>` : ''}</span>${i ? `<small>+${min(pts[i - 1].t, p.t)}</small>` : '<small></small>'}</li>`).join('')}</ol>
   </div>`;
