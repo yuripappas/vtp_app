@@ -197,17 +197,44 @@ function _kdsDestravarSom() {
   try { _kdsAudio = _kdsAudio || new (window.AudioContext || window.webkitAudioContext)(); if (_kdsAudio.state === 'suspended') _kdsAudio.resume(); } catch (_) {}
 }
 document.addEventListener('pointerdown', _kdsDestravarSom, { passive: true });
+// Saída comum de todos os avisos: compressor puxa o volume para cima e um
+// limitador no fim segura o pico — fica bem mais alto sem estourar/distorcer.
+function _kdsSaida() {
+  if (!_kdsAudio) return null;
+  if (!_kdsAudio._vtpSaida) {
+    const a = _kdsAudio;
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = 0.002; comp.release.value = 0.15;
+    const ganho = a.createGain(); ganho.gain.value = 3;
+    const lim = a.createDynamicsCompressor();
+    lim.threshold.value = -1; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.05;
+    comp.connect(ganho).connect(lim).connect(a.destination);
+    a._vtpSaida = comp;
+  }
+  return _kdsAudio._vtpSaida;
+}
+// Um bipe: onda quadrada (corta o barulho da cozinha) misturada com seno,
+// passando por um filtro que tira o chiado agudo.
+function _kdsBip(f, d, dur, pico = 0.9) {
+  const a = _kdsAudio, saida = _kdsSaida();
+  if (!a || !saida) return;
+  const t = a.currentTime + d;
+  const g = a.createGain(), filtro = a.createBiquadFilter();
+  filtro.type = 'lowpass'; filtro.frequency.value = 3500;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pico, t + 0.015);
+  g.gain.setValueAtTime(pico, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  [['square', 0.5], ['sine', 1]].forEach(([tipo, v]) => {
+    const o = a.createOscillator(), m = a.createGain();
+    o.type = tipo; o.frequency.value = f; m.gain.value = v;
+    o.connect(m).connect(filtro); o.start(t); o.stop(t + dur + 0.02);
+  });
+  filtro.connect(g).connect(saida);
+}
 function _kdsTocar() {
   if (!_kdsSomLigado()) return;
   _kdsDestravarSom();
   if (!_kdsAudio) return;
-  const t0 = _kdsAudio.currentTime;
-  [[880, 0], [1320, .18], [880, .36], [1320, .54]].forEach(([f, d]) => {
-    const o = _kdsAudio.createOscillator(), g = _kdsAudio.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.35, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .16);
-    o.connect(g).connect(_kdsAudio.destination); o.start(t0 + d); o.stop(t0 + d + .17);
-  });
+  [[880, 0], [1320, .2], [880, .4], [1320, .6]].forEach(([f, d]) => _kdsBip(f, d, .18));
 }
 function _kdsAvisarNovos(cw) {
   const ativos = cw.filter(p => KDS_CW_ATIVOS.includes(p.status));
