@@ -310,7 +310,7 @@ function _vtpAvisar(novos) {
     const nums = moto.map(s => s.moto);
     const txt = nums.length === 1 ? moto[0].fala
       : `Pedidos ${nums.slice(0, -1).join(', ')} e ${nums[nums.length - 1]} no forno. Pode chamar os motoboys.`;
-    if (_vtp.falando) _vtp.filaFala.push(txt); else setTimeout(() => _vtpFalar(txt), 900);
+    if (_vtp.falando) _vtp.filaFala.push(txt); else setTimeout(() => _vtpFalar(txt), 1700);   // depois do toque do motoboy
   }
   const urg = novos.filter(s => s.n === 'alta' && s.moto == null);
   if (!urg.length || moto.length) return;
@@ -322,13 +322,8 @@ function _vtpAvisar(novos) {
 function _vtpSom(moto) {
   _kdsDestravarSom();
   if (!_kdsAudio) return;
-  const t0 = _kdsAudio.currentTime;
-  (moto ? [[784, 0], [784, .18], [1175, .36]] : [[659, 0], [988, .16]]).forEach(([f, d]) => {
-    const o = _kdsAudio.createOscillator(), g = _kdsAudio.createGain();
-    o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.22, t0 + d + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5);
-    o.connect(g).connect(_kdsAudio.destination); o.start(t0 + d); o.stop(t0 + d + .52);
-  });
+  (moto ? [[784, 0], [784, .2], [1175, .4], [784, .8], [784, 1], [1175, 1.2]] : [[659, 0], [988, .18]])
+    .forEach(([f, d]) => _kdsBip(f, d, moto ? .3 : .4));
 }
 
 function _vtpFalar(txt) {
@@ -336,8 +331,12 @@ function _vtpFalar(txt) {
     const s = window.speechSynthesis;
     s.cancel();
     const u = new SpeechSynthesisUtterance(txt);
-    u.lang = 'pt-BR'; u.rate = 1.02;
-    const v = s.getVoices().find(x => (x.lang || '').toLowerCase().startsWith('pt-br')) || s.getVoices().find(x => (x.lang || '').toLowerCase().startsWith('pt'));
+    // Volume da voz já vai no máximo do navegador (1); fala um pouco mais
+    // devagar para entender com barulho. Prefere a voz do Google, que é a mais clara.
+    u.lang = 'pt-BR'; u.rate = 0.95; u.volume = 1; u.pitch = 1;
+    const vozes = s.getVoices(), pt = x => (x.lang || '').toLowerCase().replace('_', '-');
+    const v = vozes.find(x => pt(x).startsWith('pt-br') && /google/i.test(x.name))
+      || vozes.find(x => pt(x).startsWith('pt-br')) || vozes.find(x => pt(x).startsWith('pt'));
     if (v) u.voice = v;
     const fim = () => {
       if (_vtp.fala !== u) return;   // fala cancelada por outra
