@@ -27,7 +27,7 @@ function _kdsFilaFinalizacao() {
     const cancelado = _kdsCancelado(cw);
     if (cancelado) {
       if (!pizzas.some(z => ['finalizacao', 'pronto', 'em_preparo'].includes(z.status) && !z.destino)) continue;
-    } else if (!KDS_CW_ATIVOS.includes(cw.status)) {
+    } else if (!_kdsNaCozinha(cw)) {
       // já saiu da cozinha no CW, mas sobrou pizza aberta: continua aqui até ser encerrada
       pizzas = pizzas.filter(z => ['em_preparo', 'finalizacao'].includes(z.status));
       if (!pizzas.length) continue;
@@ -94,7 +94,7 @@ function _kdsHtmlFinalizacao() {
   const fila = _kdsFilaFinalizacao();
   const vivas = [..._kds.pizzas.values()].filter(z => {
     const cw = _kdsCwDe(_kds.pedidos.get(z.pedido_id));
-    return cw && !_kdsCancelado(cw) && KDS_CW_ATIVOS.includes(cw.status);
+    return cw && !_kdsCancelado(cw) && _kdsNaCozinha(cw);
   });
   const contadores = `<div class="kds-top-counts">
       <div class="kds-count kds-count-ag"><b>${vivas.filter(z => z.status === 'finalizacao').length}</b><span>Pendentes</span></div>
@@ -298,7 +298,7 @@ function _kdsCompativeis(z) {
     if (x.id === z.id || x.status !== 'aguardando' || x.tamanho !== z.tamanho || ass(x) !== alvo) return false;
     const ped = _kds.pedidos.get(x.pedido_id);
     const cw = _kdsCwDe(ped);
-    return cw && !_kdsCancelado(cw) && KDS_CW_ATIVOS.includes(cw.status);
+    return cw && !_kdsCancelado(cw) && _kdsNaCozinha(cw);
   }).sort((a, b) => _kds.pedidos.get(a.pedido_id).prioridade - _kds.pedidos.get(b.pedido_id).prioridade);
 }
 

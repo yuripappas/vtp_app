@@ -119,6 +119,19 @@ const KDS_MODAIS = {};  // tipo → (modal, pizza, pedido) => html — preenchid
 const KDS_TITULOS = { pizzaiolo: 'KDS Pizzaiolo', finalizacao: 'KDS Finalização', pedido: 'KDS Pedido', desempenho: 'Desempenho' };
 
 function _kdsCancelado(cw) { return ['canceled', 'canceling'].includes(cw?.status); }
+
+// Pedido de balcão (retirada/mesa lançado no Portal do CW): o atendente cobra e
+// fecha na hora, então o CW diz "closed" antes da pizza existir. Para esses, a
+// cozinha manda — o pedido fica no KDS até as pizzas ficarem prontas. A janela
+// de 3 h evita ressuscitar balcão antigo que já foi feito sem passar pelo KDS.
+const KDS_BALCAO_H = 3;
+function _kdsBalcao(cw) {
+  return !!cw && !cw.interno && cw.sales_channel === 'portal' && cw.order_type !== 'delivery'
+    && ['waiting_to_catch', 'ready', 'closed'].includes(cw.status)
+    && Date.now() - new Date(cw.cw_created_at).getTime() < KDS_BALCAO_H * 3600e3;
+}
+// Ainda é trabalho da cozinha: ativo no CW ou balcão recém-fechado.
+function _kdsNaCozinha(cw) { return !!cw && (KDS_CW_ATIVOS.includes(cw.status) || _kdsBalcao(cw)); }
 function _kdsMotivoLabel(id) { return (typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO.find(t => t.id === id)?.label : null) || id || 'Interno'; }
 
 // O pedido do CW, ou — no pedido interno — um "pedido" com os mesmos campos,
@@ -210,7 +223,7 @@ function _kdsTocar() {
   });
 }
 function _kdsAvisarNovos(cw) {
-  const ativos = cw.filter(p => KDS_CW_ATIVOS.includes(p.status));
+  const ativos = cw.filter(p => _kdsNaCozinha(p));
   if (!_kds.vistos) { _kds.vistos = new Set(ativos.map(p => p.id)); return; }   // 1ª carga: sem som
   const novos = ativos.filter(p => !_kds.vistos.has(p.id) && _kdsSeg(p.cw_created_at) < 1800);
   ativos.forEach(p => _kds.vistos.add(p.id));
@@ -277,7 +290,7 @@ async function _kdsCarregar() {
     const jaTem = new Set(peds.map(x => x.cw_pedido_id).filter(Boolean));
     let gerou = false;
     for (const p of cw) {
-      if (jaTem.has(p.id) || !KDS_CW_ATIVOS.includes(p.status)) continue;
+      if (jaTem.has(p.id) || !_kdsNaCozinha(p)) continue;
       const pizzas = _kdsExtrairPizzas(p);
       if (!pizzas.length) continue;
       const { error } = await sb.rpc('kds_gerar_pizzas', {
@@ -383,10 +396,10 @@ function _kdsFilaPizzaiolo() {
     // pizza com play dado fica na tela até alguém terminar, não importa o status do pedido
     if (!iniciada) {
       if (new Date(ped.entra_fila_em).getTime() > agora) continue;
-      if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) continue;    // já saiu da cozinha no CW
+      if (!cancelado && !_kdsNaCozinha(cw)) continue;    // já saiu da cozinha no CW
       if (cancelado && ocultos.has(ped.id)) continue;
       if (!pizzas.some(z => z.status === 'aguardando')) continue;
-    } else if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) {
+    } else if (!cancelado && !_kdsNaCozinha(cw)) {
       pizzas = pizzas.filter(z => z.status === 'em_preparo');            // pedido já fechado no CW: só a que ficou aberta
     }
     fila.push({ ped, cw, pizzas, cancelado });
@@ -778,7 +791,7 @@ async function _kdsDevolver(id) {
 KDS_MODAIS['gestor-pizza'] = (m, z, cw) => {
   if (!z || !cw) return '';
   const quem = _kds.operadores.find(o => o.id === z.iniciado_por)?.nome || 'outra pessoa';
-  const fechado = !cw.interno && !_kdsCancelado(cw) && !KDS_CW_ATIVOS.includes(cw.status);
+  const fechado = !cw.interno && !_kdsCancelado(cw) && !_kdsNaCozinha(cw);
   return `<div class="kds-dlg kds-dlg-sm">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
     <div class="kds-dlg-ico kds-bg-preparo">${KDS_SVG.relogio.replace(/width="30" height="30"/, 'width="58" height="58"')}</div>
@@ -939,10 +952,13 @@ const KDS_ST = {
 // concluído, cancelado); dentro da cozinha manda o estado das pizzas.
 function _kdsStatusPedido(cw, ped, pizzas) {
   if (_kdsCancelado(cw)) return 'cancelado';
-  if (['closed', 'delivered'].includes(cw.status)) return 'concluido';
-  if (cw.status === 'released') return 'entrega';
-  if (cw.status === 'waiting_to_catch') return 'retirada';
-  if (cw.status === 'ready') return 'pronto';
+  const balcaoNoForno = _kdsBalcao(cw) && (pizzas || []).some(z => ['aguardando', 'em_preparo', 'finalizacao'].includes(z.status));
+  if (!balcaoNoForno) {
+    if (['closed', 'delivered'].includes(cw.status)) return 'concluido';
+    if (cw.status === 'released') return 'entrega';
+    if (cw.status === 'waiting_to_catch') return 'retirada';
+    if (cw.status === 'ready') return 'pronto';
+  }
   if (ped && new Date(ped.entra_fila_em).getTime() > Date.now()) return 'agendado';
   const vivas = (pizzas || []).filter(z => z.status !== 'cancelada');
   if (!vivas.length || vivas.every(z => z.status === 'pronto')) return 'pronto';
