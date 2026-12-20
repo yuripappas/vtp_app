@@ -28,9 +28,11 @@ function _kdsFilaFinalizacao() {
     if (cancelado) {
       if (!pizzas.some(z => ['finalizacao', 'pronto', 'em_preparo'].includes(z.status) && !z.destino)) continue;
     } else if (!KDS_CW_ATIVOS.includes(cw.status)) {
-      // já saiu da cozinha no CW, mas sobrou pizza aberta: continua aqui até ser encerrada
-      pizzas = pizzas.filter(z => ['em_preparo', 'finalizacao'].includes(z.status));
-      if (!pizzas.length) continue;
+      // já saiu da cozinha no CW (ex.: despachado antes da hora), mas sobrou pizza
+      // aberta: continua aqui até ser encerrada. As que já ficaram prontas seguem
+      // no card como concluídas — antes sumiam e parecia que a pizza tinha se perdido.
+      if (!pizzas.some(z => ['em_preparo', 'finalizacao'].includes(z.status))) continue;
+      pizzas = pizzas.filter(z => z.status !== 'aguardando');
     } else {
       if (!pizzas.some(z => z.status !== 'aguardando')) continue;
       if (!pizzas.some(z => ['aguardando', 'em_preparo', 'finalizacao'].includes(z.status))) continue;
@@ -183,7 +185,8 @@ function _kdsHtmlPedidoFin({ ped, cw, pizzas, cancelado }, vez = false) {
           <span class="kds-ped-tempo" data-kds-desde="${ped.entra_fila_em}" data-kds-fmt="min"><i></i><span></span></span>
         </div>
       </div>
-      ${cancelado ? '<div class="kds-ped-cancel-msg">Pedido cancelado — reaproveite as pizzas prontas em outro pedido ou registre o desperdício.</div>' : ''}
+      ${cancelado ? '<div class="kds-ped-cancel-msg">Pedido cancelado — reaproveite as pizzas prontas em outro pedido ou registre o desperdício.</div>'
+        : !cw.interno && !KDS_CW_ATIVOS.includes(cw.status) ? `<div class="kds-ped-cancel-msg">Já saiu no Cardápio Web (${_kdsEsc(KDS_ST[_kdsStatusPedido(cw, null, pizzas)]?.label || 'fora da cozinha')}) — finalize as pizzas que faltam.</div>` : ''}
       <div class="kds-ped-body">
         ${pizzas.map(z => _kdsHtmlPizzaFin(z, cancelado)).join('')}
         ${obs.length ? `<div class="kds-obs">${obs.map(_kdsEsc).join('<br>')}</div>` : ''}
