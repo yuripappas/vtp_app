@@ -142,6 +142,65 @@ function _kdsInicio(cw) {
   if (pagos.length) return new Date(Math.min(...pagos)).toISOString();
   return KDS_CW_PAGAMENTO.includes(cw.status) || _kdsCancelado(cw) ? null : cw.cw_created_at;
 }
+// ── Mudança de status manual no CW ────────────────────────────
+// O CW tira o pedido da cozinha (motoboy deu baixa na Gami, atendente
+// despachou/fechou) com pizza que a equipe ainda não concluiu. O VTP só manda
+// "pronto" ao CW depois da última pizza finalizada — então isso é sempre
+// mudança feita por fora. O pedido continua no KDS até a equipe concluir as
+// pizzas de verdade, com o alerta. A janela de horas evita ressuscitar pedido
+// antigo que foi feito sem passar pelo KDS.
+const KDS_CW_FORA = ['ready', 'released', 'waiting_to_catch', 'delivered', 'closed'];
+const KDS_CW_FORA_LABEL = { ready: 'Pronto', released: 'Saiu para entrega', waiting_to_catch: 'Aguardando retirada', delivered: 'Entregue', closed: 'Concluído' };
+const KDS_MANUAL_H = 4;
+function _kdsPizzasAbertas(ped) {
+  return ped ? _kdsPizzasDoPedido(ped.id).filter(z => ['aguardando', 'em_preparo', 'finalizacao'].includes(z.status)) : [];
+}
+function _kdsStatusManual(cw, ped) {
+  if (!cw || cw.interno || !ped || !KDS_CW_FORA.includes(cw.status)) return false;
+  if (Date.now() - new Date(_kdsInicio(cw) || cw.cw_created_at).getTime() > KDS_MANUAL_H * 3600e3) return false;
+  return _kdsPizzasAbertas(ped).length > 0;
+}
+// Ainda é trabalho da cozinha: ativo no CW, ou o CW mudou por fora antes da hora.
+function _kdsNaCozinha(cw, ped) { return !!cw && (KDS_CW_ATIVOS.includes(cw.status) || _kdsStatusManual(cw, ped)); }
+function _kdsManuais() {
+  const out = [];
+  for (const ped of _kds.pedidos.values()) {
+    const cw = _kdsCwDe(ped);
+    if (_kdsStatusManual(cw, ped)) out.push({ ped, cw, faltam: _kdsPizzasAbertas(ped) });
+  }
+  return out.sort((a, b) => a.ped.prioridade - b.ped.prioridade);
+}
+const KDS_TXT_MANUAL = 'MUDANÇA DE STATUS MANUAL NO CARDÁPIO WEB';
+function _kdsTagManual(cw, ped) {
+  return _kdsStatusManual(cw, ped) ? `<div class="kds-manual-msg">${lc('alert-triangle', 16, 'currentColor')} ${KDS_TXT_MANUAL} · ${_kdsEsc(KDS_CW_FORA_LABEL[cw.status])} sem estar pronto — conclua as pizzas</div>` : '';
+}
+function _kdsHtmlAlertaManual() {
+  const l = _kdsManuais();
+  if (!l.length) return '';
+  return `<div class="kds-manual" role="alert">
+    <div class="kds-manual-tit">${lc('alert-triangle', 20, 'currentColor')} ${KDS_TXT_MANUAL}</div>
+    ${l.map(({ cw, faltam }) => `<div class="kds-manual-item">Pedido <b>#${_kdsEsc(cw.display_id)}</b> marcado como <b>${_kdsEsc(KDS_CW_FORA_LABEL[cw.status])}</b> sem estar pronto · falta${faltam.length > 1 ? 'm' : ''} <b>${faltam.length} pizza${faltam.length > 1 ? 's' : ''}</b> · fica no KDS até a equipe concluir</div>`).join('')}
+  </div>`;
+}
+// Toque de alarme + voz, uma vez por pedido em cada aparelho
+function _kdsAvisarManuais() {
+  const l = _kdsManuais();
+  const vistos = new Set(_kdsLs('vtp_kds_manual_avisados') || []);
+  const novos = l.filter(x => !vistos.has(x.ped.id));
+  if (!novos.length) return;
+  novos.forEach(x => vistos.add(x.ped.id));
+  _kdsLs('vtp_kds_manual_avisados', [...vistos].slice(-200));
+  if (!_kdsSomLigado() || !_kdsAtivo()) return;
+  _kdsDestravarSom();
+  if (_kdsAudio) [0, .45, .9].forEach(d => { _kdsBip(587, d, .2); _kdsBip(440, d + .2, .2); });
+  if (typeof _vtpFalar === 'function' && (typeof _vtpVozLigada !== 'function' || _vtpVozLigada()) && window.speechSynthesis) {
+    const x = novos[0];
+    const txt = `Atenção. Mudança de status manual no Cardápio Web. Pedido ${x.cw.display_id} foi marcado como ${KDS_CW_FORA_LABEL[x.cw.status].toLowerCase()} sem estar pronto.`
+      + (novos.length > 1 ? ` E mais ${novos.length - 1}.` : '');
+    setTimeout(() => _vtpFalar(txt), 1500);
+  }
+}
+
 function _kdsMotivoLabel(id) { return (typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO.find(t => t.id === id)?.label : null) || id || 'Interno'; }
 
 // O pedido do CW, ou — no pedido interno — um "pedido" com os mesmos campos,
@@ -356,6 +415,7 @@ async function _kdsCarregar() {
       }).map(p => p.id));
     }
 
+    _kdsAvisarManuais();
     if (typeof _kdsCarregarExtra === 'function') await _kdsCarregarExtra(sb);
     if (_kds.sessao && _kds.tela === 'pizzaiolo') {
       const { data: minhas } = await sb.from('kds_pizzas').select('iniciado_em,montagem_fim_em')
@@ -433,10 +493,10 @@ function _kdsFilaPizzaiolo() {
     // pizza com play dado fica na tela até alguém terminar, não importa o status do pedido
     if (!iniciada) {
       if (new Date(ped.entra_fila_em).getTime() > agora) continue;
-      if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) continue;    // já saiu da cozinha no CW
+      if (!cancelado && !_kdsNaCozinha(cw, ped)) continue;    // já saiu da cozinha (e a equipe concluiu)
       if (cancelado && ocultos.has(ped.id)) continue;
       if (!pizzas.some(z => z.status === 'aguardando')) continue;
-    } else if (!cancelado && !KDS_CW_ATIVOS.includes(cw.status)) {
+    } else if (!cancelado && !_kdsNaCozinha(cw, ped)) {
       pizzas = pizzas.filter(z => z.status === 'em_preparo');            // pedido já fechado no CW: só a que ficou aberta
     }
     fila.push({ ped, cw, pizzas, cancelado });
@@ -535,7 +595,8 @@ function _kdsHtmlTop(titulo, contadores = '') {
         <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsTelaCheia(${!full});_kdsRender()" title="${full ? 'Sair da tela cheia' : 'Tela cheia'}" aria-label="${full ? 'Sair da tela cheia' : 'Tela cheia'}">${full ? _KDS_IC_TELA_CHEIA.sair : _KDS_IC_TELA_CHEIA.entrar}</button>
         <button class="d-btn d-btn-sm d-btn-square" onclick="_kdsMenu(this)" title="Opções do KDS" aria-label="Opções do KDS">${lc('settings', 18, 'currentColor')}</button>
       </div>
-    </header>`;
+    </header>
+    ${_kds.tela ? _kdsHtmlAlertaManual() : ''}`;
 }
 
 function _kdsHtmlTelas() {
@@ -614,6 +675,7 @@ function _kdsHtmlPedido({ ped, cw, pizzas, cancelado }) {
         ${cancelado ? `<button class="kds-ped-fechar" onclick="_kdsOcultarCancelado('${ped.id}')" title="Fechar">${KDS_SVG.x}</button>` : ''}
       </div>
       ${cancelado ? '<div class="kds-ped-cancel-msg">Pedido cancelado — não monte as pizzas que faltam.</div>' : ''}
+      ${_kdsTagManual(cw, ped)}
       <div class="kds-ped-body">
         ${pizzas.map(z => _kdsHtmlPizza(z, cw, cancelado)).join('')}
         ${obs.length ? `<div class="kds-obs">${obs.map(_kdsEsc).join('<br>')}</div>` : ''}
@@ -828,7 +890,7 @@ async function _kdsDevolver(id) {
 KDS_MODAIS['gestor-pizza'] = (m, z, cw) => {
   if (!z || !cw) return '';
   const quem = _kds.operadores.find(o => o.id === z.iniciado_por)?.nome || 'outra pessoa';
-  const fechado = !cw.interno && !_kdsCancelado(cw) && !KDS_CW_ATIVOS.includes(cw.status);
+  const fechado = !cw.interno && !_kdsCancelado(cw) && !_kdsNaCozinha(cw, _kds.pedidos.get(z.pedido_id));
   return `<div class="kds-dlg kds-dlg-sm">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
     <div class="kds-dlg-ico kds-bg-preparo">${KDS_SVG.relogio.replace(/width="30" height="30"/, 'width="58" height="58"')}</div>
@@ -989,10 +1051,12 @@ const KDS_ST = {
 // concluído, cancelado); dentro da cozinha manda o estado das pizzas.
 function _kdsStatusPedido(cw, ped, pizzas) {
   if (_kdsCancelado(cw)) return 'cancelado';
-  if (['closed', 'delivered'].includes(cw.status)) return 'concluido';
-  if (cw.status === 'released') return 'entrega';
-  if (cw.status === 'waiting_to_catch') return 'retirada';
-  if (cw.status === 'ready') return 'pronto';
+  if (!_kdsStatusManual(cw, ped)) {   // mudança manual no CW: vale o estado da cozinha
+    if (['closed', 'delivered'].includes(cw.status)) return 'concluido';
+    if (cw.status === 'released') return 'entrega';
+    if (cw.status === 'waiting_to_catch') return 'retirada';
+    if (cw.status === 'ready') return 'pronto';
+  }
   if (ped && new Date(ped.entra_fila_em).getTime() > Date.now()) return 'agendado';
   const vivas = (pizzas || []).filter(z => z.status !== 'cancelada');
   if (!vivas.length || vivas.every(z => z.status === 'pronto')) return 'pronto';

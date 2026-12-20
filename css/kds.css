@@ -158,6 +158,13 @@ body.kds-full .kds { min-height: 100vh; }
 }
 .kds-ped-cancel .kds-canal { display: none; }
 .kds-ped-cancel-msg { background: var(--kds-alerta-bg); color: var(--kds-vermelho); font-weight: 700; padding: 10px 14px; font-size: .92rem; }
+/* Mudança de status manual no Cardápio Web: faixa no topo + aviso no card */
+.kds-manual { background: var(--kds-vermelho); color: #fff; border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; animation: kds-manual-pisca 1.6s ease-in-out infinite; }
+.kds-manual-tit { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.05rem; letter-spacing: .02em; }
+.kds-manual-item { margin-top: 4px; font-size: .95rem; line-height: 1.35; }
+.kds-manual-msg { display: flex; align-items: center; gap: 6px; background: var(--kds-vermelho); color: #fff; font-weight: 800; padding: 8px 14px; font-size: .88rem; }
+@keyframes kds-manual-pisca { 50% { filter: brightness(1.25); } }
+@media (prefers-reduced-motion: reduce) { .kds-manual { animation: none; } }
 
 .kds-ped-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 

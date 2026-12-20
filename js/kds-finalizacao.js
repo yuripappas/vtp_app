@@ -27,10 +27,8 @@ function _kdsFilaFinalizacao() {
     const cancelado = _kdsCancelado(cw);
     if (cancelado) {
       if (!pizzas.some(z => ['finalizacao', 'pronto', 'em_preparo'].includes(z.status) && !z.destino)) continue;
-    } else if (!KDS_CW_ATIVOS.includes(cw.status)) {
-      // já saiu da cozinha no CW (ex.: despachado antes da hora), mas sobrou pizza
-      // aberta: continua aqui até ser encerrada. As que já ficaram prontas seguem
-      // no card como concluídas — antes sumiam e parecia que a pizza tinha se perdido.
+    } else if (!_kdsNaCozinha(cw, ped)) {
+      // saiu da cozinha no CW há muito tempo e sobrou pizza aberta: continua aqui até ser encerrada
       if (!pizzas.some(z => ['em_preparo', 'finalizacao'].includes(z.status))) continue;
       pizzas = pizzas.filter(z => z.status !== 'aguardando');
     } else {
@@ -95,8 +93,8 @@ function _kdsSaboresNaFila() {
 function _kdsHtmlFinalizacao() {
   const fila = _kdsFilaFinalizacao();
   const vivas = [..._kds.pizzas.values()].filter(z => {
-    const cw = _kdsCwDe(_kds.pedidos.get(z.pedido_id));
-    return cw && !_kdsCancelado(cw) && KDS_CW_ATIVOS.includes(cw.status);
+    const ped = _kds.pedidos.get(z.pedido_id), cw = _kdsCwDe(ped);
+    return cw && !_kdsCancelado(cw) && _kdsNaCozinha(cw, ped);
   });
   const contadores = `<div class="kds-top-counts">
       <div class="kds-count kds-count-ag"><b>${vivas.filter(z => z.status === 'finalizacao').length}</b><span>Pendentes</span></div>
@@ -186,7 +184,7 @@ function _kdsHtmlPedidoFin({ ped, cw, pizzas, cancelado }, vez = false) {
         </div>
       </div>
       ${cancelado ? '<div class="kds-ped-cancel-msg">Pedido cancelado — reaproveite as pizzas prontas em outro pedido ou registre o desperdício.</div>'
-        : !cw.interno && !KDS_CW_ATIVOS.includes(cw.status) ? `<div class="kds-ped-cancel-msg">Já saiu no Cardápio Web (${_kdsEsc(KDS_ST[_kdsStatusPedido(cw, null, pizzas)]?.label || 'fora da cozinha')}) — finalize as pizzas que faltam.</div>` : ''}
+        : _kdsTagManual(cw, ped)}
       <div class="kds-ped-body">
         ${pizzas.map(z => _kdsHtmlPizzaFin(z, cancelado)).join('')}
         ${obs.length ? `<div class="kds-obs">${obs.map(_kdsEsc).join('<br>')}</div>` : ''}
@@ -301,7 +299,7 @@ function _kdsCompativeis(z) {
     if (x.id === z.id || x.status !== 'aguardando' || x.tamanho !== z.tamanho || ass(x) !== alvo) return false;
     const ped = _kds.pedidos.get(x.pedido_id);
     const cw = _kdsCwDe(ped);
-    return cw && !_kdsCancelado(cw) && KDS_CW_ATIVOS.includes(cw.status);
+    return cw && !_kdsCancelado(cw) && _kdsNaCozinha(cw, ped);
   }).sort((a, b) => _kds.pedidos.get(a.pedido_id).prioridade - _kds.pedidos.get(b.pedido_id).prioridade);
 }
 
