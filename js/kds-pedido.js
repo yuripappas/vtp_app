@@ -103,7 +103,7 @@ function _kdsOperacao(turnoPed = _kdsPedidosTurno()) {
   const filaAgora = Math.max(0, ...[..._kds.pedidos.values()].map(p => {
     const pz = _kdsPizzasDoPedido(p.id).filter(z => z.status !== 'cancelada');
     const cw = _kdsCwDe(p);
-    if (!pz.length || !pz.every(z => z.status === 'aguardando') || !cw || !KDS_CW_ATIVOS.includes(cw.status)) return 0;
+    if (!pz.length || !pz.every(z => z.status === 'aguardando') || !_kdsNaCozinha(cw, p)) return 0;
     const t = new Date(p.entra_fila_em).getTime();
     return t <= agora ? (agora - t) / 1000 : 0;
   }));
@@ -279,9 +279,9 @@ function _kdsPedidosTurno() {
   const out = [];
   for (const cw of _kds.cw.values()) {
     if (_kdsSemPagamento(cw)) continue;                     // cozinha ainda não viu (ou nunca viu)
-    const antigo = new Date(cw.cw_created_at).getTime() < ini;
-    if (antigo && !KDS_CW_ATIVOS.includes(cw.status)) continue;
     const ped = porCw.get(cw.id) || null;
+    const antigo = new Date(cw.cw_created_at).getTime() < ini;
+    if (antigo && !_kdsNaCozinha(cw, ped)) continue;
     const pizzas = ped ? _kdsPizzasDoPedido(ped.id) : [];
     out.push({ ped, cw, pizzas, antigo, st: _kdsStatusPedido(cw, ped, pizzas) });
   }
