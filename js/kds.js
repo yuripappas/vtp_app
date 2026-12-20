@@ -22,7 +22,10 @@
 
 // Status do CW em que o pedido ainda está na cozinha (aceite automático:
 // waiting_confirmation dura segundos, mas já entra na fila).
-const KDS_CW_ATIVOS = ['waiting_confirmation', 'pending_payment', 'pending_online_payment', 'confirmed', 'scheduled_confirmed'];
+// Só pedido PAGO vai para a cozinha. Pix/cartão online fica em "aguardando
+// pagamento" até cair; se expirar, o CW cancela e o pedido nunca entra no KDS.
+const KDS_CW_ATIVOS = ['waiting_confirmation', 'confirmed', 'scheduled_confirmed'];
+const KDS_CW_PAGAMENTO = ['pending_payment', 'pending_online_payment'];
 const KDS_CW_CAMPOS = 'id,display_id,status,order_type,order_timing,sales_channel,external_display_id,customer_id,customer_name,items,observation,schedule,cw_created_at,total,status_timestamps,estimated_time,delivered_by,customer_phone,delivery_address,payments,delivery_fee,service_fee,additional_fee,discounts';
 const KDS_JANELA_H  = 14; // pedidos criados nas últimas X horas (um turno com folga)
 
@@ -119,6 +122,26 @@ const KDS_MODAIS = {};  // tipo → (modal, pizza, pedido) => html — preenchid
 const KDS_TITULOS = { pizzaiolo: 'KDS Pizzaiolo', finalizacao: 'KDS Finalização', pedido: 'KDS Pedido', desempenho: 'Desempenho' };
 
 function _kdsCancelado(cw) { return ['canceled', 'canceling'].includes(cw?.status); }
+// Ainda esperando o pagamento, ou cancelado sem nunca ter sido pago (ex.: Pix
+// expirou): a cozinha nunca viu esse pedido — fica fora de tudo no KDS.
+function _kdsSemPagamento(cw) {
+  if (!cw || cw.interno) return false;
+  if (KDS_CW_PAGAMENTO.includes(cw.status)) return true;
+  return _kdsCancelado(cw) && _kdsInicio(cw) === null;
+}
+// Quando o pedido passou a valer para a cozinha: a hora em que o pagamento
+// caiu (saiu de "aguardando pagamento"). Pedido que não passou por pagamento
+// online conta da criação. Todo tempo e performance do time parte daqui.
+// null = passou por "aguardando pagamento" e nunca foi pago.
+const KDS_CW_POS_PAGO = ['waiting_confirmation', 'confirmed', 'scheduled_confirmed', 'ready', 'waiting_to_catch', 'released', 'delivered', 'closed'];
+function _kdsInicio(cw) {
+  if (!cw) return null;
+  const ts = cw.status_timestamps || {};
+  if (cw.interno || !KDS_CW_PAGAMENTO.some(s => ts[s])) return cw.cw_created_at;
+  const pagos = KDS_CW_POS_PAGO.map(s => ts[s]).filter(Boolean).map(t => new Date(t).getTime());
+  if (pagos.length) return new Date(Math.min(...pagos)).toISOString();
+  return KDS_CW_PAGAMENTO.includes(cw.status) || _kdsCancelado(cw) ? null : cw.cw_created_at;
+}
 function _kdsMotivoLabel(id) { return (typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO.find(t => t.id === id)?.label : null) || id || 'Interno'; }
 
 // O pedido do CW, ou — no pedido interno — um "pedido" com os mesmos campos,
@@ -181,7 +204,7 @@ function _kdsExtrairPizzas(p) {
 
 // Agendado entra na fila a tempo de ficar pronto (e chegar) no horário.
 function _kdsEntraFila(p) {
-  const criado = new Date(p.cw_created_at);
+  const criado = new Date(_kdsInicio(p) || p.cw_created_at);
   const ini = p.order_timing === 'scheduled' && p.schedule?.scheduled_date_time_start;
   if (!ini) return criado;
   const cfg = _kdsCfg();
@@ -239,7 +262,7 @@ function _kdsTocar() {
 function _kdsAvisarNovos(cw) {
   const ativos = cw.filter(p => KDS_CW_ATIVOS.includes(p.status));
   if (!_kds.vistos) { _kds.vistos = new Set(ativos.map(p => p.id)); return; }   // 1ª carga: sem som
-  const novos = ativos.filter(p => !_kds.vistos.has(p.id) && _kdsSeg(p.cw_created_at) < 1800);
+  const novos = ativos.filter(p => !_kds.vistos.has(p.id) && _kdsSeg(_kdsInicio(p)) < 1800);
   ativos.forEach(p => _kds.vistos.add(p.id));
   if (!novos.length || !_kdsAtivo()) return;
   _kdsTocar();
