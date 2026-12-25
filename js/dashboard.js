@@ -63,16 +63,27 @@ async function _dashClientesNovosRecorrentes(pedidos, range) {
   const idsRecorrentes = new Set();
   const fonesRecorrentes = new Set();
 
-  if (idsUnicos.length) {
-    const { data } = await sb.from('cw_pedidos').select('customer_id')
-      .lt('cw_created_at', range.inicioISO).in('customer_id', idsUnicos);
-    (data || []).forEach(r => idsRecorrentes.add(r.customer_id));
-  }
-  if (fonesUnicos.length) {
-    const { data } = await sb.from('cw_pedidos').select('customer_phone')
-      .lt('cw_created_at', range.inicioISO).in('customer_phone', fonesUnicos);
-    (data || []).forEach(r => fonesRecorrentes.add(r.customer_phone));
-  }
+  // O Supabase devolve no máximo 1000 linhas por consulta: num mês (~1000
+  // clientes, ~2000 pedidos anteriores) a resposta vinha cortada e a
+  // recorrência caía de 35% para 10%. Consulta em lotes de clientes e pagina
+  // cada lote até o fim.
+  const jaCompraram = async (col, valores, destino) => {
+    const lotes = [];
+    for (let i = 0; i < valores.length; i += 150) lotes.push(valores.slice(i, i + 150));
+    await Promise.all(lotes.map(async lote => {
+      for (let de = 0; ; de += 1000) {
+        const { data, error } = await sb.from('cw_pedidos').select(col)
+          .lt('cw_created_at', range.inicioISO).in(col, lote).order('id').range(de, de + 999);
+        if (error) throw error;
+        (data || []).forEach(r => destino.add(r[col]));
+        if (!data || data.length < 1000) break;
+      }
+    }));
+  };
+  await Promise.all([
+    idsUnicos.length   ? jaCompraram('customer_id', idsUnicos, idsRecorrentes) : null,
+    fonesUnicos.length ? jaCompraram('customer_phone', fonesUnicos, fonesRecorrentes) : null,
+  ]);
 
   const porCliente = {};
   for (const p of pedidos) {

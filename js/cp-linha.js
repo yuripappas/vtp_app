@@ -269,8 +269,12 @@ function cpComboAbrir(id) {
   const larg = Math.min(Math.max(r.width, 340), window.innerWidth - 16);
   const left = Math.max(8, Math.min(r.left, window.innerWidth - larg - 8));
   const embaixo = window.innerHeight - r.bottom, alto = 360;
-  const posV = embaixo >= alto || embaixo >= r.top ? `top:${r.bottom + 4}px` : `bottom:${window.innerHeight - r.top + 4}px`;
-  const maxH = Math.max(160, Math.min(300, (embaixo >= alto || embaixo >= r.top ? embaixo : r.top) - 70));
+  // Celular: o teclado cobre a metade de baixo da tela — a busca abre no topo,
+  // onde continua visível com o teclado aberto.
+  const celular = window.innerWidth <= 640;
+  const posV = celular ? 'top:8px' : embaixo >= alto || embaixo >= r.top ? `top:${r.bottom + 4}px` : `bottom:${window.innerHeight - r.top + 4}px`;
+  const maxH = celular ? Math.max(160, Math.min(300, Math.round(window.innerHeight * 0.4) - 60))
+    : Math.max(160, Math.min(300, (embaixo >= alto || embaixo >= r.top ? embaixo : r.top) - 70));
   pop.style.cssText = `position:fixed;left:${left}px;${posV};width:${larg}px;z-index:10050;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-field);box-shadow:var(--shadow-popover);overflow:hidden`;
   pop.innerHTML = `<div style="position:relative;border-bottom:1px solid var(--border)">
       <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);line-height:0;pointer-events:none">${lc('search', 15, 'var(--muted)')}</span>
@@ -290,8 +294,11 @@ document.addEventListener('mousedown', e => {
     if (!p.contains(e.target) && !(dono && dono.contains(e.target))) p.remove();
   });
 });
-document.addEventListener('scroll', e => { if (!e.target.closest?.('.cp-cb-pop')) document.querySelectorAll('.cp-cb-pop').forEach(p => p.remove()); }, true);
-window.addEventListener('resize', () => document.querySelectorAll('.cp-cb-pop').forEach(p => p.remove()));
+// Enquanto a pessoa digita na busca, não fecha: no celular o teclado abrindo
+// rola e redimensiona a tela, e isso fechava a lista antes de dar para digitar.
+const _cpCbDigitando = () => !!document.activeElement?.closest?.('.cp-cb-pop');
+document.addEventListener('scroll', e => { if (!e.target.closest?.('.cp-cb-pop') && !_cpCbDigitando()) document.querySelectorAll('.cp-cb-pop').forEach(p => p.remove()); }, true);
+window.addEventListener('resize', () => { if (!_cpCbDigitando()) document.querySelectorAll('.cp-cb-pop').forEach(p => p.remove()); });
 
 function _cpCbLista(id) {
   const cfg = _cpCb[id], q = _cpCbNorm(cfg.q);
