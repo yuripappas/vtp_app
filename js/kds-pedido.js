@@ -425,11 +425,108 @@ const KDS_LOGISTICA = ['entrega', 'retirada', 'concluido', 'cancelado'];
 function _kdsColPed(st) { return KDS_LOGISTICA.includes(st) ? 'logistica' : 'cozinha'; }
 function _kdsLargo() { return window.matchMedia('(min-width: 900px)').matches; }
 
+// ── Rota sugerida: dois deliverys que podem sair juntos ─────────
+// Só sugestão — nada muda no Cardápio Web. Regras (Yuri, 25/12):
+//  · entrega própria (iFood/99 com entregador deles ficam de fora)
+//  · no máximo 2 pedidos por rota e 5 pizzas somadas
+//  · até 1 km entre os dois endereços (linha reta)
+//  · nenhum dos dois atrasa mais de 8 min por ir junto: a espera pelo outro
+//    ficar pronto + o desvio de quem é entregue em segundo lugar
+const KDS_LOJA = [-9.65604, -35.72123];   // Av. Dona Constança de Góes Monteiro, 200 — Poço
+const KDS_ROTA_KM = 1, KDS_ROTA_PIZZAS = 5, KDS_ROTA_ATRASO_MIN = 8;
+const KDS_ROTA_MIN_KM = 3;                // ~ minutos de moto por km em linha reta
+const KDS_ROTA_ST = ['aguardando', 'em_preparo', 'finalizacao', 'pronto'];
+
+function _kdsKm(a, b) {
+  const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function _kdsCoord(cw) {
+  const a = cw.delivery_address || {};
+  const c = [parseFloat(a.latitude), parseFloat(a.longitude)];
+  // alguns endereços chegam sem posição real (-10/-36): fora de 20 km da loja é ignorado
+  return c.every(Number.isFinite) && _kdsKm(KDS_LOJA, c) <= 20 ? c : null;
+}
+function _kdsNPizzas(o) {
+  return o.pizzas.length ? o.pizzas.filter(z => z.status !== 'cancelada').length : _kdsExtrairPizzas(o.cw).length;
+}
+// Quando fica (ou ficou) pronto: real se já está, senão a previsão da cozinha
+function _kdsRotaProntoMs(o) {
+  if (o.st === 'pronto') {
+    const ts = o.cw.status_timestamps || {};
+    if (ts.ready) return new Date(ts.ready).getTime();
+    const fim = o.pizzas.filter(z => z.finalizado_em).map(z => new Date(z.finalizado_em).getTime());
+    return fim.length ? Math.max(...fim) : Date.now();
+  }
+  return o.prev?.prontoEm ?? null;
+}
+// Melhor ordem de entrega para o par e o atraso que cada um sofre (min)
+function _kdsRotaPar(a, b) {
+  const km = _kdsKm(a.c, b.c);
+  if (km > KDS_ROTA_KM || a.nPz + b.nPz > KDS_ROTA_PIZZAS) return null;
+  const sai = Math.max(a.pronto, b.pronto);
+  let melhor = null;
+  for (const [p, s] of [[a, b], [b, a]]) {
+    const espP = (sai - p.pronto) / 60e3, espS = (sai - s.pronto) / 60e3;
+    const desvio = Math.max(0, (_kdsKm(KDS_LOJA, p.c) + km - _kdsKm(KDS_LOJA, s.c)) * KDS_ROTA_MIN_KM);
+    const pior = Math.max(espP, espS + desvio);
+    if (!melhor || pior < melhor.pior) melhor = { primeiro: p, segundo: s, pior, km, espera: Math.max(espP, espS) };
+  }
+  return melhor.pior <= KDS_ROTA_ATRASO_MIN ? melhor : null;
+}
+function _kdsCalcularRotas(turno) {
+  const cand = turno.filter(o => !o.cw.interno && o.cw.order_type === 'delivery' && o.cw.delivered_by === 'merchant'
+      && KDS_ROTA_ST.includes(o.st)).map(o => ({ o, id: o.cw.id, c: _kdsCoord(o.cw), nPz: _kdsNPizzas(o), pronto: _kdsRotaProntoMs(o) }))
+    .filter(x => x.c && x.pronto && x.nPz <= KDS_ROTA_PIZZAS);
+  const porId = new Map(cand.map(x => [x.id, x]));
+  const ant = _kds.rotas || new Map(), usados = new Set(), novas = new Map();
+  const fixar = r => {
+    usados.add(r.primeiro.id); usados.add(r.segundo.id);
+    for (const [eu, outro] of [[r.primeiro, r.segundo], [r.segundo, r.primeiro]])
+      novas.set(eu.id, { com: outro.id, num: outro.o.cw.display_id, bairro: outro.o.cw.delivery_address?.neighborhood || '',
+        km: r.km, primeiro: r.primeiro.o.cw.display_id, espera: Math.round(r.espera), pior: Math.round(r.pior) });
+  };
+  // a sugestão que já estava na tela continua enquanto valer (não fica trocando)
+  for (const [id, r] of ant) {
+    const a = porId.get(id), b = porId.get(r.com);
+    if (!a || !b || usados.has(id) || usados.has(r.com)) continue;
+    const par = _kdsRotaPar(a, b);
+    if (par) fixar(par);
+  }
+  const pares = [];
+  for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) {
+    if (usados.has(cand[i].id) || usados.has(cand[j].id)) continue;
+    const par = _kdsRotaPar(cand[i], cand[j]);
+    if (par) pares.push(par);
+  }
+  pares.sort((x, y) => x.pior - y.pior || x.km - y.km);
+  for (const r of pares) if (!usados.has(r.primeiro.id) && !usados.has(r.segundo.id)) fixar(r);
+  _kds.rotas = novas;
+}
+function _kdsDistTxt(km) { return km < 1 ? `${Math.max(50, Math.round(km * 1000 / 50) * 50)} m` : `${km.toFixed(1).replace('.', ',')} km`; }
+function _kdsTagRota(cw) {
+  const r = !_kds.dia && _kds.rotas?.get(cw.id);
+  return r ? `<span class="kds-pc-rota">${lc('bike', 13)} Sai com #${_kdsEsc(r.num)} · ${_kdsDistTxt(r.km)}</span>` : '';
+}
+function _kdsSecRota(cw) {
+  const r = !_kds.dia && _kds.rotas?.get(cw.id);
+  if (!r) return '';
+  return _kdsSecao('bike', 'Rota sugerida', `
+    <div class="kds-det-rota">
+      <b>Pode sair junto com o #${_kdsEsc(r.num)}</b>
+      <span>${_kdsEsc(r.bairro)}${r.bairro ? ' · ' : ''}${_kdsDistTxt(r.km)} de distância</span>
+      <span>Entregar primeiro o <b>#${_kdsEsc(r.primeiro)}</b>${r.espera ? ` · um espera o outro ~${r.espera} min` : ''}</span>
+      <small>Sugestão: atraso máximo estimado de ${r.pior} min para um dos dois.</small>
+    </div>`);
+}
+
 function _kdsHtmlPedidoTela() {
   const q = (_kds.busca || '').trim().toLowerCase();
   const turno = _kdsPedidosTurno();
   _kds.op = _kds.carregou ? _kdsOperacao(turno) : null;
   turno.forEach(o => { o.prev = _kds.op ? _kdsPrevisao(o, _kds.op) : {}; });
+  if (_kds.carregou) _kdsCalcularRotas(turno);
   const emRisco = turno.filter(o => o.prev.risco).length;
   _kds.turnoPed = turno;   // o VTP lê daqui (sempre hoje, mesmo vendo outro dia)
   const passado = !!_kds.dia;
@@ -567,6 +664,7 @@ function _kdsHtmlCardPed(o) {
         <span class="kds-pc-l2">${canal}${total}</span>
         <span class="kds-pc-l3">${nPz ? `<span class="kds-pc-pz">${KDS_SVG.pizza.replace(/width="20" height="20"/, 'width="14" height="14"')} ${nPz}</span>` : ''}
           ${nBeb ? `<span class="kds-pc-beb">${KDS_SVG.copo} ${nBeb} bebida${nBeb > 1 ? 's' : ''}</span>` : ''}
+          ${cw.interno ? '' : _kdsTagRota(cw)}
           ${o.antigo ? `<span class="kds-pc-antigo">Chegou ${new Date(cw.cw_created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>` : ''}
           ${_kds.novos.has(cw.id) ? `<span class="kds-novo kds-novo-claro">Novo ${KDS_SVG.estrela}</span>` : ''}</span>
       </span>
@@ -866,7 +964,7 @@ function _kdsHtmlDetalhe(o) {
       ${_kdsLinkAviso(cw, prev) ? `<a class="d-btn d-btn-sm d-btn-error" href="${_kdsLinkAviso(cw, prev)}" target="_blank" rel="noopener">${lc('message-circle', 16)} Avisar cliente</a>` : ''}</div>` : ''}
     ${ag ? `<div class="kds-det-aviso">Agendado para <b>${_kdsHora(new Date(ag).getTime())}</b> · entra na fila às <b>${_kdsHora(new Date(ped?.entra_fila_em || ag).getTime())}</b></div>` : ''}
     ${cw.interno ? `<div class="kds-det-aviso">Pedido interno · ${_kdsEsc(_kdsMotivoLabel(ped.motivo))}${ped.criado_por ? ' · lançado por ' + _kdsEsc(ped.criado_por) : ''}</div>` : ''}
-    ${cliente}${secEntrega}${itens}${valores}${pagamento}${historico}
+    ${cliente}${cw.interno ? '' : _kdsSecRota(cw)}${secEntrega}${itens}${valores}${pagamento}${historico}
     ${naFila ? `<section class="kds-det-sec"><h4>${lc('list', 16)}<span>Ordem na fila</span></h4>
       <div class="kds-det-acoes">
         <button class="kds-btn kds-btn-roxo" onclick="_kdsMoverFila('${ped.id}','topo')">Passar para o topo</button>

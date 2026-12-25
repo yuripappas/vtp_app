@@ -1116,3 +1116,12 @@ body.kds-full .kds.kds-fixo { min-height: 0; }
 .kds-dia-hoje { margin-left: 6px; }
 .kds-pc-antigo { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-selector); background: color-mix(in oklab, var(--color-warning) 22%, var(--color-base-100)); color: var(--color-base-content); }
 @media (max-width: 899px) { .kds-pbar-busca { flex-wrap: wrap; } .kds-dia { order: 3; flex: 1 1 100%; } .kds-dia-data { flex: 1; } }
+
+/* Rota sugerida (dois deliverys que podem sair juntos) */
+.kds-pc-rota { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: var(--radius-selector);
+  background: color-mix(in oklab, var(--color-success) 16%, var(--color-base-100)); color: color-mix(in oklab, var(--color-success) 70%, var(--color-base-content)); }
+.kds-det-rota { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-success) 10%, var(--color-base-100)); }
+.kds-det-rota b { font-weight: 800; }
+.kds-det-rota span { font-size: .9rem; }
+.kds-det-rota small { font-size: .78rem; opacity: .7; }
