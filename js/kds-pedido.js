@@ -432,7 +432,7 @@ function _kdsLargo() { return window.matchMedia('(min-width: 900px)').matches; }
 //  · até 1 km entre os dois endereços (linha reta)
 //  · nenhum dos dois atrasa mais de 8 min por ir junto: a espera pelo outro
 //    ficar pronto + o desvio de quem é entregue em segundo lugar
-const KDS_LOJA = [-9.65604, -35.72123];   // Av. Dona Constança de Góes Monteiro, 200 — Poço
+const KDS_LOJA = [-9.6559966, -35.7212154];   // Av. Dona Constança de Góes Monteiro, 208 — Poço (pino do Google Maps, em frente à loja)
 const KDS_ROTA_KM = 1, KDS_ROTA_PIZZAS = 5, KDS_ROTA_ATRASO_MIN = 8;
 const KDS_ROTA_MIN_KM = 3;                // ~ minutos de moto por km em linha reta
 const KDS_ROTA_ST = ['aguardando', 'em_preparo', 'finalizacao', 'pronto'];
