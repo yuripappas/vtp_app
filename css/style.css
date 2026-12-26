@@ -2285,3 +2285,13 @@ body:not(.vtp-omnichannel) iframe[src*="ifood"] {
 
 /* === VTP360 Crise === */
 @keyframes atd-crise-pulse { 0%,100% { opacity:1; } 50% { opacity:.75; } }
+
+/* ── POP-UPS: a rolagem fica dentro do pop-up (não passa para a tela de trás) ── */
+.overlay, .kds-ov, .ck-overlay, .vtp-ov, .vtp-ov *, .modal, .fm-body, .kds-dlg, .cp-cb-pop * { overscroll-behavior: contain; }
+/* iPhone: altura visível de verdade (o vh conta a barra do Safari e escondia o rodapé) */
+@supports (height: 1dvh) {
+  .modal { max-height: 92dvh; }
+  .fm-modal { max-height: calc(100dvh - 48px); }
+  .kds-dlg { max-height: calc(100dvh - 36px); }
+  @media (max-width: 480px) { .fm-modal { max-height: 100dvh; height: 100dvh; } }
+}
