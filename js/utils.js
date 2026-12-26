@@ -704,3 +704,51 @@ function vtpConfirmExec() {
   if (typeof cb === 'function') cb();
 }
 
+
+// ══════════════════════════════════════════════════════════════
+// POP-UPS: a tela de trás fica parada enquanto um pop-up está aberto.
+// Vale para todos os pop-ups do app (.overlay, KDS, checklist e os
+// montados com position:fixed;inset:0): sem isso, no celular o dedo rolava a
+// página de baixo em vez do pop-up. Também troca "vh" por "dvh" dentro do
+// pop-up — no iPhone o vh conta a barra do Safari e escondia o rodapé.
+// ══════════════════════════════════════════════════════════════
+(function () {
+  const SEL = '.overlay.open, .kds-ov, .ck-overlay, .ck-guided-overlay, [style*="inset:0"], [style*="inset: 0"]';
+  const temDvh = !!window.CSS?.supports?.('height', '1dvh');
+  let travado = false, y = 0, agendado = false;
+  const cobreTela = el => {
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9;
+  };
+  const ajustar = ov => {
+    if (!ov.classList.contains('vtp-ov')) ov.classList.add('vtp-ov');
+    if (!temDvh) return;
+    [ov, ...ov.querySelectorAll('[style*="vh"]')].forEach(el => {
+      const s = el.getAttribute('style');
+      const n = s && s.replace(/(\d+(?:\.\d+)?)vh\b/g, '$1dvh');
+      if (n && n !== s) el.setAttribute('style', n);
+    });
+  };
+  function verificar() {
+    agendado = false;
+    const abertos = [...document.querySelectorAll(SEL)].filter(cobreTela);
+    abertos.forEach(ajustar);
+    const b = document.body.style;
+    if (abertos.length && !travado) {
+      travado = true; y = window.scrollY;
+      Object.assign(b, { position: 'fixed', top: `-${y}px`, left: '0', right: '0', width: '100%' });
+    } else if (!abertos.length && travado) {
+      travado = false;
+      Object.assign(b, { position: '', top: '', left: '', right: '', width: '' });
+      window.scrollTo(0, y);
+    }
+  }
+  const agendar = () => { if (!agendado) { agendado = true; requestAnimationFrame(verificar); } };
+  const iniciar = () => {
+    new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    agendar();
+  };
+  if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+})();
