@@ -28,6 +28,14 @@ interface Body {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS_HEADERS });
+  try {
+    return await tratar(req);
+  } catch (e) {
+    return new Response(JSON.stringify({ error: 'falha interna', detalhe: String(e) }), { status: 500, headers: JSON_HEADERS });
+  }
+});
+
+async function tratar(req: Request): Promise<Response> {
 
   const body: Body = await req.json();
   if (!body.numero || body.latitude == null || body.longitude == null) {
@@ -90,4 +98,4 @@ Deno.serve(async (req) => {
   }
 
   return new Response(JSON.stringify({ ok: true, id: waData?.messages?.[0]?.id ?? null }), { headers: JSON_HEADERS });
-});
+}

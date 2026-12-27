@@ -4216,7 +4216,7 @@ async function _atdEncLocEnviarTemplate(lat, lng) {
       if (statusDiv) statusDiv.innerHTML = `<span style="color:var(--danger-fg)">Erro: ${(d.detalhe || d.error || 'falha ao enviar').toString().slice(0, 200)}</span>`;
     }
   } catch (e) {
-    if (statusDiv) statusDiv.innerHTML = '<span style="color:var(--danger-fg)">Erro de conexão.</span>';
+    if (statusDiv) statusDiv.innerHTML = '<span style="color:var(--danger-fg)">Erro: ' + (e?.message || 'conexão') + '</span>';
   }
 }
 
