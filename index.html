@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=121">
   <link rel="stylesheet" href="css/legacy.css?v=24">
   <link rel="stylesheet" href="css/daisy.css?v=1">
-  <link rel="stylesheet" href="css/ds.css?v=39">
+  <link rel="stylesheet" href="css/ds.css?v=40">
 </head>
 <body>
 
@@ -145,6 +145,11 @@
           <span class="sb-label">Pré-produção</span>
         </button>
 
+        <button class="sb-item" id="nav-desperdicio" onclick="goModule('desperdicio')">
+          <span class="sb-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span>
+          <span class="sb-label">Desperdício</span>
+        </button>
+
         <button class="sb-item" id="nav-checklist" onclick="goModule('checklist')">
           <span class="sb-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
           <span class="sb-label">Checklist</span>
@@ -232,41 +237,8 @@
       <div class="page" id="page-preproducao" style="padding:0"></div>
       <div class="page" id="page-ppagenda" style="padding:0"></div>
 
-            <div class="page" id="page-desperdicio">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:12px">
-          <div>
-            <h2 style="font-size:var(--text-lg);font-weight:800;margin-bottom:2px">Controle de Desperdício</h2>
-            <div style="font-size:var(--text-xs);color:var(--muted)">Monitore perdas de insumos e seu impacto financeiro</div>
-          </div>
-          <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="openDespModal()">+ Registrar desperdício</button>
-        </div>
-        <!-- Filtros -->
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field);padding:10px 14px;flex-wrap:wrap">
-          <span style="font-size:var(--text-xs);font-weight:600;color:var(--muted)"> Período:</span>
-          <input type="date" class="inp d-input" id="despDe" style="padding:5px 8px;width:140px;font-size:var(--text-xs)" onchange="renderDesperdicio()">
-          <span style="font-size:var(--text-xs);color:var(--muted)">até</span>
-          <input type="date" class="inp d-input" id="despAte" style="padding:5px 8px;width:140px;font-size:var(--text-xs)" onchange="renderDesperdicio()">
-          <select class="inp d-select" id="despTipoFil" style="padding:5px 8px;width:170px;font-size:var(--text-xs)" onchange="renderDesperdicio()">
-            <option value="">Todos os tipos</option>
-          </select>
-          <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="clearDespFiltro()">Limpar</button>
-        </div>
-        <div class="kpi-row" id="despKpi"></div>
-        <div class="dash-grid2" style="margin-bottom:16px">
-          <div class="card d-card ds-card">
-            <div class="card-header"><div class="card-title"> Custo por tipo</div></div>
-            <div class="card-body" id="despChart"></div>
-          </div>
-          <div class="card d-card ds-card">
-            <div class="card-header"><div class="card-title"> Insumos mais desperdiçados</div></div>
-            <div id="despTopItems"></div>
-          </div>
-        </div>
-        <div class="card d-card ds-card">
-          <div class="card-header"><div class="card-title"> Registros</div></div>
-          <div class="card-body" id="despLista"></div>
-        </div>
-      </div>
+      <!-- DESPERDÍCIO (js/desperdicio.js) — abas: Registrar · Análise -->
+      <div class="page" id="page-desperdicio" style="padding:0"></div>
 
       <!-- COMPRAS -->
       <div class="page" id="page-compras" style="padding:0">
@@ -649,99 +621,6 @@
     </div>
   </div>
 </div>
-
-<!-- Modal: Desperdício -->
-<div class="overlay" id="ovDesp">
-  <div class="mbox" style="max-width:520px">
-    <div class="mh">
-      <div class="mt" id="despModalTitle">Registrar Desperdício</div>
-      <button class="mc" onclick="closeModal('ovDesp')">&times;</button>
-    </div>
-    <div class="mb">
-
-      <!-- Origem -->
-      <div class="field">
-        <label>Origem do desperdício *</label>
-        <div style="display:flex;gap:7px;margin-top:2px">
-          <button type="button" id="orig-btn-insumo" onclick="setDespOrigem('insumo')"
-            style="flex:1;padding:8px;border-radius:var(--radius-field);border:1px solid var(--purple);background:var(--purple);color:var(--fg-on-brand);font-size:var(--text-xs);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
-            Insumo
-          </button>
-          <button type="button" id="orig-btn-preparado" onclick="setDespOrigem('preparado')"
-            style="flex:1;padding:8px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-xs);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
-            Processado
-          </button>
-          <button type="button" id="orig-btn-produto" onclick="setDespOrigem('produto')"
-            style="flex:1;padding:8px;border-radius:var(--radius-field);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--text-xs);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
-            Produto
-          </button>
-        </div>
-        <input type="hidden" id="fdOrigem" value="insumo">
-        <div id="origemNote" style="font-size:var(--text-2xs);color:var(--muted);margin-top:4px">Insumos de compras — quantidade debitada do estoque</div>
-      </div>
-
-      <!-- Item -->
-      <div class="field">
-        <label id="fdQtyLabel">Item *</label>
-        <select class="inp d-select" id="fdItemId" onchange="onDespItemChange()">
-          <option value="">Selecionar...</option>
-        </select>
-      </div>
-
-      <!-- Área pizza -->
-      <div id="fdPizzaArea" style="display:none">
-        <div class="f2">
-          <div class="field">
-            <label id="fdSabor1Label">Sabor *</label>
-            <select class="inp d-select" id="fdSabor1" onchange="_calcPizzaCusto()"><option value="">Selecionar...</option></select>
-          </div>
-          <div class="field" id="fdSabor2Row">
-            <label>2º Sabor (1/2) *</label>
-            <select class="inp d-select" id="fdSabor2" onchange="_calcPizzaCusto()"><option value="">Selecionar...</option></select>
-          </div>
-        </div>
-        <div id="fdCustoPreview" style="margin-top:4px"></div>
-      </div>
-
-      <!-- Qtd + Tipo de ocasião -->
-      <div class="f2">
-        <div class="field">
-          <label>Quantidade perdida *</label>
-          <input class="inp d-input" type="number" id="fdQty" placeholder="0" min="0.001" step="0.001">
-        </div>
-        <div class="field">
-          <label>Tipo de ocasião *</label>
-          <select class="inp d-select" id="fdTipo"></select>
-        </div>
-      </div>
-
-      <!-- Data + Responsável -->
-      <div class="f2">
-        <div class="field">
-          <label>Data</label>
-          <input class="inp d-input" type="date" id="fdDate">
-        </div>
-        <div class="field">
-          <label>Responsável *</label>
-          <input class="inp d-input" id="fdResp" placeholder="Nome de quem registrou">
-        </div>
-      </div>
-
-      <!-- Observação -->
-      <div class="field">
-        <label>O que aconteceu</label>
-        <textarea class="inp d-textarea" id="fdObs" rows="2" placeholder="Descreva brevemente o que aconteceu..."></textarea>
-      </div>
-
-    </div>
-    <div class="mf">
-      <button class="btn d-btn btn-red d-btn-error d-btn-soft btn-sm d-btn-sm" id="delDespBtn" style="display:none;margin-right:auto" onclick="deleteDesperdicios(_editDespId)">Excluir</button>
-      <button class="btn d-btn btn-outline" onclick="closeModal('ovDesp')">Cancelar</button>
-      <button class="btn d-btn btn-primary d-btn-primary" onclick="saveDesp()">Registrar</button>
-    </div>
-  </div>
-</div>
-
 
 <!-- Modal: Fornecedor -->
 <div class="overlay" id="ovSup">
@@ -1256,7 +1135,7 @@
 <script src="js/icons.js?v=3"></script>
 <script src="js/db.js?v=118"></script>
 <script src="js/config.js"></script>
-<script src="js/init.js?v=355"></script>
+<script src="js/init.js?v=356"></script>
 
 <!-- Modal: Configurações da Previsão -->
 <div class="overlay" id="ovCfgPrevisao">
