@@ -4196,9 +4196,9 @@ async function _atdEncLocEnviarTemplate(lat, lng) {
   const nomeDestino = document.getElementById('encLocNomeSelecionado')?.value?.trim() || '';
 
   try {
-    const r = await fetch(`${BASE}/enviar-template-motoboy`, {
+    const r = await _atdFetch(`${BASE}/enviar-template-motoboy`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         numero, latitude: lat, longitude: lng,
         nome_local: `Entrega ${pedido} - ${cliente}`,
@@ -4229,9 +4229,9 @@ async function _atdEncLocEnviar(lat, lng) {
   if (statusDiv) statusDiv.textContent = 'Enviando...';
 
   try {
-    const r = await fetch(`${BASE}/wpp-connect`, {
+    const r = await _atdFetch(`${BASE}/wpp-connect`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'forward-location', number: numero, latitude: lat, longitude: lng }),
     });
     const d = await r.json();
@@ -4241,9 +4241,9 @@ async function _atdEncLocEnviar(lat, lng) {
       const convId = _atdState.conversaAtivaId;
       if (convId) {
         const nomeLabel = document.getElementById('encLocNomeSelecionado')?.value?.trim() || numero;
-        await fetch(`${BASE}/enviar-mensagem`, {
+        await _atdFetch(`${BASE}/enviar-mensagem`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             conversa_id: convId,
             texto: `📍 Localização encaminhada para ${nomeLabel} (${numero})`,
