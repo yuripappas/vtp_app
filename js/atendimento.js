@@ -4152,8 +4152,14 @@ async function _atdEncaminharLocalizacao(lat, lng) {
       <input id="encLocNumero" class="inp d-input" placeholder="Ex: 82999999999" type="tel" style="margin-bottom:14px" oninput="document.getElementById('encLocNomeSelecionado').value=''">
       <input id="encLocNomeSelecionado" type="hidden" value="">
 
-      <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center" onclick="_atdEncLocEnviar(${lat},${lng})">
-        ${lc('send', 13, '#fff')} Encaminhar
+      <div style="font-size:var(--text-xs);color:var(--fg-subtle);margin-bottom:6px">Referência do endereço (vai junto no template):</div>
+      <input id="encLocRef" class="inp d-input" placeholder="Rua, número, bairro" style="margin-bottom:14px" value="${(_atdState.conversas?.find(c => c.id === _atdState.conversaAtivaId)?.pedido_data?.delivery_address || '').toString().replace(/"/g, '&quot;')}">
+
+      <button class="btn d-btn btn-primary d-btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" onclick="_atdEncLocEnviarTemplate(${lat},${lng})">
+        ${lc('send', 13, '#fff')} Enviar pelo número oficial (template)
+      </button>
+      <button class="btn d-btn btn-ghost d-btn-ghost" style="width:100%;justify-content:center" onclick="_atdEncLocEnviar(${lat},${lng})">
+        Encaminhar pelo WhatsApp não oficial
       </button>
       <div id="encLocStatus" style="margin-top:10px;font-size:var(--text-xs);text-align:center;color:var(--fg-subtle)"></div>
     </div>`;
@@ -4173,6 +4179,45 @@ function _atdEncLocSelecionar(tel, nome) {
   if (input) { input.value = tel; input.focus(); }
   const nomeInput = document.getElementById('encLocNomeSelecionado');
   if (nomeInput) nomeInput.value = nome || tel;
+}
+
+async function _atdEncLocEnviarTemplate(lat, lng) {
+  const numero = document.getElementById('encLocNumero')?.value.trim();
+  const statusDiv = document.getElementById('encLocStatus');
+  if (!numero) { if (statusDiv) statusDiv.textContent = 'Digite ou selecione o número do motoboy.'; return; }
+  const BASE = VTP_SUPABASE_URL.replace('supabase.co', 'supabase.co/functions/v1');
+  if (statusDiv) statusDiv.textContent = 'Enviando...';
+
+  const conv = _atdState.conversas?.find(c => c.id === _atdState.conversaAtivaId);
+  const ref = document.getElementById('encLocRef')?.value.trim() || '';
+  const cliente = conv?.atd_contatos?.nome || 'Cliente';
+  const telCliente = conv?.atd_contatos?.telefone || '-';
+  const pedido = conv?.pedido_data?.display_id ? `#${conv.pedido_data.display_id}` : '-';
+  const nomeDestino = document.getElementById('encLocNomeSelecionado')?.value?.trim() || '';
+
+  try {
+    const r = await fetch(`${BASE}/enviar-template-motoboy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
+      body: JSON.stringify({
+        numero, latitude: lat, longitude: lng,
+        params: [pedido, cliente, telCliente, ref || 'Veja o pin acima'],
+        endereco_local: ref || undefined,
+        conversa_id: conv?.id ?? null,
+        atendente_id: _atdState.user?.id ?? null,
+        nome_destino: nomeDestino,
+      }),
+    });
+    const d = await r.json();
+    if (r.ok && d.ok) {
+      if (statusDiv) statusDiv.innerHTML = '<span style="color:var(--success-fg)">✓ Enviado pelo número oficial!</span>';
+      setTimeout(() => document.getElementById('popupEncaminharLoc')?.remove(), 1500);
+    } else {
+      if (statusDiv) statusDiv.innerHTML = `<span style="color:var(--danger-fg)">Erro: ${(d.detalhe || d.error || 'falha ao enviar').toString().slice(0, 200)}</span>`;
+    }
+  } catch (e) {
+    if (statusDiv) statusDiv.innerHTML = '<span style="color:var(--danger-fg)">Erro de conexão.</span>';
+  }
 }
 
 async function _atdEncLocEnviar(lat, lng) {
