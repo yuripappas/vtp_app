@@ -4201,8 +4201,8 @@ async function _atdEncLocEnviarTemplate(lat, lng) {
       headers: { 'Content-Type': 'application/json', Authorization: vtpBearer() },
       body: JSON.stringify({
         numero, latitude: lat, longitude: lng,
-        params: [pedido, cliente, telCliente, ref || 'Veja o pin acima'],
-        endereco_local: ref || undefined,
+        nome_local: `Entrega ${pedido} - ${cliente}`,
+        endereco_local: ref ? `${ref} | Tel: ${telCliente}` : `Tel: ${telCliente}`,
         conversa_id: conv?.id ?? null,
         atendente_id: _atdState.user?.id ?? null,
         nome_destino: nomeDestino,
