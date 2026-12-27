@@ -136,13 +136,14 @@ async function estCalcularCMV(ciclo, contagens) {
       const it = items.find(i => i.id === id);
       porItem.set(id, { id, nome: nome || it?.name || '—', cat: cat ?? it?.cat, unid: unid || it?.unit || '',
         debAuto: false, ini: 0, iniV: 0, fim: 0, fimV: 0, iniG: 0, iniGV: 0, fimG: 0, fimGV: 0, compras: 0, comprasV: 0, producao: 0,
-        vendas: 0, vendasV: 0, perdas: 0, perdasV: 0, vendasC: 0, vendasCV: 0, perdasC: 0, perdasCV: 0, estimadoDe: null, custo: it?.cost || 0,
+        vendas: 0, vendasV: 0, perdas: 0, perdasV: 0, vendasC: 0, vendasCV: 0, perdasC: 0, perdasCV: 0, clV: {}, clCV: {}, clQ: {}, estimadoDe: null, custo: it?.cost || 0,
         proc: !!it?.isProd, semFicha: !!(it?.isProd && !it.fichaTecnica?.ingredientes?.length), viaProc: {} });
     }
     return porItem.get(id);
   };
   // Lança qtd (e valor) do item; processado é distribuído pelos insumos da ficha.
   // O valor do processado é rateado pelo custo de cada parte, pra o total em R$ não mudar.
+  const somar = (acc, classe, v) => { acc[classe] = (acc[classe] || 0) + v; };   // perdas por classe (desperdício × consumo × ajuste)
   const lancar = (id, qtd, valor, campo, campoV, info = {}) => {
     const partes = Object.entries(estExplodirItem(Number(id), Number(qtd) || 0)).map(([k, q]) => [Number(k), q]);
     const viaProc = partes.length > 1 || (partes[0] && partes[0][0] !== Number(id));
@@ -151,7 +152,9 @@ async function estCalcularCMV(ciclo, contagens) {
     partes.forEach(([k, q], i) => {
       const r = viaProc ? reg(k) : reg(k, info.nome, info.cat, info.unid);
       r[campo] += q;
-      if (campoV) r[campoV] += valor === null ? q * r.custo : somaP > 0 ? valor * pesos[i] / somaP : valor / partes.length;
+      const vParte = !campoV ? 0 : valor === null ? q * r.custo : somaP > 0 ? valor * pesos[i] / somaP : valor / partes.length;
+      if (campoV) r[campoV] += vParte;
+      if (info.classe) somar(r.clV, info.classe, vParte);
       if (viaProc && (campo === 'iniG' || campo === 'fimG')) {
         const nm = items.find(x => x.id === Number(id))?.name || info.nome || '?';
         const vp = r.viaProc[nm] || (r.viaProc[nm] = { ini: 0, fim: 0, unid: items.find(x => x.id === Number(id))?.unit || '' });
@@ -181,9 +184,10 @@ async function estCalcularCMV(ciclo, contagens) {
     else if (estEhEntregaTerceiro(m)) lancar(m.item_id, m.qtd, v || (Number(m.qtd) || 0) * (items.find(i => i.id === m.item_id)?.cost || 0), 'compras', 'comprasV', info);
     else if (m.tipo === 'producao') reg(m.item_id, m.item_nome, m.categoria, m.unidade).producao += +m.qtd;   // só informativo
     else if (m.tipo === 'baixa') {
-      lancar(m.item_id, m.qtd, v, 'perdas', 'perdasV', info);
-      if (comFicha(m.item_id)) { const r = reg(m.item_id, m.item_nome, m.categoria, m.unidade); r.perdas += +m.qtd; }
-      else { const r = reg(m.item_id, m.item_nome, m.categoria, m.unidade); r.perdasC += +m.qtd; r.perdasCV += v; }
+      const classe = tipoSaidaClasse(m.tipo_baixa);
+      lancar(m.item_id, m.qtd, v, 'perdas', 'perdasV', { ...info, classe });
+      if (comFicha(m.item_id)) { const r = reg(m.item_id, m.item_nome, m.categoria, m.unidade); r.perdas += +m.qtd; somar(r.clQ, classe, +m.qtd); }
+      else { const r = reg(m.item_id, m.item_nome, m.categoria, m.unidade); r.perdasC += +m.qtd; r.perdasCV += v; somar(r.clCV, classe, v); }
     }
   }
   for (const p of debitos) {
@@ -205,6 +209,7 @@ async function estCalcularCMV(ciclo, contagens) {
       const r = reg(Number(k));
       r.vendasC += q * fv; r.vendasCV += q * fv * r.custo;
       r.perdasC += q * (1 - fv); r.perdasCV += q * (1 - fv) * r.custo;
+      if (rp.perdas > 0) for (const [c, qc] of Object.entries(rp.clQ)) somar(r.clCV, c, q * (1 - fv) * r.custo * qc / rp.perdas);
       r.debAuto = true;
       (r.estimadoDe ||= []).push({ nome: rp.nome, unid: rp.unid, saida, ini: temIni ? rp.ini : 0, fim: temFim ? rp.fim : 0, prod, usa: q });
     }
@@ -221,6 +226,8 @@ async function estCalcularCMV(ciclo, contagens) {
     const insumos = [...porItem.values()].filter(r => noCmv(r.cat) && !r.proc);
     const teorico = insumos.reduce((s, r) => s + r[V + 'V'], 0);
     const perdas = insumos.reduce((s, r) => s + r[P + 'V'], 0);
+    const perdasDe = {};
+    for (const r of insumos) for (const [c, v] of Object.entries(g ? r.clV : r.clCV)) somar(perdasDe, c, v);
     // geral: processado com ficha já está dentro dos insumos; sem ficha fica como linha própria
     const entra = r => noCmv(r.cat) && (!r.proc || (g && r.semFicha));
     const lista = [...porItem.values()].filter(entra);
@@ -246,7 +253,7 @@ async function estCalcularCMV(ciclo, contagens) {
       return { ...r, estimadoDe: g ? null : r.estimadoDe, viaProc: g ? r.viaProc : {}, proc: g ? false : r.proc, noCmv: noCmv(r.cat), real, realV: real !== null ? real * r.custo : null, digital, digitalV: digital * r.custo,
         dif: real !== null ? real - digital : null, difV: real !== null ? (real - digital) * r.custo : null };
     });
-    return { ei, ef, real, gap, teorico, perdas, divergencias, consumoTop, itens };
+    return { ei, ef, real, gap, teorico, perdas, perdasDe, divergencias, consumoTop, itens };
   };
   const porBase = { geral: montar(true), compras: montar(false) };
 
@@ -260,7 +267,7 @@ async function estCalcularCMV(ciclo, contagens) {
   res.projPct = res.proj !== null && res.projRec > 0 ? res.proj / res.projRec * 100 : null;
   Object.defineProperty(res, 'gapProj', { get: () => res.real !== null && res.proj !== null ? res.real - res.proj - res.perdas : null, enumerable: true });
   // Campos da base escolhida (seguem o seletor sem recalcular) + a outra base para comparação
-  for (const k of ['ei', 'ef', 'real', 'gap', 'teorico', 'perdas', 'divergencias', 'consumoTop', 'itens'])
+  for (const k of ['ei', 'ef', 'real', 'gap', 'teorico', 'perdas', 'perdasDe', 'divergencias', 'consumoTop', 'itens'])
     Object.defineProperty(res, k, { get: () => res.porBase[_cmvBase][k], enumerable: true });
   Object.defineProperty(res, 'outra', { get: () => res.porBase[_cmvBase === 'geral' ? 'compras' : 'geral'] });
   return res;
@@ -325,6 +332,7 @@ function _cmvRender(r) {
       ${nota ? `<div class="ds-kpi-sub" style="color:var(--fg-muted);font-weight:500;line-height:1.4">${nota}</div>` : ''}
     </div>`;
   const nd = '<span style="color:var(--muted)">—</span>';
+  const pDesp = r.perdasDe.desperdicio || 0, pCons = r.perdasDe.consumo || 0, pAjuste = r.perdasDe.ajuste || 0;
   const cmvPct = r.real !== null && r.fat > 0 ? r.real / r.fat * 100 : null;
   const teoPct = r.fat > 0 ? r.teorico / r.fat * 100 : null;
   const pp = v => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' p.p.';
@@ -359,10 +367,13 @@ function _cmvRender(r) {
       ${card('Estoque inicial', r.temIni ? _estR(r.ei) : nd, r.temIni ? `${r.aberturaCount} local(is) contado(s) · ${_cmvBase === 'geral' ? 'com processados' : 'só insumos comprados'}` : 'contagem de abertura pendente')}
       ${card('Compras', _estR(r.compras), 'recebimentos no ciclo')}
       ${card('Estoque final', r.temFim ? _estR(r.ef) : nd, r.temFim ? `contagem de fechamento · ${_cmvBase === 'geral' ? 'com processados' : 'só insumos comprados'}` : 'aguardando fechamento')}
-      ${card('Perdas registradas', _estR(r.perdas), `${pct(r.perdas, r.fat)} do faturamento · baixas`, 'var(--danger-fg)')}
+      ${card('Perdas registradas', _estR(pDesp + pCons), '', 'var(--danger-fg)', false,
+        `<span class="cmv-perda"><span>Desperdício <small>${pct(pDesp, r.fat)}</small></span><b style="color:var(--danger-fg)">${_estR(pDesp)}</b></span>
+         <span class="cmv-perda"><span>Consumo interno <small>${pct(pCons, r.fat)}</small></span><b>${_estR(pCons)}</b></span>`)}
     </div>
     <div class="ds-stats" style="margin-bottom:18px">
-      ${card('GAP não explicado', r.gapProj !== null ? _estR(r.gapProj) : nd, 'CMV real − projetado − perdas', r.gapProj === null ? 'var(--text)' : Math.abs(r.gapProj) > 0.005 ? 'var(--danger-fg)' : 'var(--success-fg)', true)}
+      ${card('GAP não explicado', r.gapProj !== null ? _estR(r.gapProj) : nd, 'CMV real − projetado − perdas', r.gapProj === null ? 'var(--text)' : Math.abs(r.gapProj) > 0.005 ? 'var(--danger-fg)' : 'var(--success-fg)', true,
+        Math.abs(pAjuste) > 0.005 ? `já descontados ${_estR(pAjuste)} de ajustes manuais do Estoque` : '')}
       ${card('GAP %', r.gapProj !== null ? pct(r.gapProj, r.fat) : nd, 'do faturamento — ficha errada, porcionamento ou perda não registrada')}
     </div>
 

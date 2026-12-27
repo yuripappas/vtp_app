@@ -172,19 +172,43 @@ const saveFuncCargos = () => db._set('vtp_emp_cargos', FUNC_CARGOS);
 // Mesma chave vtp_emp_tipos_desp: os registros antigos de desperdício
 // apontam para estes ids e continuam válidos depois da migração.
 const _TIPOS_DESPERDICIO_DEFAULT = [
-  { id:'preproducao', label:'Erro de pré-produção', color:'var(--red)',        bg:'var(--red-light)',    icon:'chef-hat' },
-  { id:'montagem',    label:'Montagem incorreta',   color:'var(--orange-dark)',bg:'var(--orange-light)', icon:'tag' },
-  { id:'entrega',     label:'Erro de entrega',      color:'var(--yellow)',     bg:'var(--yellow-light)', icon:'truck' },
-  { id:'validade',    label:'Vencimento/validade',  color:'#7C3AED',           bg:'#EDE9FE',             icon:'calendar' },
-  { id:'acidente',    label:'Acidente/queda',       color:'var(--muted)',      bg:'var(--surface2)',      icon:'alert-triangle' },
-  { id:'alimentacao', label:'Alimentação',           color:'var(--green)',      bg:'var(--green-light)',   icon:'user' },
-  { id:'consumo_interno', label:'Consumo interno',    color:'var(--green)',      bg:'var(--green-light)',   icon:'coffee' },
-  { id:'cortesia',    label:'Cortesias',             color:'var(--purple)',     bg:'var(--purple-light)',  icon:'star' },
-  { id:'marketing',   label:'Marketing',             color:'#0EA5E9',           bg:'#E0F2FE',             icon:'trending-up' },
-  { id:'outro',       label:'Outro',                 color:'var(--text2)',      bg:'var(--surface2)',      icon:'package' },
+  { id:'preproducao', classe:'desperdicio', label:'Erro de pré-produção', color:'var(--red)',        bg:'var(--red-light)',    icon:'chef-hat' },
+  { id:'montagem', classe:'desperdicio',    label:'Montagem incorreta',   color:'var(--orange-dark)',bg:'var(--orange-light)', icon:'tag' },
+  { id:'entrega', classe:'desperdicio',     label:'Erro de entrega',      color:'var(--yellow)',     bg:'var(--yellow-light)', icon:'truck' },
+  { id:'validade', classe:'desperdicio',    label:'Vencimento/validade',  color:'#7C3AED',           bg:'#EDE9FE',             icon:'calendar' },
+  { id:'acidente', classe:'desperdicio',    label:'Acidente/queda',       color:'var(--muted)',      bg:'var(--surface2)',      icon:'alert-triangle' },
+  { id:'alimentacao', classe:'consumo', label:'Alimentação',           color:'var(--green)',      bg:'var(--green-light)',   icon:'user' },
+  { id:'consumo_interno', classe:'consumo', label:'Consumo interno',    color:'var(--green)',      bg:'var(--green-light)',   icon:'coffee' },
+  { id:'cortesia', classe:'consumo',    label:'Cortesias',             color:'var(--purple)',     bg:'var(--purple-light)',  icon:'star' },
+  { id:'marketing', classe:'consumo',   label:'Marketing',             color:'#0EA5E9',           bg:'#E0F2FE',             icon:'trending-up' },
+  { id:'outro', classe:'desperdicio',       label:'Outro',                 color:'var(--text2)',      bg:'var(--surface2)',      icon:'package' },
 ];
 let TIPOS_DESPERDICIO = db._get('vtp_emp_tipos_desp', null) || [..._TIPOS_DESPERDICIO_DEFAULT];
 const saveTiposDesperdicio = () => db._set('vtp_emp_tipos_desp', TIPOS_DESPERDICIO);
+
+// Classe do tipo de saída — separa o que foi jogado fora do que a casa consumiu:
+//   desperdicio — módulo Desperdício, KDS e Etiquetagem
+//   consumo     — sócios, equipe, cortesia, permuta, marketing (Estoque e pedido interno do KDS)
+//   ajuste      — "Ajuste manual": corrige saldo, só existe no Estoque
+// Tipo salvo antes desta regra não tem `classe`: vale o nome (os ids foram
+// reaproveitados com outros nomes, então nunca deduzir pelo id). Na dúvida é
+// desperdício, para nada ficar escondido como consumo.
+const CLASSES_SAIDA = { desperdicio: 'Desperdício', consumo: 'Consumo interno' };
+function tipoSaidaClasse(t) {
+  const tipo = typeof t === 'object' && t ? t : TIPOS_DESPERDICIO.find(x => x.id === t);
+  if (!tipo) return 'desperdicio';
+  if (tipo.classe) return tipo.classe;
+  const n = String(tipo.label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  if (n.startsWith('ajuste')) return 'ajuste';
+  if (n.startsWith('desperdicio')) return 'desperdicio';
+  return /^consumo|cortesia|alimentacao|marketing|permuta|socio|funcionario/.test(n) ? 'consumo' : 'desperdicio';
+}
+const tiposSaidaDe = (...classes) => TIPOS_DESPERDICIO.filter(t => classes.includes(tipoSaidaClasse(t)));
+// "Desperdício - Erro de montagem" → "Erro de montagem" (onde a classe já está na tela)
+const tipoSaidaCurto = label => {
+  const c = String(label || '').replace(/^\s*(desperd[ií]cio|consumo)\s*[-–—:]\s*/i, '');
+  return c.charAt(0).toUpperCase() + c.slice(1);
+};
 
 // ── Categorias de Insumo — sincronizadas com item.cat do CW ────
 // A fonte da verdade são as categorias reais dos itens.
@@ -489,9 +513,11 @@ const PERM_TREE = [
   { id: 'preproducao',   label: 'Pré-produção',  icon: 'chef-hat', sub: [
     { id: 'Previsão',                         label: 'Previsão do dia' },
     { id: 'Pré-produção',                     label: 'Ordens e agenda' },
-    { id: 'Pré-produção: Criar ordens',       label: 'Criar e cancelar ordens' },
-    { id: 'Desperdício',                      label: 'Desperdício' },
-    { id: 'Desperdício: Excluir lançamentos', label: 'Excluir desperdício' } ]},
+    { id: 'Pré-produção: Criar ordens',       label: 'Criar e cancelar ordens' } ]},
+  { id: 'desperdicio',   label: 'Desperdício',   icon: 'trash-2', sub: [
+    { id: 'Desperdício',                      label: 'Registrar desperdício' },
+    { id: 'Desperdício: Análise',             label: 'Análise e valores' },
+    { id: 'Desperdício: Excluir lançamentos', label: 'Excluir lançamentos' } ]},
   { id: 'etiquetagem',   label: 'Etiquetagem',   icon: 'tag', sub: [
     { id: 'Etiquetagem',            label: 'Imprimir e validades' },
     { id: 'Etiquetagem: Produção',  label: 'Produção' },
@@ -536,11 +562,12 @@ const PERM_TREE = [
 const PERM_IDS = PERM_TREE.flatMap(n => n.sub.map(s => s.id));
 const _permDoModulo = id => (PERM_TREE.find(n => n.id === id)?.sub || []).map(s => s.id);
 
-// Formato das listas: v 2 = lista explícita (salva pelo modal novo). Listas
+// Formato das listas: v 3 = lista explícita atual. v 2 = explícita de antes do
+// módulo Desperdício (ver _permsLista). Listas
 // antigas (sem v) são lidas por _permsLegado, que dá as permissões novas a
 // quem já tinha o acesso equivalente — ninguém perde nada e não depende de
 // migração no banco rodar antes do app.
-const PERMS_V = 2;
+const PERMS_V = 3;
 const _PERM_ROLES_GESTOR = ['gerente', 'supervisor'];
 const _PERM_ROLES_KDS    = ['gerente', 'supervisor', 'comprador', 'funcionario'];
 function _permsLegado(lista, role) {
@@ -568,6 +595,16 @@ function _permsLegado(lista, role) {
   dar(cfg, [..._permDoModulo('configuracoes'), 'Fornecedores']);
   return [...s];
 }
+// Lista salva → permissões efetivas. Desperdício (27/12/2026) é de todo o time;
+// a Análise, com valores, nasce só para gestor e supervisor. Depois de salvo em
+// Configurações (v 3), vale o que estiver marcado lá.
+function _permsLista(lista, v, role) {
+  if (v === PERMS_V) return lista;
+  const s = new Set(v === 2 ? lista : _permsLegado(lista, role));
+  s.add('Desperdício');
+  if (_PERM_ROLES_GESTOR.includes(role)) s.add('Desperdício: Análise');
+  return [...s];
+}
 const _PERMS_TODAS  = [...PERM_IDS];
 const _PERMS_GESTOR_FORA = ['Gerenciar usuários', 'Configurações: Empresa', 'Configurações: Cadastros',
   'Configurações: Personalização', 'Configurações: Integrações', 'Configurações: Etiquetagem', 'Estoque: Atender requisições'];
@@ -587,6 +624,7 @@ let PERMS = {
       'Ver Dashboard','Omnichannel',
       'Estoque','Estoque: Contagem Diária','Estoque: Contagem Semanal','Estoque: Movimentações',
       'Pré-produção','Previsão',
+      'Desperdício',
       'Compras','Compras: Cotação','Compras: Recebimento',
       'Fornecedores',
       'Checklist Meu',
@@ -597,7 +635,7 @@ let PERMS = {
   },
   funcionario: {
     label: 'Funcionário', icon: 'user', color: '#3B82F6', bg: '#EFF6FF', mutavel: true, v: PERMS_V,
-    perms: ['Ver Dashboard','Omnichannel','Checklist Meu','Etiquetagem','KDS: Pizzaiolo','KDS: Finalização','KDS: Pedido']
+    perms: ['Ver Dashboard','Omnichannel','Desperdício','Checklist Meu','Etiquetagem','KDS: Pizzaiolo','KDS: Finalização','KDS: Pedido']
   },
 };
 (function() {
@@ -680,16 +718,16 @@ const savePerms = () => db._set('vtp_perms',
 );
 
 // Retorna permissões do usuário: usa override individual se existir, senão as do perfil
-// (listas antigas, sem v 2, passam por _permsLegado)
+// (listas de formato antigo passam por _permsLista)
 function getUserPerms(user) {
   if (user?.perms && Array.isArray(user.perms))
-    return user.permsV === PERMS_V ? user.perms : _permsLegado(user.perms, user?.role);
+    return _permsLista(user.perms, user.permsV, user.role);
   return getPerfilPerms(user?.role);
 }
 function getPerfilPerms(role) {
   const p = PERMS[role];
   if (!p?.perms) return [];
-  return p.v === PERMS_V ? p.perms : _permsLegado(p.perms, role);
+  return _permsLista(p.perms, p.v, role);
 }
 
 // ══════════════════════════════════════════════════════════════

@@ -1026,7 +1026,7 @@ KDS_MODAIS['ped-novo'] = (m) => {
     const l = sab.filter(o => (o.categoria || 'salgada') === c);
     return l.length ? `<optgroup label="${c === 'doce' ? 'Doces' : 'Salgadas'}">${l.map(o => `<option value="${o.id}"${String(sel) === String(o.id) ? ' selected' : ''}>${_kdsEsc(o.nome)}</option>`).join('')}</optgroup>` : '';
   }).join('');
-  const tipos = typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO : [];
+  const tipos = typeof tiposSaidaDe === 'function' ? tiposSaidaDe('consumo', 'desperdicio') : [];   // ajuste manual é só do Estoque
   return `<div class="kds-dlg" style="max-width:620px">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
     <h3 class="kds-dlg-tit">Novo pedido interno</h3>

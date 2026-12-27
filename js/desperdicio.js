@@ -1,471 +1,495 @@
 /**
  * VTP Compras — Vai Ter Pizza!
- * desperdicio.js — Módulo de Controle de Desperdício
+ * desperdicio.js — Módulo Desperdício
+ *
+ * Registrar — aberto a todo o time. É a "Saída" do Estoque sem as opções de
+ *             consumo e sem valores: o que foi, quanto, motivo. Antes de gravar
+ *             confere se o mesmo item já foi lançado no turno (KDS, Etiquetagem
+ *             ou outra pessoa) e pergunta se é o mesmo.
+ * Análise   — permissão própria. Toda saída sem venda do período, com
+ *             desperdício e consumo interno sempre separados (tipoSaidaClasse,
+ *             data.js). Ajuste manual não entra: é correção de saldo do Estoque.
+ *
+ * Os dados são as baixas de est_movimentacoes. ref_tipo dos lançamentos daqui:
+ *   desp_manual — registro comum
+ *   desp_outro  — a pessoa viu o parecido e confirmou que é outro
+ *   desp_visto  — o gestor marcou como diferentes na Análise
  */
 
-// ══════════════════════════════════════════════════════════════
-// DADOS
-// ══════════════════════════════════════════════════════════════
+// Espelho antigo das baixas (kv vtp_desperdicios): Relatórios ainda leem daqui;
+// quem grava é _estEspelharBaixa, em estoque-mov.js.
 let desperdicios = db._get('vtp_desperdicios', []);
 const saveD = () => db._set('vtp_desperdicios', desperdicios);
 
-// ══════════════════════════════════════════════════════════════
-// RENDER PRINCIPAL
-// ══════════════════════════════════════════════════════════════
-function _populaDespTipoSelects() {
-  const opts = TIPOS_DESPERDICIO.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
-  const fil  = document.getElementById('despTipoFil');
-  const frm  = document.getElementById('fdTipo');
-  if (fil) fil.innerHTML = '<option value="">Todos os tipos</option>' + opts;
-  if (frm) frm.innerHTML = opts;
-}
+const _DSP_ABAS = [
+  { id: 'registrar', icon: 'plus-circle', label: 'Registrar' },
+  { id: 'analise',   icon: 'bar-chart-2', label: 'Análise'   },
+];
+const _dspAbas = () => abasPermitidas(_DSP_ABAS, { registrar: 'Desperdício', analise: 'Desperdício: Análise' });
+let _dspAba = 'registrar';
+window._vtpGetTab_desperdicio = () => _dspAba;
+window._vtpSetTab_desperdicio = v => { if (_DSP_ABAS.some(a => a.id === v)) _dspAba = v; };
+
+const _dspPodeExcluir = () => temPerm('Desperdício: Excluir lançamentos');
 
 function renderDesperdicio() {
-  _populaDespTipoSelects();
-  const de   = document.getElementById('despDe')?.value  || '';
-  const ate  = document.getElementById('despAte')?.value || '';
-  const tipo = document.getElementById('despTipoFil')?.value || '';
+  const el = document.getElementById('page-desperdicio');
+  if (!el) return;
+  const abas = _dspAbas();
+  if (!abas.some(a => a.id === _dspAba)) _dspAba = abas[0]?.id || 'registrar';
+  if (!abas.length) { el.innerHTML = '<div class="empty">Seu acesso não inclui o módulo Desperdício.</div>'; return; }
+  // Atualização em segundo plano não pode apagar o que a pessoa está digitando
+  const quem = getCurrentUser()?.id + '|' + abas.map(a => a.id).join();
+  if (_dspAba === 'registrar' && el.dataset.quem === quem && document.getElementById('dspForm')) { _dspCarregarHoje(); return; }
+  if (el.dataset.quem !== quem) _dspLimpar();
+  el.dataset.quem = quem;
+  el.innerHTML = `<div class="dsp">
+    ${abas.length > 1 ? `<div class="d-tabs ds-tabbar" style="margin-bottom:16px">${abas.map(a =>
+      `<button onclick="_dspSetAba('${a.id}')" class="d-tab${_dspAba === a.id ? ' active' : ''}">${lc(a.icon, 15, 'currentColor')} ${a.label}</button>`).join('')}</div>` : ''}
+    <div id="dspCorpo"></div></div>`;
+  if (_dspAba === 'analise') { dspRenderAnalise(); return; }
+  document.getElementById('dspCorpo').innerHTML = `<div class="dsp-reg">
+    <div class="card d-card ds-card dsp-form" id="dspForm" style="margin-bottom:0"></div>
+    <div class="card d-card ds-card" style="margin-bottom:0"><div class="dsp-tit">Registros de hoje</div><div id="dspHoje"><div class="dsp-vazio">Carregando…</div></div></div>
+  </div>`;
+  _dspRenderForm();
+  _dspCarregarHoje();
+}
 
-  const filt = desperdicios.filter(d => {
-    if (de  && d.date < de)      return false;
-    if (ate && d.date > ate)     return false;
-    if (tipo && d.tipo !== tipo) return false;
-    return true;
-  });
-
-  const _getCusto = d => {
-    if (d.custo !== undefined && d.custo !== null) return d.custo;
-    const item = items.find(i => i.id === d.itemId);
-    return (item?.cost || 0) * d.qty;
-  };
-
-  const totalCusto = filt.reduce((s, d) => s + _getCusto(d), 0);
-
-  const porTipo = {};
-  TIPOS_DESPERDICIO.forEach(t => { porTipo[t.id] = { qty: 0, custo: 0 }; });
-  filt.forEach(d => {
-    if (!porTipo[d.tipo]) porTipo[d.tipo] = { qty: 0, custo: 0 };
-    porTipo[d.tipo].qty   += d.qty;
-    porTipo[d.tipo].custo += _getCusto(d);
-  });
-
-  // ── KPIs ──
-  document.getElementById('despKpi').innerHTML = `
-    <div class="kpi d-stat ds-stat">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-        ${lc('clipboard-list', 16, 'var(--muted)')}
-        <div class="kpi-v d-stat-value" style="color:var(--red)">${filt.length}</div>
-      </div>
-      <div class="kpi-l d-stat-title">Registros</div>
-    </div>
-    <div class="kpi d-stat ds-stat">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-        ${lc('dollar-sign', 16, 'var(--muted)')}
-        <div class="kpi-v d-stat-value" style="color:var(--red);font-size:var(--text-lg)">R$ ${fmt(totalCusto)}</div>
-      </div>
-      <div class="kpi-l d-stat-title">Custo desperdiçado</div>
-    </div>
-    ${TIPOS_DESPERDICIO.filter(t => porTipo[t.id]?.custo > 0).sort((a,b) => porTipo[b.id].custo - porTipo[a.id].custo).slice(0,3).map(t => `
-      <div class="kpi d-stat ds-stat">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-          ${lc(t.icon, 16, t.color)}
-          <div class="kpi-v d-stat-value" style="font-size:var(--text-lg);color:${t.color}">R$ ${fmt(porTipo[t.id].custo)}</div>
-        </div>
-        <div class="kpi-l d-stat-title">${t.label}</div>
-      </div>`).join('')}`;
-
-  // ── Gráfico por tipo ──
-  const maxCusto = Math.max(...Object.values(porTipo).map(v => v.custo), 1);
-  document.getElementById('despChart').innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:10px">
-      ${TIPOS_DESPERDICIO.filter(t => porTipo[t.id]?.custo > 0)
-        .sort((a,b) => porTipo[b.id].custo - porTipo[a.id].custo)
-        .map(t => `
-          <div style="display:flex;align-items:center;gap:10px">
-            ${lc(t.icon, 16, t.color)}
-            <div style="font-size:var(--text-xs);width:130px;color:var(--text2)">${t.label}</div>
-            <div style="flex:1;height:7px;background:var(--border);border-radius:var(--radius-xs);overflow:hidden">
-              <div style="height:100%;width:${Math.round(porTipo[t.id].custo/maxCusto*100)}%;background:${t.color};border-radius:var(--radius-xs);transition:width .5s"></div>
-            </div>
-            <div style="font-size:var(--text-xs);font-weight:700;width:72px;text-align:right;color:${t.color}">R$ ${fmt(porTipo[t.id].custo)}</div>
-          </div>`).join('')}
-      ${Object.values(porTipo).every(v => v.custo === 0)
-        ? `<div style="color:var(--muted);font-size:var(--text-sm);text-align:center;padding:16px;display:flex;align-items:center;justify-content:center;gap:6px">${lc('check-circle',16,'var(--green)')} Nenhum desperdício no período</div>`
-        : ''}
-    </div>`;
-
-  // ── Top itens ──
-  const porItem = {};
-  filt.forEach(d => {
-    const item  = d.itemId ? items.find(i => i.id === d.itemId) : null;
-    const chave = d.prodId ? 'prod_'+d.prodId : d.itemId ? 'item_'+d.itemId : 'nome_'+(d.nome||'x');
-    if (!porItem[chave]) porItem[chave] = { qty:0, custo:0 };
-    porItem[chave].qty   += d.qty;
-    porItem[chave].custo += _getCusto(d);
-    porItem[chave].name   = d.nome || item?.name || '—';
-    porItem[chave].unit   = d.unidade || item?.unit || '';
-  });
-
-  const topItems = Object.entries(porItem).sort(([,a],[,b]) => b.custo - a.custo).slice(0,5);
-  document.getElementById('despTopItems').innerHTML = topItems.length
-    ? topItems.map(([,v]) => `
-        <div style="display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border)">
-          <div style="flex:1">
-            <div style="font-size:var(--text-sm);font-weight:600">${v.name}</div>
-            <div style="font-size:var(--text-xs);color:var(--muted)">${fmt(v.qty)} ${v.unit} desperdiçado(s)</div>
-          </div>
-          <div style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--red)">R$ ${fmt(v.custo)}</div>
-        </div>`).join('')
-    : `<div style="padding:24px;text-align:center;color:var(--muted);font-size:var(--text-sm)">${lc('check-circle',16,'var(--green)')} Nenhum desperdício registrado</div>`;
-
-  // ── Lista de registros ──
-  const podeExcluir = typeof temPerm === 'function' && temPerm('Desperdício: Excluir lançamentos');
-
-  document.getElementById('despLista').innerHTML = filt.length
-    ? `<div style="display:flex;flex-direction:column;gap:8px">
-        ${[...filt].reverse().map(d => {
-          const item   = d.itemId ? items.find(i => i.id === d.itemId) : null;
-          const nome   = d.nome  || item?.name || '—';
-          const unit   = d.unidade || item?.unit || '';
-          const custo  = _getCusto(d);
-          const tipo   = TIPOS_DESPERDICIO.find(t => t.id === d.tipo);
-          const origemLabel = d.origem === 'produto' ? 'Produto' : d.origem === 'preparado' ? 'Processado' : 'Insumo';
-          const origemIcon  = d.origem === 'produto' ? 'tag' : d.origem === 'preparado' ? 'chef-hat' : 'package';
-
-          return `
-            <div style="display:flex;align-items:flex-start;gap:12px;padding:13px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-field)">
-              <!-- Ícone tipo -->
-              <div style="width:38px;height:38px;border-radius:var(--radius-field);background:${tipo?.bg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                ${lc(tipo?.icon||'package', 18, tipo?.color||'var(--muted)')}
-              </div>
-
-              <!-- Conteúdo -->
-              <div style="flex:1;min-width:0">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
-                  <span style="font-size:var(--text-sm);font-weight:700">${nome}</span>
-                  <span class="chip d-badge d-badge-soft d-badge-sm chip-gray d-badge-neutral" style="font-size:var(--text-2xs)">
-                    ${lc(origemIcon, 10, 'currentColor')} ${origemLabel}
-                  </span>
-                  <span class="chip d-badge d-badge-soft d-badge-sm" style="background:${tipo?.bg};color:${tipo?.color};font-size:var(--text-2xs);border-color:transparent">
-                    ${tipo?.label || d.tipo}
-                  </span>
-                </div>
-                <div style="font-size:var(--text-xs);color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">
-                  <span>${fmtD(d.date)}</span>
-                  <span>${fmt(d.qty)} ${unit}</span>
-                  <span style="color:var(--red);font-weight:600">R$ ${fmt(custo)}</span>
-                  ${d.resp ? `<span>${lc('user',11,'var(--muted)')} ${d.resp}</span>` : ''}
-                </div>
-                ${d.obs ? `<div style="font-size:var(--text-xs);color:var(--text2);margin-top:5px;font-style:italic">"${d.obs}"</div>` : ''}
-              </div>
-
-              <!-- Ações -->
-              <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
-                <button onclick="imprimirComanda(${d.id})"
-                  style="padding:5px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:var(--text-xs);color:var(--text2)"
-                  title="Imprimir comanda">
-                  ${lc('printer', 13, 'currentColor')}
-                </button>
-                ${podeExcluir ? `
-                  <button onclick="deleteDesperdicios(${d.id})"
-                    style="padding:5px 8px;border-radius:var(--radius-sm);border:1px solid var(--red-light);background:var(--red-light);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:var(--text-xs);color:var(--red)"
-                    title="Excluir registro">
-                    ${lc('trash-2', 13, 'var(--red)')}
-                  </button>` : ''}
-              </div>
-            </div>`;
-        }).join('')}
-       </div>`
-    : `<div style="padding:40px;text-align:center">
-        <div class="empty-icon">${lc('check-circle', 24, 'var(--green)')}</div>
-        <div style="font-size:var(--text-sm);color:var(--muted);margin-top:8px">Nenhum desperdício registrado no período</div>
-       </div>`;
+function _dspSetAba(id) {
+  if (!_dspAbas().some(a => a.id === id)) return toast('Acesso não permitido para seu perfil', 'err');
+  _dspAba = id;
+  document.getElementById('page-desperdicio').innerHTML = '';
+  if (typeof _vtpPushRoute === 'function') _vtpPushRoute('desperdicio');
+  renderDesperdicio();
 }
 
 // ══════════════════════════════════════════════════════════════
-// IMPRIMIR COMANDA
+// LANÇAMENTOS (baixas agrupadas: pizza = várias linhas, 1 lançamento)
 // ══════════════════════════════════════════════════════════════
-function imprimirComanda(id) {
-  const d    = desperdicios.find(x => x.id === id);
-  if (!d) return;
-  const tipo = TIPOS_DESPERDICIO.find(t => t.id === d.tipo);
-  const hora = new Date(d.createdAt || d.date).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
 
-  const win = window.open('', '_blank', 'width=320,height=500');
-  win.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>Comanda Desperdício</title>
-  <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family: 'Courier New', monospace; font-size: 12px; padding: 12px; width: 280px; }
-    .center { text-align: center; }
-    .bold { font-weight: bold; }
-    .line { border-top: 1px dashed #000; margin: 8px 0; }
-    .big { font-size: 16px; font-weight: bold; }
-    .row { display: flex; justify-content: space-between; margin: 3px 0; }
-    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
-  </style>
-</head>
-<body>
-  <div class="center">
-    <div class="bold" style="font-size:var(--text-md)">VAI TER PIZZA!</div>
-    <div style="font-size:var(--text-2xs)">Registro de Desperdício</div>
-  </div>
-  <div class="line"></div>
-  <div class="row"><span>Data:</span><span>${fmtD(d.date)}</span></div>
-  <div class="row"><span>Hora:</span><span>${hora}</span></div>
-  <div class="row"><span>Respons.:</span><span>${d.resp || '—'}</span></div>
-  <div class="line"></div>
-  <div class="center bold" style="margin:6px 0">${d.nome || '—'}</div>
-  <div class="center">Qtd: ${fmt(d.qty)} ${d.unidade || ''}</div>
-  <div class="center" style="margin-top:4px;font-size:var(--text-2xs)">Tipo: ${tipo?.label || d.tipo}</div>
-  <div class="line"></div>
-  ${d.obs ? `<div style="margin:4px 0;font-size:var(--text-2xs)">Obs: ${d.obs}</div><div class="line"></div>` : ''}
-  <div class="center" style="font-size:var(--text-2xs);margin-top:8px">Sistema VTP Compras</div>
-  <script>window.onload = () => { window.print(); window.onafterprint = () => window.close(); }<\/script>
-</body>
-</html>`);
-  win.document.close();
-}
-
-// ══════════════════════════════════════════════════════════════
-// MODAL: REGISTRAR DESPERDÍCIO
-// ══════════════════════════════════════════════════════════════
-let _editDespId = null;
-
-function openDespModal() {
-  _editDespId = null;
-  document.getElementById('despModalTitle').textContent = 'Registrar Desperdício';
-  _populaDespTipoSelects();
-
-  // Preenche responsável com usuário logado
-  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  document.getElementById('fdResp').value  = user?.name || '';
-  document.getElementById('fdQty').value   = '';
-  document.getElementById('fdObs').value   = '';
-  document.getElementById('fdDate').value  = new Date().toISOString().slice(0,10);
-  const firstTipo = TIPOS_DESPERDICIO[0]?.id || '';
-  document.getElementById('fdTipo').value  = firstTipo;
-  document.getElementById('delDespBtn').style.display = 'none';
-  document.getElementById('fdOrigem').value = 'insumo';
-  updateDespOrigemList();
-  setDespOrigem('insumo');
-  document.getElementById('ovDesp').classList.add('open');
-}
-
-function setDespOrigem(origem) {
-  const hiddenEl = document.getElementById('fdOrigem');
-  if (hiddenEl) hiddenEl.value = origem;
-
-  ['insumo','preparado','produto'].forEach(o => {
-    const btn = document.getElementById('orig-btn-' + o);
-    if (!btn) return;
-    const ativo = o === origem;
-    btn.style.background  = ativo ? 'var(--purple)' : 'var(--surface)';
-    btn.style.borderColor = ativo ? 'var(--purple)' : 'var(--border)';
-    btn.style.color       = ativo ? '#fff' : 'var(--text2)';
+async function _dspBuscar(desdeISO, ateISO = null) {
+  const movs = await _estSelectTodos(() => {
+    let q = _estSb().from('est_movimentacoes').select('*').eq('tipo', 'baixa').is('excluido_em', null).gte('data_mov', desdeISO);
+    if (ateISO) q = q.lte('data_mov', ateISO);
+    return q.order('data_mov', { ascending: false }).order('id');   // desempate: a pizza grava todas as linhas no mesmo instante
   });
+  return _dspAgrupar(movs).filter(e => e.classe !== 'ajuste');
+}
 
-  const noteEl = document.getElementById('origemNote');
-  if (noteEl) {
-    const notes = {
-      insumo:    'Insumos de compras — quantidade debitada do estoque',
-      preparado: 'Processados de produção — quantidade debitada do estoque',
-      produto:   'Produto final (pizza/bebida) — custo = preço de venda',
+function _dspOrigem(m) {
+  const mot = m.motivo || '';
+  if (m.ref_tipo === 'kds_pizza') return /^Pedido interno/i.test(mot) ? 'KDS · pedido interno' : /refazer/i.test(mot) ? 'KDS · pizza refeita' : 'KDS · pedido cancelado';
+  if (m.ref_tipo === 'etiqueta') return 'Etiquetagem';
+  if (/^desp_/.test(m.ref_tipo || '')) return 'Registro manual';
+  return 'Estoque';
+}
+
+// "Pizza Grande · 1/2 Frango + 1/2 Calabresa" → "Pizza Grande · Calabresa + Frango":
+// a ordem das metades não muda a pizza, então não pode separar a soma
+function _dspNome(nome) {
+  const i = nome.indexOf(' · ');
+  if (i < 0) return nome;
+  return nome.slice(0, i + 3) + nome.slice(i + 3).split(' + ').map(s => s.replace(/^\s*1\/2\s*/, '').trim()).sort((a, b) => a.localeCompare(b)).join(' + ');
+}
+
+function _dspAgrupar(movs) {
+  const grupos = new Map();
+  for (const m of movs) {
+    const k = m.grupo_id || m.id;
+    (grupos.get(k) || grupos.set(k, []).get(k)).push(m);
+  }
+  return [...grupos.entries()].map(([id, ms]) => {
+    const m = ms[0], produto = !!m.produto_nome;
+    const mult = produto && /^(\d+(?:[.,]\d+)?)×\s*/.exec(m.produto_nome);   // "2× Pizza Grande · Calabresa"
+    return {
+      id, movs: ms, ts: m.data_mov, produto, itemId: produto ? null : m.item_id,
+      nome: produto ? _dspNome(m.produto_nome.slice(mult ? mult[0].length : 0)) : m.item_nome,
+      qtd: produto ? (mult ? parseFloat(mult[1].replace(',', '.')) : 1) : Number(m.qtd) || 0,
+      unid: produto ? 'un' : m.unidade || '',
+      tipo: m.tipo_baixa, classe: tipoSaidaClasse(m.tipo_baixa), quem: m.criado_por || '—',
+      obs: (m.motivo || '').replace(/^KDS · /, ''), origem: _dspOrigem(m), ref: m.ref_tipo || '',
+      valor: ms.reduce((s, x) => s + (Number(x.qtd) || 0) * (Number(x.custo_unit) || 0), 0),
     };
-    noteEl.textContent = notes[origem] || '';
-  }
-  updateDespOrigemList();
+  }).sort((a, b) => _estMs(b.ts) - _estMs(a.ts));
 }
 
-function updateDespOrigemList() {
-  const origem    = document.getElementById('fdOrigem').value;
-  const sel       = document.getElementById('fdItemId');
-  const qtyLabel  = document.getElementById('fdQtyLabel');
-  const pizzaArea = document.getElementById('fdPizzaArea');
+const _dspMotivo = id => tipoSaidaCurto(_estTipoBaixaLabel(id)) || 'Sem motivo';
+const _dspHora   = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const _dspQtd    = e => `${_estQ(e.qtd)} ${e.unid}`.trim();
 
-  sel.innerHTML = '<option value="">Selecionar...</option>';
-  if (pizzaArea) pizzaArea.style.display = 'none';
-
-  if (origem === 'insumo') {
-    [...items].filter(i => !i.isProd)
-      .sort((a,b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name))
-      .forEach(i => { sel.innerHTML += `<option value="i_${i.id}">[${i.cat}] ${i.name} (${i.unit})</option>`; });
-    if (qtyLabel) qtyLabel.textContent = 'Insumo *';
-
-  } else if (origem === 'preparado') {
-    [...items].filter(i => i.isProd)
-      .sort((a,b) => a.name.localeCompare(b.name))
-      .forEach(i => { sel.innerHTML += `<option value="i_${i.id}">${i.name} (${i.unit})</option>`; });
-    if (qtyLabel) qtyLabel.textContent = 'Processado *';
-
-  } else if (origem === 'produto') {
-    if (qtyLabel) qtyLabel.textContent = 'Tipo de pizza *';
-    PIZZA_TIPOS.forEach(t => {
-      sel.innerHTML += `<option value="pt_${t.id}">${t.label} — base R$${fmt(t.basePrice)}</option>`;
-    });
-    const prods = typeof produtos !== 'undefined' ? produtos : [];
-    prods.filter(p => p.active !== false)
-      .sort((a,b) => a.name.localeCompare(b.name))
-      .forEach(p => { sel.innerHTML += `<option value="p_${p.id}">[Outro] ${p.name} — R$${fmt(p.price)}</option>`; });
-  }
+// Dia da operação: vira às 6h, como o turno do KDS
+function _dspDiaOp(ts = Date.now()) {
+  const d = new Date(ts); if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+  d.setHours(6, 0, 0, 0); return d;
 }
 
-function onDespItemChange() {
-  const rawId     = document.getElementById('fdItemId').value;
-  const pizzaArea = document.getElementById('fdPizzaArea');
-  if (!rawId.startsWith('pt_')) { if (pizzaArea) pizzaArea.style.display = 'none'; return; }
-
-  const tipoId = rawId.replace('pt_', '');
-  const tipo   = PIZZA_TIPOS.find(t => t.id === tipoId);
-  if (!tipo || !pizzaArea) return;
-
-  pizzaArea.style.display = '';
-  const sabs = sabores.filter(s => s.tipo === tipoId && saborVigente(s))
-                      .sort((a,b) => a.acr - b.acr || a.name.localeCompare(b.name));
-  const opts = '<option value="">Selecionar sabor...</option>' +
-    sabs.map(s => `<option value="${s.id}">${s.name}${s.acr > 0 ? ' (+R$'+fmt(s.acr)+')' : ''}</option>`).join('');
-
-  document.getElementById('fdSabor1').innerHTML = opts;
-  document.getElementById('fdSabor1Label').textContent = tipo.grande ? '1º Sabor (1/2) *' : 'Sabor *';
-  const sab2Row = document.getElementById('fdSabor2Row');
-  if (sab2Row) sab2Row.style.display = tipo.grande ? '' : 'none';
-  document.getElementById('fdSabor2').innerHTML = opts;
-  _calcPizzaCusto();
-}
-
-function _calcPizzaCusto() {
-  const rawId  = document.getElementById('fdItemId').value;
-  const tipoId = rawId.replace('pt_', '');
-  const tipo   = PIZZA_TIPOS.find(t => t.id === tipoId);
-  if (!tipo) return;
-
-  const sab1Id = parseInt(document.getElementById('fdSabor1').value);
-  const sab2Id = parseInt(document.getElementById('fdSabor2')?.value);
-  const sab1   = sabores.find(s => s.id === sab1Id);
-  const sab2   = sabores.find(s => s.id === sab2Id);
-
-  let total = tipo.basePrice;
-  if (sab1) total += sab1.acr;
-  if (tipo.grande && sab2) total += sab2.acr;
-
-  const el = document.getElementById('fdCustoPreview');
-  if (el) {
-    const sabDesc = sab1 ? (tipo.grande && sab2 ? sab1.name+' + '+sab2.name : sab1.name) : '—';
-    el.innerHTML = `
-      <div style="background:var(--purple-xlight);border:1px solid var(--purple-light);border-radius:var(--radius-field);padding:10px 14px">
-        <div style="font-size:var(--text-xs);color:var(--muted);margin-bottom:3px">Valor total do produto desperdiçado</div>
-        <div style="font-size:var(--text-xl);font-weight:800;color:var(--purple)">R$ ${fmt(total)}</div>
-        <div style="font-size:var(--text-xs);color:var(--muted);margin-top:2px">${tipo.label} · ${sabDesc}</div>
-      </div>`;
-  }
-}
-
-function saveDesp() {
-  const rawId  = document.getElementById('fdItemId').value;
-  const qty    = parseFloat(document.getElementById('fdQty').value);
-  const tipo   = document.getElementById('fdTipo').value;
-  const origem = document.getElementById('fdOrigem').value;
-  const resp   = document.getElementById('fdResp').value.trim();
-
-  if (!rawId)          { toast('Selecione o item', 'err'); return; }
-  if (!qty || qty <= 0){ toast('Informe a quantidade', 'err'); return; }
-  if (!resp)           { toast('Informe o responsável', 'err'); return; }
-
-  let itemId = null, prodId = null, nome = '', unidade = '', custo = 0, d_extra = {};
-
-  if (rawId.startsWith('pt_')) {
-    const tipoId = rawId.replace('pt_', '');
-    const t      = PIZZA_TIPOS.find(x => x.id === tipoId);
-    if (!t) { toast('Tipo de pizza não encontrado', 'err'); return; }
-    const sab1Id = parseInt(document.getElementById('fdSabor1')?.value);
-    const sab2Id = parseInt(document.getElementById('fdSabor2')?.value);
-    const sab1   = sabores.find(s => s.id === sab1Id);
-    const sab2   = t.grande ? sabores.find(s => s.id === sab2Id) : null;
-    if (!sab1) { toast('Selecione o sabor', 'err'); return; }
-    if (t.grande && !sab2) { toast('Selecione o 2º sabor', 'err'); return; }
-    const precoTotal = t.basePrice + (sab1?.acr||0) + (sab2?.acr||0);
-    const sabDesc    = t.grande && sab2 ? sab1.name+' + '+sab2.name : sab1.name;
-    nome    = t.label + ' · ' + sabDesc;
-    unidade = 'un';
-    custo   = precoTotal * qty;
-    d_extra = { tipoId, sab1Id, sab2Id: sab2?.id||null, precoUnitario: precoTotal, sabDesc };
-
-  } else if (rawId.startsWith('p_')) {
-    prodId = parseInt(rawId.slice(2));
-    const prod = (typeof produtos !== 'undefined' ? produtos : []).find(p => p.id === prodId);
-    if (!prod) { toast('Produto não encontrado', 'err'); return; }
-    nome    = prod.name;
-    unidade = 'un';
-    custo   = prod.price * qty;
-
-  } else if (rawId.startsWith('i_')) {
-    itemId = parseInt(rawId.slice(2));
-    const item = items.find(i => i.id === itemId);
-    if (!item) { toast('Insumo não encontrado', 'err'); return; }
-    nome    = item.name;
-    unidade = item.unit;
-    custo   = (item.cost || 0) * qty;
-  } else {
-    toast('Item inválido', 'err'); return;
-  }
-
-  const d = {
-    id:        _editDespId || (Math.max(0, ...desperdicios.map(x => x.id)) + 1),
-    itemId, prodId, origem, nome, unidade, qty, tipo, custo,
-    ...d_extra,
-    date:      document.getElementById('fdDate').value,
-    resp,
-    obs:       document.getElementById('fdObs').value.trim(),
-    createdAt: new Date().toISOString(),
+// ── É o mesmo item? ────────────────────────────────────────────
+// Insumo/processado: o mesmo cadastro. Pizza: mesmo tamanho e pelo menos um
+// sabor em comum — quem lança de memória pode errar uma das metades, e
+// perguntar custa menos que contar duas vezes.
+function _dspPizza(nome) {
+  const i = nome.indexOf(' · ');
+  const base = _estNorm(i < 0 ? nome : nome.slice(0, i));
+  return {
+    base: /grand/.test(base) ? 'grande' : /pequen/.test(base) ? 'pequena' : base,
+    sabores: i < 0 ? [] : nome.slice(i + 3).split(' + ').map(s => _estNorm(s).replace(/^\s*1\/2\s*/, '').trim()).filter(Boolean),
   };
-
-  if (_editDespId) {
-    const idx = desperdicios.findIndex(x => x.id === _editDespId);
-    if (idx >= 0) desperdicios[idx] = d;
-    toast('Registro atualizado!', 'ok');
-  } else {
-    if (itemId) {
-      const item = items.find(i => i.id === itemId);
-      if (item) {
-        item.qty = Math.max(0, parseFloat((item.qty - qty).toFixed(3)));
-        saveI();
-      }
-    }
-    desperdicios.push(d);
-    toast('Desperdício registrado!', 'ok');
-  }
-
-  saveD();
-  try { logAudit('desperdicio_registrado', tipo + ' — ' + nome + ' ' + qty + ' ' + unidade, 'desperdicio'); } catch(e) {}
-  closeModal('ovDesp');
-  renderDesperdicio();
-  renderDashboard();
+}
+function _dspMesmo(a, b) {
+  if (a.produto !== b.produto) return false;
+  if (!a.produto) return a.itemId === b.itemId;
+  const x = _dspPizza(a.nome), y = _dspPizza(b.nome);
+  if (x.base !== y.base) return false;
+  return (!x.sabores.length && !y.sabores.length) || x.sabores.some(s => y.sabores.includes(s));
 }
 
-function deleteDesperdicios(id) {
-  if (!(typeof temPerm === 'function' && temPerm('Desperdício: Excluir lançamentos'))) {
-    toast('Seu acesso não permite excluir desperdício', 'err');
-    return;
+// ══════════════════════════════════════════════════════════════
+// ABA REGISTRAR
+// ══════════════════════════════════════════════════════════════
+
+let _dsp;
+function _dspLimpar(origem = 'produto') {
+  _dsp = { origem, baseId: null, produtoId: null, outro: false, s1: null, s2: null, itemId: null, qtd: origem === 'produto' ? '1' : '', sub: false, tipo: '', obs: '', fora: new Set() };
+}
+_dspLimpar();
+
+// Quilo e litro também em g/ml: ninguém pesa sobra em 0,180 kg
+const _dspSubUn = un => ({ kg: 'g', l: 'ml', lt: 'ml', litro: 'ml' }[String(un || '').trim().toLowerCase()] || null);
+
+function _dspSet(campo, v) {
+  const d = _dsp;
+  if (campo === 'origem') { const { tipo, obs } = d; _dspLimpar(v); Object.assign(_dsp, { tipo, obs }); }
+  else if (campo === 'base')    Object.assign(d, { baseId: +v, produtoId: null, outro: false, fora: new Set() });
+  else if (campo === 'outro')   Object.assign(d, { baseId: null, outro: true, s1: null, s2: null, fora: new Set() });
+  else if (campo === 'produto') Object.assign(d, { produtoId: +v || null, fora: new Set() });
+  else if (campo === 's1' || campo === 's2') { d[campo] = +v || null; d.fora = new Set(); }
+  else if (campo === 'passo')   d.qtd = String(Math.max(1, (parseInt(d.qtd) || 0) + v));
+  else if (campo === 'item')    { d.itemId = +v || null; d.sub = false; }
+  else d[campo] = v;
+  _dspRenderForm();
+}
+function _dspFora(id) { _dsp.fora.has(id) ? _dsp.fora.delete(id) : _dsp.fora.add(id); }
+
+function _dspPartes(qtd) {
+  const d = _dsp;
+  if (d.produtoId) return estExpandirProduto({ produtoId: d.produtoId, qtd });
+  const base = produtosPizza.find(x => x.id === d.baseId);
+  if (!base || !d.s1) return [];
+  return estExpandirProduto({ baseId: base.id, saborIds: base.tamanho === 'grande' ? [d.s1, d.s2 || d.s1] : [d.s1], qtd });
+}
+
+function _dspRenderForm() {
+  const el = document.getElementById('dspForm');
+  if (!el) return;
+  const d = _dsp;
+  const usadosAberto = !!el.querySelector('.dsp-usados')?.open;
+  const chip = (on, txt, fn) => `<button type="button" class="dsp-chip${on ? ' on' : ''}" aria-pressed="${!!on}" onclick="${fn}">${txt}</button>`;
+  let alvo = '', qtd = '';
+
+  if (d.origem === 'produto') {
+    const bases = produtosPizza.filter(x => x.active !== false);
+    const base = bases.find(x => x.id === d.baseId);
+    const avulsos = produtos.filter(p => p.active !== false && p.fichaTecnica?.ingredientes?.length).sort((a, b) => a.name.localeCompare(b.name));
+    const sabs = opcoes.filter(o => o.active !== false).sort((x, y) => x.nome.localeCompare(y.nome));
+    const optSab = sel => ['salgada', 'doce', ''].map(c => {
+      const l = sabs.filter(o => c ? o.categoria === c : !['salgada', 'doce'].includes(o.categoria));
+      return l.length ? `<optgroup label="${{ salgada: 'Salgadas', doce: 'Doces' }[c] || 'Outros'}">${l.map(o => `<option value="${o.id}"${o.id === sel ? ' selected' : ''}>${_estEsc(o.nome.replace(/^\s*1\/2\s*/, ''))}</option>`).join('')}</optgroup>` : '';
+    }).join('');
+    const sabor = (campo, rot, vazio) => `<div><label class="dsp-lbl" for="dsp_${campo}">${rot}</label><select class="inp d-select" id="dsp_${campo}" onchange="_dspSet('${campo}',this.value)"><option value="">${vazio}</option>${optSab(d[campo])}</select></div>`;
+    alvo = `<div><span class="dsp-lbl">Qual?</span><div class="dsp-chips">
+        ${bases.map(b => chip(b.id === d.baseId, _estEsc(b.nome), `_dspSet('base',${b.id})`)).join('')}
+        ${avulsos.length ? chip(d.outro, 'Outro produto', "_dspSet('outro')") : ''}</div></div>
+      ${base ? (base.tamanho === 'grande'
+        ? `<div class="dsp-2">${sabor('s1', '1ª metade', 'Escolher sabor')}${sabor('s2', '2ª metade', 'Mesmo sabor')}</div>`
+        : sabor('s1', 'Sabor', 'Escolher sabor')) : ''}
+      ${d.outro ? `<select class="inp d-select" aria-label="Produto" onchange="_dspSet('produto',this.value)"><option value="">Escolher produto</option>${avulsos.map(p => `<option value="${p.id}"${p.id === d.produtoId ? ' selected' : ''}>${_estEsc(p.name)}</option>`).join('')}</select>` : ''}`;
+    const partes = _dspPartes(1);
+    qtd = `<div><label class="dsp-lbl" for="dspQtd">Quantas?</label><div class="dsp-qtd">
+        <button type="button" class="dsp-chip dsp-passo" aria-label="Menos" onclick="_dspSet('passo',-1)">−</button>
+        <input class="inp d-input" id="dspQtd" inputmode="numeric" value="${_estEsc(d.qtd)}" oninput="_dsp.qtd=this.value">
+        <button type="button" class="dsp-chip dsp-passo" aria-label="Mais" onclick="_dspSet('passo',1)">+</button></div></div>
+      ${partes.length ? `<details class="dsp-usados"${usadosAberto ? ' open' : ''}><summary>Algum ingrediente não foi usado?</summary><div class="fm-lista">
+        ${partes.sort((a, b) => a.item.name.localeCompare(b.item.name)).map(x => `<label class="fm-lista-l" style="cursor:pointer">
+          <input type="checkbox" ${d.fora.has(x.item.id) ? '' : 'checked'} onchange="_dspFora(${x.item.id})" style="accent-color:var(--purple);width:18px;height:18px;flex-shrink:0"> ${_estEsc(x.item.name)}</label>`).join('')}</div></details>` : ''}`;
+  } else {
+    const item = items.find(i => i.id === d.itemId), sub = _dspSubUn(item?.unit);
+    alvo = `<div><label class="dsp-lbl" for="dspItemQ">Qual?</label>${_estBuscaItemHtml('dspItem', _estFiltroOrigem(d.origem), d.itemId, "_dspSet('item',document.getElementById('dspItem').value)")}</div>`;
+    qtd = `<div><label class="dsp-lbl" for="dspQtd">Quanto?</label><div class="dsp-qtd">
+        <input class="inp d-input" id="dspQtd" inputmode="decimal" placeholder="0" value="${_estEsc(d.qtd)}" oninput="_dsp.qtd=this.value">
+        ${sub ? chip(!d.sub, _estEsc(item.unit), "_dspSet('sub',false)") + chip(d.sub, sub, "_dspSet('sub',true)")
+              : `<span style="font-weight:600;color:var(--fg-muted)">${_estEsc(item?.unit || '')}</span>`}</div></div>`;
   }
+
+  const motivos = tiposSaidaDe('desperdicio');
+  el.innerHTML = `
+    <div><span class="dsp-lbl">O que foi desperdiçado?</span>
+      ${_estOpcoes([{ id: 'produto', label: 'Pizza', icon: 'pizza' }, { id: 'insumo', label: 'Insumo', icon: 'package' }, { id: 'preparado', label: 'Processado', icon: 'chef-hat' }], d.origem, "_dspSet.bind(null,'origem')")}</div>
+    ${alvo}${qtd}
+    <div><span class="dsp-lbl">Por quê?</span><div class="dsp-chips">${motivos.length
+      ? motivos.map((t, i) => chip(t.id === d.tipo, _estEsc(tipoSaidaCurto(t.label)), `_dspSet('tipo',tiposSaidaDe('desperdicio')[${i}].id)`)).join('')
+      : '<span style="font-size:var(--text-sm);color:var(--fg-muted)">Nenhum motivo cadastrado em Configurações.</span>'}</div></div>
+    <div><label class="dsp-lbl" for="dspObs">O que aconteceu? (opcional)</label>
+      <input class="inp d-input" id="dspObs" value="${_estEsc(d.obs)}" oninput="_dsp.obs=this.value"></div>
+    <button class="btn d-btn btn-primary d-btn-primary dsp-salvar" id="dspSalvar" onclick="_dspSalvar()">Registrar desperdício</button>`;
+}
+
+// Formulário → lançamento pronto para gravar (ou aviso do que falta)
+function _dspLerForm() {
+  const d = _dsp, falta = m => { toast(m, 'err'); return null; };
+  const novo = { produto: d.origem === 'produto', tipo: d.tipo, obs: d.obs.trim() };
+  if (novo.produto) {
+    const base = produtosPizza.find(x => x.id === d.baseId);
+    if (!base && !d.produtoId) return falta('Escolha qual produto foi');
+    if (base && !d.s1) return falta('Escolha o sabor');
+    novo.qtd = Number(String(d.qtd).replace(',', '.'));
+    if (!(novo.qtd > 0) || !Number.isInteger(novo.qtd)) return falta('Informe quantas foram, em número inteiro');
+    novo.partes = _dspPartes(novo.qtd);
+    if (!novo.partes.length) return falta('Este produto está sem ficha técnica. Avise o gestor.');
+    novo.partes = novo.partes.filter(x => !d.fora.has(x.item.id));
+    if (!novo.partes.length) return falta('Deixe pelo menos um ingrediente marcado');
+    novo.nome = base
+      ? `${base.nome} · ${[...new Set([d.s1, base.tamanho === 'grande' ? d.s2 || d.s1 : d.s1])].map(id => opcoes.find(o => o.id === id)?.nome).join(' + ')}`
+      : produtos.find(p => p.id === d.produtoId)?.name;
+    novo.unid = 'un';
+  } else {
+    novo.item = _estItemDoSelect('dspItem');
+    if (!novo.item) return falta('Escolha o item na lista');
+    const sub = d.sub && _dspSubUn(novo.item.unit);
+    novo.qtd = _estRound(_estNumBr(d.qtd, novo.item.unit) / (sub ? 1000 : 1));
+    if (!(novo.qtd > 0)) return falta('Informe a quantidade');
+    novo.itemId = novo.item.id; novo.nome = novo.item.name; novo.unid = novo.item.unit || '';
+  }
+  if (!tiposSaidaDe('desperdicio').some(t => t.id === novo.tipo)) return falta('Escolha o motivo');
+  return novo;
+}
+
+let _dspNovo = null;   // lançamento à espera da resposta "é o mesmo ou é outro?"
+
+function _dspOcupado(sim) {
+  const b = document.getElementById('dspSalvar');
+  if (b) { b.disabled = sim; b.textContent = sim ? 'Registrando…' : 'Registrar desperdício'; }
+}
+
+async function _dspSalvar() {
+  const novo = _dspLerForm();
+  if (!novo) return;
+  _dspOcupado(true);
+  try {
+    // Sempre do banco: o lançamento do KDS pode ter entrado há poucos segundos
+    const parecidos = (await _dspBuscar(_dspDiaOp().toISOString())).filter(e => _dspMesmo(e, novo));
+    if (parecidos.length) { _dspNovo = novo; _dspPerguntar(novo, parecidos); _dspOcupado(false); return; }
+    await _dspGravar(novo, 'desp_manual');
+  } catch (e) {
+    toast('Não consegui registrar: ' + e.message, 'err');
+    _dspOcupado(false);
+  }
+}
+
+async function _dspGravar(novo, refTipo) {
+  const ref = { refTipo, refId: crypto.randomUUID(), obs: novo.obs };
+  if (novo.produto) await estRegistrarBaixaProduto(novo.partes, { nome: (novo.qtd > 1 ? `${novo.qtd}× ` : '') + novo.nome, qtd: novo.qtd, tipo: novo.tipo, ...ref });
+  else await estRegistrarBaixaItem(novo.item, novo.qtd, novo.tipo, ref);
+  try { logAudit('desperdicio_registrado', `${_dspMotivo(novo.tipo)} — ${novo.nome} ${_dspQtd(novo)}`, 'desperdicio'); } catch (_) {}
+  _dspConcluir('Desperdício registrado');
+}
+
+function _dspConcluir(msg) {
+  _dspNovo = null; _dspDados = null;
+  if (typeof _estMovDados !== 'undefined') _estMovDados = null;
+  _dspLimpar(_dsp.origem);
+  _dspRenderForm();
+  _dspCarregarHoje();
+  toast(msg, 'ok');
+}
+
+const _dspFrase = e => `<b>${_estEsc(e.quem)}</b> registrou <b>${_estEsc(_dspQtd(e))} · ${_estEsc(e.nome)}</b> às ${_dspHora(e.ts)}`;
+
+function _dspPerguntar(novo, parecidos) {
+  document.getElementById('ovDspDup')?.remove();
+  const soma = parecidos.reduce((s, e) => s + e.qtd, 0);
+  const ov = document.createElement('div'); ov.className = 'overlay open'; ov.id = 'ovDspDup';
+  ov.innerHTML = `<div class="modal fm-modal" style="width:500px" role="dialog" aria-modal="true" aria-labelledby="dspDupT" onclick="event.stopPropagation()">
+    <div class="fm-head"><div class="fm-title" id="dspDupT">Este item já foi registrado hoje</div>
+      <button class="fm-close" title="Voltar ao registro" onclick="document.getElementById('ovDspDup').remove()">${lc('x', 18, 'currentColor')}</button></div>
+    <div class="fm-body">
+      <div class="fm-box fm-pilha">${parecidos.slice(0, 5).map(e => `<div style="font-size:var(--text-sm);line-height:1.5">${_dspFrase(e)}
+        <div style="color:var(--fg-muted);font-size:var(--text-xs)">${_estEsc(e.origem)} · ${_estEsc(_dspMotivo(e.tipo))}${e.obs ? ' · ' + _estEsc(e.obs) : ''}</div></div>`).join('')}</div>
+      <div style="font-size:var(--text-md);font-weight:600">O que você está registrando (${_estEsc(_dspQtd(novo))}) é o mesmo ou é outro?</div>
+      ${novo.qtd > soma ? _estDica('Se só uma parte já foi registrada, feche e ajuste a quantidade.') : ''}
+    </div>
+    <div class="fm-foot">
+      <button class="btn d-btn btn-outline" onclick="_dspResponder(false)">É o mesmo</button>
+      <button class="btn d-btn btn-primary d-btn-primary" onclick="_dspResponder(true)">É outro, registrar</button>
+    </div></div>`;
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+
+async function _dspResponder(outro) {
+  const novo = _dspNovo;
+  if (!novo) return;
+  _dspNovo = null;   // clique duplo não grava duas vezes
+  document.getElementById('ovDspDup')?.remove();
+  if (!outro) return _dspConcluir('Certo, já estava registrado. Nada foi lançado de novo.');
+  _dspOcupado(true);
+  try { await _dspGravar(novo, 'desp_outro'); }
+  catch (e) { toast('Não consegui registrar: ' + e.message, 'err'); _dspOcupado(false); }
+}
+
+let _dspHoje = [];
+async function _dspCarregarHoje() {
+  let html;
+  try {
+    _dspHoje = (await _dspBuscar(_dspDiaOp().toISOString())).filter(e => e.classe === 'desperdicio');
+    const x = _dspPodeExcluir();
+    html = _dspHoje.length ? _dspHoje.map(e => `<div class="dsp-ln"><div class="dsp-ln-c"><b>${_estEsc(e.nome)}</b>
+        <span>${_estEsc(_dspMotivo(e.tipo))}${e.origem === 'Registro manual' ? '' : ' · ' + _estEsc(e.origem)}</span><span>${_dspHora(e.ts)} · ${_estEsc(e.quem)}${e.obs ? ' · ' + _estEsc(e.obs) : ''}</span></div>
+        <div class="dsp-ln-v">${_estEsc(_dspQtd(e))}</div>${x ? _dspBtnExcluir(e) : ''}</div>`).join('')
+      : '<div class="dsp-vazio">Nenhum desperdício registrado hoje.</div>';
+  } catch (e) {
+    html = `<div class="dsp-vazio">Não consegui carregar: ${_estEsc(e.message)}<br><button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:10px" onclick="_dspCarregarHoje()">Tentar de novo</button></div>`;
+  }
+  const el = document.getElementById('dspHoje');
+  if (el) el.innerHTML = html;
+}
+
+// ── Excluir (permissão própria; fica no histórico do estoque) ──
+const _dspBtnExcluir = e => `<button class="dsp-x" title="Excluir lançamento" aria-label="Excluir ${_estEsc(e.nome)}" onclick="_dspExcluir('${e.id}')">${lc('trash-2', 15, 'currentColor')}</button>`;
+
+function _dspExcluir(id) {
+  if (!_dspPodeExcluir()) return toast('Seu acesso não permite excluir desperdício', 'err');
+  const e = [...(_dspDados?.entradas || []), ..._dspHoje].find(x => x.id === id);
+  if (!e) return;
   vtpConfirm({
-    title: 'Excluir registro',
-    message: 'Esta ação não pode ser desfeita.',
+    title: 'Excluir lançamento?',
+    message: `${_dspQtd(e)} · ${e.nome}, registrado por ${e.quem} às ${_dspHora(e.ts)}. A quantidade volta para o estoque.`,
     confirmLabel: 'Excluir',
-    onConfirm: () => {
-      desperdicios = desperdicios.filter(d => d.id !== id);
-      saveD();
-      renderDesperdicio();
-      toast('Registro excluído.');
-    }
+    onConfirm: async () => {
+      try { await estExcluirMovs(e.movs); } catch (err) { return toast('Não consegui excluir: ' + err.message, 'err'); }
+      try { logAudit('desperdicio_excluido', `${e.nome} ${_dspQtd(e)} — de ${e.quem}`, 'desperdicio'); } catch (_) {}
+      toast('Lançamento excluído', 'ok');
+      _dspDados = null; if (typeof _estMovDados !== 'undefined') _estMovDados = null;
+      _dspAba === 'analise' ? dspRenderAnalise() : _dspCarregarHoje();
+    },
   });
 }
 
-function clearDespFiltro() {
-  document.getElementById('despDe').value      = '';
-  document.getElementById('despAte').value     = '';
-  document.getElementById('despTipoFil').value = '';
-  renderDesperdicio();
+// ══════════════════════════════════════════════════════════════
+// ABA ANÁLISE
+// ══════════════════════════════════════════════════════════════
+
+let _dspDados = null;            // { chave, em, entradas, fat }
+let _dspVista = 'desperdicio';   // desperdicio | consumo | tudo
+let _dspTodos = false;
+
+async function dspRenderAnalise(forcar = false) {
+  const el = document.getElementById('dspCorpo');
+  if (!el || _dspAba !== 'analise' || !temPerm('Desperdício: Análise')) return;
+  if (!_per('desp').de) _perSetPresetSilencioso('desp', 'ciclo');
+  const { inicioISO, fimISO } = _perRange('desp'), chave = inicioISO + '|' + fimISO;
+  if (forcar === true || !_dspDados || _dspDados.chave !== chave || Date.now() - _dspDados.em > 60000) {
+    el.innerHTML = `${_perRenderBar('desp', 'dspRenderAnalise')}<div class="dsp-vazio" style="border:0">Carregando…</div>`;
+    try {
+      const [entradas, fat] = await Promise.all([
+        _dspBuscar(inicioISO, fimISO),
+        _cmvFaturamento(inicioISO, fimISO).then(f => f.total).catch(() => null),   // sem faturamento só some o %
+      ]);
+      if (_perRange('desp').inicioISO + '|' + _perRange('desp').fimISO !== chave) return;   // trocou o período enquanto carregava
+      _dspDados = { chave, em: Date.now(), entradas, fat };
+      _dspTodos = false;
+    } catch (e) {
+      el.innerHTML = `${_perRenderBar('desp', 'dspRenderAnalise')}<div class="dsp-vazio" style="border:0">Não consegui carregar: ${_estEsc(e.message)}<br>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" style="margin-top:10px" onclick="dspRenderAnalise(true)">Tentar de novo</button></div>`;
+      return;
+    }
+  }
+  _dspPintarAnalise();
+}
+
+// Mesmo item, mesmo dia, lançado por caminhos diferentes sem ninguém confirmar
+// que são dois. KDS×KDS e etiqueta×etiqueta são pizzas/etiquetas distintas.
+function _dspDuplicados(entradas) {
+  const sis = e => ['kds_pizza', 'etiqueta'].includes(e.ref) ? e.ref : null;
+  const ord = [...entradas].sort((a, b) => _estMs(a.ts) - _estMs(b.ts)), pares = [];
+  ord.forEach((b, j) => {
+    if (b.ref === 'desp_outro' || b.ref === 'desp_visto') return;
+    const dia = +_dspDiaOp(b.ts);
+    for (let i = j - 1; i >= 0 && _estMs(ord[i].ts) >= dia; i--) {
+      const a = ord[i];
+      if (a.ref === 'desp_visto' || (sis(a) && sis(a) === sis(b)) || !_dspMesmo(a, b)) continue;
+      pares.push({ a, b, manual: sis(b) ? a : b });
+      break;
+    }
+  });
+  return pares;
+}
+
+async function _dspSaoDiferentes(id) {
+  const e = _dspDados?.entradas.find(x => x.id === id);
+  if (!e || !temPerm('Desperdício: Análise')) return;
+  const { error } = await _estSb().from('est_movimentacoes')
+    .update({ ref_tipo: 'desp_visto', ref_id: String(e.id) }).in('id', e.movs.map(m => m.id));
+  if (error) return toast('Não consegui salvar: ' + error.message, 'err');
+  e.ref = 'desp_visto';
+  _dspPintarAnalise();
+}
+
+function _dspPintarAnalise() {
+  const el = document.getElementById('dspCorpo');
+  if (!el || !_dspDados) return;
+  const { entradas, fat } = _dspDados;
+  const de = c => entradas.filter(e => e.classe === c), soma = l => l.reduce((s, e) => s + e.valor, 0);
+  const desp = de('desperdicio'), cons = de('consumo');
+  const lista = { desperdicio: desp, consumo: cons, tudo: entradas }[_dspVista];
+  const total = soma(lista);
+  const pct = v => fat > 0 ? (v / fat * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '% do faturamento' : '';
+  const n = l => `${l.length} ${l.length === 1 ? 'lançamento' : 'lançamentos'}`;
+  const kpi = (id, rot, l, cor) => `<button class="ds-kpi ds-kpi-btn${_dspVista === id ? ' dsp-kpi-on' : ''}" aria-pressed="${_dspVista === id}" onclick="_dspVista='${id}';_dspTodos=false;_dspPintarAnalise()">
+    <div class="ds-kpi-l">${rot}</div><div class="ds-kpi-v" style="color:${cor}">${_estR(soma(l))}</div>
+    <div class="ds-kpi-sub" style="color:var(--fg-muted)">${[pct(soma(l)), n(l)].filter(Boolean).join(' · ')}</div></button>`;
+
+  const somarPor = chave => {
+    const m = new Map();
+    for (const e of lista) { const k = chave(e), r = m.get(k) || m.set(k, { k, v: 0, n: 0, q: 0, un: e.unid }).get(k); r.v += e.valor; r.n++; r.q += e.qtd; }
+    return [...m.values()].sort((a, b) => b.v - a.v);
+  };
+  const barras = (tit, l, det = r => n({ length: r.n })) => `<div class="card d-card ds-card" style="margin-bottom:0"><div class="dsp-tit">${tit}</div><div style="padding-bottom:10px">
+    ${l.map(r => `<div class="dsp-bar"><span>${_estEsc(r.k)} <small>${_estEsc(det(r))}</small></span><b>${_estR(r.v)}</b><i><em style="width:${l[0].v > 0 ? r.v / l[0].v * 100 : 0}%"></em></i></div>`).join('')}</div></div>`;
+
+  const s = _per('desp'), dias = [];
+  for (const d = _perIni(s.de); d <= s.ate; d.setDate(d.getDate() + 1)) dias.push(_perIsoLocal(d));
+  const porDia = Object.fromEntries(dias.map(d => [d, 0]));
+  lista.forEach(e => { const k = _perIsoLocal(new Date(e.ts)); if (k in porDia) porDia[k] += e.valor; });
+  const maxDia = Math.max(...Object.values(porDia), 0.01);
+
+  const dups = _dspDuplicados(entradas), x = _dspPodeExcluir(), linhas = _dspTodos ? lista : lista.slice(0, 50);
+  const mot = e => (_dspVista === 'tudo' ? `${CLASSES_SAIDA[e.classe]} · ` : '') + _dspMotivo(e.tipo);
+
+  el.innerHTML = `
+    <div style="margin-bottom:16px">${_perRenderBar('desp', 'dspRenderAnalise')}</div>
+    <div class="ds-stats dsp-kpis" style="margin-bottom:16px">
+      ${kpi('desperdicio', 'Desperdício', desp, 'var(--danger-fg)')}
+      ${kpi('consumo', 'Consumo interno', cons, 'var(--purple)')}
+      ${kpi('tudo', 'Total de saídas sem venda', entradas, 'var(--text)')}
+    </div>
+    ${dups.length ? `<div class="dsp-dup"><div class="dsp-dup-t">${lc('alert-triangle', 16, 'currentColor')} ${dups.length === 1 ? '1 possível duplicado' : dups.length + ' possíveis duplicados'}</div>
+      ${dups.map(p => `<div class="dsp-dup-ln"><div>${new Date(p.a.ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}: ${_dspFrase(p.a)} (${_estEsc(p.a.origem)})<br>${_dspFrase(p.b)} (${_estEsc(p.b.origem)})</div>
+        <button class="btn d-btn btn-outline btn-sm d-btn-sm" onclick="_dspSaoDiferentes('${p.manual.id}')">São diferentes</button>
+        ${x ? `<button class="btn d-btn btn-outline btn-sm d-btn-sm" style="color:var(--danger-fg)" onclick="_dspExcluir('${p.manual.id}')">É o mesmo, excluir um</button>` : ''}</div>`).join('')}</div>` : ''}
+    ${lista.length ? `
+    <div class="dsp-an" style="--dsp-cor:${_dspVista === 'desperdicio' ? 'var(--danger-fg)' : 'var(--purple)'}">
+      ${barras('Por motivo', somarPor(mot), r => total > 0 ? Math.round(r.v / total * 100) + '%' : '')}
+      ${barras('Itens que mais pesam', somarPor(e => e.nome).slice(0, 8), r => `${_estQ(r.q)} ${r.un}`)}
+      ${barras('De onde veio', somarPor(e => e.origem))}
+      ${barras('Quem registrou', somarPor(e => e.quem))}
+      ${dias.length > 1 ? `<div class="card d-card ds-card dsp-largo" style="margin-bottom:0"><div class="dsp-tit">Por dia</div><div class="dsp-dias">
+        ${dias.map(d => `<div class="dsp-dia" title="${_estR(porDia[d])}"><b>${porDia[d] > 0 ? Math.round(porDia[d]).toLocaleString('pt-BR') : ''}</b><em style="height:${porDia[d] / maxDia * 72}%"></em>${new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', dias.length <= 7 ? { weekday: 'short', day: '2-digit' } : { day: '2-digit', month: '2-digit' })}</div>`).join('')}</div></div>` : ''}
+    </div>
+    <div class="card d-card ds-card" style="margin-bottom:0"><div class="dsp-tit">Lançamentos</div><div style="overflow-x:auto"><table class="dsp-tab">
+      <thead><tr><th>Quando</th><th>Item</th><th>Motivo</th><th>De onde veio</th><th>Quem</th><th class="n">Qtd.</th><th class="n">Custo</th>${x ? '<th></th>' : ''}</tr></thead>
+      <tbody>${linhas.map(e => `<tr><td style="white-space:nowrap">${_estDH(e.ts)}</td><td><b>${_estEsc(e.nome)}</b>${e.obs ? `<small>${_estEsc(e.obs)}</small>` : ''}</td>
+        <td>${_estEsc(mot(e))}</td><td>${_estEsc(e.origem)}</td><td>${_estEsc(e.quem)}</td><td class="n">${_estEsc(_dspQtd(e))}</td><td class="n"><b>${_estR(e.valor)}</b></td>${x ? `<td>${_dspBtnExcluir(e)}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+      ${lista.length > linhas.length ? `<div style="padding:12px;text-align:center;border-top:1px solid var(--border)"><button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_dspTodos=true;_dspPintarAnalise()">Ver os ${lista.length} lançamentos</button></div>` : ''}</div>`
+    : `<div class="card d-card ds-card"><div class="dsp-vazio" style="border:0">Nenhum lançamento neste período.</div></div>`}`;
 }
