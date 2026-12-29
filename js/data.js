@@ -988,5 +988,20 @@ window._vtpSetGlobal = function(key, val) {
     case 'vtp_inv_baixas':     if (typeof _invBaixas   !== 'undefined') _invBaixas   = val; break;
     // desperdicio.js
     case 'vtp_desperdicios':   if (typeof desperdicios !== 'undefined') desperdicios = val; break;
+    // listas guardadas em variável no carregamento (sem isto ficavam velhas)
+    case 'vtp_alertas':        if (typeof alertas !== 'undefined') alertas = val; break;
+    case 'vtp_planejamentos':  if (typeof planejamentos !== 'undefined') planejamentos = val; break;
+    case 'vtp_prev_exclusoes': if (typeof exclusoesPrev !== 'undefined') exclusoesPrev = val; break;
+    case 'vtp_prev_ajustes':   if (typeof _ajustesPorData !== 'undefined') _ajustesPorData = val; break;
+    case 'vtp_prev_fatores':   if (typeof _fatoresPorData !== 'undefined') _fatoresPorData = val; break;
+    default: return false;     // a memória deste aparelho não foi atualizada (db.js não avança a base)
   }
+  // Próximo número livre acompanha a lista atual (um aparelho com contador
+  // velho dava a um cadastro novo o número de outro já existente)
+  const _prox = (arr, atual) => Math.max(atual, ...(Array.isArray(arr) ? arr : []).map(x => (typeof x?.id === 'number' ? x.id : 0) + 1));
+  if (key === 'vtp_items')     nextIid = _prox(items, nextIid);
+  if (key === 'vtp_suppliers') nextSid = _prox(suppliers, nextSid);
+  if (key === 'vtp_users')     nextUid = _prox(users, nextUid);
+  if (key === 'vtp_listas')    nextLid = _prox(listas, nextLid);
+  return true;
 };

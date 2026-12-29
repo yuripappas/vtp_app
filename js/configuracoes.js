@@ -2348,7 +2348,7 @@ function _cfgAplicarPerfilUsuario(m) {
   toast(`Permissões de "${PERMS[role].label}" carregadas`, 'ok');
 }
 
-function _cfgSalvarUsuario(id, m, btn) {
+async function _cfgSalvarUsuario(id, m, btn) {
   const nome  = document.getElementById('uNome-'+m)?.value.trim();
   const email = document.getElementById('uEmail-'+m)?.value.trim().toLowerCase();
   const pass  = document.getElementById('uPass-'+m)?.value;
@@ -2359,6 +2359,15 @@ function _cfgSalvarUsuario(id, m, btn) {
   if (id === null && (!pass || pass.length < 6)) { toast('Defina uma senha de pelo menos 6 caracteres', 'err'); return; }
   if (pass && pass !== pass2) { toast('As senhas não coincidem', 'err'); return; }
   if (pass && pass.length < 6) { toast('Senha deve ter pelo menos 6 caracteres', 'err'); return; }
+
+  // Decide a partir da lista ATUAL do servidor, nunca da que está na memória
+  // deste aparelho (29/12: um computador com a lista de 15/12 deu a um
+  // usuário novo o número — e a senha — da Maria Clara)
+  const txtBtn = btn.textContent; btn.disabled = true; btn.textContent = 'Salvando…';
+  const voltar = msg => { btn.disabled = false; btn.textContent = txtBtn; if (msg) toast(msg, 'err'); };
+  if (!(await db.atualizarChave('vtp_users'))) return voltar('Sem conexão com o servidor — não salvei para não perder dados. Tente de novo.');
+  if (users.find(u => (u.email || '').toLowerCase() === email && u.id !== id)) return voltar('E-mail já está em uso');
+  if (id != null && !users.some(u => u.id === id)) return voltar('Este usuário foi excluído em outro aparelho. Feche e abra a tela de novo.');
 
   const role = document.getElementById('uPerfil-'+m)?.value || 'comprador';
 
@@ -2383,15 +2392,24 @@ function _cfgSalvarUsuario(id, m, btn) {
   };
 
   const isActive = empFields.empStatus !== 'inativo';
+  let novoId = null;
   if (id != null) {
     const idx = users.findIndex(u => u.id === id);
+    const antes = users[idx];
     if (idx >= 0) users[idx] = { ...users[idx], name: nome, email, role, perms: finalPerms, permsV: finalPerms ? PERMS_V : undefined, ...empFields, active: isActive };
-    if (pass) saveUserPassword(id, pass);
+    if (pass) { await saveUserPassword(id, pass); logAudit('usuario_senha', `${nome} (nº ${id})`, 'configuracoes'); }
+    const mudou = ['name', 'email', 'role', 'active'].filter(k => antes?.[k] !== users[idx]?.[k]);
+    logAudit('usuario_editado', `${nome} (nº ${id})${mudou.length ? ' · ' + mudou.map(k => `${k}: ${antes?.[k] ?? '—'} → ${users[idx][k]}`).join(', ') : ''}`, 'configuracoes');
     toast(`"${nome}" atualizado!`, 'ok');
   } else {
-    const newId = nextUid++;
-    users.push({ id: newId, name: nome, email, role, active: true, perms: finalPerms, permsV: finalPerms ? PERMS_V : undefined, ...empFields });
-    saveUserPassword(newId, pass);
+    // Número novo: acima de qualquer usuário atual E de qualquer senha já
+    // gravada (a senha fica em vtp_pass_<número> — nunca reaproveitar)
+    const comSenha = (await db.chavesExistentes('vtp_pass_')).map(k => parseInt(k.slice(9))).filter(Number.isFinite);
+    const newId = novoId = Math.max(nextUid, ...users.map(u => (typeof u.id === 'number' ? u.id : 0) + 1), ...comSenha.map(n => n + 1));
+    nextUid = newId + 1;
+    users.push({ id: newId, name: nome, email, role, active: true, perms: finalPerms, permsV: finalPerms ? PERMS_V : undefined, ...empFields, criadoEm: new Date().toISOString(), criadoPor: getCurrentUser?.()?.name || '' });
+    await saveUserPassword(newId, pass);
+    logAudit('usuario_criado', `${nome} (nº ${newId}) · ${email}`, 'configuracoes');
     // Envia email de boas-vindas
     fetch('https://yuridisrupy.app.n8n.cloud/webhook/vtp-email', {
       method: 'POST',
@@ -2402,7 +2420,16 @@ function _cfgSalvarUsuario(id, m, btn) {
   }
 
   saveU();
-  btn.closest('.overlay').remove();
+  // Confere no servidor que gravou sem perder ninguém antes de fechar
+  await db.esperarGravacao('vtp_users');
+  // Dois gerentes criando ao mesmo tempo: o merge pode ter dado outro número a
+  // este usuário — a senha vai junto
+  const criado = novoId != null && users.find(u => (u.email || '').toLowerCase() === email);
+  if (criado && criado.id !== novoId) {
+    await saveUserPassword(criado.id, pass);
+    logAudit('usuario_renumerado', `${nome}: nº ${novoId} → nº ${criado.id}`, 'configuracoes');
+  }
+  btn.closest('.overlay')?.remove();
   _renderCfgUsuarios();
 }
 
@@ -2413,9 +2440,11 @@ function _cfgExcluirUsuario(id, btn) {
     title: `Excluir "${u.name}"`,
     message: 'Esta ação não pode ser desfeita.',
     confirmLabel: 'Excluir',
-    onConfirm: () => {
+    onConfirm: async () => {
+      await db.atualizarChave('vtp_users');
       users = users.filter(x => x.id !== id);
       saveU();
+      logAudit('usuario_excluido', `${u.name} (nº ${id}) · ${u.email || ''}`, 'configuracoes');
       btn.closest('.overlay').remove();
       _renderCfgUsuarios();
       toast(`"${u.name}" excluído`);

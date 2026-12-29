@@ -2295,3 +2295,6 @@ body:not(.vtp-omnichannel) iframe[src*="ifood"] {
   .kds-dlg { max-height: calc(100dvh - 36px); }
   @media (max-width: 480px) { .fm-modal { max-height: 100dvh; height: 100dvh; } }
 }
+/* Cabeçalho do pop-up (com o X) fica no topo enquanto o conteúdo rola */
+.modal > .modal-header { position: sticky; top: 0; z-index: 5; background: var(--modal-bg); }
+.ck-modal-head { position: sticky; top: 0; z-index: 5; }

@@ -54,42 +54,239 @@ const db = (() => {
   }
 
   // ── Supabase sync ─────────────────────────────────────────────
+  // NUNCA sobrescrever o trabalho de outro aparelho (29/12/2026: um computador
+  // com a lista de usuários de 15/12 aberta apagou 4 usuários ao cadastrar um
+  // novo). Cada gravação agora:
+  //   1. busca a versão atual da chave no servidor;
+  //   2. junta as mudanças DESTE aparelho (o que mudou desde a versão em que ele
+  //      se baseou — `_base`) com a versão do servidor (merge de 3 vias);
+  //   3. grava só se o servidor ainda estiver naquela versão (updated_at) —
+  //      se outro aparelho gravou no meio, repete o passo 1;
+  //   4. aplica o resultado juntado na memória deste aparelho.
+  // `_base` nunca fica mais nova do que o que a memória deste aparelho tem:
+  // é o que garante que "não está aqui" só vira exclusão quando foi mesmo
+  // excluído aqui.
   let _sbClient = null;
-  const _debouncers = {};
+  const _base   = new Map();   // key → versão em que a memória deste aparelho se baseia
+  const _updAt  = new Map();   // key → updated_at mais recente que este aparelho viu
+  const _pend   = new Map();   // key → valor local esperando para subir
+  const _voando = new Set();   // keys com gravação em andamento
+  const _timers = {};
+
+  const _json = v => JSON.stringify(v === undefined ? null : v);
+  const _igual = (a, b) => a === b || _json(a) === _json(b);
+  const _ehObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const _copia = v => (v === undefined ? undefined : JSON.parse(_json(v)));
+  // updated_at chega em formatos diferentes (select / realtime): compara como número
+  const _ts = v => { const t = Date.parse(String(v || '').replace(' ', 'T').replace(/\+00$/, '+00:00')); return Number.isFinite(t) ? t : 0; };
+
+  // Identidade de um elemento de lista: o id, se tiver; senão o conteúdo
+  function _chaves(arr) {
+    const vistos = new Map();
+    return (arr || []).map(el => {
+      const k0 = _ehObj(el) && el.id !== undefined && el.id !== null ? 'i:' + _json(el.id) : 'j:' + _json(el);
+      const n = vistos.get(k0) || 0; vistos.set(k0, n + 1);
+      return n ? k0 + '#' + n : k0;
+    });
+  }
+
+  function _mergeLista(B, L, R) {
+    B = Array.isArray(B) ? B : []; R = Array.isArray(R) ? R : [];
+    const kB = _chaves(B), kL = _chaves(L), kR = _chaves(R);
+    const mB = new Map(kB.map((k, i) => [k, B[i]]));
+    const mR = new Map(kR.map((k, i) => [k, R[i]]));
+    const mL = new Map(kL.map((k, i) => [k, L[i]]));
+    const out = [], usados = new Set();
+    // ids numéricos já usados (para renumerar um item novo que colida)
+    let maxId = 0;
+    for (const a of [B, L, R]) for (const el of a) if (_ehObj(el) && typeof el.id === 'number') maxId = Math.max(maxId, el.id);
+    kL.forEach((k, i) => {
+      const l = L[i];
+      if (mB.has(k)) {
+        const b = mB.get(k);
+        if (mR.has(k)) { out.push(_merge(b, l, mR.get(k))); usados.add(k); }
+        else if (!_igual(l, b)) out.push(l);            // apagado lá, editado aqui: mantém
+        // apagado lá e intocado aqui: some
+      } else if (mR.has(k)) {
+        const r = mR.get(k); usados.add(k);
+        if (_igual(l, r) || !(_ehObj(l) && k.startsWith('i:'))) out.push(_merge(undefined, l, r));
+        else {
+          // os dois criaram um item com o mesmo id: fica o do servidor e o daqui ganha id novo
+          out.push(r);
+          if (typeof l.id === 'number') { const n = { ...l, id: ++maxId }; console.warn('[db] id repetido, renumerado', l.id, '→', n.id); out.push(n); }
+          else out.push(l);
+        }
+      } else out.push(l);                                // criado aqui
+    });
+    kR.forEach((k, i) => {
+      if (usados.has(k) || mL.has(k)) return;
+      if (!mB.has(k)) { out.push(R[i]); return; }        // criado em outro aparelho
+      if (!_igual(R[i], mB.get(k))) out.push(R[i]);     // apagado aqui, mas editado lá: mantém
+    });
+    return out;
+  }
+
+  // Merge de 3 vias: B = base deste aparelho, L = local, R = servidor
+  function _merge(B, L, R) {
+    if (_igual(L, B)) return R;                         // aqui não mudou nada: vale o servidor
+    if (_igual(R, B) || R === undefined && B === undefined) return L; // lá não mudou: vale o daqui
+    if (_igual(L, R)) return L;
+    if (Array.isArray(L) && (Array.isArray(R) || R === undefined)) return _mergeLista(B, L, R);
+    if (_ehObj(L) && _ehObj(R)) {
+      const b = _ehObj(B) ? B : {}, out = {};
+      for (const k of new Set([...Object.keys(R), ...Object.keys(L), ...Object.keys(b)])) {
+        const v = _merge(b[k], L[k], R[k]);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    if (typeof L === 'number' && typeof R === 'number') return Math.max(L, R); // contadores
+    return L === undefined ? R : L;                       // conflito simples: vale a última edição
+  }
+
+  // Valor do servidor chegando (realtime, recarga): aplica se não houver
+  // gravação deste aparelho em curso — ela mesma vai juntar e aplicar.
+  function _aplicarRemoto(key, value, updatedAt) {
+    if (_pend.has(key) || _voando.has(key)) return false;
+    if (updatedAt && _updAt.get(key) && _ts(updatedAt) < _ts(_updAt.get(key))) return false;
+    if (updatedAt) _updAt.set(key, updatedAt);
+    if (_igual(_remoteCache.get(key), value)) return false;
+    _remoteCache.set(key, value);
+    _cacheLocal(key, value);
+    let naMemoria = false;
+    try { naMemoria = window._vtpSetGlobal?.(key, value) === true; } catch (_) {}
+    // Só avança a base se a memória deste aparelho recebeu o valor novo
+    if (naMemoria) _base.set(key, _copia(value));
+    return true;
+  }
 
   function _pushToSupabase(key, value) {
     if (!_sbClient) return;
-    clearTimeout(_debouncers[key]);
-    _debouncers[key] = setTimeout(async () => {
-      try {
-        // Marca como escrita própria para suprimir echo do Realtime
-        if (window._vtpOwnWrites) { window._vtpOwnWrites.add(key); setTimeout(() => window._vtpOwnWrites.delete(key), 4000); }
-        await _sbClient.from('kv_store').upsert({ key, value }, { onConflict: 'key' });
-      } catch (e) {
-        console.warn('[db] push error:', e?.message);
-      }
-    }, 400);
+    _pend.set(key, value);
+    clearTimeout(_timers[key]);
+    _timers[key] = setTimeout(() => _enviar(key), 400);
   }
+
+  // Quem gravou e de qual aparelho: vai para o histórico do banco (kv_store_hist)
+  function _identificar() {
+    try {
+      let ap = localStorage.getItem('vtp_aparelho');
+      if (!ap) { ap = 'ap-' + Math.random().toString(36).slice(2, 8); localStorage.setItem('vtp_aparelho', ap); }
+      const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+      const h = _sbClient?.rest?.headers;
+      if (h) { h['x-vtp-usuario'] = encodeURIComponent(u ? `${u.name} (nº ${u.id})` : 'sem login'); h['x-vtp-aparelho'] = encodeURIComponent(ap + ' · ' + (navigator.userAgent || '').slice(0, 80)); }
+    } catch (_) {}
+  }
+
+  async function _enviar(key) {
+    if (_voando.has(key) || !_pend.has(key)) return;
+    _voando.add(key);
+    let L;
+    try {
+      while (_pend.has(key)) {
+        L = _copia(_pend.get(key)); _pend.delete(key);
+        const B = _base.get(key);
+        let M, upd = null, ok = false;
+        for (let t = 0; t < 8 && !ok; t++) {
+          const { data, error } = await _sbClient.from('kv_store').select('value, updated_at').eq('key', key).maybeSingle();
+          if (error) throw error;
+          if (!data) {
+            const r = await _sbClient.from('kv_store').insert({ key, value: L }).select('updated_at');
+            if (!r.error) { M = L; upd = r.data?.[0]?.updated_at || null; ok = true; }
+            continue;                                   // outro aparelho criou antes: junta na próxima volta
+          }
+          M = _merge(B, L, data.value);
+          if (_igual(M, data.value)) { upd = data.updated_at; ok = true; break; }
+          if (window._vtpOwnWrites) { window._vtpOwnWrites.add(key); setTimeout(() => window._vtpOwnWrites.delete(key), 4000); }
+          _identificar();
+          const r = await _sbClient.from('kv_store').update({ value: M }).eq('key', key).eq('updated_at', data.updated_at).select('updated_at');
+          if (r.error) {
+            // Trava do banco (gravação que apagaria várias pessoas): não insiste,
+            // recarrega a versão certa e avisa
+            if (/gravação bloqueada/.test(r.error.message || '')) {
+              console.error('[db]', r.error.message);
+              if (typeof toast === 'function') toast('Gravação bloqueada para não apagar cadastros. A tela foi atualizada — refaça a alteração.', 'err');
+              _base.set(key, _copia(data.value)); _remoteCache.set(key, data.value); _cacheLocal(key, data.value);
+              try { window._vtpSetGlobal?.(key, data.value); window._vtpOnRealtimeUpdate?.(key); } catch (_) {}
+              ok = 'bloqueado'; break;
+            }
+            throw r.error;
+          }
+          if (r.data?.length) { upd = r.data[0].updated_at; ok = true; }
+          else await new Promise(res => setTimeout(res, 150 + Math.random() * 350)); // alguém gravou no meio
+        }
+        if (!ok) throw new Error('conflito persistente');
+        if (ok === 'bloqueado') continue;
+        if (upd) _updAt.set(key, upd);
+        const mais = _pend.has(key);
+        let naMemoria = _igual(M, L);
+        if (!naMemoria && !mais) {
+          _remoteCache.set(key, M); _cacheLocal(key, M);
+          try { naMemoria = window._vtpSetGlobal?.(key, _copia(M)) === true; } catch (_) {}
+          if (naMemoria) try { window._vtpOnLocalWrite?.(key); } catch (_) {}
+        }
+        _base.set(key, naMemoria ? M : L);
+      }
+    } catch (e) {
+      console.warn('[db] push error:', key, e?.message);
+      // Não perde a gravação: tenta de novo daqui a pouco
+      if (!_pend.has(key) && L !== undefined) _pend.set(key, L);
+      clearTimeout(_timers[key]);
+      _timers[key] = setTimeout(() => _enviar(key), 5000);
+    } finally {
+      _voando.delete(key);
+    }
+  }
+
+  // Aparelho parado muito tempo (aba em segundo plano, tablet dormindo,
+  // realtime caído): busca o que mudou no servidor desde então.
+  let _ultimaRecarga = 0, _recarregando = false;
+  async function recarregarAlterados() {
+    if (!_sbClient || _recarregando) return 0;
+    _recarregando = true;
+    try {
+      const { data, error } = await _sbClient.from('kv_store').select('key, updated_at');
+      if (error || !data) return 0;
+      const mudaram = data.filter(r => !_updAt.get(r.key) || _ts(r.updated_at) > _ts(_updAt.get(r.key))).map(r => r.key);
+      let n = 0;
+      for (let i = 0; i < mudaram.length; i += 20) {
+        const { data: vals } = await _sbClient.from('kv_store').select('key, value, updated_at').in('key', mudaram.slice(i, i + 20));
+        for (const r of vals || []) if (_aplicarRemoto(r.key, r.value, r.updated_at)) {
+          n++; try { window._vtpOnRealtimeUpdate?.(r.key); } catch (_) {}
+        }
+      }
+      _ultimaRecarga = Date.now();
+      return n;
+    } catch (_) { return 0; } finally { _recarregando = false; }
+  }
+  let _escondidoEm = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { _escondidoEm = Date.now(); return; }
+    if (Date.now() - _escondidoEm > 20e3) recarregarAlterados();
+  });
+  window.addEventListener('online', () => { recarregarAlterados(); for (const k of _pend.keys()) _enviar(k); });
+  setInterval(() => { if (!document.hidden && Date.now() - _ultimaRecarga > 3 * 60e3) recarregarAlterados(); }, 60e3);
 
   function subscribeRealtime() {
     if (!_sbClient) return;
+    let conectouAntes = false;
     _sbClient.channel('vtp-kv-live')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'kv_store' }, payload => {
         const key = payload.new?.key;
         const value = payload.new?.value;
         if (!key || value === undefined) return;
-        _remoteCache.set(key, value);
-        _cacheLocal(key, value);
-        window._vtpSetGlobal?.(key, value);
-        window._vtpOnRealtimeUpdate?.(key);
+        if (_aplicarRemoto(key, value, payload.new?.updated_at)) window._vtpOnRealtimeUpdate?.(key);
       })
-      .subscribe();
+      .subscribe(status => {
+        // Reconectou depois de cair: o que mudou enquanto estava fora não chegou
+        if (status === 'SUBSCRIBED') { if (conectouAntes) recarregarAlterados(); conectouAntes = true; }
+      });
   }
 
   async function syncFromSupabase(client) {
     window._vtpSb = client;
     try {
-      const { data, error } = await client.from('kv_store').select('key, value');
+      const { data, error } = await client.from('kv_store').select('key, value, updated_at');
       // Sync falhou: NÃO habilita push. Sem os dados remotos, qualquer save
       // (inclusive os seeds de data.js) sobrescreveria o Supabase com default.
       if (error) { console.warn('[db] sync error:', error.message); return false; }
@@ -99,7 +296,10 @@ const db = (() => {
       for (const row of (data || [])) {
         _remoteCache.set(row.key, row.value);
         _cacheLocal(row.key, row.value);
+        _base.set(row.key, _copia(row.value));
+        _updAt.set(row.key, row.updated_at);
       }
+      _ultimaRecarga = Date.now();
       // Remove do localStorage chaves vtp_ que não existem mais no Supabase
       const VTP_KEYS = Object.values(ENTITY_MAP || {});
       for (const key of VTP_KEYS) {
@@ -112,6 +312,27 @@ const db = (() => {
       console.warn('[db] sync exception:', e?.message);
       return false;
     }
+  }
+
+  // Lê a versão atual de uma chave direto do servidor e aplica (usar antes de
+  // decisões que não podem partir de dado velho, ex.: número de usuário novo)
+  async function atualizarChave(key) {
+    if (!_sbClient) return false;
+    if (_pend.has(key) || _voando.has(key)) await esperarGravacao(key);
+    const { data, error } = await _sbClient.from('kv_store').select('value, updated_at').eq('key', key).maybeSingle();
+    if (error || !data) return false;
+    _aplicarRemoto(key, data.value, data.updated_at);
+    return true;
+  }
+  async function esperarGravacao(key, ms = 15000) {
+    const ate = Date.now() + ms;
+    while ((_pend.has(key) || _voando.has(key)) && Date.now() < ate) await new Promise(r => setTimeout(r, 120));
+    return !_pend.has(key) && !_voando.has(key);
+  }
+  async function chavesExistentes(prefixo) {
+    if (!_sbClient) return [];
+    const { data } = await _sbClient.from('kv_store').select('key').like('key', prefixo + '%');
+    return (data || []).map(r => r.key);
   }
 
   function _set(key, value) {
@@ -269,6 +490,7 @@ const db = (() => {
 
   // ── Interface pública ─────────────────────────────────────────
 
-  return { _get, _set, _remove, get, set, healthCheck, usage, exportAll, syncFromSupabase, subscribeRealtime };
+  return { _get, _set, _remove, get, set, healthCheck, usage, exportAll, syncFromSupabase, subscribeRealtime,
+           recarregarAlterados, atualizarChave, esperarGravacao, chavesExistentes, _aplicarRemoto, _merge };
 
 })();
