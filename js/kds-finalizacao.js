@@ -306,7 +306,7 @@ function _kdsCompativeis(z) {
 KDS_MODAIS['fin-destino'] = (m, z, cw) => {
   if (!z || !cw) return '';
   const comp = _kdsCompativeis(z);
-  const tipos = typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO : [];
+  const tipos = typeof tiposSaidaDe === 'function' ? tiposSaidaDe('desperdicio') : [];   // consumo não entra: camuflaria o desperdício
   return `<div class="kds-dlg">
     <button class="kds-dlg-x" onclick="_kdsFecharModal()">${KDS_SVG.x}</button>
     <h3 class="kds-dlg-tit">Pizza ${_kdsPad(z.seq)} do pedido cancelado #${_kdsEsc(cw.display_id)}</h3>

@@ -15,7 +15,7 @@ const MODULE_PERMISSIONS = {
   estoque:       ['gerente', 'supervisor', 'comprador'],
   preproducao:   ['gerente', 'supervisor', 'comprador'],
   ppagenda:      ['gerente', 'supervisor', 'comprador'],
-  desperdicio:   ['gerente', 'supervisor'],
+  desperdicio:   ['gerente', 'supervisor', 'comprador', 'funcionario'],
   compras:       ['gerente', 'supervisor', 'comprador'],
   vendas:        ['gerente', 'supervisor'],
   cmv:           ['gerente', 'supervisor'],

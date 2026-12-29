@@ -1289,7 +1289,7 @@ function _etqDarBaixa(id, tipo) {
 
 function _etqAbrirModalDesperdicio(e) {
   // Monta opções de tipo de desperdício
-  const tiposOpts = (typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO : [])
+  const tiposOpts = '<option value="">Selecionar…</option>' + (typeof tiposSaidaDe === 'function' ? tiposSaidaDe('desperdicio') : [])
     .map(t => `<option value="${t.id}">${t.label}</option>`).join('');
 
   const qty    = e.medida  || e.quantidade || '';

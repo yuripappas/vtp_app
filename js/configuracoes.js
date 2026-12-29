@@ -617,6 +617,7 @@ function _cfgRenderGrupoContent() {
         'cfgInvLocaisList') +
       _sb('Tipos de saída', '_cfgResetTiposDesp', 'tiposDesp',
         `<input class="inp d-input" id="cfgNewDespNome" placeholder="Nome do tipo (ex: Cortesia)" style="flex:1;font-size:var(--text-sm)" onkeydown="if(event.key==='Enter')_cfgAddTipoDesp()">
+         <select class="inp d-select" id="cfgNewDespClasse" style="padding:7px 8px;font-size:var(--text-sm);width:auto"><option value="">Conta como…</option>${_cfgClasseOpts()}</select>
          <select class="inp d-select" id="cfgNewDespIcon" style="padding:7px 8px;font-size:var(--text-sm);width:auto">${iconOpts}</select>
          <button class="btn d-btn btn-primary d-btn-primary btn-sm d-btn-sm" onclick="_cfgAddTipoDesp()">${lc('check',12,'#fff')} Salvar</button>
          <button class="btn d-btn btn-ghost d-btn-ghost btn-sm d-btn-sm" onclick="_cfgToggleAddRow('tiposDesp')">Cancelar</button>`,
@@ -803,14 +804,18 @@ function _cfgSalvarEditItem(btn) {
 
 // ── Edit Tipos de Desperdício (array) ─────────────────────────
 
+const _cfgClasseOpts = sel => Object.entries(CLASSES_SAIDA)
+  .map(([k, l]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${l}</option>`).join('');
+
 function _cfgEditarTipoDesp(id) {
   const t = typeof TIPOS_DESPERDICIO !== 'undefined' ? TIPOS_DESPERDICIO.find(x => x.id === id) : null;
   if (!t) return;
   const iconOpts = _CFG_EMP_ICONS.map(i => `<option value="${i}" ${t.icon===i?'selected':''}>${i}</option>`).join('');
   const ov = document.createElement('div'); ov.className = 'overlay open';
   ov.innerHTML = `<div class="modal" style="width:320px;padding:22px" onclick="event.stopPropagation()">
-    <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar tipo de desperdício</div>
+    <div style="font-size:var(--text-md);font-weight:700;margin-bottom:16px">Editar tipo de saída</div>
     <div class="field"><label class="slbl">Nome *</label><input id="ceTipoNome" class="inp d-input" value="${t.label.replace(/"/g,'&quot;')}"></div>
+    ${tipoSaidaClasse(t) === 'ajuste' ? '' : `<div class="field"><label class="slbl">Conta como *</label><select id="ceTipoClasse" class="inp d-select" style="font-size:var(--text-sm)">${_cfgClasseOpts(tipoSaidaClasse(t))}</select></div>`}
     <div class="field"><label class="slbl">Ícone</label><select id="ceTipoIcon" class="inp d-select" style="font-size:var(--text-sm)">${iconOpts}</select></div>
     <div style="display:flex;gap:8px;margin-top:16px">
       <button class="btn d-btn btn-ghost d-btn-ghost" style="flex:1" onclick="this.closest('.overlay').remove()">Cancelar</button>
@@ -828,7 +833,9 @@ function _cfgSalvarTipoDesp(id, btn) {
   if (!nome) { toast('Nome não pode ser vazio', 'err'); return; }
   const idx = TIPOS_DESPERDICIO.findIndex(x => x.id === id);
   if (idx < 0) return;
-  TIPOS_DESPERDICIO[idx] = { ...TIPOS_DESPERDICIO[idx], label: nome, icon };
+  // Ajuste manual não tem campo de classe: continua ajuste (só no Estoque)
+  const classe = document.getElementById('ceTipoClasse')?.value || tipoSaidaClasse(TIPOS_DESPERDICIO[idx]);
+  TIPOS_DESPERDICIO[idx] = { ...TIPOS_DESPERDICIO[idx], label: nome, icon, classe };
   saveTiposDesperdicio();
   btn.closest('.overlay').remove();
   _cfgRenderTiposDesp();
@@ -892,6 +899,7 @@ function _cfgRenderTiposDesp() {
     `<div class="cfg-row">
       ${_cfgIconDot(t.icon||'trash-2', 'var(--purple)', 'var(--purple-xlight)')}
       <span class="cfg-row-label">${t.label}</span>
+      <span class="chip d-badge d-badge-soft d-badge-sm ${{ desperdicio: 'd-badge-error', consumo: 'd-badge-primary' }[tipoSaidaClasse(t)] || 'd-badge-neutral'}">${CLASSES_SAIDA[tipoSaidaClasse(t)] || 'Só no Estoque'}</span>
       <div class="cfg-row-actions">
         <button class="btn d-btn btn-ghost d-btn-ghost btn-xs d-btn-xs" onclick="_cfgEditarTipoDesp('${t.id}')" title="Editar">${lc('edit-2',12,'currentColor')}</button>
         ${_cfgDelBtn(`_cfgRemoverTipoDesp('${t.id}')`, 'Remover tipo')}
@@ -1142,6 +1150,8 @@ function _cfgAddTipoDesp() {
   const nome = document.getElementById('cfgNewDespNome')?.value.trim();
   if (!nome) { toast('Informe o nome do tipo', 'err'); return; }
   const icon = document.getElementById('cfgNewDespIcon')?.value || 'trash-2';
+  const classe = document.getElementById('cfgNewDespClasse')?.value;
+  if (!classe) { toast('Escolha se conta como desperdício ou consumo interno', 'err'); return; }
 
   const id = nome.toLowerCase()
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -1149,9 +1159,11 @@ function _cfgAddTipoDesp() {
 
   if (!id) { toast('Nome inválido', 'err'); return; }
 
-  TIPOS_DESPERDICIO.push({ id, label: nome, icon });
+  if (TIPOS_DESPERDICIO.some(t => t.id === id)) { toast('Já existe um tipo com este nome', 'err'); return; }
+  TIPOS_DESPERDICIO.push({ id, label: nome, icon, classe });
   saveTiposDesperdicio();
   document.getElementById('cfgNewDespNome').value = '';
+  document.getElementById('cfgNewDespClasse').value = '';
   _cfgRenderTiposDesp();
   toast(`Tipo "${nome}" adicionado!`);
 }

@@ -175,6 +175,21 @@ async function estRegistrarBaixaItem(item, qtd, tipoBaixa, { local = null, obs =
   return rows;
 }
 
+// Baixa de produto pronto (Estoque e módulo Desperdício): partes = saída de estExpandirProduto
+async function estRegistrarBaixaProduto(partes, { nome, qtd, tipo, obs = '', data = null, refTipo = null, refId = null }) {
+  const grupoId = crypto.randomUUID();
+  data ||= new Date().toISOString();
+  const rows = await estInserirMovs(partes.map(x => _estMovRow(x.item, {
+    tipo: 'baixa', sinal: -1, qtd: _estRound(x.qtd), tipo_baixa: tipo,
+    local_origem: estLocalSaida(x.item) || EST_SEM_LOCAL, motivo: obs || null,
+    grupo_id: grupoId, produto_nome: nome, data_mov: data,
+    ref_tipo: refTipo, ref_id: refId ? String(refId) : null,
+  })));
+  _estEspelharBaixa({ grupoId, origem: 'produto', itemId: null, nome, unidade: 'un', qtd, tipo,
+    custo: partes.reduce((s, x) => s + x.qtd * (x.item.cost || 0), 0), data, obs });
+  return rows;
+}
+
 // ── Produto pronto → insumos/processados (mesma regra do débito automático) ──
 // base = produtosPizza (massa+embalagem), sabores = opções; grande leva 2
 // meias (sabores iguais = pizza inteira), pequena leva 1.
@@ -1045,17 +1060,8 @@ function _estSalvarBaixa() {
     : `${base.nome} · ${[b.s1, base.tamanho === 'grande' ? (b.s2 || b.s1) : null].filter(Boolean)
         .map(id => opcoes.find(o => o.id === id)?.nome).filter((v, i, a) => a.indexOf(v) === i).join(' + ')}`;
   const produtoNome = (qtd > 1 ? `${qtd}× ` : '') + nome;
-  const grupoId = crypto.randomUUID();
-  const rows = partes.map(x => _estMovRow(x.item, {
-    tipo: 'baixa', sinal: -1, qtd: _estRound(x.qtd), tipo_baixa: tipo,
-    local_origem: estLocalSaida(x.item) || EST_SEM_LOCAL, motivo: obs || null,
-    grupo_id: grupoId, produto_nome: produtoNome, data_mov: data,
-  }));
-  const custo = partes.reduce((s, x) => s + x.qtd * (x.item.cost || 0), 0);
-  _estSalvarComBotao('ovEstBaixa', () => estInserirMovs(rows).then(() => {
-    _estEspelharBaixa({ grupoId, origem: 'produto', itemId: null, nome: produtoNome, unidade: 'un', qtd, tipo, custo, data, obs });
-    toast('Saída registrada', 'ok');
-  }));
+  _estSalvarComBotao('ovEstBaixa', () => estRegistrarBaixaProduto(partes, { nome: produtoNome, qtd, tipo, obs, data })
+    .then(() => toast('Saída registrada', 'ok')));
 }
 
 // ── Editar / excluir / histórico ──

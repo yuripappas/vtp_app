@@ -350,7 +350,7 @@ const modInfo = {
   estoque:        { title: 'Estoque',               sub: 'Contagem e movimentações' },
   preproducao:    { title: 'Pré-produção',           sub: 'Ordens de produção · requisição de insumos' },
   ppagenda:       { title: 'Pré-produção',           sub: 'Agenda da semana · preparo e porcionamento' },
-  desperdicio:    { title: 'Controle de Desperdício', sub: 'Monitore perdas e seu impacto financeiro' },
+  desperdicio:    { title: 'Desperdício', sub: 'Registro e análise' },
   compras:        { title: 'Compras',               sub: 'Lista · Cotação · Aprovação · OC · Recebimento · Fornecedores' },
   vendas:         { title: 'Vendas',                sub: 'Vendas por canal · Curva ABC — interpretado dos pedidos' },
   cmv:            { title: 'CMV',                   sub: 'CMV do ciclo · CMV projetado · Consumo de insumos · Precificação' },
@@ -568,13 +568,6 @@ function _vtpRestoreRoute() {
 function goModule(mod) {
   // Operação deixou de existir: links antigos caem na Pré-produção
   if (mod === 'operacao') { goGrupo('preproducao'); return; }
-
-  // A página de Desperdício virou Estoque › Movimentações filtrado em Baixa
-  if (mod === 'desperdicio') {
-    if (typeof _estMovFil !== 'undefined') { _estMovFil.tipo = 'baixa'; _estMovFil.tipoBaixa = ''; }
-    if (typeof _estCpAba !== 'undefined') _estCpAba = 'movimentacoes';
-    mod = 'estoque';
-  }
 
   // Verifica permissão
   if (typeof canAccess === 'function' && !canAccess(mod)) {
