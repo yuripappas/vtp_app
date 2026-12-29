@@ -511,17 +511,12 @@ async function _vtpRefreshMod(mod) {
   const keys = [...keysSet];
   if (!keys.length) return;
   try {
-    const { data } = await sb.from('kv_store').select('key, value').in('key', keys);
+    const { data } = await sb.from('kv_store').select('key, value, updated_at').in('key', keys);
     if (!data?.length) return;
     let changed = false;
-    for (const row of data) {
-      const newStr = JSON.stringify(row.value);
-      if (localStorage.getItem(row.key) !== newStr) {
-        localStorage.setItem(row.key, newStr);
-        window._vtpSetGlobal?.(row.key, row.value);
-        changed = true;
-      }
-    }
+    // Passa pelo db: não atropela gravação deste aparelho em curso e mantém a
+    // base do merge certa
+    for (const row of data) if (db._aplicarRemoto(row.key, row.value, row.updated_at)) changed = true;
     // Re-renderiza só se ainda estiver no mesmo módulo e sem modal aberto
     const nowMod = location.hash.replace('#', '').split('/')[0] || 'dashboard';
     if (changed && nowMod === mod && !document.querySelector('.overlay')) {
